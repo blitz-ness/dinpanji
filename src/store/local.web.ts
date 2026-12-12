@@ -7,10 +7,21 @@ export function getLocal(key: string): string | null {
   }
 }
 
-export function setLocal(key: string, value: string): void {
+export function setLocal(key: string, value: string): boolean {
   try {
-    globalThis.localStorage?.setItem(key, value);
+    if (!globalThis.localStorage) return false;
+    globalThis.localStorage.setItem(key, value);
+    return true;
   } catch {
-    // Private browsing can refuse storage; the app still works for the session.
+    // Private browsing or a full quota can refuse storage; the app still works for the session.
+    return false;
+  }
+}
+
+export function removeLocal(key: string): void {
+  try {
+    globalThis.localStorage?.removeItem(key);
+  } catch {
+    // Nothing to do; the key stays.
   }
 }

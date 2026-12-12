@@ -4,6 +4,7 @@ Google Drive sync, with no server. See
 [ADR 2](../../docs/adr/0002-local-first-sync-through-google-drive.md) for why and
 [ADR 6](../../docs/adr/0006-drive-sync-protocol.md) for how, and
 [ADR 7](../../docs/adr/0007-sync-file-encryption.md) for the optional encryption.
+Daily snapshots are in [ADR 8](../../docs/adr/0008-daily-snapshots.md).
 
 | File | Does |
 | --- | --- |
@@ -14,6 +15,7 @@ Google Drive sync, with no server. See
 | `tokens.ts` | Keeps a fresh Google access token |
 | `config.ts` | Reads the Google client ids set at build time |
 | `crypto.ts` | Optional passphrase encryption of sync files (Argon2id key, XChaCha20-Poly1305) |
+| `snapshots.ts` | Daily copies of the data on each device, the last 14 days, and restoring one |
 | `base64.ts` | Base64 and UTF-8 that work the same on Hermes, browsers and Node |
 | `memoryTransport.ts` | An in-memory folder for tests |
 

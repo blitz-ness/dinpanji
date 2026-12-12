@@ -298,5 +298,27 @@
     "stopTitle": "Stop encrypting sync files?",
     "stopBody": "This device will write its sync file without encryption again. Other devices keep encrypting theirs until you stop it there too.",
     "explain": "Every device needs the same passphrase. Encryption uses XChaCha20-Poly1305 with a key made from your passphrase by Argon2id."
+  },
+  "backups": {
+    "open": "Earlier copies of your data",
+    "title": "Earlier copies",
+    "intro": "Each day, the first time you open Dinpanji, this device saves a copy of your data. It keeps the last 14 days, so you can go back after a mistake, even one that sync already copied to your other devices.",
+    "none": "No copies yet. The first one is saved the next time you open the app after adding a habit.",
+    "holds": "{{habits}}, {{checkIns}}. Saved at {{time}}.",
+    "habits_one": "{{n}} habit",
+    "habits_other": "{{n}} habits",
+    "checkIns_one": "{{n}} check-in",
+    "checkIns_other": "{{n}} check-ins",
+    "restore": "Restore",
+    "restoreHint": "Puts back your data as it was on {{date}}",
+    "restoreTitle": "Restore the copy from {{date}}?",
+    "restoreBody": "Your habits, check-ins and companion go back to how they were then, on this device and, if sync is on, on your other devices. Your current data is kept so you can undo this.",
+    "restored": "Restored the copy from {{date}}.",
+    "undoBody": "You restored an earlier copy. Undo puts back your data as it was just before that.",
+    "undo": "Undo restore",
+    "undoTitle": "Undo the restore?",
+    "undoConfirm": "Your data goes back to how it was just before you restored the earlier copy.",
+    "undone": "Undone. Your data is back to how it was before the restore.",
+    "failed": "Couldn't restore that copy. Your data hasn't changed."
   }
 }

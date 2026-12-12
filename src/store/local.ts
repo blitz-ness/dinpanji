@@ -12,10 +12,20 @@ export function getLocal(key: string): string | null {
   }
 }
 
-export function setLocal(key: string, value: string): void {
+export function setLocal(key: string, value: string): boolean {
   try {
     Storage.setItemSync(key, value);
+    return true;
   } catch {
     // A failed preference write is not worth crashing for.
+    return false;
+  }
+}
+
+export function removeLocal(key: string): void {
+  try {
+    Storage.removeItemSync(key);
+  } catch {
+    // Nothing to do; the key stays.
   }
 }
