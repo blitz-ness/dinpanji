@@ -1,0 +1,66 @@
+# Dinpanji (দিনপঞ্জি)
+
+A free, open-source habit tracker with a digital companion that grows with you.
+
+- **Forgiving:** no streak resets. Missing a day slows your progress; it never wipes it out.
+- **A companion that grows:** your pet grows from a seed over about 66 active days and keeps growing after that. It never dies and never loses progress.
+- **Built on the best habit books:** every feature maps to an idea from *Atomic Habits*, *Tiny Habits*, *Deep Work* and others.
+- **Your data, your Drive:** the app works fully offline and syncs between your devices through a folder in your own Google Drive. There is no server.
+- **English and Bangla** from day one.
+
+> Status: early development (roadmap phase 1, foundations). Not ready for daily use yet.
+
+## Platforms
+
+Android, iOS and the web, from one codebase built with [Expo](https://expo.dev).
+
+## Getting started
+
+You need Node.js 22 or later.
+
+```sh
+npm install
+npm run web        # open in a browser
+npm run android    # Android emulator or device
+npm run ios        # iOS simulator (macOS only)
+```
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run lint` | ESLint with Expo's rules |
+| `npm run typecheck` | TypeScript in strict mode |
+| `npm test` | Unit tests for `src/core` and `src/sync` (Vitest) |
+| `npm run build:web` | Static web build in `dist/` |
+
+## Project layout
+
+| Path | Holds |
+| --- | --- |
+| `src/app/` | Expo Router screens only |
+| `src/core/` | Pure TypeScript: habits, schedules, the strength score and the pet engine |
+| `src/sync/` | The Google Drive synchronizer |
+| `src/ui/` | Design tokens and components |
+| `src/i18n/` | English and Bangla text |
+| `assets/pet/` | The pet's Rive file and its source |
+| `docs/adr/` | One short record per design decision |
+
+## Roadmap
+
+1. **Foundations:** repo, CI, design tokens, app shell in English and Bangla.
+2. **Core tracker, offline:** habit builder, schedules, Today screen, check-ins, strength score, reminders, stats.
+3. **The pet:** Rive rig, growth stages, reactions, home and journal.
+4. **Sync:** Drive synchronizer, per-device files, snapshots, opt-in encryption.
+5. **Widgets, weekly review and polish.**
+6. **Public beta.**
+7. **Version 1.x:** focus timer, break-a-habit mode, Health Connect and HealthKit.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Please read the [code of conduct](CODE_OF_CONDUCT.md) first.
+
+## Licence
+
+Code: [Apache License 2.0](LICENSE). Pet art in `assets/pet/`: CC BY-SA 4.0.
+The name Dinpanji and its logo are not covered by these licences.

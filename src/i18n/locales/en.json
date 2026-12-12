@@ -1,0 +1,19 @@
+{
+  "appName": "Dinpanji",
+  "today": {
+    "title": "Today",
+    "empty": "No habits yet. Start with one small thing you can do in two minutes.",
+    "petStage": "Your companion is a {{stage}}. {{days}} more active days to grow."
+  },
+  "pet": {
+    "seed": "seed",
+    "hatchling": "hatchling",
+    "sprout": "sprout",
+    "young": "young one",
+    "adult": "grown companion",
+    "sage": "sage"
+  },
+  "language": {
+    "switch": "বাংলা"
+  }
+}

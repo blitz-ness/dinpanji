@@ -1,0 +1,21 @@
+name: Feature idea
+description: Suggest something new
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+    validations:
+      required: true
+  - type: textarea
+    id: habit-science
+    attributes:
+      label: Which habit idea does it support? (optional)
+      description: For example making habits obvious, attractive, easy or satisfying.

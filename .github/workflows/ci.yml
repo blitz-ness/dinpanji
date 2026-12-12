@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Type check
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Web build
+        run: npm run build:web
+      - name: Web bundle size
+        # Target from DESIGN.md is 300 KB; the empty shell is already about 330 KB,
+        # so CI warns above the target and fails above a 400 KB ceiling until it is met.
+        run: |
+          size_kb=$(( $(find dist/_expo/static/js/web -name '*.js' -exec gzip -9 -c {} \; | wc -c) / 1024 ))
+          echo "Compressed JavaScript: ${size_kb} KB (target 300 KB, ceiling 400 KB)" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$size_kb" -gt 400 ]; then
+            echo "::error::Web bundle is ${size_kb} KB, over the 400 KB ceiling"
+            exit 1
+          elif [ "$size_kb" -gt 300 ]; then
+            echo "::warning::Web bundle is ${size_kb} KB, over the 300 KB target"
+          fi
