@@ -46,3 +46,20 @@ export const type = {
 
 /** Minimum touch target, in points (WCAG 2.2 target size). */
 export const minTouchTarget = 44;
+
+/**
+ * The pet's colour variants. The same in light and dark mode, so the pet keeps
+ * its look; outlines use `ink` for contrast on both backgrounds.
+ */
+export const petPalette = {
+  moss: { body: '#8DBF6A', shade: '#6E9E50', belly: '#EAF4DA', leaf: '#4E8A3A' },
+  sky: { body: '#86BDE8', shade: '#5F98C8', belly: '#E5F2FC', leaf: '#3F7FB5' },
+  sun: { body: '#F2C254', shade: '#D6A233', belly: '#FFF4D4', leaf: '#5E9E45' },
+  plum: { body: '#B994DC', shade: '#946EBD', belly: '#F3E9FB', leaf: '#5E9E45' },
+  ink: '#2B2620',
+  cheek: '#F29A8E',
+  soil: '#8A6A4F',
+  shell: '#F6EEDC',
+  gold: '#F0B429',
+  glow: '#FFE9A8',
+} as const;

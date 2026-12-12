@@ -1,0 +1,132 @@
+import { router } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { buildJournal, homeItems } from '@/core/pet';
+import { useActiveDays, useHabits, useLogs, usePet, usePetSettings, useToday } from '@/store/hooks';
+import { Button, Card, ProgressBar, Screen, SectionTitle } from '@/ui/components';
+import { useFormat } from '@/ui/format';
+import { tick } from '@/ui/motion';
+import { PetArt } from '@/ui/pet/PetArt';
+import { useJournalText, usePetText } from '@/ui/pet/usePetText';
+import { useColors } from '@/ui/theme';
+import { radius, space, type } from '@/ui/tokens';
+
+export default function PetScreen() {
+  const { t } = useTranslation();
+  const f = useFormat();
+  const colors = useColors();
+  const pet = usePet();
+  const settings = usePetSettings();
+  const habits = useHabits();
+  const logs = useLogs();
+  const days = useActiveDays();
+  const today = useToday();
+  const text = usePetText(pet, settings.name);
+  const journalText = useJournalText();
+  const [pats, setPats] = useState(0);
+
+  const traits = [pet.trait, pet.secondTrait].filter((x) => x !== null);
+  const home = useMemo(() => homeItems(habits, logs, today), [habits, logs, today]);
+  const journal = useMemo(() => buildJournal(habits, logs, days, today), [habits, logs, days, today]);
+  const habitName = (id: string) => habits.find((h) => h.id === id)?.name ?? t('journal.oldHabit');
+
+  return (
+    <Screen back title={text.displayName}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={text.description}
+        accessibilityHint={t('pet.patHint')}
+        onPress={() => {
+          tick();
+          setPats((n) => n + 1);
+        }}
+        style={[styles.stageCard, { backgroundColor: colors.surfaceMuted }]}
+      >
+        <PetArt stage={pet.stage} mood={pet.mood} color={settings.color} traits={traits} size={220} celebrate={pats} />
+        <Text style={[type.heading, { color: colors.text }]}>{text.stage}</Text>
+        <Text style={[type.body, styles.center, { color: colors.textMuted }]}>{text.mood}</Text>
+      </Pressable>
+
+      <Card>
+        <Text style={[type.body, { color: colors.text }]}>
+          {t('pet.activeDays', { days: f.number(pet.activeDays) })}
+        </Text>
+        <ProgressBar value={pet.progress} label={text.next} />
+        <Text style={[type.caption, { color: colors.textMuted }]}>{text.next}</Text>
+        <Text style={[type.caption, { color: colors.textMuted }]}>{t('pet.howItGrows')}</Text>
+      </Card>
+
+      <SectionTitle>{t('pet.traits')}</SectionTitle>
+      <Card>
+        {traits.length === 0 ? (
+          <Text style={[type.body, { color: colors.textMuted }]}>{t('pet.noTraits')}</Text>
+        ) : (
+          traits.map((trait, i) => (
+            <Text key={trait} style={[type.body, { color: colors.text }]}>
+              {t(i === 0 ? 'pet.traitFirst' : 'pet.traitSecond', { trait: t(`trait.${trait}`), look: t(`traitLook.${trait}`) })}
+            </Text>
+          ))
+        )}
+        <Text style={[type.caption, { color: colors.textMuted }]}>{t('pet.traitsHint')}</Text>
+      </Card>
+
+      <SectionTitle>{t('pet.home')}</SectionTitle>
+      <Card>
+        {home.length === 0 ? (
+          <Text style={[type.body, { color: colors.textMuted }]}>{t('pet.homeEmpty')}</Text>
+        ) : (
+          <View style={styles.room}>
+            {home.map((item) => (
+              <View
+                key={item.habitId}
+                accessible
+                accessibilityLabel={t(item.doneToday ? 'pet.homeItemDone' : 'pet.homeItem', { name: item.name })}
+                style={[
+                  styles.item,
+                  { borderColor: colors.border, backgroundColor: item.doneToday ? colors.surface : 'transparent' },
+                ]}
+              >
+                <Text style={[styles.itemEmoji, { opacity: item.doneToday ? 1 : 0.35 }]}>{item.emoji}</Text>
+              </View>
+            ))}
+          </View>
+        )}
+        <Text style={[type.caption, { color: colors.textMuted }]}>{t('pet.homeHint')}</Text>
+      </Card>
+
+      <SectionTitle>{t('pet.journal')}</SectionTitle>
+      <Card>
+        {journal.length === 0 ? (
+          <Text style={[type.body, { color: colors.textMuted }]}>{t('pet.journalEmpty')}</Text>
+        ) : (
+          journal.map((entry, i) => (
+            <View key={`${entry.kind}-${entry.day}-${i}`} style={styles.entry}>
+              <Text style={[type.caption, { color: colors.textMuted }]}>{f.shortDate(entry.day)}</Text>
+              <Text style={[type.body, { color: colors.text }]}>{journalText(entry, habitName, settings.name)}</Text>
+            </View>
+          ))
+        )}
+      </Card>
+
+      <Button kind="secondary" label={t('pet.settings')} onPress={() => router.push('/settings')} />
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  stageCard: { alignItems: 'center', borderRadius: radius.lg, padding: space.lg, gap: space.xs },
+  center: { textAlign: 'center' },
+  room: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  item: {
+    width: 52,
+    height: 52,
+    borderRadius: radius.md,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  itemEmoji: { fontSize: 28 },
+  entry: { gap: 2 },
+});

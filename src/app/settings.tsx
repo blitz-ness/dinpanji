@@ -1,13 +1,15 @@
 import Constants from 'expo-constants';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text } from 'react-native';
 
 import { MAX_HABIT_LIMIT } from '@/core/habits/habit';
+import { MAX_PET_NAME_LENGTH, PET_COLORS, type PetColor } from '@/core/pet';
 import { setLanguage, type Language } from '@/i18n';
 import { supported as remindersSupported } from '@/reminders/notify';
-import { setHabitLimit } from '@/store/actions';
-import { useAppStore, useHabitLimit } from '@/store/hooks';
-import { Card, Choice, Screen, SectionTitle, Stepper } from '@/ui/components';
+import { setHabitLimit, setPetColor, setPetHidden, setPetName } from '@/store/actions';
+import { useAppStore, useHabitLimit, usePetSettings } from '@/store/hooks';
+import { Card, Choice, Field, Screen, SectionTitle, Stepper } from '@/ui/components';
 import { useFormat } from '@/ui/format';
 import { useColors } from '@/ui/theme';
 import { type } from '@/ui/tokens';
@@ -18,6 +20,8 @@ export default function SettingsScreen() {
   const colors = useColors();
   const store = useAppStore();
   const limit = useHabitLimit();
+  const pet = usePetSettings();
+  const [petName, setPetNameText] = useState(pet.name);
 
   return (
     <Screen back title={t('settings.title')}>
@@ -44,6 +48,36 @@ export default function SettingsScreen() {
           format={f.number}
         />
         <Text style={[type.caption, { color: colors.textMuted }]}>{t('settings.limitHint')}</Text>
+      </Card>
+
+      <SectionTitle>{t('settings.pet')}</SectionTitle>
+      <Card>
+        <Field
+          label={t('settings.petName')}
+          placeholder={t('pet.defaultName')}
+          value={petName}
+          maxLength={MAX_PET_NAME_LENGTH}
+          onChangeText={(v) => {
+            setPetNameText(v);
+            setPetName(store, v);
+          }}
+        />
+        <Choice<PetColor>
+          label={t('settings.petColor')}
+          options={PET_COLORS.map((c) => ({ value: c, label: t(`petColor.${c}`) }))}
+          value={pet.color}
+          onChange={(c) => setPetColor(store, c)}
+        />
+        <Choice<'show' | 'hide'>
+          label={t('settings.petShow')}
+          options={[
+            { value: 'show', label: t('settings.petShowOn') },
+            { value: 'hide', label: t('settings.petShowOff') },
+          ]}
+          value={pet.hidden ? 'hide' : 'show'}
+          onChange={(v) => setPetHidden(store, v === 'hide')}
+        />
+        <Text style={[type.caption, { color: colors.textMuted }]}>{t('settings.petHint')}</Text>
       </Card>
 
       <SectionTitle>{t('settings.reminders')}</SectionTitle>

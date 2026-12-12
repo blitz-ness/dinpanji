@@ -12,7 +12,7 @@ import { normaliseHabit } from '@/core/habits/habit';
 import type { CheckIn, Habit, RestDay } from '@/core/habits/types';
 
 export const TABLES = { habits: 'habits', checkIns: 'checkIns', rests: 'rests' } as const;
-export const VALUES = { habitLimit: 'habitLimit' } as const;
+export const VALUES = { habitLimit: 'habitLimit', petName: 'petName', petColor: 'petColor', petHidden: 'petHidden' } as const;
 
 function parseJson(value: unknown): unknown {
   if (typeof value !== 'string') return undefined;

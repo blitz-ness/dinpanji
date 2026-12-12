@@ -1,4 +1,4 @@
-import { getUniqueId } from 'tinybase';
+import { getUniqueId } from 'tinybase/common';
 
 import { getLocal, setLocal } from './local';
 
