@@ -1,0 +1,259 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { MAX_NAME_LENGTH, MAX_REMINDERS, MAX_TEXT_LENGTH, parseReminderTime, validateDraft } from '@/core/habits/habit';
+import { HABIT_KINDS, TIMES_OF_DAY, type Habit, type HabitKind, type Schedule } from '@/core/habits/types';
+
+import { Button, Card, Chips, Choice, Field, SectionTitle, Stepper } from './components';
+import { useFormat } from './format';
+import { useColors } from './theme';
+import { space, type } from './tokens';
+
+export type HabitFormValue = Omit<Habit, 'id' | 'order'>;
+
+const EMOJIS = ['🌱', '📚', '💧', '🏃', '🧘', '✍️', '🥗', '😴', '🎸', '🧹', '🙏', '💪', '🚭', '📵', '🌅', '💡'];
+
+const SCHEDULE_TYPES: Schedule['type'][] = ['daily', 'weekdays', 'perWeek', 'perMonth', 'everyNDays'];
+
+function scheduleFor(type: Schedule['type'], current: Schedule): Schedule {
+  if (current.type === type) return current;
+  switch (type) {
+    case 'daily':
+      return { type: 'daily' };
+    case 'weekdays':
+      return { type: 'weekdays', days: [1, 2, 3, 4, 5] };
+    case 'perWeek':
+      return { type: 'perWeek', times: 3 };
+    case 'perMonth':
+      return { type: 'perMonth', times: 10 };
+    case 'everyNDays':
+      return { type: 'everyNDays', days: 2 };
+  }
+}
+
+function pad(n: number) {
+  return n < 10 ? `0${n}` : String(n);
+}
+
+export function HabitForm({
+  initial,
+  onSave,
+  saveLabel,
+}: {
+  initial: HabitFormValue;
+  onSave: (value: HabitFormValue) => void;
+  saveLabel: string;
+}) {
+  const { t } = useTranslation();
+  const f = useFormat();
+  const colors = useColors();
+  const [value, setValue] = useState<HabitFormValue>(initial);
+  const [showErrors, setShowErrors] = useState(false);
+  const set = <K extends keyof HabitFormValue>(key: K, v: HabitFormValue[K]) => setValue((prev) => ({ ...prev, [key]: v }));
+
+  const problems = validateDraft(value);
+  const nameError = showErrors && problems.some((p) => p.field === 'name') ? t('builder.nameRequired') : undefined;
+
+  const setKind = (kind: HabitKind) =>
+    setValue((prev) => ({
+      ...prev,
+      kind,
+      target: kind === 'count' ? (prev.kind === 'count' ? prev.target : 8) : kind === 'minutes' ? (prev.kind === 'minutes' ? prev.target : 20) : 1,
+    }));
+
+  const setReminder = (index: number, hour: number, minute: number) =>
+    set('reminders', value.reminders.map((r, i) => (i === index ? `${pad(hour)}:${pad(minute)}` : r)));
+
+  const save = () => {
+    if (problems.length > 0) {
+      setShowErrors(true);
+      return;
+    }
+    onSave({ ...value, name: value.name.trim(), reminders: [...new Set(value.reminders)].sort() });
+  };
+
+  const s = value.schedule;
+
+  return (
+    <View style={styles.form}>
+      <Card>
+        <Field
+          label={t('builder.name')}
+          placeholder={t('builder.namePlaceholder')}
+          value={value.name}
+          onChangeText={(v) => set('name', v)}
+          maxLength={MAX_NAME_LENGTH}
+          error={nameError}
+          autoFocus={!initial.name}
+        />
+        <Chips
+          label={t('builder.emoji')}
+          options={EMOJIS.map((e) => ({ value: e, label: e, accessibilityLabel: e }))}
+          selected={[value.emoji]}
+          onToggle={(e) => set('emoji', e)}
+          radio
+        />
+      </Card>
+
+      <SectionTitle>{t('builder.obvious')}</SectionTitle>
+      <Card>
+        <Field
+          label={t('builder.identity')}
+          placeholder={t('builder.identityPlaceholder')}
+          value={value.identity}
+          onChangeText={(v) => set('identity', v)}
+          maxLength={MAX_TEXT_LENGTH}
+          hint={t('builder.identityHint')}
+        />
+        <Field
+          label={t('builder.cue')}
+          placeholder={t('builder.cuePlaceholder')}
+          value={value.cue}
+          onChangeText={(v) => set('cue', v)}
+          maxLength={MAX_TEXT_LENGTH}
+          hint={t('builder.cueHint')}
+        />
+        <Field
+          label={t('builder.place')}
+          placeholder={t('builder.placePlaceholder')}
+          value={value.place}
+          onChangeText={(v) => set('place', v)}
+          maxLength={MAX_TEXT_LENGTH}
+        />
+        <Choice
+          label={t('builder.timeOfDay')}
+          options={TIMES_OF_DAY.map((tod) => ({ value: tod, label: t(`time.${tod}`) }))}
+          value={value.timeOfDay}
+          onChange={(v) => set('timeOfDay', v)}
+        />
+      </Card>
+
+      <SectionTitle>{t('builder.easy')}</SectionTitle>
+      <Card>
+        <Field
+          label={t('builder.tiny')}
+          placeholder={t('builder.tinyPlaceholder')}
+          value={value.tiny}
+          onChangeText={(v) => set('tiny', v)}
+          maxLength={MAX_TEXT_LENGTH}
+          hint={t('builder.tinyHint')}
+        />
+        <Choice
+          label={t('builder.kind')}
+          options={HABIT_KINDS.map((k) => ({ value: k, label: t(`kind.${k}`) }))}
+          value={value.kind}
+          onChange={setKind}
+        />
+        {value.kind === 'count' ? (
+          <>
+            <Stepper label={t('builder.target')} value={value.target} min={1} max={100} onChange={(v) => set('target', v)} format={f.number} />
+            <Field
+              label={t('builder.unit')}
+              placeholder={t('builder.unitPlaceholder')}
+              value={value.unit}
+              onChangeText={(v) => set('unit', v)}
+              maxLength={24}
+            />
+          </>
+        ) : null}
+        {value.kind === 'minutes' ? (
+          <Stepper
+            label={t('builder.minutes')}
+            value={value.target}
+            min={5}
+            max={600}
+            step={5}
+            onChange={(v) => set('target', v)}
+            format={f.number}
+          />
+        ) : null}
+        {value.kind === 'avoid' ? (
+          <Text style={[type.caption, { color: colors.textMuted }]}>{t('builder.avoidHint')}</Text>
+        ) : null}
+      </Card>
+
+      <SectionTitle>{t('builder.when')}</SectionTitle>
+      <Card>
+        <Choice
+          options={SCHEDULE_TYPES.map((type) => ({ value: type, label: t(`schedule.${type}`) }))}
+          value={s.type}
+          onChange={(type) => set('schedule', scheduleFor(type, s))}
+        />
+        {s.type === 'weekdays' ? (
+          <Chips
+            label={t('builder.whichDays')}
+            options={[0, 1, 2, 3, 4, 5, 6].map((d) => ({ value: d, label: f.weekdayName(d) }))}
+            selected={s.days}
+            onToggle={(d) => {
+              const days = s.days.includes(d) ? s.days.filter((x) => x !== d) : [...s.days, d].sort();
+              if (days.length > 0) set('schedule', { type: 'weekdays', days });
+            }}
+          />
+        ) : null}
+        {s.type === 'perWeek' ? (
+          <Stepper label={t('builder.timesPerWeek')} value={s.times} min={1} max={7} onChange={(times) => set('schedule', { type: 'perWeek', times })} format={f.number} />
+        ) : null}
+        {s.type === 'perMonth' ? (
+          <Stepper label={t('builder.timesPerMonth')} value={s.times} min={1} max={30} onChange={(times) => set('schedule', { type: 'perMonth', times })} format={f.number} />
+        ) : null}
+        {s.type === 'everyNDays' ? (
+          <Stepper label={t('builder.everyNDays')} value={s.days} min={2} max={30} onChange={(days) => set('schedule', { type: 'everyNDays', days })} format={f.number} />
+        ) : null}
+      </Card>
+
+      <SectionTitle>{t('builder.reminders')}</SectionTitle>
+      <Card>
+        {value.reminders.length === 0 ? (
+          <Text style={[type.caption, { color: colors.textMuted }]}>{t('builder.noReminders')}</Text>
+        ) : null}
+        {value.reminders.map((r, i) => {
+          const { hour, minute } = parseReminderTime(r);
+          return (
+            <View key={i} style={styles.reminder}>
+              <View style={styles.reminderSteppers}>
+                <Stepper label={t('builder.hour')} value={hour} min={0} max={23} onChange={(h) => setReminder(i, h, minute)} format={(n) => f.number(n)} />
+                <Stepper label={t('builder.minute')} value={minute} min={0} max={55} step={5} onChange={(m) => setReminder(i, hour, m)} format={(n) => f.time(0, n).slice(-2)} />
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('builder.removeReminder', { time: f.time(hour, minute) })}
+                onPress={() => set('reminders', value.reminders.filter((_, j) => j !== i))}
+                style={styles.remove}
+              >
+                <Text style={[type.body, { color: colors.danger }]}>{t('common.remove')}</Text>
+              </Pressable>
+            </View>
+          );
+        })}
+        {value.reminders.length < MAX_REMINDERS ? (
+          <Button
+            label={t('builder.addReminder')}
+            onPress={() => set('reminders', [...value.reminders, value.timeOfDay === 'evening' ? '20:00' : value.timeOfDay === 'afternoon' ? '14:00' : '08:00'])}
+          />
+        ) : null}
+      </Card>
+
+      <SectionTitle>{t('builder.attractive')}</SectionTitle>
+      <Card>
+        <Field
+          label={t('builder.reason')}
+          placeholder={t('builder.reasonPlaceholder')}
+          value={value.reason}
+          onChangeText={(v) => set('reason', v)}
+          maxLength={MAX_TEXT_LENGTH}
+          multiline
+        />
+      </Card>
+
+      <Button kind="primary" label={saveLabel} onPress={save} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  form: { gap: space.lg },
+  reminder: { gap: space.sm },
+  reminderSteppers: { flexDirection: 'row', flexWrap: 'wrap', gap: space.lg },
+  remove: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
+});

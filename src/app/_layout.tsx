@@ -2,20 +2,26 @@ import '@/i18n';
 
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { ReminderSync } from '@/reminders/ReminderSync';
+import { StoreProvider } from '@/store/StoreProvider';
 import { useColors } from '@/ui/theme';
 
 export default function RootLayout() {
   const colors = useColors();
   return (
     <SafeAreaProvider>
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.background },
-        }}
-      />
+      <StoreProvider fallback={<View style={{ flex: 1, backgroundColor: colors.background }} />}>
+        <ReminderSync />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.background },
+          }}
+        />
+      </StoreProvider>
       <StatusBar style="auto" />
     </SafeAreaProvider>
   );

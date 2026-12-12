@@ -1,0 +1,66 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { requestPermission } from '@/reminders/notify';
+import { deleteHabit, setArchived, updateHabit } from '@/store/actions';
+import { useAppStore, useHabit } from '@/store/hooks';
+import { Button, Card, Screen } from '@/ui/components';
+import { confirm } from '@/ui/confirm';
+import { HabitForm, type HabitFormValue } from '@/ui/HabitForm';
+import { useColors } from '@/ui/theme';
+import { space, type } from '@/ui/tokens';
+
+export default function EditHabitScreen() {
+  const { t } = useTranslation();
+  const colors = useColors();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const store = useAppStore();
+  const habit = useHabit(id);
+
+  if (!habit) {
+    return (
+      <Screen back title={t('detail.missing')}>
+        <Text style={[type.body, { color: colors.textMuted }]}>{t('detail.missingBody')}</Text>
+      </Screen>
+    );
+  }
+
+  const save = (value: HabitFormValue) => {
+    updateHabit(store, { ...habit, ...value });
+    if (value.reminders.length > 0) void requestPermission().catch(() => undefined);
+    router.back();
+  };
+
+  const remove = async () => {
+    const yes = await confirm(t('edit.deleteTitle'), t('edit.deleteBody', { name: habit.name }), t('edit.delete'), t('common.cancel'));
+    if (!yes) return;
+    deleteHabit(store, habit.id);
+    router.dismissTo('/');
+  };
+
+  return (
+    <Screen back title={t('edit.title')}>
+      <HabitForm initial={habit} onSave={save} saveLabel={t('edit.save')} />
+      <Card muted>
+        <Text style={[type.caption, { color: colors.textMuted }]}>
+          {habit.archived ? t('edit.archivedNote') : t('edit.archiveNote')}
+        </Text>
+        <View style={styles.actions}>
+          <Button
+            label={habit.archived ? t('edit.unarchive') : t('edit.archive')}
+            onPress={() => {
+              setArchived(store, habit.id, !habit.archived);
+              router.dismissTo('/');
+            }}
+          />
+          <Button kind="danger" label={t('edit.delete')} onPress={() => void remove()} />
+        </View>
+      </Card>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+});

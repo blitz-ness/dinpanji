@@ -1,0 +1,94 @@
+/**
+ * How habits and check-ins are stored as TinyBase rows. Cells hold only
+ * strings, numbers and booleans, so lists are kept as JSON text. Reading a
+ * row always goes through the core normalisers, so a bad cell from another
+ * device or an older version is repaired, never trusted.
+ */
+import type { Row, Table } from 'tinybase';
+
+import type { DayKey } from '@/core/dates';
+import { isDayKey } from '@/core/dates';
+import { normaliseHabit } from '@/core/habits/habit';
+import type { CheckIn, Habit, RestDay } from '@/core/habits/types';
+
+export const TABLES = { habits: 'habits', checkIns: 'checkIns', rests: 'rests' } as const;
+export const VALUES = { habitLimit: 'habitLimit' } as const;
+
+function parseJson(value: unknown): unknown {
+  if (typeof value !== 'string') return undefined;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return undefined;
+  }
+}
+
+export function habitToRow(habit: Omit<Habit, 'id'>): Row {
+  return {
+    name: habit.name,
+    emoji: habit.emoji,
+    identity: habit.identity,
+    cue: habit.cue,
+    place: habit.place,
+    tiny: habit.tiny,
+    reason: habit.reason,
+    timeOfDay: habit.timeOfDay,
+    kind: habit.kind,
+    target: habit.target,
+    unit: habit.unit,
+    schedule: JSON.stringify(habit.schedule),
+    reminders: JSON.stringify(habit.reminders),
+    startDay: habit.startDay,
+    archived: habit.archived,
+    order: habit.order,
+  };
+}
+
+export function rowToHabit(id: string, row: Row, today: DayKey): Habit {
+  return normaliseHabit(
+    id,
+    { ...row, schedule: parseJson(row.schedule), reminders: parseJson(row.reminders) },
+    today,
+  );
+}
+
+/** All habits with a name, in a stable order. */
+export function tableToHabits(table: Table, today: DayKey): Habit[] {
+  return Object.entries(table)
+    .map(([id, row]) => rowToHabit(id, row, today))
+    .filter((h) => h.name.length > 0)
+    .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
+}
+
+export function checkInId(habitId: string, day: DayKey, device: string): string {
+  return `${habitId}|${day}|${device}`;
+}
+
+export function restId(habitId: string, day: DayKey): string {
+  return `${habitId}|${day}`;
+}
+
+export function tableToCheckIns(table: Table): CheckIn[] {
+  const out: CheckIn[] = [];
+  for (const row of Object.values(table)) {
+    const { habitId, day, device, amount, tiny, at } = row;
+    if (typeof habitId !== 'string' || !isDayKey(day) || typeof device !== 'string') continue;
+    out.push({
+      habitId,
+      day,
+      device,
+      amount: typeof amount === 'number' && Number.isFinite(amount) ? Math.max(0, amount) : 0,
+      tiny: tiny === true,
+      at: typeof at === 'number' && Number.isFinite(at) ? at : 0,
+    });
+  }
+  return out;
+}
+
+export function tableToRests(table: Table): RestDay[] {
+  const out: RestDay[] = [];
+  for (const row of Object.values(table)) {
+    if (typeof row.habitId === 'string' && isDayKey(row.day)) out.push({ habitId: row.habitId, day: row.day });
+  }
+  return out;
+}

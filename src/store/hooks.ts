@@ -1,0 +1,84 @@
+import { getCalendars } from 'expo-localization';
+import { useContext, useEffect, useMemo, useState } from 'react';
+import { AppState } from 'react-native';
+import type { MergeableStore } from 'tinybase';
+import { useStore, useTable, useValue } from 'tinybase/ui-react';
+
+import { dayKey, type DayKey } from '@/core/dates';
+import { normaliseLimit } from '@/core/habits/habit';
+import { buildLogs, type HabitLog } from '@/core/habits/log';
+import type { CheckIn, Habit } from '@/core/habits/types';
+
+import { DeviceContext } from './StoreProvider';
+import { TABLES, VALUES, tableToCheckIns, tableToHabits, tableToRests } from './rows';
+
+/** The app's store. Only valid inside StoreProvider. */
+export function useAppStore(): MergeableStore {
+  const store = useStore();
+  if (!store) throw new Error('useAppStore must be used inside StoreProvider');
+  return store as MergeableStore;
+}
+
+export function useDeviceId(): string {
+  return useContext(DeviceContext);
+}
+
+function msToMidnight(): number {
+  const now = new Date();
+  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
+  return next.getTime() - now.getTime();
+}
+
+/** Today's local day, updated at midnight and whenever the app comes back to the front. */
+export function useToday(): DayKey {
+  const [today, setToday] = useState(() => dayKey(new Date()));
+  useEffect(() => {
+    const refresh = () => setToday(dayKey(new Date()));
+    let timer = setTimeout(function tick() {
+      refresh();
+      timer = setTimeout(tick, msToMidnight());
+    }, msToMidnight());
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') refresh();
+    });
+    return () => {
+      clearTimeout(timer);
+      sub.remove();
+    };
+  }, []);
+  return today;
+}
+
+/** First day of the week from the device's calendar settings (0 = Sunday). */
+export function useWeekStart(): number {
+  return useMemo(() => {
+    const first = getCalendars()[0]?.firstWeekday;
+    return typeof first === 'number' && first >= 1 && first <= 7 ? first - 1 : 1;
+  }, []);
+}
+
+export function useHabits(): Habit[] {
+  const table = useTable(TABLES.habits);
+  const today = useToday();
+  return useMemo(() => tableToHabits(table, today), [table, today]);
+}
+
+export function useHabit(id: string | undefined): Habit | undefined {
+  const habits = useHabits();
+  return useMemo(() => habits.find((h) => h.id === id), [habits, id]);
+}
+
+export function useCheckIns(): CheckIn[] {
+  const table = useTable(TABLES.checkIns);
+  return useMemo(() => tableToCheckIns(table), [table]);
+}
+
+export function useLogs(): Map<string, HabitLog> {
+  const checkIns = useCheckIns();
+  const rests = useTable(TABLES.rests);
+  return useMemo(() => buildLogs(checkIns, tableToRests(rests)), [checkIns, rests]);
+}
+
+export function useHabitLimit(): number {
+  return normaliseLimit(useValue(VALUES.habitLimit));
+}
