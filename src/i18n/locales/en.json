@@ -202,7 +202,7 @@
     "remindersPhone": "Reminders are set per habit and stay on this phone. You can mark a habit done or snooze it from the reminder.",
     "remindersWeb": "Reminders work in the phone app. Browsers can't send them while the page is closed without a server, and Dinpanji has none.",
     "data": "Your data",
-    "dataBody": "Everything is saved on this device only. No account, no ads, no tracking. Sync through your own Google Drive comes in a later version.",
+    "dataBody": "Everything is saved on this device. No account, no ads, no tracking. Turn on sync below to keep it the same on your other devices.",
     "about": "Dinpanji {{version}} · Free and open source under Apache 2.0",
     "pet": "Your companion",
     "petName": "Name",
@@ -210,7 +210,8 @@
     "petShow": "On the Today screen",
     "petShowOn": "Show it",
     "petShowOff": "Hide it",
-    "petHint": "Hiding it gives you a calm, tracker-only Today screen. It keeps growing either way."
+    "petHint": "Hiding it gives you a calm, tracker-only Today screen. It keeps growing either way.",
+    "sync": "Sync"
   },
   "reminders": {
     "channel": "Habit reminders",
@@ -252,5 +253,27 @@
     "sky": "Sky",
     "sun": "Sun",
     "plum": "Plum"
+  },
+  "sync": {
+    "unavailable": "Sync isn't switched on in this build of the app.",
+    "offBody": "Keep your habits and your companion the same on every device, through a folder in your own Google Drive.",
+    "connect": "Connect Google Drive",
+    "signInAgain": "Sign in again",
+    "connectFailed": "Google sign-in didn't finish. Please try again.",
+    "connected": "Connected to Google Drive",
+    "connectedAs": "Connected to Google Drive as {{email}}",
+    "signInNeeded": "Your Google sign-in has run out. Sign in again to keep syncing.",
+    "syncing": "Syncing…",
+    "retrying": "Can't reach Google Drive right now. Trying again soon.",
+    "lastSync": "Last synced at {{time}}",
+    "waiting": "Getting ready to sync…",
+    "devices_one": "Only this device so far",
+    "devices_other": "{{n}} devices share this data",
+    "syncNow": "Sync now",
+    "disconnect": "Stop syncing",
+    "disconnectTitle": "Stop syncing with Google Drive?",
+    "disconnectBody": "Your data stays on this device and in your Drive folder. Other devices keep their copies.",
+    "privacy": "Dinpanji can only see the files it made in a Dinpanji folder in your Drive. There is no Dinpanji server.",
+    "webHint": "In a browser, you sign in again after about an hour and each time you open Dinpanji. The phone app stays signed in."
   }
 }
