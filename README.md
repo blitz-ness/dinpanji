@@ -25,6 +25,10 @@ npm run android    # Android emulator or device
 npm run ios        # iOS simulator (macOS only)
 ```
 
+### Test APK for Android
+
+Every push to `main` builds an installable APK. Open the latest run of the **Android APK** workflow in the Actions tab, download the file under **Artifacts**, unzip it and open the `.apk` on your phone. Android asks you to allow installs from your browser or file manager the first time. A newer APK installs over the old one and keeps your data. These builds are for testing and use a shared debug signing key.
+
 ## Scripts
 
 | Command | What it does |

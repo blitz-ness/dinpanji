@@ -1,0 +1,51 @@
+name: Android APK
+
+# Builds an installable test APK on every push to main, on pull requests, and on
+# demand from the Actions tab. Download it from the run's "Artifacts" section.
+#
+# The APK is signed with React Native's shared debug key, which is the same on
+# every run, so a newer APK installs over an older one and keeps your data.
+# It is for testing only: store releases will use a private key.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - name: Generate the Android project
+        run: npx expo prebuild --platform android --no-install
+      - name: Build the APK
+        working-directory: android
+        # One CPU architecture keeps the APK small; arm64 covers phones from the last several years.
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
+      - name: Name the APK
+        run: mv android/app/build/outputs/apk/release/app-release.apk "dinpanji-${{ github.run_number }}.apk"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: dinpanji-android-${{ github.run_number }}
+          path: dinpanji-${{ github.run_number }}.apk
+          if-no-files-found: error
+          retention-days: 30
