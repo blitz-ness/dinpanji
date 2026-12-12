@@ -32,14 +32,28 @@ jobs:
       - name: Web build
         run: npm run build:web
       - name: Web bundle size
-        # Target from DESIGN.md is 300 KB; the empty shell is already about 330 KB,
-        # so CI warns above the target and fails above a 400 KB ceiling until it is met.
+        # DESIGN.md's target is for the first load: the scripts a page's HTML loads before anything
+        # else. Code split out with import(), like encryption, loads later and is reported apart.
+        # Target 300 KB; the empty shell is already about 330 KB, so CI warns above the target and
+        # fails above a 400 KB ceiling until it is met.
         run: |
-          size_kb=$(( $(find dist/_expo/static/js/web -name '*.js' -exec gzip -9 -c {} \; | wc -c) / 1024 ))
-          echo "Compressed JavaScript: ${size_kb} KB (target 300 KB, ceiling 400 KB)" | tee -a "$GITHUB_STEP_SUMMARY"
-          if [ "$size_kb" -gt 400 ]; then
-            echo "::error::Web bundle is ${size_kb} KB, over the 400 KB ceiling"
+          first_kb=0
+          for page in $(find dist -name '*.html'); do
+            bytes=0
+            for src in $(grep -o 'src="/_expo/[^"]*\.js"' "$page" | sed 's/^src="\///; s/"$//'); do
+              bytes=$(( bytes + $(gzip -9 -c "dist/$src" | wc -c) ))
+            done
+            kb=$(( bytes / 1024 ))
+            if [ "$kb" -gt "$first_kb" ]; then first_kb=$kb; first_page=${page#dist/}; fi
+          done
+          total_kb=$(( $(find dist/_expo/static/js/web -name '*.js' -exec gzip -9 -c {} \; | wc -c) / 1024 ))
+          echo "First load: ${first_kb} KB compressed JavaScript, largest on ${first_page} (target 300 KB, ceiling 400 KB). All JavaScript: ${total_kb} KB." | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$first_kb" -eq 0 ]; then
+            echo "::error::Found no scripts in the exported pages"
             exit 1
-          elif [ "$size_kb" -gt 300 ]; then
-            echo "::warning::Web bundle is ${size_kb} KB, over the 300 KB target"
+          elif [ "$first_kb" -gt 400 ]; then
+            echo "::error::Web first load is ${first_kb} KB, over the 400 KB ceiling"
+            exit 1
+          elif [ "$first_kb" -gt 300 ]; then
+            echo "::warning::Web first load is ${first_kb} KB, over the 300 KB target"
           fi

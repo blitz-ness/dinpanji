@@ -1,6 +1,6 @@
 import type { MergeableStore } from 'tinybase';
 
-import { decodeEnvelope, deviceOfFile, encodeEnvelope, fileNameFor } from './format';
+import { decodeEnvelope, deviceOfFile, encodeEnvelope, fileNameFor, readEncryptedHeader } from './format';
 import { plainCodec, type RemoteFile, type SyncCodec, type SyncTransport } from './transport';
 
 export interface SyncResult {
@@ -10,6 +10,8 @@ export interface SyncResult {
   wrote: boolean;
   /** Files that could not be read, with the reason. Other files still merged. */
   skipped: { name: string; reason: string }[];
+  /** Files sealed with a passphrase this device doesn't have, or with a different one. */
+  locked: number;
   /** How many devices have a file, this one included. */
   devices: number;
 }
@@ -17,6 +19,8 @@ export interface SyncResult {
 export interface SyncEngine {
   /** Reads what changed on other devices, merges it, then saves this device's file if anything is new. */
   syncOnce(): Promise<SyncResult>;
+  /** The raw text of every sealed file in the folder, for checking a passphrase against. */
+  sealedFiles(): Promise<string[]>;
 }
 
 interface Options {
@@ -41,7 +45,7 @@ export function createSyncEngine({ store, device, transport, codec = plainCodec,
 
   async function round(): Promise<SyncResult> {
     const files = await transport.list();
-    const result: SyncResult = { merged: 0, wrote: false, skipped: [], devices: 0 };
+    const result: SyncResult = { merged: 0, wrote: false, skipped: [], locked: 0, devices: 0 };
     const devices = new Set<string>([device]);
 
     for (const file of files) {
@@ -79,6 +83,7 @@ export function createSyncEngine({ store, device, transport, codec = plainCodec,
       store.applyMergeableChanges(content);
       result.merged += 1;
     } catch (error) {
+      if (error instanceof Error && (error.name === 'LockedFileError' || error.name === 'WrongPassphraseError')) result.locked += 1;
       result.skipped.push({ name: file.name, reason: error instanceof Error ? error.message : String(error) });
     }
     // Remember the version even when it failed, so one broken file is not retried every few seconds.
@@ -86,6 +91,11 @@ export function createSyncEngine({ store, device, transport, codec = plainCodec,
   }
 
   return {
+    async sealedFiles() {
+      const files = (await transport.list()).filter((file) => deviceOfFile(file.name) !== null);
+      const texts = await Promise.all(files.map((file) => transport.read(file.id)));
+      return texts.filter((text) => readEncryptedHeader(text) !== null);
+    },
     syncOnce() {
       // Never run two rounds at once; a second caller shares the round in progress.
       running ??= round().finally(() => {

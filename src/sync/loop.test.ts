@@ -3,7 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SyncEngine, SyncResult } from './engine';
 import { CHANGE_DELAY_MS, MAX_BACKOFF_MS, POLL_MS, startSyncLoop, type SyncStatus } from './loop';
 
-const ok: SyncResult = { merged: 0, wrote: false, skipped: [], devices: 1 };
+const ok: SyncResult = {
+  merged: 0,
+  wrote: false,
+  skipped: [],
+  locked: 0,
+  devices: 1,
+};
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -16,7 +22,10 @@ function setup(syncOnce: () => Promise<SyncResult>) {
   const statuses: SyncStatus[] = [];
   let changed: (() => void) | undefined;
   const unsubscribe = vi.fn();
-  const engine: SyncEngine = { syncOnce: vi.fn(syncOnce) };
+  const engine: SyncEngine = {
+    syncOnce: vi.fn(syncOnce),
+    sealedFiles: () => Promise.resolve([]),
+  };
   const loop = startSyncLoop({
     engine,
     onStatus: (status) => statuses.push(status),
@@ -34,7 +43,11 @@ describe('sync loop', () => {
     const { engine, statuses, loop } = setup(() => Promise.resolve(ok));
     await vi.advanceTimersByTimeAsync(0);
     expect(engine.syncOnce).toHaveBeenCalledTimes(1);
-    expect(statuses.at(-1)).toEqual({ state: 'idle', lastSync: 42, result: ok });
+    expect(statuses.at(-1)).toEqual({
+      state: 'idle',
+      lastSync: 42,
+      result: ok,
+    });
     await vi.advanceTimersByTimeAsync(POLL_MS);
     expect(engine.syncOnce).toHaveBeenCalledTimes(2);
     loop.stop();
