@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, Platform } from 'react-native';
 
+import type { Keyring } from '@/sync/crypto';
 import {
   clientIdFor,
   createDriveTransport,
@@ -10,6 +11,7 @@ import {
   googleClientIds,
   SignInNeededError,
   startSyncLoop,
+  type SyncEngine,
   type SyncLoop,
   type SyncStatus,
   type Tokens,
@@ -17,9 +19,11 @@ import {
 
 import { useAppStore, useDeviceId } from './hooks';
 import { getLocal, setLocal } from './local';
+import { keyringCodec, unlockWith } from './lazyCrypto';
 import { getSecret, setSecret } from './secure';
 
 const TOKENS_KEY = 'googleTokens';
+const KEYRING_KEY = 'syncKeyring';
 const LAST_SYNC_KEY = 'lastSync';
 const REVOKE_ENDPOINT = 'https://oauth2.googleapis.com/revoke';
 
@@ -27,7 +31,19 @@ export type SyncView =
   | { kind: 'unavailable' }
   | { kind: 'off' }
   | { kind: 'signInAgain'; email?: string }
-  | { kind: 'on'; email?: string; status?: SyncStatus; lastSync?: number; devices?: number };
+  | {
+      kind: 'on';
+      email?: string;
+      status?: SyncStatus;
+      lastSync?: number;
+      devices?: number;
+      /** True when this device seals its files with a passphrase. */
+      encrypted: boolean;
+      /** How many device files this device can't open, because it lacks their passphrase. */
+      locked: number;
+    };
+
+export type PassphraseResult = 'ok' | 'wrong' | 'error';
 
 interface SyncContextValue {
   view: SyncView;
@@ -35,6 +51,10 @@ interface SyncContextValue {
   connect(tokens: Tokens): Promise<void>;
   disconnect(): Promise<void>;
   syncNow(): void;
+  /** Checks the passphrase against files already sealed, then encrypts this device's file with it. Slow by design. */
+  setPassphrase(passphrase: string): Promise<PassphraseResult>;
+  /** Writes plain files again. Keys stay, so files other devices still seal can be read. */
+  stopEncrypting(): Promise<void>;
 }
 
 const SyncContext = createContext<SyncContextValue | null>(null);
@@ -59,6 +79,16 @@ async function saveTokens(tokens: Tokens | null): Promise<void> {
   await setSecret(TOKENS_KEY, tokens ? JSON.stringify(tokens) : null);
 }
 
+async function loadKeyring(): Promise<Keyring | null> {
+  const raw = await getSecret(KEYRING_KEY);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as Keyring;
+  } catch {
+    return null;
+  }
+}
+
 function needsSignIn(error: unknown): boolean {
   return error instanceof SignInNeededError || (error instanceof DriveError && error.needsSignIn);
 }
@@ -73,12 +103,17 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<SyncStatus | undefined>(undefined);
   const [lastSync, setLastSync] = useState<number | undefined>(() => Number(getLocal(LAST_SYNC_KEY)) || undefined);
   const [devices, setDevices] = useState<number | undefined>(undefined);
+  const [locked, setLocked] = useState(0);
+  const [keyring, setKeyring] = useState<Keyring | null | undefined>(undefined);
   const loop = useRef<SyncLoop | undefined>(undefined);
+  const engineRef = useRef<SyncEngine | undefined>(undefined);
 
   useEffect(() => {
     let cancelled = false;
-    void loadTokens().then((loaded) => {
-      if (!cancelled) setTokens(loaded);
+    void Promise.all([loadTokens(), loadKeyring()]).then(([loadedTokens, loadedKeyring]) => {
+      if (cancelled) return;
+      setKeyring(loadedKeyring);
+      setTokens(loadedTokens);
     });
     return () => {
       cancelled = true;
@@ -87,9 +122,21 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 
   const connected = Boolean(tokens);
   useEffect(() => {
-    if (!clientId || !connected || signInAgain) return;
-    const getToken = createTokenSource({ clientId, load: loadTokens, save: saveTokens });
-    const engine = createSyncEngine({ store, device, transport: createDriveTransport({ getToken }) });
+    if (!clientId || !connected || signInAgain || keyring === undefined) return;
+    const getToken = createTokenSource({
+      clientId,
+      load: loadTokens,
+      save: saveTokens,
+    });
+    // A new engine writes this device's file on its first round, so a keyring change re-seals (or unseals) it at once.
+    const codec = keyring ? keyringCodec(keyring) : undefined;
+    const engine = createSyncEngine({
+      store,
+      device,
+      transport: createDriveTransport({ getToken }),
+      codec,
+    });
+    engineRef.current = engine;
     const running = startSyncLoop({
       engine,
       onStatus: (next) => {
@@ -97,7 +144,10 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         if (next.state === 'idle' && next.lastSync) {
           setLastSync(next.lastSync);
           setLocal(LAST_SYNC_KEY, String(next.lastSync));
-          if (next.result) setDevices(next.result.devices);
+          if (next.result) {
+            setDevices(next.result.devices);
+            setLocked(next.result.locked);
+          }
         }
         if (next.state === 'error' && needsSignIn(next.error)) {
           running.stop();
@@ -119,8 +169,9 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       appState.remove();
       running.stop();
       loop.current = undefined;
+      engineRef.current = undefined;
     };
-  }, [clientId, connected, signInAgain, store, device]);
+  }, [clientId, connected, signInAgain, keyring, store, device]);
 
   const connect = useCallback(async (next: Tokens) => {
     await saveTokens(next);
@@ -131,6 +182,10 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   const disconnect = useCallback(async () => {
     const current = await loadTokens();
     await saveTokens(null);
+    // Forget the passphrase's keys too; connecting again asks for it.
+    await setSecret(KEYRING_KEY, null);
+    setKeyring(null);
+    setLocked(0);
     setTokens(null);
     setSignInAgain(false);
     setStatus(undefined);
@@ -147,6 +202,34 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 
   const syncNow = useCallback(() => loop.current?.syncNow(), []);
 
+  const saveKeyring = useCallback(async (next: Keyring | null) => {
+    await setSecret(KEYRING_KEY, next ? JSON.stringify(next) : null);
+    setLocked(0);
+    setKeyring(next);
+  }, []);
+
+  const setPassphrase = useCallback(
+    async (passphrase: string): Promise<PassphraseResult> => {
+      const engine = engineRef.current;
+      if (!engine) return 'error';
+      try {
+        const sealed = await engine.sealedFiles();
+        const next = await unlockWith(passphrase, sealed);
+        if (next === 'wrong') return 'wrong';
+        // Keep keys learned earlier, in case some old file still uses another salt.
+        await saveKeyring({ primary: next.primary, keys: { ...keyring?.keys, ...next.keys } });
+        return 'ok';
+      } catch {
+        return 'error';
+      }
+    },
+    [keyring, saveKeyring],
+  );
+
+  const stopEncrypting = useCallback(async () => {
+    if (keyring) await saveKeyring({ primary: null, keys: keyring.keys });
+  }, [keyring, saveKeyring]);
+
   const view = useMemo<SyncView>(
     () =>
       !clientId
@@ -155,13 +238,29 @@ export function SyncProvider({ children }: { children: ReactNode }) {
           ? { kind: 'off' }
           : signInAgain
             ? { kind: 'signInAgain', email: tokens.email }
-            : { kind: 'on', email: tokens.email, status, lastSync, devices },
-    [clientId, tokens, signInAgain, status, lastSync, devices],
+            : {
+                kind: 'on',
+                email: tokens.email,
+                status,
+                lastSync,
+                devices,
+                encrypted: Boolean(keyring?.primary),
+                locked,
+              },
+    [clientId, tokens, signInAgain, status, lastSync, devices, keyring, locked],
   );
 
   const value = useMemo(
-    () => ({ view, clientId, connect, disconnect, syncNow }),
-    [view, clientId, connect, disconnect, syncNow],
+    () => ({
+      view,
+      clientId,
+      connect,
+      disconnect,
+      syncNow,
+      setPassphrase,
+      stopEncrypting,
+    }),
+    [view, clientId, connect, disconnect, syncNow, setPassphrase, stopEncrypting],
   );
   return <SyncContext.Provider value={value}>{children}</SyncContext.Provider>;
 }

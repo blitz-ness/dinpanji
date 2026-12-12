@@ -1,3 +1,4 @@
+export * from './base64';
 export * from './config';
 export * from './drive';
 export * from './engine';

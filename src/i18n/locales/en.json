@@ -275,5 +275,28 @@
     "disconnectBody": "Your data stays on this device and in your Drive folder. Other devices keep their copies.",
     "privacy": "Dinpanji can only see the files it made in a Dinpanji folder in your Drive. There is no Dinpanji server.",
     "webHint": "In a browser, you sign in again after about an hour and each time you open Dinpanji. The phone app stays signed in."
+  },
+  "encryption": {
+    "offBody": "Your sync files in Drive are readable by anyone who can open your Drive. A passphrase can encrypt them.",
+    "start": "Encrypt with a passphrase",
+    "passphrase": "Passphrase",
+    "repeat": "Type it again",
+    "hint": "At least {{n}} characters. A few unrelated words work well.",
+    "mismatch": "The two passphrases are different.",
+    "warning": "If you forget this passphrase, nobody can recover it, not even Dinpanji. Your data stays safe on your devices, but encrypted files can't be read.",
+    "turnOn": "Encrypt",
+    "unlock": "Unlock",
+    "working": "Checking the passphrase. This takes a few seconds…",
+    "wrong": "That passphrase doesn't open the encrypted files.",
+    "failed": "Couldn't set the passphrase right now. Check your connection and try again.",
+    "locked_one": "Another device encrypts its sync file. Enter the same passphrase to sync with it.",
+    "locked_other": "{{count}} other devices encrypt their sync files. Enter the same passphrase to sync with them.",
+    "on": "Your sync files are encrypted with your passphrase before they leave this device.",
+    "otherPassphrase_one": "One device's file uses a different passphrase, so it isn't syncing with this one.",
+    "otherPassphrase_other": "{{count}} devices' files use a different passphrase, so they aren't syncing with this one.",
+    "stop": "Stop encrypting",
+    "stopTitle": "Stop encrypting sync files?",
+    "stopBody": "This device will write its sync file without encryption again. Other devices keep encrypting theirs until you stop it there too.",
+    "explain": "Every device needs the same passphrase. Encryption uses XChaCha20-Poly1305 with a key made from your passphrase by Argon2id."
   }
 }

@@ -18,4 +18,4 @@ Date: 2026-12-12. Status: accepted. Builds on ADR 2.
 
 - Each file grows with the whole history of the store, including deletion markers. A later compaction pass can trim old markers once every device has seen them.
 - Polling costs one Drive list call every 15 seconds per open device, well within Drive's free quota.
-- Encryption (ADR 2) plugs in as a codec around the file text and comes in a following change.
+- Encryption (ADR 2) plugs in as a codec around the file text; see ADR 7.

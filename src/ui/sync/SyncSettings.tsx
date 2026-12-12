@@ -9,6 +9,7 @@ import { useColors } from '@/ui/theme';
 import { type } from '@/ui/tokens';
 
 import { ConnectDrive } from './ConnectDrive';
+import { EncryptionSettings } from './EncryptionSettings';
 
 function lastSyncTime(at: number, time: (hour: number, minute: number) => string): string {
   const date = new Date(at);
@@ -66,23 +67,41 @@ export function SyncSettings() {
           : t('sync.waiting');
 
   return (
-    <Card>
-      <Text style={body}>{who}</Text>
-      <Text accessibilityLiveRegion="polite" style={[type.body, { color: status?.state === 'error' ? colors.danger : colors.textMuted }]}>
-        {line}
-      </Text>
-      {view.devices && view.devices > 1 ? <Text style={muted}>{t('sync.devices', { count: view.devices, n: f.number(view.devices) })}</Text> : null}
-      <Button label={t('sync.syncNow')} onPress={syncNow} disabled={status?.state === 'syncing'} />
-      <Button
-        kind="danger"
-        label={t('sync.disconnect')}
-        onPress={() =>
-          void confirm(t('sync.disconnectTitle'), t('sync.disconnectBody'), t('sync.disconnect'), t('common.cancel')).then((yes) => {
-            if (yes) void disconnect();
-          })
-        }
-      />
-      <Text style={muted}>{t('sync.privacy')}</Text>
-    </Card>
+    <>
+      <Card>
+        <Text style={body}>{who}</Text>
+        <Text
+          accessibilityLiveRegion="polite"
+          style={[
+            type.body,
+            {
+              color: status?.state === 'error' ? colors.danger : colors.textMuted,
+            },
+          ]}
+        >
+          {line}
+        </Text>
+        {view.devices && view.devices > 1 ? (
+          <Text style={muted}>
+            {t('sync.devices', {
+              count: view.devices,
+              n: f.number(view.devices),
+            })}
+          </Text>
+        ) : null}
+        <Button label={t('sync.syncNow')} onPress={syncNow} disabled={status?.state === 'syncing'} />
+        <Button
+          kind="danger"
+          label={t('sync.disconnect')}
+          onPress={() =>
+            void confirm(t('sync.disconnectTitle'), t('sync.disconnectBody'), t('sync.disconnect'), t('common.cancel')).then((yes) => {
+              if (yes) void disconnect();
+            })
+          }
+        />
+        <Text style={muted}>{t('sync.privacy')}</Text>
+      </Card>
+      <EncryptionSettings encrypted={view.encrypted} locked={view.locked} />
+    </>
   );
 }

@@ -1,3 +1,5 @@
+import { LockedFileError, readEncryptedHeader } from './format';
+
 /**
  * What the sync engine needs from a place to keep files. Google Drive is the
  * real one; tests use the in-memory one in memoryTransport.ts.
@@ -23,7 +25,8 @@ export interface SyncCodec {
   decode(text: string): Promise<string>;
 }
 
+/** No encryption: writes plain files, and reports sealed files from other devices as locked. */
 export const plainCodec: SyncCodec = {
   encode: (text) => Promise.resolve(text),
-  decode: (text) => Promise.resolve(text),
+  decode: (text) => (readEncryptedHeader(text) ? Promise.reject(new LockedFileError()) : Promise.resolve(text)),
 };

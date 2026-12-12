@@ -5,6 +5,63 @@ export const FILE_PREFIX = 'dinpanji-device-';
 export const FILE_SUFFIX = '.json';
 export const FORMAT = 'dinpanji-sync';
 export const FORMAT_VERSION = 1;
+export const ENCRYPTED_FORMAT = 'dinpanji-encrypted';
+
+/** Argon2id settings stored in every sealed file, so any device with the passphrase can rebuild the key. */
+export interface KdfParams {
+  salt: string;
+  m: number;
+  t: number;
+  p: number;
+}
+
+export interface EncryptedHeader {
+  kdf: KdfParams;
+  nonce: string;
+  data: string;
+}
+
+/** A sealed file this device has no key for. */
+export class LockedFileError extends Error {
+  constructor() {
+    super('This file is encrypted with a passphrase');
+    this.name = 'LockedFileError';
+  }
+}
+
+/** The parts of a sealed file, or null when the text is not one. */
+export function readEncryptedHeader(text: string): EncryptedHeader | null {
+  if (!text.includes(ENCRYPTED_FORMAT)) return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  const file = parsed as {
+    format?: unknown;
+    kdf?: Partial<KdfParams>;
+    nonce?: unknown;
+    data?: unknown;
+  };
+  if (file?.format !== ENCRYPTED_FORMAT) return null;
+  const kdf = file.kdf;
+  if (
+    typeof kdf?.salt !== 'string' ||
+    typeof kdf.m !== 'number' ||
+    typeof kdf.t !== 'number' ||
+    typeof kdf.p !== 'number' ||
+    typeof file.nonce !== 'string' ||
+    typeof file.data !== 'string'
+  ) {
+    throw new SyncFormatError('damaged encrypted file');
+  }
+  return {
+    kdf: { salt: kdf.salt, m: kdf.m, t: kdf.t, p: kdf.p },
+    nonce: file.nonce,
+    data: file.data,
+  };
+}
 
 export function fileNameFor(device: string): string {
   return `${FILE_PREFIX}${device}${FILE_SUFFIX}`;
@@ -43,7 +100,13 @@ function restoreUndefined(value: unknown): unknown {
 }
 
 export function encodeEnvelope(device: string, content: MergeableContent, savedAt: number): string {
-  const envelope: Envelope = { format: FORMAT, version: FORMAT_VERSION, device, savedAt, content };
+  const envelope: Envelope = {
+    format: FORMAT,
+    version: FORMAT_VERSION,
+    device,
+    savedAt,
+    content,
+  };
   return JSON.stringify(envelope, (_key, value: unknown) => (value === undefined ? UNDEFINED : value));
 }
 
@@ -62,7 +125,10 @@ function isStamp(value: unknown): value is [unknown, string, ...unknown[]] {
  * Reads a device file and checks its shape before anything touches the store,
  * so a damaged or foreign file is skipped instead of corrupting local data.
  */
-export function decodeEnvelope(text: string): { device: string; content: MergeableContent } {
+export function decodeEnvelope(text: string): {
+  device: string;
+  content: MergeableContent;
+} {
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
