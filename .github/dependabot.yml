@@ -4,19 +4,23 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    groups:
-      expo:
-        patterns: ['expo', 'expo-*', '@expo/*', 'react', 'react-dom', 'react-native', 'react-native-*']
-    # Expo pins compatible versions per SDK; upgrade the SDK with `npx expo install --fix` instead.
+    # Expo pins React, React Native, TypeScript and its own packages to versions
+    # that work together in each SDK. Upgrade those with a new Expo SDK and
+    # `npx expo install --fix`, not one at a time here.
     ignore:
-      - dependency-name: 'expo*'
-        update-types: ['version-update:semver-major']
-      - dependency-name: 'react-native*'
-        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      - dependency-name: 'expo'
+      - dependency-name: 'expo-*'
+      - dependency-name: '@expo/*'
       - dependency-name: 'react'
-        update-types: ['version-update:semver-major', 'version-update:semver-minor']
       - dependency-name: 'react-dom'
+      - dependency-name: 'react-native'
+      - dependency-name: 'react-native-*'
+      - dependency-name: '@types/react'
+      - dependency-name: 'eslint-config-expo'
+      - dependency-name: 'typescript'
         update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      - dependency-name: 'eslint'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
