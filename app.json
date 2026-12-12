@@ -27,9 +27,14 @@
       "expo-router",
       "expo-localization",
       "expo-notifications",
-      "expo-sqlite"
+      "expo-sqlite",
+      "expo-secure-store",
+      "expo-web-browser"
     ],
-    "scheme": "dinpanji",
+    "scheme": [
+      "dinpanji",
+      "app.dinpanji"
+    ],
     "experiments": {
       "typedRoutes": true
     }

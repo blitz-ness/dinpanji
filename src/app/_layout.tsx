@@ -7,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ReminderSync } from '@/reminders/ReminderSync';
 import { StoreProvider } from '@/store/StoreProvider';
+import { SyncProvider } from '@/store/SyncProvider';
 import { useColors } from '@/ui/theme';
 
 export default function RootLayout() {
@@ -14,13 +15,15 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <StoreProvider fallback={<View style={{ flex: 1, backgroundColor: colors.background }} />}>
-        <ReminderSync />
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: colors.background },
-          }}
-        />
+        <SyncProvider>
+          <ReminderSync />
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: colors.background },
+            }}
+          />
+        </SyncProvider>
       </StoreProvider>
       <StatusBar style="auto" />
     </SafeAreaProvider>

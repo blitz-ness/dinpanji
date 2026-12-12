@@ -1,0 +1,47 @@
+# Setting up Google sign-in for Drive sync
+
+Drive sync needs Google OAuth client ids. They are public by design and are
+compiled into the app at build time, so every fork makes its own. Until they
+are set, the app works normally and Settings shows sync as not switched on.
+
+The app asks for one scope, `drive.file`, which only lets it see files it
+created itself. Google treats that scope as non-sensitive, so the app does not
+need Google's verification review.
+
+## 1. Make a Google Cloud project
+
+1. Open the Google Cloud console and create a project (any name, for example "Dinpanji").
+2. In **APIs & Services > Library**, enable the **Google Drive API**.
+3. In **Google Auth Platform** (OAuth consent screen), choose **External**, fill in the app name and your support email, and add the scope `.../auth/drive.file`. While the app is in **Testing**, add every Google account that will sign in under **Test users**, or publish the app.
+
+## 2. Android client id
+
+1. In **Clients**, create an OAuth client of type **Android**.
+2. Package name: `app.dinpanji`.
+3. SHA-1 certificate fingerprint of the key that signs the APK. The test APKs from GitHub Actions use React Native's shared debug key:
+   `5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25`
+   A store release signed with your own key needs that key's SHA-1 as a second Android client.
+4. Under **Advanced settings**, turn on **Enable custom URI scheme**. The app returns from sign-in through `app.dinpanji:/oauthredirect`.
+
+## 3. Web client id (for the web app)
+
+1. Create an OAuth client of type **Web application**.
+2. Authorised JavaScript origins: every address the web app runs at, for example `http://localhost:8081`.
+3. Authorised redirect URIs: the same addresses followed by `/settings`, for example `http://localhost:8081/settings`.
+
+## 4. Give the ids to the build
+
+- **GitHub Actions APK:** in the repository, open **Settings > Secrets and variables > Actions > Variables** and add `GOOGLE_ANDROID_CLIENT_ID` and `GOOGLE_WEB_CLIENT_ID`. The next APK build picks them up.
+- **Local development:** create a `.env.local` file (git ignores it) with:
+
+  ```sh
+  EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID=1234-abc.apps.googleusercontent.com
+  EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID=
+  EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=1234-def.apps.googleusercontent.com
+  ```
+
+## Troubleshooting
+
+- **"Error 400: redirect_uri_mismatch" on Android:** the custom URI scheme setting in step 2.4 is off, or the package name differs.
+- **"Access blocked: app has not completed verification":** the account is not a test user and the app is still in Testing (step 1.3).
+- **Sign-in works but sync says to sign in again:** the Android client's SHA-1 does not match the key that signed the installed APK.
