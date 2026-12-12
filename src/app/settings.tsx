@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text } from 'react-native';
@@ -9,7 +10,7 @@ import { setLanguage, type Language } from '@/i18n';
 import { supported as remindersSupported } from '@/reminders/notify';
 import { setHabitLimit, setPetColor, setPetHidden, setPetName } from '@/store/actions';
 import { useAppStore, useHabitLimit, usePetSettings } from '@/store/hooks';
-import { Card, Choice, Field, Screen, SectionTitle, Stepper } from '@/ui/components';
+import { Button, Card, Choice, Field, Screen, SectionTitle, Stepper } from '@/ui/components';
 import { useFormat } from '@/ui/format';
 import { SyncSettings } from '@/ui/sync/SyncSettings';
 import { useColors } from '@/ui/theme';
@@ -91,6 +92,7 @@ export default function SettingsScreen() {
       <SectionTitle>{t('settings.data')}</SectionTitle>
       <Card>
         <Text style={[type.body, { color: colors.text }]}>{t('settings.dataBody')}</Text>
+        <Button label={t('backups.open')} onPress={() => router.push('/backups')} />
       </Card>
 
       <SectionTitle>{t('settings.sync')}</SectionTitle>
