@@ -1,7 +1,7 @@
 name: Android APK
 
-# Builds an installable test APK on every push to main, and on demand from the
-# Actions tab. Download it from the run's "Artifacts" section.
+# Builds an installable test APK on every push to main, on pull requests, and on
+# demand from the Actions tab. Download it from the run's "Artifacts" section.
 #
 # The APK is signed with React Native's shared debug key, which is the same on
 # every run, so a newer APK installs over an older one and keeps your data.
@@ -10,6 +10,7 @@ name: Android APK
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
