@@ -8,7 +8,7 @@ A free, open-source habit tracker with a digital companion that grows with you.
 - **Your data, your Drive:** the app works fully offline and syncs between your devices through a folder in your own Google Drive. There is no server.
 - **English and Bangla** from day one.
 
-> Status: early development (roadmap phase 1, foundations). Not ready for daily use yet.
+> Status: early development (roadmap phase 3, the pet). Not ready for daily use yet.
 
 ## Platforms
 
@@ -54,7 +54,7 @@ Every push to `main` builds an installable APK. Open the latest run of the **And
 
 1. **Foundations:** repo, CI, design tokens, app shell in English and Bangla.
 2. **Core tracker, offline:** habit builder, schedules, Today screen, check-ins, strength score, reminders, stats.
-3. **The pet:** Rive rig, growth stages, reactions, home and journal.
+3. **The pet:** growth stages, moods, traits, home and journal, drawn in code until the Rive art is ready.
 4. **Sync:** Drive synchronizer, per-device files, snapshots, opt-in encryption.
 5. **Widgets, weekly review and polish.**
 6. **Public beta.**

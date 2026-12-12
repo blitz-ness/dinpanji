@@ -1,61 +1,50 @@
-import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { stageForActiveDays, type PetStageId } from '@/core/pet/stage';
+import type { PetState } from '@/core/pet';
+import type { PetSettings } from '@/store/hooks';
 
-import { Card, ProgressBar } from './components';
-import { useFormat } from './format';
+import { ProgressBar } from './components';
+import { PetArt } from './pet/PetArt';
+import { usePetText } from './pet/usePetText';
 import { useColors } from './theme';
-import { space, type } from './tokens';
+import { radius, space, type } from './tokens';
 
-/**
- * Placeholder art until the Rive pet arrives in the pet phase. Each stage has
- * its own still pose, so reduced motion needs nothing special yet.
- */
-const STAGE_ART: Record<PetStageId, string> = {
-  seed: '🌰',
-  hatchling: '🐣',
-  sprout: '🌿',
-  young: '🦊',
-  adult: '🦉',
-  sage: '🐉',
-};
-
-export function PetCard({ activeDays, doneToday }: { activeDays: number; doneToday: boolean }) {
-  const { t } = useTranslation();
-  const f = useFormat();
+/** The pet on the Today screen. Tapping it opens the pet's own screen. */
+export function PetCard({ pet, settings, celebrate }: { pet: PetState; settings: PetSettings; celebrate: number }) {
   const colors = useColors();
-  const pet = stageForActiveDays(activeDays);
-  const stage = t(`pet.${pet.stage}`);
-  const mood = doneToday ? t('pet.moodHappy') : t('pet.moodWaiting');
-  const line = pet.next
-    ? t('pet.toNext', { days: f.number(pet.daysToNext), next: t(`pet.${pet.next}`) })
-    : t('pet.final');
+  const text = usePetText(pet, settings.name);
+  const traits = [pet.trait, pet.secondTrait].filter((x) => x !== null);
 
   return (
-    <Card muted>
-      <View
-        style={styles.row}
-        accessible
-        accessibilityLabel={t('pet.description', { stage, mood, days: f.number(activeDays) })}
-      >
-        <Text style={styles.art} importantForAccessibility="no">
-          {STAGE_ART[pet.stage]}
-        </Text>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={text.description}
+      accessibilityHint={text.next}
+      onPress={() => router.push('/pet')}
+      style={({ pressed }) => [
+        styles.card,
+        { backgroundColor: colors.surfaceMuted, borderColor: colors.border, opacity: pressed ? 0.85 : 1 },
+      ]}
+    >
+      <View style={styles.row}>
+        <PetArt stage={pet.stage} mood={pet.mood} color={settings.color} traits={traits} size={96} celebrate={celebrate} />
         <View style={styles.text}>
-          <Text style={[type.body, styles.title, { color: colors.text }]}>{t('pet.title', { stage })}</Text>
-          <Text style={[type.caption, { color: colors.textMuted }]}>{mood}</Text>
-          <Text style={[type.caption, { color: colors.textMuted }]}>{line}</Text>
+          <Text style={[type.body, styles.title, { color: colors.text }]}>
+            {text.displayName} · {text.stage}
+          </Text>
+          <Text style={[type.caption, { color: colors.textMuted }]}>{text.mood}</Text>
         </View>
       </View>
-      <ProgressBar value={pet.progress} label={line} />
-    </Card>
+      <ProgressBar value={pet.progress} label={text.next} />
+      <Text style={[type.caption, { color: colors.textMuted }]}>{text.next}</Text>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  card: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: space.lg, gap: space.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  art: { fontSize: 44 },
   text: { flex: 1, gap: 2 },
   title: { fontWeight: '600' },
 });

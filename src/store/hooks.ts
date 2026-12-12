@@ -8,6 +8,14 @@ import { dayKey, type DayKey } from '@/core/dates';
 import { normaliseLimit } from '@/core/habits/habit';
 import { buildLogs, type HabitLog } from '@/core/habits/log';
 import type { CheckIn, Habit } from '@/core/habits/types';
+import {
+  activeDayKeys,
+  normalisePetColor,
+  normalisePetName,
+  petState,
+  type PetColor,
+  type PetState,
+} from '@/core/pet/pet';
 
 import { DeviceContext } from './StoreProvider';
 import { TABLES, VALUES, tableToCheckIns, tableToHabits, tableToRests } from './rows';
@@ -81,4 +89,60 @@ export function useLogs(): Map<string, HabitLog> {
 
 export function useHabitLimit(): number {
   return normaliseLimit(useValue(VALUES.habitLimit));
+}
+
+/** The local hour, refreshed on the hour and when the app comes back. */
+export function useHour(): number {
+  const [hour, setHour] = useState(() => new Date().getHours());
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const update = () => setHour(new Date().getHours());
+    const schedule = () => {
+      const now = new Date();
+      const ms = (60 - now.getMinutes()) * 60_000 - now.getSeconds() * 1000 + 1000;
+      timer = setTimeout(() => {
+        update();
+        schedule();
+      }, ms);
+    };
+    schedule();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') update();
+    });
+    return () => {
+      clearTimeout(timer);
+      sub.remove();
+    };
+  }, []);
+  return hour;
+}
+
+export function useActiveDays(): Set<DayKey> {
+  const checkIns = useCheckIns();
+  return useMemo(() => activeDayKeys(checkIns), [checkIns]);
+}
+
+export function usePet(): PetState {
+  const habits = useHabits();
+  const logs = useLogs();
+  const days = useActiveDays();
+  const today = useToday();
+  const hour = useHour();
+  return useMemo(() => petState(habits, logs, days, today, hour), [habits, logs, days, today, hour]);
+}
+
+export interface PetSettings {
+  name: string;
+  color: PetColor;
+  hidden: boolean;
+}
+
+export function usePetSettings(): PetSettings {
+  const name = useValue(VALUES.petName);
+  const color = useValue(VALUES.petColor);
+  const hidden = useValue(VALUES.petHidden);
+  return useMemo(
+    () => ({ name: normalisePetName(name), color: normalisePetColor(color), hidden: hidden === true }),
+    [name, color, hidden],
+  );
 }

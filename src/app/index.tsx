@@ -1,14 +1,23 @@
 import { router } from 'expo-router';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { tapChange } from '@/core/habits/checkin';
 import { isOverLimit } from '@/core/habits/habit';
-import { activeDays } from '@/core/habits/log';
 import { buildToday, type TodayItem } from '@/core/habits/today';
 import { applyCheckIn } from '@/store/actions';
-import { useAppStore, useCheckIns, useDeviceId, useHabitLimit, useHabits, useLogs, useToday, useWeekStart } from '@/store/hooks';
+import {
+  useAppStore,
+  useDeviceId,
+  useHabitLimit,
+  useHabits,
+  useLogs,
+  usePet,
+  usePetSettings,
+  useToday,
+  useWeekStart,
+} from '@/store/hooks';
 import { Button, Card, Screen, SectionTitle } from '@/ui/components';
 import { useFormat } from '@/ui/format';
 import { HabitRow } from '@/ui/HabitRow';
@@ -39,11 +48,19 @@ export default function TodayScreen() {
   const weekStart = useWeekStart();
   const habits = useHabits();
   const logs = useLogs();
-  const checkIns = useCheckIns();
   const limit = useHabitLimit();
+  const pet = usePet();
+  const petSettings = usePetSettings();
 
   const view = useMemo(() => buildToday(habits, logs, today, weekStart), [habits, logs, today, weekStart]);
-  const petDays = useMemo(() => activeDays(checkIns), [checkIns]);
+
+  // The pet hops each time another habit is finished today.
+  const [celebrate, setCelebrate] = useState(0);
+  const lastDone = useRef<number | null>(null);
+  useEffect(() => {
+    if (lastDone.current !== null && view.doneCount > lastDone.current) setCelebrate((n) => n + 1);
+    lastDone.current = view.doneCount;
+  }, [view.doneCount]);
   const activeCount = habits.filter((h) => !h.archived).length;
 
   const onTap = useCallback(
@@ -79,7 +96,7 @@ export default function TodayScreen() {
         {summary ? <Text style={[type.body, { color: colors.accent }]}>{summary}</Text> : null}
       </View>
 
-      <PetCard activeDays={petDays} doneToday={view.doneCount > 0} />
+      {petSettings.hidden ? null : <PetCard pet={pet} settings={petSettings} celebrate={celebrate} />}
 
       {activeCount === 0 ? (
         <Card>

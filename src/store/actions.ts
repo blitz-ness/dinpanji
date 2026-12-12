@@ -3,11 +3,13 @@
  * ever adds to or changes its own check-in rows, so changes made on two
  * devices at once merge without losing either.
  */
-import { getUniqueId, type MergeableStore, type Store } from 'tinybase';
+import { getUniqueId } from 'tinybase/common';
+import type { MergeableStore, Store } from 'tinybase';
 
 import type { DayKey } from '@/core/dates';
 import { applyDelta, type CheckInChange } from '@/core/habits/checkin';
 import type { Habit } from '@/core/habits/types';
+import { normalisePetColor, normalisePetName, type PetColor } from '@/core/pet/pet';
 
 import { TABLES, VALUES, checkInId, habitToRow, restId } from './rows';
 
@@ -129,4 +131,17 @@ export function setRestDay(store: AnyStore, habitId: string, day: DayKey, rest: 
 
 export function setHabitLimit(store: AnyStore, limit: number): void {
   store.setValue(VALUES.habitLimit, limit);
+}
+
+export function setPetName(store: AnyStore, name: string): void {
+  store.setValue(VALUES.petName, normalisePetName(name));
+}
+
+export function setPetColor(store: AnyStore, color: PetColor): void {
+  store.setValue(VALUES.petColor, normalisePetColor(color));
+}
+
+/** Calm mode: hides the pet and shows only the tracker. */
+export function setPetHidden(store: AnyStore, hidden: boolean): void {
+  store.setValue(VALUES.petHidden, hidden);
 }

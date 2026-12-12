@@ -1,5 +1,6 @@
 import { createContext, useEffect, useState, type ReactNode } from 'react';
-import { createMergeableStore, type MergeableStore } from 'tinybase';
+import type { MergeableStore } from 'tinybase';
+import { createMergeableStore } from 'tinybase/mergeable-store';
 import { Provider } from 'tinybase/ui-react';
 
 import { deviceId } from './device';

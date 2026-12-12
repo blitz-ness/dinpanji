@@ -63,12 +63,33 @@
     "young": "young one",
     "adult": "grown companion",
     "sage": "sage",
-    "title": "Your companion is a {{stage}}",
-    "moodHappy": "It's happy you showed up today.",
-    "moodWaiting": "It's waiting to see what you do today.",
     "toNext": "{{days}} more active days until it becomes a {{next}}.",
     "final": "It has grown as far as it can, and keeps your story.",
-    "description": "Your companion is a {{stage}}. {{mood}} {{days}} active days so far."
+    "description": "{{name}}, a {{stage}}. {{mood}} {{days}} active days so far.",
+    "defaultName": "Your companion",
+    "mood": {
+      "waiting": "{{name}} is waiting to see what you do today.",
+      "happy": "{{name}} is happy you showed up today.",
+      "sleeping": "{{name}} is asleep. Even the tiny version counts tomorrow.",
+      "napping": "{{name}} is taking a nap and will be glad when you're back.",
+      "welcomeBack": "Welcome back! {{name}} threw a little party for you."
+    },
+    "activeDays": "{{days}} active days so far",
+    "howItGrows": "It grows one step for each day you check in at least one habit. A quiet day only pauses it; it never shrinks or gets sick.",
+    "patHint": "Gives your companion a pat",
+    "traits": "What it has learned",
+    "noTraits": "It learns its first trait as a sprout, from the habits you keep most.",
+    "traitFirst": "It's becoming {{trait}}, so it {{look}}.",
+    "traitSecond": "It's also becoming {{trait}}, so it {{look}}.",
+    "traitsHint": "Traits come from who each habit helps you become, so set that when you build a habit.",
+    "home": "Its home",
+    "homeEmpty": "Each habit you add becomes something in its room.",
+    "homeItem": "{{name}}, not done yet today",
+    "homeItemDone": "{{name}}, done today",
+    "homeHint": "Each object is one of your habits. It lights up once you finish it today.",
+    "journal": "Its journal",
+    "journalEmpty": "The journal starts on the day of your first check-in.",
+    "settings": "Name and colour"
   },
   "builder": {
     "newTitle": "New habit",
@@ -182,7 +203,14 @@
     "remindersWeb": "Reminders work in the phone app. Browsers can't send them while the page is closed without a server, and Dinpanji has none.",
     "data": "Your data",
     "dataBody": "Everything is saved on this device only. No account, no ads, no tracking. Sync through your own Google Drive comes in a later version.",
-    "about": "Dinpanji {{version}} · Free and open source under Apache 2.0"
+    "about": "Dinpanji {{version}} · Free and open source under Apache 2.0",
+    "pet": "Your companion",
+    "petName": "Name",
+    "petColor": "Colour",
+    "petShow": "On the Today screen",
+    "petShowOn": "Show it",
+    "petShowOff": "Hide it",
+    "petHint": "Hiding it gives you a calm, tracker-only Today screen. It keeps growing either way."
   },
   "reminders": {
     "channel": "Habit reminders",
@@ -190,5 +218,39 @@
     "snooze": "Snooze 10 min",
     "body": "Even the tiny version counts: {{tiny}}",
     "bodyCue": "After you {{cue}}: {{tiny}}"
+  },
+  "trait": {
+    "reader": "a reader",
+    "mover": "a mover",
+    "calm": "calm",
+    "maker": "a maker",
+    "learner": "a learner",
+    "carer": "caring",
+    "explorer": "an explorer"
+  },
+  "traitLook": {
+    "reader": "wears reading glasses",
+    "mover": "wears a sports headband",
+    "calm": "glows softly",
+    "maker": "keeps a pencil handy",
+    "learner": "wears a graduation cap",
+    "carer": "carries a heart",
+    "explorer": "wears an explorer's scarf"
+  },
+  "journal": {
+    "planted": "You planted {{name}} with your first check-in.",
+    "stage": "{{name}} grew into a {{stage}}.",
+    "trait": "{{name}} learned its first trait: {{trait}}.",
+    "secondTrait": "{{name}} learned a second trait: {{trait}}.",
+    "welcomeBack": "You came back after {{days}} quiet days, and {{name}} threw a party.",
+    "rooted": "{{habit}} took root.",
+    "strong": "{{habit}} grew strong.",
+    "oldHabit": "A deleted habit"
+  },
+  "petColor": {
+    "moss": "Moss",
+    "sky": "Sky",
+    "sun": "Sun",
+    "plum": "Plum"
   }
 }
