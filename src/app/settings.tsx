@@ -1,0 +1,66 @@
+import Constants from 'expo-constants';
+import { useTranslation } from 'react-i18next';
+import { Text } from 'react-native';
+
+import { MAX_HABIT_LIMIT } from '@/core/habits/habit';
+import { setLanguage, type Language } from '@/i18n';
+import { supported as remindersSupported } from '@/reminders/notify';
+import { setHabitLimit } from '@/store/actions';
+import { useAppStore, useHabitLimit } from '@/store/hooks';
+import { Card, Choice, Screen, SectionTitle, Stepper } from '@/ui/components';
+import { useFormat } from '@/ui/format';
+import { useColors } from '@/ui/theme';
+import { type } from '@/ui/tokens';
+
+export default function SettingsScreen() {
+  const { t, i18n } = useTranslation();
+  const f = useFormat();
+  const colors = useColors();
+  const store = useAppStore();
+  const limit = useHabitLimit();
+
+  return (
+    <Screen back title={t('settings.title')}>
+      <SectionTitle>{t('settings.language')}</SectionTitle>
+      <Card>
+        <Choice<Language>
+          options={[
+            { value: 'en', label: 'English' },
+            { value: 'bn', label: 'বাংলা' },
+          ]}
+          value={i18n.language === 'bn' ? 'bn' : 'en'}
+          onChange={setLanguage}
+        />
+      </Card>
+
+      <SectionTitle>{t('settings.focus')}</SectionTitle>
+      <Card>
+        <Stepper
+          label={t('settings.limit')}
+          value={limit}
+          min={1}
+          max={MAX_HABIT_LIMIT}
+          onChange={(v) => setHabitLimit(store, v)}
+          format={f.number}
+        />
+        <Text style={[type.caption, { color: colors.textMuted }]}>{t('settings.limitHint')}</Text>
+      </Card>
+
+      <SectionTitle>{t('settings.reminders')}</SectionTitle>
+      <Card>
+        <Text style={[type.body, { color: colors.text }]}>
+          {remindersSupported ? t('settings.remindersPhone') : t('settings.remindersWeb')}
+        </Text>
+      </Card>
+
+      <SectionTitle>{t('settings.data')}</SectionTitle>
+      <Card>
+        <Text style={[type.body, { color: colors.text }]}>{t('settings.dataBody')}</Text>
+      </Card>
+
+      <Text style={[type.caption, { color: colors.textMuted, textAlign: 'center' }]}>
+        {t('settings.about', { version: Constants.expoConfig?.version ?? '' })}
+      </Text>
+    </Screen>
+  );
+}

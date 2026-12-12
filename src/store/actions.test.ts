@@ -1,0 +1,84 @@
+import { createMergeableStore } from 'tinybase';
+import { describe, expect, it } from 'vitest';
+
+import { buildLogs, logFor } from '@/core/habits/log';
+import { normaliseHabit } from '@/core/habits/habit';
+
+import { applyCheckIn, changeAmount, checkInTiny, clearDay, createHabit, deleteHabit, setRestDay, updateHabit } from './actions';
+import { TABLES, tableToCheckIns, tableToHabits, tableToRests } from './rows';
+
+const DAY = '2026-12-12';
+
+function newHabit(name: string) {
+  const { id: _id, order: _order, ...rest } = normaliseHabit('x', { name, kind: 'count', target: 8 }, DAY);
+  return rest;
+}
+
+function total(store: ReturnType<typeof createMergeableStore>, habitId: string) {
+  return logFor(buildLogs(tableToCheckIns(store.getTable(TABLES.checkIns)), []), habitId).totals.get(DAY)?.amount ?? 0;
+}
+
+describe('store actions', () => {
+  it('creates, reads back and updates habits in order', () => {
+    const store = createMergeableStore('a');
+    const first = createHabit(store, newHabit('Water'));
+    createHabit(store, newHabit('Read'));
+    const habits = tableToHabits(store.getTable(TABLES.habits), DAY);
+    expect(habits.map((h) => h.name)).toEqual(['Water', 'Read']);
+    expect(habits[0]).toMatchObject({ id: first, kind: 'count', target: 8, schedule: { type: 'daily' } });
+
+    updateHabit(store, { ...habits[0]!, name: 'Drink water', schedule: { type: 'perWeek', times: 4 } });
+    expect(tableToHabits(store.getTable(TABLES.habits), DAY)[0]).toMatchObject({
+      name: 'Drink water',
+      schedule: { type: 'perWeek', times: 4 },
+    });
+  });
+
+  it('adds and takes away without going below zero', () => {
+    const store = createMergeableStore('a');
+    changeAmount(store, 'h', DAY, 'a', 3, 1);
+    changeAmount(store, 'h', DAY, 'a', -1, 2);
+    expect(total(store, 'h')).toBe(2);
+    changeAmount(store, 'h', DAY, 'a', -5, 3);
+    expect(total(store, 'h')).toBe(0);
+    expect(store.getRowCount(TABLES.checkIns)).toBe(0);
+  });
+
+  it('records the tiny version and clears the whole day', () => {
+    const store = createMergeableStore('a');
+    checkInTiny(store, 'h', DAY, 'a', 1);
+    changeAmount(store, 'h', DAY, 'b', 2, 1);
+    expect(tableToCheckIns(store.getTable(TABLES.checkIns)).some((c) => c.tiny)).toBe(true);
+    clearDay(store, 'h', DAY);
+    expect(store.getRowCount(TABLES.checkIns)).toBe(0);
+  });
+
+  it('keeps both devices check-ins when they merge', () => {
+    const phone = createMergeableStore('phone');
+    const laptop = createMergeableStore('laptop');
+    applyCheckIn(phone, 'h', DAY, 'phone', { type: 'add', amount: 1 }, 1);
+    applyCheckIn(laptop, 'h', DAY, 'laptop', { type: 'add', amount: 1 }, 2);
+    phone.merge(laptop);
+    expect(total(phone, 'h')).toBe(2);
+    expect(total(laptop, 'h')).toBe(2);
+  });
+
+  it('takes from another device when this one has too little', () => {
+    const store = createMergeableStore('a');
+    changeAmount(store, 'h', DAY, 'b', 3, 1);
+    changeAmount(store, 'h', DAY, 'a', -2, 2);
+    expect(total(store, 'h')).toBe(1);
+  });
+
+  it('sets rest days and deletes a habit with its history', () => {
+    const store = createMergeableStore('a');
+    const id = createHabit(store, newHabit('Walk'));
+    changeAmount(store, id, DAY, 'a', 1, 1);
+    setRestDay(store, id, '2026-12-11', true);
+    expect(tableToRests(store.getTable(TABLES.rests))).toEqual([{ habitId: id, day: '2026-12-11' }]);
+    deleteHabit(store, id);
+    expect(store.getRowCount(TABLES.habits)).toBe(0);
+    expect(store.getRowCount(TABLES.checkIns)).toBe(0);
+    expect(store.getRowCount(TABLES.rests)).toBe(0);
+  });
+});

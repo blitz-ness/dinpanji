@@ -13,6 +13,7 @@ export const palette = {
     accent: '#2F7D5B',
     accentText: '#FFFFFF',
     warm: '#E8A33D',
+    danger: '#B3261E',
   },
   dark: {
     background: '#14120F',
@@ -24,6 +25,7 @@ export const palette = {
     accent: '#5BC08F',
     accentText: '#0E1F17',
     warm: '#F0B458',
+    danger: '#F2B8B5',
   },
 } as const;
 
