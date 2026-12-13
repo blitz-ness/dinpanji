@@ -46,6 +46,8 @@ Every push to `main` builds an installable APK. Open the latest run of the **And
 | `src/core/` | Pure TypeScript: habits, schedules, the strength score and the pet engine |
 | `src/sync/` | The Google Drive synchronizer |
 | `src/ui/` | Design tokens and components |
+| `src/widgets/` | The Android home-screen widget |
+| `modules/` | Small native modules of our own |
 | `src/i18n/` | English and Bangla text |
 | `assets/pet/` | The pet's Rive file and its source |
 | `docs/adr/` | One short record per design decision |
@@ -56,7 +58,7 @@ Every push to `main` builds an installable APK. Open the latest run of the **And
 2. **Core tracker, offline:** habit builder, schedules, Today screen, check-ins, strength score, reminders, stats.
 3. **The pet:** growth stages, moods, traits, home and journal, drawn in code until the Rive art is ready.
 4. **Sync:** Drive synchronizer and per-device files (done; set up Google sign-in with [these steps](docs/google-sign-in.md)), opt-in passphrase encryption and daily snapshots (done).
-5. **Widgets, weekly review and polish:** the weekly review is done; widgets and polish are next.
+5. **Widgets, weekly review and polish:** the weekly review and the Android home-screen widget are done; polish is next.
 6. **Public beta.**
 7. **Version 1.x:** focus timer, break-a-habit mode, Health Connect and HealthKit.
 

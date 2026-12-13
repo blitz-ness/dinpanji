@@ -355,5 +355,13 @@
     "note": "Notes (optional)",
     "finish": "Finish review",
     "update": "Save changes"
+  },
+  "widget": {
+    "title": "Today",
+    "allDone": "All done for today",
+    "empty": "Nothing planned today. Tap to open Dinpanji.",
+    "stale": "Open Dinpanji to see today's habits.",
+    "more_one": "+{{n}} more in the app",
+    "more_other": "+{{n}} more in the app"
   }
 }
