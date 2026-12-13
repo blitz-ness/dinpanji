@@ -96,6 +96,8 @@ describe('five years of data for 20 habits', () => {
         aims: [],
         habitAreas: [],
         planItems: [],
+        moves: [],
+        bodyRests: [],
         settings: { habitLimit: 20, petName: '', petColor: 'moss', petHidden: false },
       }),
     );

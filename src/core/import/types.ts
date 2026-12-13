@@ -2,6 +2,7 @@ import type { DayKey } from '../dates';
 import type { DailyOne } from '../daily/daily';
 import type { Aim, LifeArea } from '../compass/compass';
 import type { DayLog } from '../daylog/daylog';
+import type { Move } from '../body/body';
 import type { PlanItem } from '../plan/plan';
 import type { WeekReview } from '../habits/review';
 import type { HabitKind } from '../habits/types';
@@ -71,6 +72,10 @@ export interface ImportPlan {
   habitAreas: { habit: string; areaId: string }[];
   /** Tasks and inbox items, with areaId naming an area in lifeAreas. */
   planItems: PlanItem[];
+  /** Movement and breathing, keyed by id so importing twice adds them once. */
+  moves: Move[];
+  /** Planned rest days for the whole of you. */
+  bodyRests: DayKey[];
   /** Rows that had no readable date or habit. */
   skippedRows: number;
 }

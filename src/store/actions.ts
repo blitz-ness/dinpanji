@@ -9,6 +9,7 @@ import type { MergeableStore, Store } from 'tinybase';
 import type { DayKey } from '@/core/dates';
 import type { FocusSession } from '@/core/focus/focus';
 import { applyDelta, type CheckInChange } from '@/core/habits/checkin';
+import { cleanMoveMinutes, cleanTarget, HEALTH_MOVE_PREFIX, type MoveKind, type Targets } from '@/core/body/body';
 import { cleanAimText, cleanAreaName, cleanEmoji, MAX_AREAS } from '@/core/compass/compass';
 import { cleanDailyText } from '@/core/daily/daily';
 import { cleanCap, cleanItemMinutes, cleanPlanText, cleanStart, DEFAULT_ITEM_MINUTES } from '@/core/plan/plan';
@@ -395,4 +396,69 @@ export function movePlanItems(store: AnyStore, ids: string[], day: DayKey | ''):
 
 export function removePlanItem(store: AnyStore, id: string): void {
   store.delRow(TABLES.plan, id);
+}
+
+/** Shows or hides body and rest. */
+export function setBodyOn(store: AnyStore, on: boolean): void {
+  store.setValue(VALUES.bodyOn, on);
+}
+
+const TARGET_VALUES = { endurance: VALUES.targetEndurance, strength: VALUES.targetStrength, mobility: VALUES.targetMobility } as const;
+
+/** A weekly target: endurance in minutes, strength and mobility in days. */
+export function setBodyTarget(store: AnyStore, kind: keyof Targets, value: number): void {
+  store.setValue(TARGET_VALUES[kind], cleanTarget(kind, value));
+}
+
+/** Logs some movement or breathing. Returns its id, or null when there were no minutes. */
+export function addMove(store: AnyStore, day: DayKey, kind: MoveKind, minutes: number, now: number): string | null {
+  const clean = cleanMoveMinutes(minutes);
+  if (clean <= 0) return null;
+  const id = getUniqueId(12);
+  store.setRow(TABLES.moves, id, { day, kind, minutes: clean, at: now });
+  return id;
+}
+
+export function removeMove(store: AnyStore, id: string): void {
+  store.delRow(TABLES.moves, id);
+}
+
+/**
+ * Writes the exercise minutes Health saw as endurance, one row per day keyed
+ * `health|day`, so reading again replaces the day rather than adding to it.
+ * A day with no minutes is cleared.
+ */
+export function setHealthMoves(store: AnyStore, days: { day: DayKey; minutes: number }[], now: number): number {
+  let changed = 0;
+  store.transaction(() => {
+    for (const { day, minutes } of days) {
+      const id = `${HEALTH_MOVE_PREFIX}${day}`;
+      const clean = cleanMoveMinutes(minutes);
+      const before = store.getCell(TABLES.moves, id, 'minutes');
+      if (clean <= 0) {
+        if (store.hasRow(TABLES.moves, id)) {
+          store.delRow(TABLES.moves, id);
+          changed++;
+        }
+        continue;
+      }
+      if (before === clean) continue;
+      store.setRow(TABLES.moves, id, { day, kind: 'endurance', minutes: clean, at: now });
+      changed++;
+    }
+  });
+  return changed;
+}
+
+/**
+ * Plans a rest day for the whole of you: the day is kept, and each habit
+ * given here gets a rest day too, so no streak breaks and the pet stays calm.
+ * Taking it back clears those habits' rest days for that day.
+ */
+export function setBodyRest(store: AnyStore, day: DayKey, rest: boolean, habitIds: string[]): void {
+  store.transaction(() => {
+    if (rest) store.setRow(TABLES.restDays, day, { day });
+    else store.delRow(TABLES.restDays, day);
+    for (const habitId of habitIds) setRestDay(store, habitId, day, rest);
+  });
 }

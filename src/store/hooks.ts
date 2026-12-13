@@ -13,6 +13,7 @@ import type { CheckIn, Habit } from '@/core/habits/types';
 import type { Aim, LifeArea } from '@/core/compass/compass';
 import type { DailyOne } from '@/core/daily/daily';
 import type { DayLog } from '@/core/daylog/daylog';
+import { bodyTraitDays, cleanTarget, type Move, type Targets } from '@/core/body/body';
 import { cleanCap, type PlanItem } from '@/core/plan/plan';
 import type { Urge } from '@/core/habits/urges';
 import { activeDayKeys, normalisePetColor, normalisePetName, petState, type PetColor, type PetState } from '@/core/pet/pet';
@@ -28,7 +29,9 @@ import {
   tableToDayLogs,
   tableToHabitAreas,
   tableToHabits,
+  tableToMoves,
   tableToPlanItems,
+  tableToRestDays,
   tableToRests,
   tableToReviews,
   tableToSessions,
@@ -162,7 +165,13 @@ export function usePet(): PetState {
   const days = useActiveDays();
   const today = useToday();
   const hour = useHour();
-  return useMemo(() => petState(habits, logs, days, today, hour), [habits, logs, days, today, hour]);
+  const moves = useMoves();
+  const restDays = useRestDays();
+  const bodyOn = useBodyOn();
+  return useMemo(
+    () => petState(habits, logs, days, today, hour, bodyOn ? bodyTraitDays(moves, today) : undefined, bodyOn ? restDays : undefined),
+    [habits, logs, days, today, hour, moves, restDays, bodyOn],
+  );
 }
 
 export interface PetSettings {
@@ -232,4 +241,36 @@ export function usePlanCap(): number {
 export function usePlanItems(): PlanItem[] {
   const table = useTable(TABLES.plan);
   return useMemo(() => tableToPlanItems(table), [table]);
+}
+
+/** Whether body and rest is in use. Off until turned on. */
+export function useBodyOn(): boolean {
+  return useValue(VALUES.bodyOn) === true;
+}
+
+/** The weekly movement targets. */
+export function useBodyTargets(): Targets {
+  const endurance = useValue(VALUES.targetEndurance);
+  const strength = useValue(VALUES.targetStrength);
+  const mobility = useValue(VALUES.targetMobility);
+  return useMemo(
+    () => ({
+      endurance: cleanTarget('endurance', endurance),
+      strength: cleanTarget('strength', strength),
+      mobility: cleanTarget('mobility', mobility),
+    }),
+    [endurance, strength, mobility],
+  );
+}
+
+/** Every logged movement and breathing session, oldest first. */
+export function useMoves(): Move[] {
+  const table = useTable(TABLES.moves);
+  return useMemo(() => tableToMoves(table), [table]);
+}
+
+/** Planned whole-day rests. */
+export function useRestDays(): Set<DayKey> {
+  const table = useTable(TABLES.restDays);
+  return useMemo(() => tableToRestDays(table), [table]);
 }

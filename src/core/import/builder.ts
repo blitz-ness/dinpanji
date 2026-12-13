@@ -95,6 +95,8 @@ export class PlanBuilder {
       aims: [],
       habitAreas: [],
       planItems: [],
+      moves: [],
+      bodyRests: [],
       skippedRows: this.skippedRows,
     };
     for (const entry of this.entries.values()) {

@@ -14,11 +14,107 @@ export type PetTrait = (typeof PET_TRAITS)[number];
 /** Keyword stems for each trait. Matching is by substring on lower-case text. */
 const KEYWORDS: Record<Exclude<PetTrait, 'explorer'>, string[]> = {
   reader: ['read', 'book', 'novel', 'quran', 'পড়', 'পাঠ', 'বই', 'কুরআন'],
-  mover: ['run', 'walk', 'jog', 'gym', 'exercis', 'workout', 'yoga', 'fit', 'sport', 'swim', 'cycl', 'push-up', 'pushup', 'stretch', 'athlet', 'দৌড়', 'হাঁট', 'ব্যায়াম', 'ব্যায়াম', 'যোগ', 'সাঁতার'],
-  calm: ['meditat', 'pray', 'salah', 'namaz', 'breath', 'calm', 'mindful', 'gratitud', 'journal', 'sleep', 'ধ্যান', 'নামাজ', 'নামায', 'শান্ত', 'কৃতজ্ঞ', 'ঘুম', 'প্রার্থনা'],
-  maker: ['writ', 'code', 'coding', 'build', 'draw', 'paint', 'music', 'guitar', 'sing', 'creat', 'design', 'craft', 'লিখ', 'লেখ', 'আঁক', 'গান', 'কোড', 'তৈরি', 'সৃষ্টি'],
-  learner: ['learn', 'study', 'student', 'practis', 'practic', 'language', 'course', 'research', 'শিখ', 'পড়াশোনা', 'অধ্যয়ন', 'গবেষ', 'ভাষা'],
-  carer: ['water', 'eat', 'cook', 'health', 'vitamin', 'floss', 'teeth', 'sugar', 'smok', 'family', 'call', 'clean', 'tidy', 'পানি', 'খাও', 'খাব', 'রান্না', 'স্বাস্থ্য', 'পরিবার', 'পরিষ্কার', 'চিনি'],
+  mover: [
+    'run',
+    'walk',
+    'jog',
+    'gym',
+    'exercis',
+    'workout',
+    'yoga',
+    'fit',
+    'sport',
+    'swim',
+    'cycl',
+    'push-up',
+    'pushup',
+    'stretch',
+    'athlet',
+    'দৌড়',
+    'হাঁট',
+    'ব্যায়াম',
+    'ব্যায়াম',
+    'যোগ',
+    'সাঁতার',
+  ],
+  calm: [
+    'meditat',
+    'pray',
+    'salah',
+    'namaz',
+    'breath',
+    'calm',
+    'mindful',
+    'gratitud',
+    'journal',
+    'sleep',
+    'ধ্যান',
+    'নামাজ',
+    'নামায',
+    'শান্ত',
+    'কৃতজ্ঞ',
+    'ঘুম',
+    'প্রার্থনা',
+  ],
+  maker: [
+    'writ',
+    'code',
+    'coding',
+    'build',
+    'draw',
+    'paint',
+    'music',
+    'guitar',
+    'sing',
+    'creat',
+    'design',
+    'craft',
+    'লিখ',
+    'লেখ',
+    'আঁক',
+    'গান',
+    'কোড',
+    'তৈরি',
+    'সৃষ্টি',
+  ],
+  learner: [
+    'learn',
+    'study',
+    'student',
+    'practis',
+    'practic',
+    'language',
+    'course',
+    'research',
+    'শিখ',
+    'পড়াশোনা',
+    'অধ্যয়ন',
+    'গবেষ',
+    'ভাষা',
+  ],
+  carer: [
+    'water',
+    'eat',
+    'cook',
+    'health',
+    'vitamin',
+    'floss',
+    'teeth',
+    'sugar',
+    'smok',
+    'family',
+    'call',
+    'clean',
+    'tidy',
+    'পানি',
+    'খাও',
+    'খাব',
+    'রান্না',
+    'স্বাস্থ্য',
+    'পরিবার',
+    'পরিষ্কার',
+    'চিনি',
+  ],
 };
 
 /** Order used to break ties, so the result never depends on map order. */
@@ -47,10 +143,16 @@ export interface TraitScore {
 
 /**
  * Traits ranked by done days, highest first, counting only days up to and
- * including `upTo`. Traits with no done days are left out.
+ * including `upTo`. Traits with no done days are left out. `extra` adds days
+ * from life areas outside habits, such as movement or breathing.
  */
-export function rankTraits(habits: Habit[], logs: Map<string, HabitLog>, upTo: string): TraitScore[] {
-  const tally = new Map<PetTrait, number>();
+export function rankTraits(
+  habits: Habit[],
+  logs: Map<string, HabitLog>,
+  upTo: string,
+  extra: ReadonlyMap<PetTrait, number> = new Map(),
+): TraitScore[] {
+  const tally = new Map<PetTrait, number>(extra);
   for (const habit of habits) {
     const log = logs.get(habit.id);
     if (!log) continue;

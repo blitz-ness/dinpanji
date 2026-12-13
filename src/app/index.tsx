@@ -15,6 +15,7 @@ import {
   useAims,
   useCompassOn,
   usePlanOn,
+  useBodyOn,
   useDayLogOn,
   useDeviceId,
   useHabitLimit,
@@ -38,6 +39,7 @@ import { UpdateBanner } from '@/ui/update/UpdateBanner';
 
 // Optional areas load only once they are turned on, so the app stays quick for everyone else.
 const DayLogCard = lazy(() => import('@/ui/DayLogCard').then((m) => ({ default: m.DayLogCard })));
+const BodyCard = lazy(() => import('@/ui/body/BodyCard').then((m) => ({ default: m.BodyCard })));
 const PlanCard = lazy(() => import('@/ui/plan/PlanCard').then((m) => ({ default: m.PlanCard })));
 
 function HeaderLink({ label, href }: { label: string; href: '/stats' | '/settings' | '/focus' | '/compass' }) {
@@ -65,6 +67,7 @@ export default function TodayScreen() {
   const dayLogOn = useDayLogOn();
   const compassOn = useCompassOn();
   const planOn = usePlanOn();
+  const bodyOn = useBodyOn();
   const aims = useAims();
   const quarterAim = compassOn ? aimFor(aims, quarterKey(today)) : null;
   const reviews = useReviews();
@@ -135,6 +138,12 @@ export default function TodayScreen() {
       {planOn ? (
         <AreaStrings>
           <PlanCard today={today} />
+        </AreaStrings>
+      ) : null}
+
+      {bodyOn ? (
+        <AreaStrings>
+          <BodyCard today={today} />
         </AreaStrings>
       ) : null}
 

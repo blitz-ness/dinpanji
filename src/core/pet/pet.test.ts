@@ -13,6 +13,26 @@ function stateFor(days: number, habits = [habit({ identity: 'a reader' }), habit
 }
 
 describe('petState', () => {
+  it('takes traits from areas outside habits and stays calm on a planned rest day', () => {
+    const checkIns = Array.from({ length: 30 }, (_, i) => checkIn(addDays(TODAY, -5 - i)));
+    const habits = [habit({ identity: 'a reader' })];
+    const plain = petState(habits, buildLogs(checkIns, []), activeDayKeys(checkIns), TODAY, 12);
+    expect(plain.trait).toBe('reader');
+    expect(plain.mood).toBe('napping');
+    const rested = petState(
+      habits,
+      buildLogs(checkIns, []),
+      activeDayKeys(checkIns),
+      TODAY,
+      12,
+      new Map([['mover', 40]]),
+      new Set([1, 2, 3, 4].map((n) => addDays(TODAY, -n))),
+    );
+    expect(rested.trait).toBe('mover');
+    expect(rested.mood).toBe('waiting');
+    expect(rested.activeDays).toBe(30);
+  });
+
   it('shows no trait before the sprout stage', () => {
     const s = stateFor(10);
     expect(s.stage).toBe('hatchling');

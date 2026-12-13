@@ -48,14 +48,17 @@ export function petState(
   activeDays: Set<DayKey>,
   today: DayKey,
   hour: number,
+  extra: ReadonlyMap<PetTrait, number> = new Map(),
+  restDays: ReadonlySet<DayKey> = new Set(),
 ): PetState {
   const progress = stageForActiveDays(activeDays.size);
   const index = STAGE_INDEX[progress.stage];
-  const ranked = index >= STAGE_INDEX.sprout ? rankTraits(habits, logs, today) : [];
+  const ranked = index >= STAGE_INDEX.sprout ? rankTraits(habits, logs, today, extra) : [];
   return {
     ...progress,
     activeDays: activeDays.size,
-    mood: petMood(activeDays, today, hour),
+    // A planned rest day counts as a good day for the mood, but the pet only grows on days you did something.
+    mood: petMood(restDays.size > 0 ? [...activeDays, ...restDays] : activeDays, today, hour),
     trait: ranked[0]?.trait ?? null,
     secondTrait: index >= STAGE_INDEX.adult ? (ranked[1]?.trait ?? null) : null,
   };
