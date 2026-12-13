@@ -75,6 +75,8 @@ export const VALUES = {
   moneyOn: 'moneyOn',
   readingOn: 'readingOn',
   peopleOn: 'peopleOn',
+  /** The person's profile as JSON; see core/persona. */
+  persona: 'persona',
 } as const;
 
 function parseJson(value: unknown): unknown {

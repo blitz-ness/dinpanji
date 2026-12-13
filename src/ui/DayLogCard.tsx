@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -24,6 +24,8 @@ import { useDuration, useFormat } from './format';
 import { tick } from './motion';
 import { useColors } from './theme';
 import { space, type } from './tokens';
+
+const SleepDebtLine = lazy(() => import('./SleepDebtLine').then((m) => ({ default: m.SleepDebtLine })));
 
 const MOOD_FACES = ['😞', '🙁', '😐', '🙂', '😄'] as const;
 const LEVELS = Array.from({ length: SCALE_MAX }, (_, i) => i + 1);
@@ -111,6 +113,9 @@ export function DayLogCard({ today }: { today: DayKey }) {
         <Text style={[type.body, { color: colors.text }]}>{parts.join(' · ')}</Text>
         {kindLine ? <Text style={[type.body, { color: colors.accent }]}>{kindLine}</Text> : null}
         {weekLine ? <Text style={[type.caption, { color: colors.textMuted }]}>{t('daylog.week', { values: weekLine })}</Text> : null}
+        <Suspense fallback={null}>
+          <SleepDebtLine />
+        </Suspense>
         <View style={styles.buttons}>
           <Button
             kind="quiet"

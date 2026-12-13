@@ -55,7 +55,9 @@
     "tinyDone": "Tiny version done",
     "neverMissTwice": "Yesterday slipped. Just do the tiny version: {{tiny}}",
     "tinyAction": "Do the tiny version: {{tiny}}",
-    "compass": "Compass"
+    "compass": "Compass",
+    "setUp": "Set things up for me",
+    "ownHabit": "Make my own habit"
   },
   "pet": {
     "seed": "seed",
@@ -235,7 +237,9 @@
     "updatesOff": "Off",
     "areas": "Areas",
     "season": "Take a gentle season",
-    "seasonHint": "For illness, travel or a hard stretch: your habits rest, keep their strength and stay quiet until you're back."
+    "seasonHint": "For illness, travel or a hard stretch: your habits rest, keep their strength and stay quiet until you're back.",
+    "profile": "Your profile",
+    "profileBody": "A few answers about your day shape your reminders, starter packs and what Today shows. It keeps learning from what you do."
   },
   "reminders": {
     "channel": "Habit reminders",
@@ -497,7 +501,8 @@
     "flowAsk": "How absorbed were you? (1 to 5)",
     "flowAvg_one": "Flow {{avg}} of 5 from {{n}} rated session in 30 days.",
     "flowAvg_other": "Flow {{avg}} of 5 from {{n}} rated sessions in 30 days.",
-    "flowBest": "Flow {{avg}} of 5 in 30 days. Your best focus comes in the {{part}}."
+    "flowBest": "Flow {{avg}} of 5 in 30 days. Your best focus comes in the {{part}}.",
+    "shortOnSleep": "You're short on sleep lately, so a 25-minute block may go better than a long one."
   },
   "quit": {
     "title": "Breaking the habit",
