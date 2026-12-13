@@ -1,6 +1,7 @@
 /**
- * Health Connect is Android only. This file is used on the web and on iOS,
- * where there is nothing to read; healthConnect.android.ts is the real one.
+ * Reading the phone's health store. This file is used on the web, where
+ * there is nothing to read; healthConnect.android.ts reads Health Connect and
+ * healthConnect.ios.ts reads Apple Health.
  */
 import type { DayKey } from '@/core/dates';
 import type { HealthReadings, HealthSource } from '@/core/health/health';
@@ -8,6 +9,10 @@ import type { HealthReadings, HealthSource } from '@/core/health/health';
 export type HealthStatus = 'ready' | 'needsUpdate' | 'unavailable';
 
 export const healthSupported = false;
+/** The i18n block that names this phone's health store. */
+export const healthText = 'health';
+/** Whether a reading of 0 may mean "no access", so it mustn't clear a row. */
+export const healthKeepOnZero = false;
 
 export async function healthStatus(): Promise<HealthStatus> {
   return 'unavailable';

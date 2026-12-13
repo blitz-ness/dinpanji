@@ -562,5 +562,18 @@
       "exercise": "Filled in from your exercise minutes in Health Connect."
     },
     "openSettings": "Open Health Connect settings"
+  },
+  "appleHealth": {
+    "title": "Apple Health",
+    "hint": "Dinpanji can read this from Apple Health on your iPhone. It only reads, and the numbers stay on your devices.",
+    "linkedHint": "Filled in each time you open the app, for the last 7 days. Anything you add by hand counts on top. If nothing shows up, check that Dinpanji may read your data in the Health app.",
+    "unavailable": "Apple Health isn't on this device.",
+    "needsUpdate": "Apple Health needs an update first.",
+    "denied": "Apple Health didn't open. You can try again, or allow Dinpanji later in the Health app.",
+    "linkedNote": {
+      "steps": "Filled in from your steps in Apple Health.",
+      "exercise": "Filled in from your exercise minutes and workouts in Apple Health."
+    },
+    "openSettings": "Open the Health app"
   }
 }
