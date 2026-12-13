@@ -123,6 +123,21 @@ export function summariseWeek(habits: Habit[], logs: Map<string, HabitLog>, star
   return { weekStart: start, weekEnd: end, habits: weeks, activeDays: active.size, overall };
 }
 
+/** A lighter week is offered only with at least this many habits, so one is always left. */
+export const LIGHTER_MIN_HABITS = 3;
+
+/**
+ * Slow Productivity and Burnout: when most of a week slipped, doing fewer
+ * things helps more than trying harder. Returns the habit that went least
+ * well, to put aside for now, or null when the week was fine or there are
+ * too few habits.
+ */
+export function lighterWeek(summary: WeekSummary): HabitWeek | null {
+  if (summary.overall === null || summary.overall >= MISS_RATE) return null;
+  if (summary.habits.length < LIGHTER_MIN_HABITS) return null;
+  return summary.habits[summary.habits.length - 1] ?? null;
+}
+
 /**
  * The week waiting for a review, or null. A review is offered from the first
  * day of a new week until it is done, and only when some habit was being

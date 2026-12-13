@@ -5,6 +5,7 @@ import { Share, Text, View } from 'react-native';
 
 import {
   applySuggestion,
+  lighterWeek,
   MAX_ONE_THING_LENGTH,
   MAX_REVIEW_NOTE_LENGTH,
   reviewWeek,
@@ -15,7 +16,7 @@ import {
 import type { Habit } from '@/core/habits/types';
 import { aimFor, areaWeeks, daysLeft, quarterKey } from '@/core/compass/compass';
 import { inboxOf, leftovers } from '@/core/plan/plan';
-import { saveReview, updateHabit } from '@/store/actions';
+import { saveReview, setArchived, updateHabit } from '@/store/actions';
 import {
   useAims,
   useAppStore,
@@ -133,6 +134,8 @@ export default function ReviewScreen() {
   const muted = [type.caption, { color: colors.textMuted }];
   const wins = summary.habits.filter((h) => h.verdict === 'win');
   const misses = summary.habits.filter((h) => h.verdict === 'miss');
+  const lighter = lighterWeek(summary);
+  const [setAside, setSetAside] = useState(false);
   const growing = wins.filter((h) => h.suggestion?.direction === 'up');
 
   const apply = (item: HabitWeek) => {
@@ -248,6 +251,23 @@ export default function ReviewScreen() {
           </>
         )}
       </Card>
+
+      {lighter ? (
+        <Card>
+          <Text style={[type.heading, { color: colors.text }]}>{t('review.lighterTitle')}</Text>
+          <Text style={muted}>{t('review.lighterHint')}</Text>
+          <Button
+            label={
+              setAside ? t('review.lighterDone', { habit: lighter.habit.name }) : t('review.lighterAction', { habit: lighter.habit.name })
+            }
+            disabled={setAside}
+            onPress={() => {
+              setArchived(store, lighter.habit.id, true);
+              setSetAside(true);
+            }}
+          />
+        </Card>
+      ) : null}
 
       <ReadyCard />
 

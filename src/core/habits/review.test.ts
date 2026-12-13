@@ -2,7 +2,16 @@ import { describe, expect, it } from 'vitest';
 
 import { TODAY, checkIn, everyDay, habit } from '../test/fixtures';
 import { buildLogs } from './log';
-import { applySuggestion, currentOneThing, reviewDue, reviewWeek, suggestScale, summariseWeek, type WeekReview } from './review';
+import {
+  applySuggestion,
+  currentOneThing,
+  lighterWeek,
+  reviewDue,
+  reviewWeek,
+  suggestScale,
+  summariseWeek,
+  type WeekReview,
+} from './review';
 
 const MONDAY = 1;
 // TODAY is Saturday 2026-12-12, so the last full Monday week is 30 Nov to 6 Dec.
@@ -103,5 +112,15 @@ describe('weekly review', () => {
     expect(currentOneThing([review(START, '  Finish the chapter ')], TODAY, MONDAY)).toBe('Finish the chapter');
     expect(currentOneThing([review(START, ' ')], TODAY, MONDAY)).toBeNull();
     expect(currentOneThing([review('2026-11-23', 'Old')], TODAY, MONDAY)).toBeNull();
+  });
+
+  it('offers a lighter week only when most of the week slipped and three or more habits ran', () => {
+    const habits = ['a', 'b', 'c'].map((id) => habit({ id, name: id }));
+    const slipped = [checkIn(START, 1, { habitId: 'a' }), checkIn(START, 1, { habitId: 'b' })];
+    const hard = summariseWeek(habits, buildLogs(slipped, []), START, TODAY);
+    expect(lighterWeek(hard)?.habit.id).toBe('c');
+    expect(lighterWeek(summariseWeek(habits.slice(0, 2), buildLogs(slipped, []), START, TODAY))).toBeNull();
+    const fine = everyDay(START, END).flatMap((c) => habits.map((h) => ({ ...c, habitId: h.id })));
+    expect(lighterWeek(summariseWeek(habits, buildLogs(fine, []), START, TODAY))).toBeNull();
   });
 });
