@@ -10,6 +10,7 @@ import type { DayKey } from '@/core/dates';
 import type { FocusSession } from '@/core/focus/focus';
 import { applyDelta, type CheckInChange } from '@/core/habits/checkin';
 import { cleanDailyText } from '@/core/daily/daily';
+import { cleanField, normaliseDayLog, type DayLogField } from '@/core/daylog/daylog';
 import { HEALTH_DEVICE, type HealthWrite } from '@/core/health/health';
 import type { WeekReview } from '@/core/habits/review';
 import type { Habit } from '@/core/habits/types';
@@ -228,4 +229,21 @@ export function applyHealthWrites(store: AnyStore, writes: HealthWrite[], now: n
         });
     }
   });
+}
+
+/**
+ * Sets one field of the day's check-in; 0 or an empty word clears it. A day
+ * with nothing left is removed. Each field is its own cell, so mood logged on
+ * one device and sleep on another merge into one day.
+ */
+export function setDayLogField(store: AnyStore, day: DayKey, field: DayLogField, value: number | string): void {
+  store.transaction(() => {
+    store.setCell(TABLES.daylog, day, field, cleanField(field, value));
+    if (!normaliseDayLog(day, store.getRow(TABLES.daylog, day))) store.delRow(TABLES.daylog, day);
+  });
+}
+
+/** Shows or hides the daily check-in on Today. */
+export function setDayLogOn(store: AnyStore, on: boolean): void {
+  store.setValue(VALUES.dayLogOn, on);
 }

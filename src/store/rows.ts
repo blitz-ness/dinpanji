@@ -9,6 +9,7 @@ import type { Row, Table } from 'tinybase';
 import type { DayKey } from '@/core/dates';
 import { isDayKey } from '@/core/dates';
 import { normaliseDaily, type DailyOne } from '@/core/daily/daily';
+import { normaliseDayLog, type DayLog } from '@/core/daylog/daylog';
 import { normaliseSession, type FocusSession } from '@/core/focus/focus';
 import { normaliseHabit } from '@/core/habits/habit';
 import { MAX_ONE_THING_LENGTH, MAX_REVIEW_NOTE_LENGTH, type WeekReview } from '@/core/habits/review';
@@ -23,8 +24,15 @@ export const TABLES = {
   focus: 'focus',
   urges: 'urges',
   daily: 'daily',
+  daylog: 'daylog',
 } as const;
-export const VALUES = { habitLimit: 'habitLimit', petName: 'petName', petColor: 'petColor', petHidden: 'petHidden' } as const;
+export const VALUES = {
+  habitLimit: 'habitLimit',
+  petName: 'petName',
+  petColor: 'petColor',
+  petHidden: 'petHidden',
+  dayLogOn: 'dayLogOn',
+} as const;
 
 function parseJson(value: unknown): unknown {
   if (typeof value !== 'string') return undefined;
@@ -165,6 +173,20 @@ export function tableToDailies(table: Table): DailyOne[] {
   for (const [day, row] of Object.entries(table)) {
     const item = normaliseDaily(day, row);
     if (item) out.push(item);
+  }
+  return out.sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0));
+}
+
+/** The daily check-in, one row per day, keyed by the day. Each field is its own cell. */
+export function dayLogToRow(log: DayLog): Row {
+  return { mood: log.mood, energy: log.energy, sleep: log.sleep, word: log.word };
+}
+
+export function tableToDayLogs(table: Table): DayLog[] {
+  const out: DayLog[] = [];
+  for (const [day, row] of Object.entries(table)) {
+    const log = normaliseDayLog(day, row);
+    if (log) out.push(log);
   }
   return out.sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0));
 }

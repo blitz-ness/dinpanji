@@ -6,7 +6,18 @@ import { CSV_COLUMNS, EXPORT_FORMAT, csvCell, exportCsv, exportFileName, exportJ
 const settings = { habitLimit: 3, petName: 'Mishu', petColor: 'moss', petHidden: false };
 
 function data(overrides: Partial<ExportData> = {}): ExportData {
-  return { habits: [], checkIns: [], rests: [], reviews: [], focusSessions: [], urges: [], dailies: [], settings, ...overrides };
+  return {
+    habits: [],
+    checkIns: [],
+    rests: [],
+    reviews: [],
+    focusSessions: [],
+    urges: [],
+    dailies: [],
+    dayLogs: [],
+    settings,
+    ...overrides,
+  };
 }
 
 const meta = { exportedAt: '2026-12-12T10:00:00.000Z', appVersion: '0.1.0' };

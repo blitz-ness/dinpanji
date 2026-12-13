@@ -14,7 +14,7 @@ In Habitify, export your data as CSV and choose that file. Completed days become
 
 ## Dinpanji
 
-Both exports from **Settings > Your data** can be imported. The JSON file brings back everything, including each habit's details, your weekly reviews, your focus sessions, the urges you logged and your daily one things.
+Both exports from **Settings > Your data** can be imported. The JSON file brings back everything, including each habit's details, your weekly reviews, your focus sessions, the urges you logged, your daily one things and your daily check-ins.
 
 ## A spreadsheet or another app
 

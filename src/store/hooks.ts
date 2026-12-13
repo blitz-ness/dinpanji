@@ -11,6 +11,7 @@ import { buildLogs, type HabitLog } from '@/core/habits/log';
 import type { WeekReview } from '@/core/habits/review';
 import type { CheckIn, Habit } from '@/core/habits/types';
 import type { DailyOne } from '@/core/daily/daily';
+import type { DayLog } from '@/core/daylog/daylog';
 import type { Urge } from '@/core/habits/urges';
 import { activeDayKeys, normalisePetColor, normalisePetName, petState, type PetColor, type PetState } from '@/core/pet/pet';
 
@@ -20,6 +21,7 @@ import {
   VALUES,
   tableToCheckIns,
   tableToDailies,
+  tableToDayLogs,
   tableToHabits,
   tableToRests,
   tableToReviews,
@@ -174,4 +176,15 @@ export function usePetSettings(): PetSettings {
 export function useDailies(): DailyOne[] {
   const table = useTable(TABLES.daily);
   return useMemo(() => tableToDailies(table), [table]);
+}
+
+/** Every day's check-in, oldest first. */
+export function useDayLogs(): DayLog[] {
+  const table = useTable(TABLES.daylog);
+  return useMemo(() => tableToDayLogs(table), [table]);
+}
+
+/** Whether the daily check-in shows on Today. Off until turned on. */
+export function useDayLogOn(): boolean {
+  return useValue(VALUES.dayLogOn) === true;
 }
