@@ -30,6 +30,11 @@ jobs:
       - name: Unit tests
         run: npm test
       - name: Web build
+        # Tree shaking drops unused exports from the web bundle. It is turned on for web builds only,
+        # so the Android app is bundled as before (docs/adr/0019-web-tree-shaking.md).
+        env:
+          EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH: 1
+          EXPO_UNSTABLE_TREE_SHAKING: 1
         run: npm run build:web
       - name: Web bundle size
         # DESIGN.md's target is for the first load: the scripts a page's HTML loads before anything
