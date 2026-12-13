@@ -13,6 +13,7 @@ import { useAppStore, useCheckIns, useDeviceId, useHabit, useLogs, usePausedDays
 import { Button, Card, ProgressBar, Screen, SectionTitle } from '@/ui/components';
 import { useFormat } from '@/ui/format';
 import { healthSupported, healthText, openHealthSettings } from '@/health/healthConnect';
+import { FiveSecondStart } from '@/ui/FiveSecondStart';
 import { Heatmap } from '@/ui/Heatmap';
 import { QuitCard } from '@/ui/QuitCard';
 import { RoutineSteps } from '@/ui/RoutineSteps';
@@ -184,6 +185,7 @@ export default function HabitDetailScreen() {
             }}
           />
         ) : null}
+        {!doneToday && !habit.archived && habit.kind !== 'avoid' ? <FiveSecondStart first={habit.tiny || habit.name} /> : null}
         {habit.kind === 'minutes' && !habit.archived ? (
           <Button label={t('focus.startForHabit')} onPress={() => router.push({ pathname: '/focus', params: { habit: habit.id } })} />
         ) : null}

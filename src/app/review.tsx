@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { Share, Text, View } from 'react-native';
 
 import {
   applySuggestion,
@@ -126,6 +126,8 @@ export default function ReviewScreen() {
   const [oneThing, setOneThing] = useState(existing?.oneThing ?? '');
   const [note, setNote] = useState(existing?.note ?? '');
   const [changed, setChanged] = useState<Set<string>>(new Set());
+  // Slow Productivity: grow one habit at a time. The rest stay one tap away.
+  const [allGrowing, setAllGrowing] = useState(false);
 
   const body = [type.body, { color: colors.text }];
   const muted = [type.caption, { color: colors.textMuted }];
@@ -178,6 +180,23 @@ export default function ReviewScreen() {
             ? t('review.nothingPlanned')
             : t('review.overview', { days: f.number(summary.activeDays), percent: f.percent(summary.overall) })}
         </Text>
+        {summary.overall !== null ? (
+          <Button
+            kind="quiet"
+            label={t('review.share')}
+            onPress={() => {
+              const lines = [
+                t('review.shareTitle', { from: f.shortDate(week.start), to: f.shortDate(week.end) }),
+                t('review.overview', { days: f.number(summary.activeDays), percent: f.percent(summary.overall ?? 0) }),
+                ...wins.map(
+                  (w) => `${w.habit.emoji} ${w.habit.name}: ${t('review.doneDays', { count: w.doneDays, n: f.number(w.doneDays) })}`,
+                ),
+                oneThing.trim() ? t('review.shareNext', { text: oneThing.trim() }) : '',
+              ];
+              void Share.share({ message: lines.filter(Boolean).join('\n') }).catch(() => undefined);
+            }}
+          />
+        ) : null}
       </Card>
 
       <SectionTitle>{t('review.winsTitle')}</SectionTitle>
@@ -198,7 +217,14 @@ export default function ReviewScreen() {
           <SectionTitle>{t('review.growTitle')}</SectionTitle>
           <Card>
             <Text style={muted}>{t('review.growHint')}</Text>
-            {growing.map((item) => suggestionRow(item, t('review.makeBigger')))}
+            {(allGrowing ? growing : growing.slice(0, 1)).map((item) => suggestionRow(item, t('review.makeBigger')))}
+            {!allGrowing && growing.length > 1 ? (
+              <Button
+                kind="quiet"
+                label={t('review.growMore', { count: growing.length - 1, n: f.number(growing.length - 1) })}
+                onPress={() => setAllGrowing(true)}
+              />
+            ) : null}
           </Card>
         </>
       ) : null}

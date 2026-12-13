@@ -12,6 +12,8 @@ import { normaliseDayLog } from '../daylog/daylog';
 import { normaliseMoneyMonth } from '../money/money';
 import { normaliseBook, normaliseHighlight, normaliseReadDay } from '../reading/reading';
 import { normalisePause } from '../pause/pause';
+import { normaliseNote } from '../notes/notes';
+import { normaliseReset } from '../reset/reset';
 import { normaliseContact, normalisePerson } from '../people/people';
 import { normaliseAttentionDay, normaliseDistraction } from '../attention/attention';
 import { normaliseMove } from '../body/body';
@@ -23,7 +25,7 @@ import { HABIT_KINDS, type HabitKind } from '../habits/types';
 import { PlanBuilder } from './builder';
 import { readNumber, settleHabit } from './tables';
 import { readDay } from './days';
-import type { ImportRead } from './types';
+import type { ImportedFocus, ImportRead } from './types';
 
 type Json = Record<string, unknown>;
 
@@ -81,7 +83,9 @@ function readDinpanji(data: Json): ImportRead {
     const session = normaliseSession(text(raw.id), raw);
     if (!session) continue;
     const habit = session.habitId ? (names.get(session.habitId) ?? '') : '';
-    plan.focus.push({ habit, day: session.day, start: session.start, minutes: session.minutes, device: session.device });
+    const focus: ImportedFocus = { habit, day: session.day, start: session.start, minutes: session.minutes, device: session.device };
+    if (session.flow) focus.flow = session.flow;
+    plan.focus.push(focus);
   }
   for (const raw of Array.isArray(data.urges) ? data.urges : []) {
     if (!isObject(raw)) continue;
@@ -158,6 +162,14 @@ function readDinpanji(data: Json): ImportRead {
   for (const raw of Array.isArray(data.contacts) ? data.contacts : []) {
     const c = isObject(raw) ? normaliseContact(raw.id, raw) : null;
     if (c) plan.contacts.push(c);
+  }
+  for (const raw of Array.isArray(data.notes) ? data.notes : []) {
+    const n = isObject(raw) ? normaliseNote(raw.id, raw) : null;
+    if (n) plan.notes.push(n);
+  }
+  for (const raw of Array.isArray(data.resets) ? data.resets : []) {
+    const r = isObject(raw) ? normaliseReset(raw.id, raw) : null;
+    if (r) plan.resets.push(r);
   }
   if (typeof data.birthYear === 'number' && Number.isInteger(data.birthYear) && data.birthYear >= 1900) plan.birthYear = data.birthYear;
   for (const raw of Array.isArray(data.habitAreas) ? data.habitAreas : []) {

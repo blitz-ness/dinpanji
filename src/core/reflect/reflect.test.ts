@@ -9,7 +9,7 @@ const TODAY = '2026-12-13';
 describe('reflection', () => {
   it('rotates the question, one a day, the same everywhere', () => {
     expect(promptFor('2026-01-01')).toBe(0);
-    expect(promptFor('2026-01-15')).toBe(0);
+    expect(promptFor('2026-01-19')).toBe(0);
     expect(promptFor('2025-12-31')).toBe(PROMPT_COUNT - 1);
     fc.assert(
       fc.property(fc.integer({ min: -5000, max: 5000 }), (n) => {

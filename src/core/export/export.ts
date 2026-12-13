@@ -19,6 +19,8 @@ import type { Book, Highlight, ReadDay } from '../reading/reading';
 import type { Pause } from '../pause/pause';
 import type { Contact, Person } from '../people/people';
 import type { PlanItem } from '../plan/plan';
+import type { Note } from '../notes/notes';
+import type { Reset } from '../reset/reset';
 import type { Urge } from '../habits/urges';
 
 export const EXPORT_FORMAT = 'dinpanji-export';
@@ -58,6 +60,10 @@ export interface ExportData {
   pauses: Pause[];
   people: Person[];
   contacts: Contact[];
+  /** Book notes: ikigai, values, frictions, wins, worries, energy, season look-backs and cravings. */
+  notes: Note[];
+  /** Dopamine resets. */
+  resets: Reset[];
   settings: { habitLimit: number; petName: string; petColor: string; petHidden: boolean };
 }
 
@@ -107,6 +113,8 @@ export function exportJson(data: ExportData, meta: ExportMeta): string {
       pauses: [...data.pauses].sort((a, b) => a.from.localeCompare(b.from) || a.id.localeCompare(b.id)),
       people: [...data.people].sort((a, b) => a.since.localeCompare(b.since) || a.id.localeCompare(b.id)),
       contacts: [...data.contacts].sort((a, b) => a.day.localeCompare(b.day) || a.id.localeCompare(b.id)),
+      notes: [...data.notes].sort((a, b) => a.day.localeCompare(b.day) || a.id.localeCompare(b.id)),
+      resets: [...data.resets].sort((a, b) => a.from.localeCompare(b.from) || a.id.localeCompare(b.id)),
     },
     null,
     2,

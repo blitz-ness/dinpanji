@@ -109,6 +109,8 @@ export class PlanBuilder {
       pauses: [],
       people: [],
       contacts: [],
+      notes: [],
+      resets: [],
       skippedRows: this.skippedRows,
     };
     for (const entry of this.entries.values()) {

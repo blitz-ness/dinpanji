@@ -313,7 +313,11 @@
       "10": "What can I let go of before sleep?",
       "11": "What did I say yes to that I wish I had said no to?",
       "12": "What gave me energy today, and what drained it?",
-      "13": "What is one kind thing I did, for someone else or for myself?"
+      "13": "What is one kind thing I did, for someone else or for myself?",
+      "14": "What is one tiny thing I could do 1% better tomorrow?",
+      "15": "What gave today meaning, even in a hard moment?",
+      "16": "Did I take something personally today that was really about someone else?",
+      "17": "What did I give my care to today that doesn't deserve it?"
     },
     "answer": "Your answer",
     "save": "Save",
@@ -518,5 +522,197 @@
     "removeTitle": "Remove {{name}}?",
     "removeBody": "Their name and every time you noted being in touch go from all your devices.",
     "note": "A note for yourself"
+  },
+  "templates": {
+    "title": "Ready-made",
+    "own": "Or make your own",
+    "blank": "Start blank instead",
+    "shutdown": {
+      "name": "Evening shutdown",
+      "about": "From Deep Work: close the workday with the same short checklist, so work stays at work and your evening is yours.",
+      "identity": "someone who ends the workday on purpose",
+      "cue": "when I finish my last task of the workday",
+      "tiny": "write down tomorrow's first task",
+      "reason": "So my mind can rest tonight, knowing nothing is forgotten.",
+      "step1": "Check messages and email for anything that can't wait",
+      "step2": "Write every open task into my task list",
+      "step3": "Look at tomorrow's calendar and pick its main tasks",
+      "step4": "Say \"shutdown complete\" and stop working"
+    },
+    "morning": {
+      "name": "Slow morning",
+      "about": "From Ikigai and The Miracle Morning: start the day without hurry, with the same few small steps before the phone.",
+      "identity": "someone who starts the day calmly",
+      "cue": "when I get out of bed",
+      "tiny": "drink a glass of water",
+      "reason": "So the day starts on my terms, not my phone's.",
+      "step1": "Drink a glass of water",
+      "step2": "Stretch for two minutes",
+      "step3": "Sit quietly for a few breaths",
+      "step4": "Pick today's one thing"
+    },
+    "hara": {
+      "name": "Stop at 80% full",
+      "about": "From Ikigai: Okinawans say hara hachi bu and stop eating before they are full. Put the spoon down while you could still eat a little more.",
+      "identity": "someone who eats with care",
+      "cue": "when I sit down to my main meal",
+      "tiny": "pause once halfway through the meal",
+      "reason": "To feel light and awake after eating."
+    },
+    "outdoors": {
+      "name": "Time outdoors",
+      "about": "From Ikigai and the research on forest bathing: a few minutes among trees or open sky, every day, without the phone.",
+      "identity": "someone who stays close to nature",
+      "cue": "after lunch",
+      "tiny": "step outside and look at the sky for a minute",
+      "reason": "Fresh air and daylight lift my mood and help me sleep."
+    },
+    "declutter": {
+      "name": "Let go of one thing",
+      "about": "From Goodbye, Things and the kaizen idea of tiny steps: each day, give away, recycle or throw out one thing you don't need.",
+      "identity": "someone who keeps only what matters",
+      "cue": "before I go to bed",
+      "tiny": "put one thing where it belongs",
+      "reason": "A lighter home makes a lighter mind."
+    }
+  },
+  "purpose": {
+    "ikigai": {
+      "title": "Your ikigai",
+      "intro": "Ikigai is the Japanese idea of a reason to get up in the morning. It sits where four answers meet. Write a few words for each, then one line that ties them.",
+      "start": "Map my ikigai",
+      "love": "What do I love doing?",
+      "good": "What am I good at?",
+      "need": "What does the world need from me?",
+      "paid": "What can I be paid for?",
+      "purpose": "My reason to get up",
+      "purposeHint": "One line where the four meet.",
+      "short": {
+        "love": "Love",
+        "good": "Good at",
+        "need": "Needed",
+        "paid": "Paid for"
+      }
+    },
+    "values": {
+      "title": "What I choose to care about",
+      "hint": "Pick up to {{n}} values. Good values are about how you act, so they stay in your hands.",
+      "full": "That's five. Caring about fewer things is the point; tap one to swap it.",
+      "key": {
+        "honesty": "Honesty",
+        "kindness": "Kindness",
+        "courage": "Courage",
+        "health": "Health",
+        "family": "Family",
+        "learning": "Learning",
+        "faith": "Faith",
+        "creativity": "Creativity",
+        "responsibility": "Responsibility",
+        "service": "Service",
+        "patience": "Patience",
+        "gratitude": "Gratitude"
+      }
+    },
+    "challenge": {
+      "label": "One hard thing this year",
+      "hint": "Something hard enough that you might fail, like a long walk or a first race. It stretches what you think you can do.",
+      "did": "I did it"
+    }
+  },
+  "notebook": {
+    "section": {
+      "tonight": "Tonight",
+      "wins": "Wins",
+      "worries": "Worries",
+      "energy": "Energy",
+      "frictions": "Fix list",
+      "seasons": "Seasons",
+      "life": "Life"
+    },
+    "wins": {
+      "hint": "Keep the moments you're proud of, big or small. On a hard day the app shows you one, to remind you what you've already done.",
+      "add": "A win",
+      "placeholder": "Finished the report, walked when it rained…",
+      "none": "No wins yet. Today's might be the first."
+    },
+    "worries": {
+      "hint": "Write the worry, then sort it. If it's yours to act on, turn it into a step. If it isn't, let it go: other people's choices are theirs to make.",
+      "add": "What's on your mind?",
+      "mine": "Mine to act on",
+      "not": "Not mine, let it go",
+      "mineList": "Yours to act on. Tap one when it's done.",
+      "notList": "Let go",
+      "toPlan": "Plan it"
+    },
+    "energy": {
+      "hint": "Note what gives you energy and what drains it. After a few weeks the top of each list shows where to make room and what to cut back.",
+      "give": "Gave me energy",
+      "drain": "Drained me",
+      "again": "Again today",
+      "add": "What was it?",
+      "top": {
+        "give": "Gave the most energy (30 days)",
+        "drain": "Drained the most (30 days)"
+      },
+      "times_one": "{{text}}: {{n}} time",
+      "times_other": "{{text}}: {{n}} times"
+    },
+    "frictions": {
+      "hint": "Kaizen starts with small annoyances: the drawer that sticks, the login you always forget. Note them as they come up, and fix one when you have ten minutes.",
+      "add": "Something that gets in the way",
+      "placeholder": "Charger in the wrong room…",
+      "none": "Nothing on the list.",
+      "fixed": "Fixed"
+    },
+    "seasons": {
+      "now": "Now {{name}}, until {{to}}",
+      "title": "Looking back at {{name}}",
+      "counts": "{{active}} of {{days}} days with a habit done, {{answers}} evening answers, {{wins}} wins.",
+      "question": "What did this season teach you?",
+      "hint": "What grew, what you let go, and what you want to carry into the next one.",
+      "name": {
+        "grishmo": "Grishmo (summer)",
+        "borsha": "Borsha (monsoon)",
+        "shorot": "Shorot (early autumn)",
+        "hemonto": "Hemonto (late autumn)",
+        "sheet": "Sheet (winter)",
+        "boshonto": "Boshonto (spring)"
+      },
+      "card": "{{name}} has ended. Take a minute to look back.",
+      "open": "Look back"
+    },
+    "winCard": "A hard day. Here's something you did on {{day}}:"
+  },
+  "reset": {
+    "title": "Dopamine reset",
+    "intro": "Pick the easy pleasures to pause for a while. The pull is strongest in the first days and usually fades after about two weeks, so the app shows how it changes. Dopamine Nation suggests thirty days; even one day helps you notice.",
+    "what": "What to pause",
+    "stimulus": {
+      "social": "Social media",
+      "video": "Short videos",
+      "games": "Games",
+      "sweets": "Sweets",
+      "shopping": "Online shopping",
+      "news": "News"
+    },
+    "length": "For how long",
+    "days_one": "{{n}} day",
+    "days_other": "{{n}} days",
+    "barrier": "What will make it harder to reach?",
+    "barrierHint": "Delete the app, keep sweets out of the house, give the console to a friend. A barrier works better than willpower.",
+    "today": "Start today",
+    "tomorrow": "Start tomorrow",
+    "start": "Start the reset",
+    "cardDay": "Day {{day}} of {{days}} without {{what}}",
+    "startsTomorrow": "Starts tomorrow: {{what}}",
+    "pull": "How strong was the pull today?",
+    "early": "The first two weeks are the hardest. The pull eases after that.",
+    "eased": "The pull is easing. It's working.",
+    "open": "Open",
+    "stop": "End the reset",
+    "stopTitle": "End the reset early?",
+    "stopBody": "It ends yesterday. What you logged stays.",
+    "curveA11y": "How strong the pull was each day",
+    "past": "{{from}} to {{to}}: {{what}}"
   }
 }

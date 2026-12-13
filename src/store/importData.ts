@@ -5,6 +5,7 @@
  * time. Imported days are written as this device's check-ins, so they sync
  * like any other.
  */
+import { MAX_VALUES } from '@/core/notes/notes';
 import { getUniqueId } from 'tinybase/common';
 import type { MergeableStore, Row, Store } from 'tinybase';
 
@@ -42,6 +43,8 @@ import {
   personToRow,
   contactToRow,
   tableToPauses,
+  noteToRow,
+  resetToRow,
   urgeToRow,
 } from './rows';
 
@@ -69,6 +72,8 @@ export interface ImportResult {
   booksAdded: number;
   /** Gentle seasons, people and times in touch. */
   peopleAdded: number;
+  /** Book notes and dopamine resets. */
+  notesAdded: number;
 }
 
 /** What a plan would add, for the preview: counts and the span of days. */
@@ -104,6 +109,7 @@ export function importPlan(store: AnyStore, plan: ImportPlan, device: string, no
     mindAdded: 0,
     booksAdded: 0,
     peopleAdded: 0,
+    notesAdded: 0,
   };
   const firstDay = new Map<string, DayKey>();
   for (const item of [...plan.days, ...plan.rests]) {
@@ -200,7 +206,7 @@ export function importPlan(store: AnyStore, plan: ImportPlan, device: string, no
       store.setRow(
         TABLES.focus,
         id,
-        sessionToRow({ id, habitId, day: focus.day, start: focus.start, minutes: focus.minutes, device: focus.device }),
+        sessionToRow({ id, habitId, day: focus.day, start: focus.start, minutes: focus.minutes, device: focus.device, flow: focus.flow }),
       );
       result.focusAdded += 1;
     }
@@ -318,6 +324,24 @@ export function importPlan(store: AnyStore, plan: ImportPlan, device: string, no
     for (const c of plan.contacts) {
       if (c.day > today || (!personIds.has(c.personId) && !store.hasRow(TABLES.people, c.personId))) continue;
       addPeopleRow(TABLES.contacts, c.id, contactToRow(c));
+    }
+
+    // Notes and resets: yours stay, the file's fill the gaps. A value past the
+    // limit of five is left out, so the choice stays small.
+    let values = Object.values(store.getTable(TABLES.notes)).filter((r) => r.kind === 'value').length;
+    for (const n of plan.notes) {
+      if (n.day > today || store.hasRow(TABLES.notes, n.id)) continue;
+      if (n.kind === 'value') {
+        if (values >= MAX_VALUES) continue;
+        values += 1;
+      }
+      store.setRow(TABLES.notes, n.id, noteToRow(n));
+      result.notesAdded += 1;
+    }
+    for (const r of plan.resets) {
+      if (r.from > today || store.hasRow(TABLES.resets, r.id)) continue;
+      store.setRow(TABLES.resets, r.id, resetToRow(r));
+      result.notesAdded += 1;
     }
 
     // A habit that already serves an area keeps it.

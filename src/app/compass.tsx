@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -25,6 +25,9 @@ import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
 
 /** Starting points when no area exists yet; tapping one adds it. */
+// Loaded on demand with the other book notes; see ui/books.
+const Purpose = lazy(() => import('@/ui/books').then((m) => ({ default: m.Purpose })));
+
 const STARTERS = [
   { key: 'health', emoji: '💪' },
   { key: 'work', emoji: '💼' },
@@ -298,6 +301,10 @@ function CompassScreenBody() {
       <SectionTitle>{t('compass.aims')}</SectionTitle>
       <AimCard kind="year" areas={areas} />
       <AimCard kind="quarter" areas={areas} />
+
+      <Suspense fallback={null}>
+        <Purpose />
+      </Suspense>
 
       <SectionTitle>{t('compass.areas')}</SectionTitle>
       {weeks.map((w) => (

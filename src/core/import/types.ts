@@ -5,6 +5,8 @@ import type { DayLog } from '../daylog/daylog';
 import type { MoneyMonth } from '../money/money';
 import type { Book, Highlight, ReadDay } from '../reading/reading';
 import type { Pause } from '../pause/pause';
+import type { Note } from '../notes/notes';
+import type { Reset } from '../reset/reset';
 import type { Contact, Person } from '../people/people';
 import type { AttentionDay, Distraction } from '../attention/attention';
 import type { Move } from '../body/body';
@@ -43,6 +45,8 @@ export interface ImportedFocus {
   start: number;
   minutes: number;
   device: string;
+  /** How absorbed it felt, 1 to 5, when rated. */
+  flow?: number;
 }
 
 /** An urge or slip from a Dinpanji export, for the habit with this name. */
@@ -97,6 +101,9 @@ export interface ImportPlan {
   pauses: Pause[];
   people: Person[];
   contacts: Contact[];
+  /** Book notes and dopamine resets keep their ids. */
+  notes: Note[];
+  resets: Reset[];
   /** Rows that had no readable date or habit. */
   skippedRows: number;
 }

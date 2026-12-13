@@ -26,6 +26,8 @@ import {
   tableToPauses,
   tableToPeople,
   tableToContacts,
+  tableToNotes,
+  tableToResets,
   tableToPlanItems,
   tableToRestDays,
   tableToRests,
@@ -84,6 +86,8 @@ export function ExportButtons() {
         pauses: tableToPauses(store.getTable(TABLES.pauses)),
         people: tableToPeople(store.getTable(TABLES.people)),
         contacts: tableToContacts(store.getTable(TABLES.contacts)),
+        notes: tableToNotes(store.getTable(TABLES.notes)),
+        resets: tableToResets(store.getTable(TABLES.resets)),
         habitAreas: [...tableToHabitAreas(store.getTable(TABLES.habitAreas))].map(([habitId, areaId]) => ({ habitId, areaId })),
         settings: { habitLimit, petName: pet.name, petColor: pet.color, petHidden: pet.hidden },
       };

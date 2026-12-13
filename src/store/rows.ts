@@ -16,6 +16,8 @@ import { normaliseMove, type Move } from '@/core/body/body';
 import { normaliseReflection, normaliseUndone, type Reflection, type UndoneItem } from '@/core/reflect/reflect';
 import { normaliseMoneyMonth, type MoneyMonth } from '@/core/money/money';
 import { normalisePause, type Pause } from '@/core/pause/pause';
+import { normaliseNote, type Note } from '@/core/notes/notes';
+import { normaliseReset, type Reset } from '@/core/reset/reset';
 import { normaliseContact, normalisePerson, type Contact, type Person } from '@/core/people/people';
 import { normaliseBook, normaliseHighlight, normaliseReadDay, type Book, type Highlight, type ReadDay } from '@/core/reading/reading';
 import { normalisePlanItem, type PlanItem } from '@/core/plan/plan';
@@ -51,6 +53,8 @@ export const TABLES = {
   pauses: 'pauses',
   people: 'people',
   contacts: 'contacts',
+  notes: 'notes',
+  resets: 'resets',
 } as const;
 export const VALUES = {
   habitLimit: 'habitLimit',
@@ -176,7 +180,9 @@ export function tableToReviews(table: Table): WeekReview[] {
 
 /** Focus sessions, one row per session, keyed by `${device}|${start}`. */
 export function sessionToRow(session: FocusSession): Row {
-  return { habitId: session.habitId, day: session.day, start: session.start, minutes: session.minutes, device: session.device };
+  const row: Row = { habitId: session.habitId, day: session.day, start: session.start, minutes: session.minutes, device: session.device };
+  if (session.flow) row.flow = session.flow;
+  return row;
 }
 
 export function tableToSessions(table: Table): FocusSession[] {
@@ -453,4 +459,30 @@ export function tableToContacts(table: Table): Contact[] {
     if (c) out.push(c);
   }
   return out.sort((a, b) => a.day.localeCompare(b.day) || a.id.localeCompare(b.id));
+}
+
+export function noteToRow(n: Note): Row {
+  return { kind: n.kind, day: n.day, text: n.text, tag: n.tag, done: n.done };
+}
+
+export function tableToNotes(table: Table): Note[] {
+  const out: Note[] = [];
+  for (const [id, row] of Object.entries(table)) {
+    const n = normaliseNote(id, row);
+    if (n) out.push(n);
+  }
+  return out.sort((a, b) => a.day.localeCompare(b.day) || a.id.localeCompare(b.id));
+}
+
+export function resetToRow(r: Reset): Row {
+  return { from: r.from, days: r.days, stimuli: r.stimuli.join(','), barrier: r.barrier, stopped: r.stopped };
+}
+
+export function tableToResets(table: Table): Reset[] {
+  const out: Reset[] = [];
+  for (const [id, row] of Object.entries(table)) {
+    const r = normaliseReset(id, row);
+    if (r) out.push(r);
+  }
+  return out.sort((a, b) => a.from.localeCompare(b.from) || a.id.localeCompare(b.id));
 }

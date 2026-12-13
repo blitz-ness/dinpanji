@@ -125,6 +125,11 @@ function sample(): ExportData {
     pauses: [{ id: 'z1', from: '2026-11-20', to: '2026-11-24', reason: 'travel', note: 'Sylhet' }],
     people: [{ id: 'pp1', name: 'Rahim', every: 14, close: true, note: '', since: '2026-11-01' }],
     contacts: [{ id: 'c1', personId: 'pp1', day: '2026-12-02', kind: 'met' }],
+    notes: [
+      { id: 'ikigai-love', kind: 'ikigai', day: '2026-12-01', text: 'Teaching', tag: 'love', done: false },
+      { id: 'n2', kind: 'energy', day: '2026-12-02', text: 'Long walk', tag: 'give', done: false },
+    ],
+    resets: [{ id: 'r1', from: '2026-12-01', days: 7, stimuli: ['social', 'sweets'], barrier: 'App deleted', stopped: '' }],
     settings,
   };
 }
@@ -155,6 +160,7 @@ describe("Dinpanji's own files", () => {
     expect(p.moves).toEqual(sample().moves);
     expect(p.bodyRests).toEqual(['2026-12-10']);
     expect([p.pauses, p.people, p.contacts]).toEqual([sample().pauses, sample().people, sample().contacts]);
+    expect([p.notes, p.resets]).toEqual([sample().notes, sample().resets]);
     expect([p.moneyMonths, p.books, p.highlights, p.readDays]).toEqual([
       sample().moneyMonths,
       sample().books,

@@ -54,6 +54,8 @@ const ReflectCard = lazy(() => import('@/ui/reflect/ReflectCard').then((m) => ({
 const BodyCard = lazy(() => import('@/ui/body/BodyCard').then((m) => ({ default: m.BodyCard })));
 const PauseCard = lazy(() => import('@/ui/pause/PauseCard').then((m) => ({ default: m.PauseCard })));
 const PeopleCard = lazy(() => import('@/ui/people/PeopleCard').then((m) => ({ default: m.PeopleCard })));
+const NotebookCard = lazy(() => import('@/ui/books').then((m) => ({ default: m.NotebookCard })));
+const ResetCard = lazy(() => import('@/ui/books').then((m) => ({ default: m.ResetCard })));
 const PlanCard = lazy(() => import('@/ui/plan/PlanCard').then((m) => ({ default: m.PlanCard })));
 
 function HeaderLink({ label, href }: { label: string; href: '/stats' | '/settings' | '/focus' | '/compass' }) {
@@ -156,6 +158,12 @@ export default function TodayScreen() {
         </AreaStrings>
       ) : null}
 
+      {reflectOn ? (
+        <AreaStrings>
+          <NotebookCard today={today} />
+        </AreaStrings>
+      ) : null}
+
       <OneThingCard
         key={today}
         today={today}
@@ -177,6 +185,7 @@ export default function TodayScreen() {
 
       {attentionOn ? (
         <AreaStrings>
+          <ResetCard today={today} />
           <AttentionCard today={today} />
         </AreaStrings>
       ) : null}
