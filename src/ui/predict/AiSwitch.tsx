@@ -11,7 +11,7 @@ import { useValue } from 'tinybase/ui-react';
 import { aiStatus, downloadAi, type AiStatus } from '@/ai/onDeviceAi';
 import { useAppStore } from '@/store/hooks';
 import { VALUES } from '@/store/rows';
-import { Choice } from '@/ui/components';
+import { Toggle } from '@/ui/components';
 import { useColors } from '@/ui/theme';
 import { type } from '@/ui/tokens';
 
@@ -44,16 +44,12 @@ export function AiSwitch() {
 
   return (
     <>
-      <Choice<'on' | 'off'>
+      <Toggle
         label={t('profile.ai')}
-        options={[
-          { value: 'on', label: t('profile.on') },
-          { value: 'off', label: t('profile.off') },
-        ]}
-        value={on ? 'on' : 'off'}
-        onChange={(v) => (v === 'on' ? void turnOn() : store.delValue(VALUES.aiOn))}
+        hint={t('profile.aiHint')}
+        value={on}
+        onChange={(next) => (next ? void turnOn() : store.delValue(VALUES.aiOn))}
       />
-      <Text style={[type.caption, { color: colors.textMuted }]}>{t('profile.aiHint')}</Text>
       {note ? (
         <Text accessibilityLiveRegion="polite" style={[type.caption, { color: colors.textMuted }]}>
           {t(`profile.ai_${note}`)}

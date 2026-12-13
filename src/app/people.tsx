@@ -17,7 +17,7 @@ import {
 import { AreaStrings } from '@/i18n/AreaStrings';
 import { addPerson, logContact, removeContact, removePerson, updatePerson } from '@/store/actions';
 import { useAppStore, useContacts, usePeople, useToday } from '@/store/hooks';
-import { Button, Card, Choice, Field, Screen, SectionTitle } from '@/ui/components';
+import { Button, Card, Choice, Field, Screen, SectionTitle, Toggle } from '@/ui/components';
 import { confirm } from '@/ui/confirm';
 import { useFormat } from '@/ui/format';
 import { useColors } from '@/ui/theme';
@@ -28,14 +28,6 @@ function useEveryOptions() {
   return TOUCH_EVERY.map((n) => ({ value: n, label: t(`people.everyOptions.${n}`) }));
 }
 
-function useCloseOptions() {
-  const { t } = useTranslation();
-  return [
-    { value: 'yes' as const, label: t('people.yes') },
-    { value: 'no' as const, label: t('people.no') },
-  ];
-}
-
 function AddPerson({ count }: { count: number }) {
   const { t } = useTranslation();
   const f = useFormat();
@@ -43,10 +35,9 @@ function AddPerson({ count }: { count: number }) {
   const store = useAppStore();
   const today = useToday();
   const everyOptions = useEveryOptions();
-  const closeOptions = useCloseOptions();
   const [name, setName] = useState('');
   const [every, setEvery] = useState<TouchEvery>(14);
-  const [close, setClose] = useState<'yes' | 'no'>('no');
+  const [close, setClose] = useState(false);
   if (count >= MAX_PEOPLE) {
     return (
       <Card muted>
@@ -55,16 +46,16 @@ function AddPerson({ count }: { count: number }) {
     );
   }
   const add = () => {
-    if (addPerson(store, name, every, close === 'yes', today)) {
+    if (addPerson(store, name, every, close, today)) {
       setName('');
-      setClose('no');
+      setClose(false);
     }
   };
   return (
     <Card>
       <Field label={t('people.name')} value={name} onChangeText={setName} maxLength={MAX_PERSON_NAME} onSubmitEditing={add} />
       <Choice<TouchEvery> label={t('people.every')} options={everyOptions} value={every} onChange={setEvery} />
-      <Choice<'yes' | 'no'> label={t('people.close')} options={closeOptions} value={close} onChange={setClose} />
+      <Toggle label={t('people.close')} value={close} onChange={setClose} />
       <Button label={t('people.add')} disabled={!name.trim()} onPress={add} />
     </Card>
   );
@@ -77,7 +68,6 @@ function PersonRow({ person, last }: { person: Person; last: string | undefined 
   const store = useAppStore();
   const today = useToday();
   const everyOptions = useEveryOptions();
-  const closeOptions = useCloseOptions();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(person.name);
   const [note, setNote] = useState(person.note);
@@ -121,12 +111,7 @@ function PersonRow({ person, last }: { person: Person; last: string | undefined 
             value={person.every}
             onChange={(v) => updatePerson(store, person.id, { every: v })}
           />
-          <Choice<'yes' | 'no'>
-            label={t('people.close')}
-            options={closeOptions}
-            value={person.close ? 'yes' : 'no'}
-            onChange={(v) => updatePerson(store, person.id, { close: v === 'yes' })}
-          />
+          <Toggle label={t('people.close')} value={person.close} onChange={(on) => updatePerson(store, person.id, { close: on })} />
           <Field label={t('people.note')} value={note} onChangeText={setNote} maxLength={MAX_PERSON_NOTE} multiline />
           <View style={styles.row}>
             <Button

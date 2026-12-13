@@ -521,8 +521,6 @@
       "90": "Every three months"
     },
     "close": "Someone you could call at 3 a.m.",
-    "yes": "Yes",
-    "no": "Not yet",
     "add": "Add",
     "full": "You can keep up to {{n}} people here.",
     "nightTitle": "Your 3 a.m. people",
@@ -1033,8 +1031,6 @@
     "useAgain": "Use it again",
     "reminders": "Reminders that follow you",
     "autoTimes": "Move reminders to when I usually do the habit",
-    "on": "On",
-    "off": "Off",
     "autoTimesHint": "Once a week at most, a reminder moves to just before when you usually check in. Undo puts it back and keeps it there.",
     "moved": "{{name}}: {{from}} → {{to}}",
     "undo": "Undo",
