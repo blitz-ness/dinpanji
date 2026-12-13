@@ -8,6 +8,13 @@
  * history and has proved better than a coin toss on the last two weeks, and
  * every prediction comes with the reasons that pushed it up, so it can
  * always explain itself.
+ *
+ * It starts from research rather than from nothing (ADR 0035): the starting
+ * weights follow the direction and rough size of effects reported in
+ * studies, training pulls toward them in place of zero (so a few weeks of
+ * your own data tune them rather than replace them), and before there is
+ * enough history to check a learned model, the research model alone may
+ * speak, with a higher bar.
  */
 import { addDays, daysBetween, weekday, type DayKey } from '../dates';
 import type { DayLog } from '../daylog/daylog';
@@ -15,6 +22,7 @@ import { isDoneOn, logFor, type HabitLog } from '../habits/log';
 import { hasFixedDays, isPlannedOn } from '../habits/schedule';
 import type { Habit } from '../habits/types';
 import { bodyState, LATE_MINUTES, strained, type DaySignals } from '../signals/signals';
+import { solve } from './solve';
 
 /** Days of history the model learns from. */
 export const TRAIN_DAYS = 84;
@@ -27,6 +35,12 @@ export const MIN_SAMPLES = 60;
 export const MIN_AUC = 0.65;
 /** A habit is called at risk from this chance of a miss. */
 export const RISK_AT = 0.6;
+/** History (days since the first usable day) before the research model alone may speak. */
+export const COLD_START_DAYS = 7;
+/** The higher bar for the research model alone, since it hasn't been checked on you. */
+export const PRIOR_RISK_AT = 0.7;
+/** How firmly each weight is held near research (a prior standard deviation of 1 in log-odds); your history outweighs it as it grows. */
+export const PRIOR_PRECISION = 1;
 
 export const FEATURES = [
   'gap',
@@ -50,6 +64,34 @@ export type Feature = (typeof FEATURES)[number];
 /** Features that can be named to the person as a reason. */
 export const REASONS = ['gap', 'missedYesterday', 'rate7', 'shortSleep', 'lowEnergy', 'lateNight', 'strained', 'weekday'] as const;
 export type Reason = (typeof REASONS)[number];
+
+/**
+ * Starting weights, in log-odds of a miss, from research (ADR 0035): days since the last time, yesterday's miss and
+ * recent consistency (Buyalskaya et al., PNAS 2023), short sleep and low energy (sleep loss weakens next-day self-control,
+ * Barnes 2012), late-night phone use (Lanaj, Johnson and Barnes 2014) and a strained body (lower HRV under stress, Kim et
+ * al. 2018). Weekend days start a little riskier and Monday a little safer (the "fresh start" effect, Dai, Milkman and
+ * Riis 2014). They set the direction and rough size; your history sets the rest.
+ */
+export const SLIP_PRIOR: Readonly<Record<Feature, number>> = {
+  gap: 0.6,
+  missedYesterday: 0.8,
+  rate7: -1.5,
+  rate28: -1.5,
+  tinyShare: -0.2,
+  shortSleep: 0.4,
+  lowEnergy: 0.4,
+  lateNight: 0.3,
+  strained: 0.3,
+  sun: 0.15,
+  mon: -0.1,
+  tue: 0,
+  wed: 0,
+  thu: 0,
+  fri: 0.05,
+  sat: 0.15,
+};
+export const SLIP_PRIOR_BIAS = 0.8;
+const PRIOR = FEATURES.map((f) => SLIP_PRIOR[f]);
 
 export interface SlipInput {
   habits: readonly Habit[];
@@ -77,9 +119,11 @@ export interface SlipRisk {
 export interface SlipModel {
   weights: number[];
   bias: number;
-  /** How well it ranked the held-back days. */
+  /** How well it ranked the held-back days (NaN for the research model alone, which has none). */
   auc: number;
   samples: number;
+  /** Learned from your history (starting from research), or the research model alone. */
+  source: 'learned' | 'research';
 }
 
 const WEEKDAY_FEATURES: Feature[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
@@ -163,28 +207,42 @@ function samplesFor(input: SlipInput): Sample[] {
   return out;
 }
 
-/** Plain gradient descent with a little L2, which is plenty for a few hundred rows. */
+/**
+ * The most likely model given the research weights and your history: logistic regression with a Gaussian prior
+ * centred on the research weights (precision PRIOR_PRECISION per weight, the bias left free), found by Newton's method,
+ * which settles in a handful of steps. Where your history says little, a weight stays near research; where it says
+ * a lot, your history wins.
+ */
 function fit(samples: Sample[]): { weights: number[]; bias: number } {
   const n = FEATURES.length;
-  const weights = new Array<number>(n).fill(0);
-  const base = samples.reduce((a, s) => a + s.y, 0) / Math.max(1, samples.length);
-  let bias = Math.log((base + 0.01) / (1 - base + 0.01));
-  const rate = 0.3;
-  const l2 = 0.01;
-  for (let iter = 0; iter < 300; iter++) {
-    const grad = new Array<number>(n).fill(0);
-    let gb = 0;
+  const k = n + 1;
+  let theta = [...PRIOR, SLIP_PRIOR_BIAS];
+  for (let iter = 0; iter < 25; iter++) {
+    const h = Array.from({ length: k }, () => new Array<number>(k).fill(0));
+    const g = new Array<number>(k).fill(0);
     for (const s of samples) {
-      let z = bias;
-      for (let j = 0; j < n; j++) z += weights[j]! * s.x[j]!;
-      const err = sigmoid(z) - s.y;
-      for (let j = 0; j < n; j++) grad[j]! += err * s.x[j]!;
-      gb += err;
+      const x = [...s.x, 1];
+      let z = 0;
+      for (let j = 0; j < k; j++) z += theta[j]! * x[j]!;
+      const p = sigmoid(z);
+      const v = p * (1 - p);
+      for (let i = 0; i < k; i++) {
+        g[i]! += (p - s.y) * x[i]!;
+        if (x[i] === 0) continue;
+        for (let j = 0; j < k; j++) h[i]![j]! += v * x[i]! * x[j]!;
+      }
     }
-    for (let j = 0; j < n; j++) weights[j] = weights[j]! - rate * (grad[j]! / samples.length + l2 * weights[j]!);
-    bias -= (rate * gb) / samples.length;
+    for (let j = 0; j < n; j++) {
+      g[j]! += PRIOR_PRECISION * (theta[j]! - PRIOR[j]!);
+      h[j]![j]! += PRIOR_PRECISION;
+    }
+    // A whisper of pull on the bias keeps the step defined when every day was kept.
+    h[n]![n]! += 1e-3;
+    const step = solve(h, g);
+    theta = theta.map((t, j) => t - step[j]!);
+    if (step.every((d) => Math.abs(d) < 1e-6)) break;
   }
-  return { weights, bias };
+  return { weights: theta.slice(0, n), bias: theta[n]! };
 }
 
 function score(model: { weights: number[]; bias: number }, x: number[]): number {
@@ -213,9 +271,29 @@ export function auc(scores: number[], labels: number[]): number {
   return pos && neg ? wins / (pos * neg) : 0.5;
 }
 
+/** The research model alone, before your history can be checked. */
+export function researchModel(): SlipModel {
+  return { weights: [...PRIOR], bias: SLIP_PRIOR_BIAS, auc: Number.NaN, samples: 0, source: 'research' };
+}
+
 /** Trains on the history and checks itself on the last two weeks; null until there is enough to trust. */
 export function trainSlipModel(input: SlipInput): SlipModel | null {
+  return trainFrom(samplesFor(input), input);
+}
+
+/**
+ * The model to use today: the learned one once there is enough history to check it (it may still stay quiet if it
+ * ranks poorly), else the research model once a habit has about a week of history, else none.
+ */
+export function slipModelFor(input: SlipInput): SlipModel | null {
   const samples = samplesFor(input);
+  const learned = trainFrom(samples, input);
+  if (learned || !samples.length) return learned;
+  const first = samples.reduce((a, s) => (s.day < a ? s.day : a), input.today);
+  return daysBetween(first, input.today) >= COLD_START_DAYS ? researchModel() : null;
+}
+
+function trainFrom(samples: Sample[], input: SlipInput): SlipModel | null {
   if (samples.length < MIN_SAMPLES) return null;
   const first = samples.reduce((a, s) => (s.day < a ? s.day : a), input.today);
   if (daysBetween(first, input.today) < MIN_HISTORY_DAYS) return null;
@@ -230,12 +308,12 @@ export function trainSlipModel(input: SlipInput): SlipModel | null {
     check.map((s) => s.y),
   );
   // The final model learns from everything, now that it has shown it can rank.
-  return { ...fit(samples), auc: quality, samples: samples.length };
+  return { ...fit(samples), auc: quality, samples: samples.length, source: 'learned' };
 }
 
 /** Today's risk for each habit planned today and not yet done, highest first, once the model has proved itself. */
-export function slipRisks(input: SlipInput, model: SlipModel | null = trainSlipModel(input)): SlipRisk[] {
-  if (!model || model.auc < MIN_AUC) return [];
+export function slipRisks(input: SlipInput, model: SlipModel | null = slipModelFor(input)): SlipRisk[] {
+  if (!model || (model.source === 'learned' && !(model.auc >= MIN_AUC))) return [];
   const sleepByDay = new Map(input.dayLogs.map((l) => [l.day, l]));
   const out: SlipRisk[] = [];
   const w = weekday(input.today);
@@ -266,8 +344,9 @@ export function slipRisks(input: SlipInput, model: SlipModel | null = trainSlipM
   return out.sort((a, b) => b.risk - a.risk);
 }
 
-/** The one habit worth a word today, if any. */
-export function atRiskToday(input: SlipInput, model?: SlipModel | null): SlipRisk | null {
+/** The one habit worth a word today, if any, and whether it came from the research model alone. */
+export function atRiskToday(input: SlipInput, model: SlipModel | null = slipModelFor(input)): (SlipRisk & { research: boolean }) | null {
   const top = slipRisks(input, model)[0];
-  return top && top.risk >= RISK_AT ? top : null;
+  const research = model?.source === 'research';
+  return top && top.risk >= (research ? PRIOR_RISK_AT : RISK_AT) ? { ...top, research } : null;
 }

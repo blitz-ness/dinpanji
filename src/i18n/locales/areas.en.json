@@ -1154,6 +1154,7 @@
     },
     "right": "That's right",
     "change": "Not quite? Pick your own below, and I'll learn from it.",
-    "byAi": "Written on your phone by its own AI, from the reasons above."
+    "byAi": "Written on your phone by its own AI, from the reasons above.",
+    "fromResearch": "Based on research about habits for now. It tunes itself to you as your history grows."
   }
 }

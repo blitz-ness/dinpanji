@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { addDays, weekday, type DayKey } from '../dates';
 import { buildLogs } from '../habits/log';
 import { checkIn, habit } from '../test/fixtures';
-import { atRiskToday, auc, slipRisks, trainSlipModel, type SlipInput } from './slip';
+import { atRiskToday, auc, FEATURES, researchModel, SLIP_PRIOR, slipModelFor, slipRisks, trainSlipModel, type SlipInput } from './slip';
 
 const MONDAY: DayKey = '2026-12-14';
 
@@ -75,5 +75,38 @@ describe('slip prediction', () => {
     }
     const risk = slipRisks({ ...inp, dayLogs })[0];
     expect(risk?.reasons).toContain('shortSleep');
+  });
+});
+
+describe('research starting weights', () => {
+  it('lets the research model speak after a week, with a higher bar', () => {
+    // Twelve days of a daily habit, kept for six, then six misses in a row.
+    const inp = input(MONDAY, (d) => d >= addDays(MONDAY, -6), 12);
+    expect(trainSlipModel(inp)).toBeNull();
+    expect(slipModelFor(inp)?.source).toBe('research');
+    const risk = atRiskToday(inp);
+    expect(risk?.research).toBe(true);
+    expect(risk!.risk).toBeGreaterThanOrEqual(0.7);
+    expect(risk!.reasons).toEqual(expect.arrayContaining(['gap']));
+  });
+
+  it('stays quiet with the research model on a habit that is being kept', () => {
+    expect(atRiskToday(input(MONDAY, () => false, 12))).toBeNull();
+  });
+
+  it('says nothing in the first days', () => {
+    expect(slipModelFor(input(MONDAY, () => false, 5))).toBeNull();
+  });
+
+  it('keeps the research weights where the history says nothing', () => {
+    // A habit that is always kept and never lacks sleep: the sleep weight has no evidence, so it stays at the prior.
+    const model = trainSlipModel(input(MONDAY, (d) => weekday(d) === 1));
+    const i = FEATURES.indexOf('shortSleep');
+    expect(model?.source).toBe('learned');
+    expect(model!.weights[i]).toBeCloseTo(SLIP_PRIOR.shortSleep, 1);
+  });
+
+  it('gives a research model with every weight from the table', () => {
+    expect(researchModel().weights).toEqual(FEATURES.map((f) => SLIP_PRIOR[f]));
   });
 });
