@@ -7,3 +7,4 @@ export * from './strength';
 export * from './today';
 export * from './types';
 export * from './checkin';
+export * from './review';

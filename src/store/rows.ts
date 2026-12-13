@@ -9,9 +9,10 @@ import type { Row, Table } from 'tinybase';
 import type { DayKey } from '@/core/dates';
 import { isDayKey } from '@/core/dates';
 import { normaliseHabit } from '@/core/habits/habit';
+import { MAX_ONE_THING_LENGTH, MAX_REVIEW_NOTE_LENGTH, type WeekReview } from '@/core/habits/review';
 import type { CheckIn, Habit, RestDay } from '@/core/habits/types';
 
-export const TABLES = { habits: 'habits', checkIns: 'checkIns', rests: 'rests' } as const;
+export const TABLES = { habits: 'habits', checkIns: 'checkIns', rests: 'rests', reviews: 'reviews' } as const;
 export const VALUES = { habitLimit: 'habitLimit', petName: 'petName', petColor: 'petColor', petHidden: 'petHidden' } as const;
 
 function parseJson(value: unknown): unknown {
@@ -91,4 +92,24 @@ export function tableToRests(table: Table): RestDay[] {
     if (typeof row.habitId === 'string' && isDayKey(row.day)) out.push({ habitId: row.habitId, day: row.day });
   }
   return out;
+}
+
+/** Weekly reviews, one row per reviewed week, keyed by the week's first day. */
+export function reviewToRow(review: WeekReview): Row {
+  return { day: review.day, oneThing: review.oneThing, note: review.note };
+}
+
+export function tableToReviews(table: Table): WeekReview[] {
+  const text = (value: unknown, max: number) => (typeof value === 'string' ? value.slice(0, max) : '');
+  const out: WeekReview[] = [];
+  for (const [weekStart, row] of Object.entries(table)) {
+    if (!isDayKey(weekStart) || !isDayKey(row.day)) continue;
+    out.push({
+      weekStart,
+      day: row.day,
+      oneThing: text(row.oneThing, MAX_ONE_THING_LENGTH),
+      note: text(row.note, MAX_REVIEW_NOTE_LENGTH),
+    });
+  }
+  return out.sort((a, b) => (a.weekStart < b.weekStart ? -1 : a.weekStart > b.weekStart ? 1 : 0));
 }

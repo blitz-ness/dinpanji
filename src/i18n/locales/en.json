@@ -246,7 +246,9 @@
     "welcomeBack": "You came back after {{days}} quiet days, and {{name}} threw a party.",
     "rooted": "{{habit}} took root.",
     "strong": "{{habit}} grew strong.",
-    "oldHabit": "A deleted habit"
+    "oldHabit": "A deleted habit",
+    "review": "{{name}} wrote about your review of the week of {{week}}.",
+    "reviewWithOneThing": "{{name}} wrote about your review of the week of {{week}}. Next up: {{oneThing}}"
   },
   "petColor": {
     "moss": "Moss",
@@ -320,5 +322,38 @@
     "undoConfirm": "Your data goes back to how it was just before you restored the earlier copy.",
     "undone": "Undone. Your data is back to how it was before the restore.",
     "failed": "Couldn't restore that copy. Your data hasn't changed."
+  },
+  "review": {
+    "title": "Weekly review",
+    "due": "Your weekly review is ready. It takes about 3 minutes.",
+    "start": "Start review",
+    "oneThingLabel": "This week's one thing",
+    "week": "{{from}} to {{to}}",
+    "overview": "You checked in on {{days}} of 7 days and did {{percent}} of what you planned.",
+    "nothingPlanned": "No habits were planned last week, so this review is short.",
+    "doneDays_one": "done on {{n}} day",
+    "doneDays_other": "done on {{n}} days",
+    "winsTitle": "Wins",
+    "noWins": "No full wins this time. Showing up at all still counts.",
+    "growTitle": "Ready to grow",
+    "growHint": "You hit these every time. Make them a little bigger if it feels easy.",
+    "makeBigger": "Make it bigger",
+    "missesTitle": "Hard this week",
+    "noMisses": "Nothing slipped. Nice week.",
+    "missesHint": "A smaller habit you do beats a big one you skip.",
+    "makeSmaller": "Make it smaller",
+    "changed": "Changed",
+    "changeHint": "Changes the goal for {{habit}}",
+    "changeCount": "{{from}} to {{to}} {{unit}}",
+    "changeMinutes": "{{from}} to {{to}} min",
+    "changeWeek": "{{from}} to {{to}} times a week",
+    "changeMonth": "{{from}} to {{to}} times a month",
+    "tryTiny": "start with the tiny version: {{tiny}}",
+    "nextTitle": "Next week",
+    "oneThing": "Next week's one thing",
+    "oneThingHint": "The one thing that would make next week a good one.",
+    "note": "Notes (optional)",
+    "finish": "Finish review",
+    "update": "Save changes"
   }
 }
