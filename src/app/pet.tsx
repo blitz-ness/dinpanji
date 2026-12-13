@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { buildJournal, homeItems } from '@/core/pet';
-import { useActiveDays, useHabits, useLogs, usePet, usePetSettings, useToday } from '@/store/hooks';
+import { useActiveDays, useHabits, useLogs, usePet, usePetSettings, useReviews, useToday } from '@/store/hooks';
 import { Button, Card, ProgressBar, Screen, SectionTitle } from '@/ui/components';
 import { useFormat } from '@/ui/format';
 import { tick } from '@/ui/motion';
@@ -20,6 +20,7 @@ export default function PetScreen() {
   const pet = usePet();
   const settings = usePetSettings();
   const habits = useHabits();
+  const reviews = useReviews();
   const logs = useLogs();
   const days = useActiveDays();
   const today = useToday();
@@ -29,7 +30,7 @@ export default function PetScreen() {
 
   const traits = [pet.trait, pet.secondTrait].filter((x) => x !== null);
   const home = useMemo(() => homeItems(habits, logs, today), [habits, logs, today]);
-  const journal = useMemo(() => buildJournal(habits, logs, days, today), [habits, logs, days, today]);
+  const journal = useMemo(() => buildJournal(habits, logs, days, today, reviews), [habits, logs, days, today, reviews]);
   const habitName = (id: string) => habits.find((h) => h.id === id)?.name ?? t('journal.oldHabit');
 
   return (

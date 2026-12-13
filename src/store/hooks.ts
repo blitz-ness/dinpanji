@@ -7,6 +7,7 @@ import { useStore, useTable, useValue } from 'tinybase/ui-react';
 import { dayKey, type DayKey } from '@/core/dates';
 import { normaliseLimit } from '@/core/habits/habit';
 import { buildLogs, type HabitLog } from '@/core/habits/log';
+import type { WeekReview } from '@/core/habits/review';
 import type { CheckIn, Habit } from '@/core/habits/types';
 import {
   activeDayKeys,
@@ -18,7 +19,7 @@ import {
 } from '@/core/pet/pet';
 
 import { DeviceContext } from './StoreProvider';
-import { TABLES, VALUES, tableToCheckIns, tableToHabits, tableToRests } from './rows';
+import { TABLES, VALUES, tableToCheckIns, tableToHabits, tableToRests, tableToReviews } from './rows';
 
 /** The app's store. Only valid inside StoreProvider. */
 export function useAppStore(): MergeableStore {
@@ -85,6 +86,11 @@ export function useLogs(): Map<string, HabitLog> {
   const checkIns = useCheckIns();
   const rests = useTable(TABLES.rests);
   return useMemo(() => buildLogs(checkIns, tableToRests(rests)), [checkIns, rests]);
+}
+
+export function useReviews(): WeekReview[] {
+  const table = useTable(TABLES.reviews);
+  return useMemo(() => tableToReviews(table), [table]);
 }
 
 export function useHabitLimit(): number {

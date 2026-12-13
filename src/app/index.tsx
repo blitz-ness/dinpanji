@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { tapChange } from '@/core/habits/checkin';
 import { isOverLimit } from '@/core/habits/habit';
+import { currentOneThing, reviewDue } from '@/core/habits/review';
 import { buildToday, type TodayItem } from '@/core/habits/today';
 import { applyCheckIn } from '@/store/actions';
 import {
@@ -15,6 +16,7 @@ import {
   useLogs,
   usePet,
   usePetSettings,
+  useReviews,
   useToday,
   useWeekStart,
 } from '@/store/hooks';
@@ -51,6 +53,9 @@ export default function TodayScreen() {
   const limit = useHabitLimit();
   const pet = usePet();
   const petSettings = usePetSettings();
+  const reviews = useReviews();
+  const due = useMemo(() => reviewDue(habits, reviews, today, weekStart), [habits, reviews, today, weekStart]);
+  const oneThing = useMemo(() => currentOneThing(reviews, today, weekStart), [reviews, today, weekStart]);
 
   const view = useMemo(() => buildToday(habits, logs, today, weekStart), [habits, logs, today, weekStart]);
 
@@ -96,7 +101,21 @@ export default function TodayScreen() {
         {summary ? <Text style={[type.body, { color: colors.accent }]}>{summary}</Text> : null}
       </View>
 
+      {oneThing ? (
+        <Card>
+          <Text style={[type.caption, { color: colors.textMuted }]}>{t('review.oneThingLabel')}</Text>
+          <Text style={[type.heading, { color: colors.text }]}>{oneThing}</Text>
+        </Card>
+      ) : null}
+
       {petSettings.hidden ? null : <PetCard pet={pet} settings={petSettings} celebrate={celebrate} />}
+
+      {due ? (
+        <Card>
+          <Text style={[type.body, { color: colors.text }]}>{t('review.due')}</Text>
+          <Button label={t('review.start')} onPress={() => router.push('/review')} />
+        </Card>
+      ) : null}
 
       {activeCount === 0 ? (
         <Card>

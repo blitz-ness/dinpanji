@@ -54,4 +54,14 @@ describe('buildJournal', () => {
     expect(journal).toHaveLength(JOURNAL_LIMIT);
     expect(journal[0]?.day).toBe(TODAY);
   });
+
+  it('writes a page for each weekly review done by today', () => {
+    const checkIns = [checkIn(addDays(TODAY, -8))];
+    const journal = buildJournal([habit()], buildLogs(checkIns, []), activeDayKeys(checkIns), TODAY, [
+      { weekStart: '2026-11-30', day: TODAY, oneThing: ' Finish the essay ', note: '' },
+      { weekStart: '2026-12-07', day: addDays(TODAY, 3), oneThing: '', note: '' },
+    ]);
+    expect(journal[0]).toEqual({ kind: 'review', day: TODAY, weekStart: '2026-11-30', oneThing: 'Finish the essay' });
+    expect(journal.filter((e) => e.kind === 'review')).toHaveLength(1);
+  });
 });

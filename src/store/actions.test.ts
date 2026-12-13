@@ -4,8 +4,18 @@ import { describe, expect, it } from 'vitest';
 import { buildLogs, logFor } from '@/core/habits/log';
 import { normaliseHabit } from '@/core/habits/habit';
 
-import { applyCheckIn, changeAmount, checkInTiny, clearDay, createHabit, deleteHabit, setRestDay, updateHabit } from './actions';
-import { TABLES, tableToCheckIns, tableToHabits, tableToRests } from './rows';
+import {
+  applyCheckIn,
+  changeAmount,
+  checkInTiny,
+  clearDay,
+  createHabit,
+  deleteHabit,
+  saveReview,
+  setRestDay,
+  updateHabit,
+} from './actions';
+import { TABLES, tableToCheckIns, tableToHabits, tableToRests, tableToReviews } from './rows';
 
 const DAY = '2026-12-12';
 
@@ -80,5 +90,18 @@ describe('store actions', () => {
     expect(store.getRowCount(TABLES.habits)).toBe(0);
     expect(store.getRowCount(TABLES.checkIns)).toBe(0);
     expect(store.getRowCount(TABLES.rests)).toBe(0);
+  });
+
+  it('saves one weekly review per week and reads back only valid ones', () => {
+    const store = createMergeableStore('a');
+    saveReview(store, { weekStart: '2026-11-30', day: '2026-12-07', oneThing: 'Walk after lunch', note: '' });
+    saveReview(store, { weekStart: '2026-11-30', day: '2026-12-08', oneThing: 'Walk after dinner', note: 'Rain' });
+    store.setRow(TABLES.reviews, 'not-a-day', { day: DAY, oneThing: 'x', note: '' });
+    store.setRow(TABLES.reviews, '2026-12-07', { day: DAY, oneThing: 'y'.repeat(500), note: 3 });
+    const reviews = tableToReviews(store.getTable(TABLES.reviews));
+    expect(reviews.map((r) => r.weekStart)).toEqual(['2026-11-30', '2026-12-07']);
+    expect(reviews[0]).toEqual({ weekStart: '2026-11-30', day: '2026-12-08', oneThing: 'Walk after dinner', note: 'Rain' });
+    expect(reviews[1]?.oneThing).toHaveLength(120);
+    expect(reviews[1]?.note).toBe('');
   });
 });

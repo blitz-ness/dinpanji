@@ -8,10 +8,11 @@ import type { MergeableStore, Store } from 'tinybase';
 
 import type { DayKey } from '@/core/dates';
 import { applyDelta, type CheckInChange } from '@/core/habits/checkin';
+import type { WeekReview } from '@/core/habits/review';
 import type { Habit } from '@/core/habits/types';
 import { normalisePetColor, normalisePetName, type PetColor } from '@/core/pet/pet';
 
-import { TABLES, VALUES, checkInId, habitToRow, restId } from './rows';
+import { TABLES, VALUES, checkInId, habitToRow, restId, reviewToRow } from './rows';
 
 type AnyStore = Store | MergeableStore;
 
@@ -144,4 +145,9 @@ export function setPetColor(store: AnyStore, color: PetColor): void {
 /** Calm mode: hides the pet and shows only the tracker. */
 export function setPetHidden(store: AnyStore, hidden: boolean): void {
   store.setValue(VALUES.petHidden, hidden);
+}
+
+/** Saves a finished weekly review. Doing the review again for the same week replaces it. */
+export function saveReview(store: AnyStore, review: WeekReview): void {
+  store.setRow(TABLES.reviews, review.weekStart, reviewToRow(review));
 }

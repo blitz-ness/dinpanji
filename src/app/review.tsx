@@ -1,0 +1,175 @@
+import { router } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Text, View } from 'react-native';
+
+import {
+  applySuggestion,
+  MAX_ONE_THING_LENGTH,
+  MAX_REVIEW_NOTE_LENGTH,
+  reviewWeek,
+  summariseWeek,
+  type HabitWeek,
+  type ScaleSuggestion,
+} from '@/core/habits/review';
+import type { Habit } from '@/core/habits/types';
+import { saveReview, updateHabit } from '@/store/actions';
+import { useAppStore, useHabits, useLogs, useReviews, useToday, useWeekStart } from '@/store/hooks';
+import { Button, Card, Field, Screen, SectionTitle } from '@/ui/components';
+import { useFormat, type Formatters } from '@/ui/format';
+import { useColors } from '@/ui/theme';
+import { space, type } from '@/ui/tokens';
+
+type TFunction = ReturnType<typeof useTranslation>['t'];
+
+/** "8 → 9 glasses", "3 → 4 times a week": what a suggestion changes, in words. */
+function changeText(habit: Habit, suggestion: ScaleSuggestion, t: TFunction, f: Formatters): string {
+  switch (suggestion.change) {
+    case 'target':
+      return habit.kind === 'minutes'
+        ? t('review.changeMinutes', { from: f.number(habit.target), to: f.number(suggestion.target) })
+        : t('review.changeCount', { from: f.number(habit.target), to: f.number(suggestion.target), unit: habit.unit });
+    case 'times': {
+      const from = habit.schedule.type === 'perWeek' || habit.schedule.type === 'perMonth' ? habit.schedule.times : 0;
+      const to = suggestion.schedule.type === 'perWeek' || suggestion.schedule.type === 'perMonth' ? suggestion.schedule.times : 0;
+      return t(suggestion.schedule.type === 'perWeek' ? 'review.changeWeek' : 'review.changeMonth', {
+        from: f.number(from),
+        to: f.number(to),
+      });
+    }
+    case 'tiny':
+      return t('review.tryTiny', { tiny: habit.tiny });
+  }
+}
+
+export default function ReviewScreen() {
+  const { t } = useTranslation();
+  const f = useFormat();
+  const colors = useColors();
+  const store = useAppStore();
+  const today = useToday();
+  const weekStart = useWeekStart();
+  const habits = useHabits();
+  const logs = useLogs();
+  const reviews = useReviews();
+
+  const week = reviewWeek(today, weekStart);
+  // Worked out once, so a change made during the review doesn't reshuffle the lists.
+  const [summary] = useState(() => summariseWeek(habits, logs, week.start, today));
+  const existing = useMemo(() => reviews.find((r) => r.weekStart === week.start), [reviews, week.start]);
+  const [oneThing, setOneThing] = useState(existing?.oneThing ?? '');
+  const [note, setNote] = useState(existing?.note ?? '');
+  const [changed, setChanged] = useState<Set<string>>(new Set());
+
+  const body = [type.body, { color: colors.text }];
+  const muted = [type.caption, { color: colors.textMuted }];
+  const wins = summary.habits.filter((h) => h.verdict === 'win');
+  const misses = summary.habits.filter((h) => h.verdict === 'miss');
+  const growing = wins.filter((h) => h.suggestion?.direction === 'up');
+
+  const apply = (item: HabitWeek) => {
+    const current = habits.find((h) => h.id === item.habit.id);
+    if (!current || !item.suggestion) return;
+    updateHabit(store, applySuggestion(current, item.suggestion));
+    setChanged((prev) => new Set(prev).add(item.habit.id));
+  };
+
+  const suggestionRow = (item: HabitWeek, label: string) => {
+    if (!item.suggestion) return null;
+    const done = changed.has(item.habit.id);
+    return (
+      <View key={item.habit.id} style={{ gap: space.sm }}>
+        <Text style={body}>
+          {item.habit.emoji} {item.habit.name}: {changeText(item.habit, item.suggestion, t, f)}
+        </Text>
+        {item.suggestion.change === 'tiny' ? null : (
+          <Button
+            label={done ? t('review.changed') : label}
+            disabled={done}
+            accessibilityHint={t('review.changeHint', { habit: item.habit.name })}
+            onPress={() => apply(item)}
+          />
+        )}
+      </View>
+    );
+  };
+
+  const finish = () => {
+    saveReview(store, { weekStart: week.start, day: today, oneThing: oneThing.trim(), note: note.trim() });
+    if (router.canGoBack()) router.back();
+    else router.replace('/');
+  };
+
+  return (
+    <Screen back title={t('review.title')}>
+      <Text style={[type.body, { color: colors.textMuted }]}>
+        {t('review.week', { from: f.shortDate(week.start), to: f.shortDate(week.end) })}
+      </Text>
+
+      <Card>
+        <Text style={body}>
+          {summary.overall === null
+            ? t('review.nothingPlanned')
+            : t('review.overview', { days: f.number(summary.activeDays), percent: f.percent(summary.overall) })}
+        </Text>
+      </Card>
+
+      <SectionTitle>{t('review.winsTitle')}</SectionTitle>
+      <Card>
+        {wins.length === 0 ? (
+          <Text style={body}>{t('review.noWins')}</Text>
+        ) : (
+          wins.map((item) => (
+            <Text key={item.habit.id} style={body}>
+              {item.habit.emoji} {item.habit.name}: {t('review.doneDays', { count: item.doneDays, n: f.number(item.doneDays) })}
+            </Text>
+          ))
+        )}
+      </Card>
+
+      {growing.length > 0 ? (
+        <>
+          <SectionTitle>{t('review.growTitle')}</SectionTitle>
+          <Card>
+            <Text style={muted}>{t('review.growHint')}</Text>
+            {growing.map((item) => suggestionRow(item, t('review.makeBigger')))}
+          </Card>
+        </>
+      ) : null}
+
+      <SectionTitle>{t('review.missesTitle')}</SectionTitle>
+      <Card>
+        {misses.length === 0 ? (
+          <Text style={body}>{t('review.noMisses')}</Text>
+        ) : (
+          <>
+            <Text style={muted}>{t('review.missesHint')}</Text>
+            {misses.map((item) =>
+              item.suggestion ? (
+                suggestionRow(item, t('review.makeSmaller'))
+              ) : (
+                <Text key={item.habit.id} style={body}>
+                  {item.habit.emoji} {item.habit.name}: {t('review.doneDays', { count: item.doneDays, n: f.number(item.doneDays) })}
+                </Text>
+              ),
+            )}
+          </>
+        )}
+      </Card>
+
+      <SectionTitle>{t('review.nextTitle')}</SectionTitle>
+      <Card>
+        <Field
+          label={t('review.oneThing')}
+          hint={t('review.oneThingHint')}
+          value={oneThing}
+          onChangeText={setOneThing}
+          maxLength={MAX_ONE_THING_LENGTH}
+        />
+        <Field label={t('review.note')} value={note} onChangeText={setNote} maxLength={MAX_REVIEW_NOTE_LENGTH} multiline />
+      </Card>
+
+      <Button kind="primary" label={existing ? t('review.update') : t('review.finish')} onPress={finish} />
+    </Screen>
+  );
+}

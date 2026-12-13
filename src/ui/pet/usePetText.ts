@@ -25,6 +25,7 @@ export function usePetText(pet: PetState, name: string) {
 
 export function useJournalText() {
   const { t } = useTranslation();
+  const f = useFormat();
   return (entry: JournalEntry, habitName: (id: string) => string, petName: string): string => {
     const name = petName || t('pet.defaultName');
     switch (entry.kind) {
@@ -41,6 +42,10 @@ export function useJournalText() {
         return t('journal.welcomeBack', { name, days: entry.away });
       case 'habit':
         return t(`journal.${entry.milestone}`, { habit: habitName(entry.habitId) });
+      case 'review':
+        return entry.oneThing
+          ? t('journal.reviewWithOneThing', { name, week: f.shortDate(entry.weekStart), oneThing: entry.oneThing })
+          : t('journal.review', { name, week: f.shortDate(entry.weekStart) });
     }
   };
 }

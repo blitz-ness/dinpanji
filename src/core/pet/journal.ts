@@ -5,6 +5,7 @@
 import { daysBetween, type DayKey } from '../dates';
 import type { HabitLog } from '../habits/log';
 import { strengthSeries } from '../habits/strength';
+import type { WeekReview } from '../habits/review';
 import type { Habit } from '../habits/types';
 import { NAP_AFTER_DAYS } from './mood';
 import { PET_STAGES, type PetStageId } from './stage';
@@ -22,7 +23,8 @@ export type JournalEntry =
   | { kind: 'stage'; day: DayKey; stage: PetStageId }
   | { kind: 'trait'; day: DayKey; trait: PetTrait; second: boolean }
   | { kind: 'welcomeBack'; day: DayKey; away: number }
-  | { kind: 'habit'; day: DayKey; habitId: string; milestone: StrengthMilestone };
+  | { kind: 'habit'; day: DayKey; habitId: string; milestone: StrengthMilestone }
+  | { kind: 'review'; day: DayKey; weekStart: DayKey; oneThing: string };
 
 /** Order within a single day, so entries read naturally. */
 const KIND_ORDER: Record<JournalEntry['kind'], number> = {
@@ -31,6 +33,7 @@ const KIND_ORDER: Record<JournalEntry['kind'], number> = {
   stage: 2,
   trait: 3,
   habit: 4,
+  review: 5,
 };
 
 export const JOURNAL_LIMIT = 60;
@@ -38,12 +41,14 @@ export const JOURNAL_LIMIT = 60;
 /**
  * Builds the journal, newest first, at most `JOURNAL_LIMIT` entries.
  * @param activeDays every day with at least one check-in
+ * @param reviews finished weekly reviews; the pet writes a page for each
  */
 export function buildJournal(
   habits: Habit[],
   logs: Map<string, HabitLog>,
   activeDays: Iterable<DayKey>,
   today: DayKey,
+  reviews: Iterable<WeekReview> = [],
 ): JournalEntry[] {
   const days = [...new Set(activeDays)].filter((d) => d <= today).sort();
   const entries: JournalEntry[] = [];
@@ -82,6 +87,10 @@ export function buildJournal(
         next++;
       }
     }
+  }
+
+  for (const review of reviews) {
+    if (review.day <= today) entries.push({ kind: 'review', day: review.day, weekStart: review.weekStart, oneThing: review.oneThing.trim() });
   }
 
   entries.sort((a, b) =>
