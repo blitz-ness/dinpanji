@@ -10,7 +10,7 @@ export default function OAuthRedirect() {
   const router = useRouter();
   useEffect(() => {
     if (router.canGoBack()) router.back();
-    else router.replace('/settings');
+    else router.replace('/prefs/data');
   }, [router]);
   return null;
 }

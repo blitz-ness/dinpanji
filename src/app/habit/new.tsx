@@ -78,7 +78,7 @@ function NewHabitBody() {
         <Card>
           <Text style={[type.body, { color: colors.text }]}>{t('builder.limitTitle', { limit: f.number(limit) })}</Text>
           <Text style={[type.caption, { color: colors.textMuted }]}>{t('builder.limitBody')}</Text>
-          <Button label={t('builder.limitRaise')} onPress={() => router.replace('/settings')} />
+          <Button label={t('builder.limitRaise')} onPress={() => router.replace('/prefs/habits')} />
         </Card>
       ) : (
         <>

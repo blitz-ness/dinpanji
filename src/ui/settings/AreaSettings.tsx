@@ -26,27 +26,17 @@ import {
   useReflectOn,
 } from '@/store/hooks';
 
-import { Button, Choice } from '../components';
+import { Button, Toggle } from '../components';
 import { useColors } from '../theme';
 import { space, type } from '../tokens';
 
-/** One optional area: an On/Off choice, what it adds, and a way in once it is on. */
+/** One optional area: a switch with what it adds, and a way in once it is on. */
 function AreaSwitch({ name, on, onChange, href }: { name: string; on: boolean; onChange: (on: boolean) => void; href?: Href }) {
   const { t } = useTranslation();
-  const colors = useColors();
   const label = t(`areaSettings.${name}`);
   return (
     <View style={styles.area}>
-      <Choice<'on' | 'off'>
-        label={label}
-        options={[
-          { value: 'on', label: t('areaSettings.areaOn') },
-          { value: 'off', label: t('areaSettings.areaOff') },
-        ]}
-        value={on ? 'on' : 'off'}
-        onChange={(v) => onChange(v === 'on')}
-      />
-      <Text style={[type.caption, { color: colors.textMuted }]}>{t(`areaSettings.${name}Hint`)}</Text>
+      <Toggle label={label} hint={t(`areaSettings.${name}Hint`)} value={on} onChange={onChange} />
       {on && href ? <Button kind="quiet" label={t('areaSettings.areaOpen', { name: label })} onPress={() => router.push(href)} /> : null}
     </View>
   );

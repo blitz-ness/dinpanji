@@ -108,13 +108,7 @@ export function Button({
 export function Card({ children, style, muted = false }: { children: ReactNode; style?: StyleProp<ViewStyle>; muted?: boolean }) {
   const colors = useColors();
   return (
-    <View
-      style={[
-        styles.card,
-        { backgroundColor: muted ? colors.surfaceMuted : colors.surface, borderColor: colors.border },
-        style,
-      ]}
-    >
+    <View style={[styles.card, { backgroundColor: muted ? colors.surfaceMuted : colors.surface, borderColor: colors.border }, style]}>
       {children}
     </View>
   );
@@ -129,12 +123,7 @@ export function SectionTitle({ children }: { children: ReactNode }) {
   );
 }
 
-export function Field({
-  label,
-  hint,
-  error,
-  ...input
-}: TextInputProps & { label: string; hint?: string; error?: string }) {
+export function Field({ label, hint, error, ...input }: TextInputProps & { label: string; hint?: string; error?: string }) {
   const colors = useColors();
   return (
     <View style={styles.field}>
@@ -158,6 +147,74 @@ export function Field({
         <Text style={[type.caption, { color: colors.textMuted }]}>{hint}</Text>
       ) : null}
     </View>
+  );
+}
+
+/** A tappable row that opens another page: a title, an optional line under it, and a chevron. */
+export function MenuRow({ title, detail, onPress }: { title: string; detail?: string; onPress: () => void }) {
+  const colors = useColors();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={detail ? `${title}. ${detail}` : title}
+      onPress={onPress}
+      style={({ pressed }) => [styles.menuRow, { backgroundColor: pressed ? colors.surfaceMuted : 'transparent' }]}
+    >
+      <View style={styles.menuText}>
+        <Text style={[type.body, styles.menuTitle, { color: colors.text }]}>{title}</Text>
+        {detail ? (
+          <Text style={[type.caption, { color: colors.textMuted }]} numberOfLines={2}>
+            {detail}
+          </Text>
+        ) : null}
+      </View>
+      <Text style={[type.heading, { color: colors.textMuted }]} importantForAccessibility="no">
+        ›
+      </Text>
+    </Pressable>
+  );
+}
+
+/** An on/off switch with its label and an optional hint: one tap, no second choice to read. */
+export function Toggle({
+  label,
+  hint,
+  value,
+  onChange,
+}: {
+  label: string;
+  hint?: string;
+  value: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  const colors = useColors();
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel={label}
+      accessibilityHint={hint}
+      accessibilityState={{ checked: value }}
+      onPress={() => onChange(!value)}
+      style={styles.toggleRow}
+    >
+      <View style={styles.menuText}>
+        <Text style={[type.body, styles.menuTitle, { color: colors.text }]}>{label}</Text>
+        {hint ? <Text style={[type.caption, { color: colors.textMuted }]}>{hint}</Text> : null}
+      </View>
+      <View
+        style={[
+          styles.track2,
+          { backgroundColor: value ? colors.accent : colors.surfaceMuted, borderColor: value ? colors.accent : colors.border },
+        ]}
+      >
+        <View
+          style={[
+            styles.knob,
+            { backgroundColor: value ? colors.accentText : colors.surface, alignSelf: value ? 'flex-end' : 'flex-start' },
+          ]}
+        />
+      </View>
+    </Pressable>
   );
 }
 
@@ -312,6 +369,20 @@ const styles = StyleSheet.create({
   buttonText: { fontWeight: '600' },
   card: { padding: space.lg, borderRadius: radius.md, borderWidth: 1, gap: space.sm },
   sectionTitle: { textTransform: 'uppercase', letterSpacing: 0.6, fontWeight: '600' },
+  menuRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    minHeight: minTouchTarget + space.md,
+    paddingVertical: space.sm,
+    paddingHorizontal: space.xs,
+    borderRadius: radius.sm,
+  },
+  menuText: { flex: 1, gap: 2 },
+  menuTitle: { fontWeight: '600' },
+  toggleRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: minTouchTarget, paddingVertical: space.xs },
+  track2: { width: 52, height: 32, borderRadius: radius.full, borderWidth: 1, padding: 3, justifyContent: 'center' },
+  knob: { width: 24, height: 24, borderRadius: radius.full },
   field: { gap: space.xs },
   input: { minHeight: minTouchTarget, borderWidth: 1, borderRadius: radius.sm, paddingHorizontal: space.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
