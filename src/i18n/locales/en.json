@@ -378,5 +378,37 @@
     "working": "Preparing the file…",
     "shareTitle": "Save your Dinpanji data",
     "failed": "The file could not be saved. Please try again."
+  },
+  "import": {
+    "body": "Bring in your history from another habit app or from a Dinpanji export. Works with Loop Habit Tracker's zip file, Habitify's CSV, and most CSV or JSON files with a date and a habit.",
+    "choose": "Choose a file to import",
+    "chooseHint": "Opens your files. Nothing is saved until you check what was found",
+    "reading": "Reading the file…",
+    "habitCount_one": "{{n}} habit",
+    "habitCount_other": "{{n}} habits",
+    "newHabitCount_one": "{{n}} new habit",
+    "newHabitCount_other": "{{n}} new habits",
+    "dayCount_one": "{{n}} day",
+    "dayCount_other": "{{n}} days",
+    "found": "Found {{habits}} and {{days}} of history in {{source}}.",
+    "span": "From {{from}} to {{to}}.",
+    "how": "A habit with the same name as one of yours is joined to it. Days you already have keep what you entered. Importing the same file again adds nothing new.",
+    "confirm": "Import",
+    "cancel": "Cancel",
+    "done": "Added {{habits}} and {{days}} of history.",
+    "kept_one": "{{days}} day you already had stayed as it was.",
+    "kept_other": "{{days}} days you already had, or days after today, stayed as they were.",
+    "fromDinpanji": "a Dinpanji export",
+    "fromLoop": "Loop Habit Tracker's export",
+    "fromHabitify": "Habitify's export",
+    "fromJson": "the JSON file",
+    "fromCsv": "the CSV file",
+    "problem": {
+      "unknown": "Dinpanji couldn't find habit history in this file. Try a CSV or JSON export, or Loop's zip file.",
+      "newer": "This file comes from a newer version of Dinpanji. Update the app, then try again.",
+      "scores": "This is Loop's Scores file. Choose Loop's zip file or its Checkmarks.csv instead.",
+      "tooBig": "This file is too big to import.",
+      "unreadable": "The file couldn't be opened. Please try again."
+    }
   }
 }

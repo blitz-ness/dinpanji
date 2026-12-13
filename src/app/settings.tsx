@@ -14,6 +14,7 @@ import { setHabitLimit, setPetColor, setPetHidden, setPetName } from '@/store/ac
 import { useAppStore, useHabitLimit, usePetSettings } from '@/store/hooks';
 import { Button, Card, Choice, Field, Screen, SectionTitle, Stepper } from '@/ui/components';
 import { ExportButtons } from '@/ui/export/ExportData';
+import { ImportButtons } from '@/ui/import/ImportData';
 import { useFormat } from '@/ui/format';
 import { SyncSettings } from '@/ui/sync/SyncSettings';
 import { useColors } from '@/ui/theme';
@@ -104,6 +105,9 @@ export default function SettingsScreen() {
       </Card>
       <Card>
         <ExportButtons />
+      </Card>
+      <Card>
+        <ImportButtons />
       </Card>
 
       <SectionTitle>{t('settings.sync')}</SectionTitle>
