@@ -92,6 +92,7 @@ function sample(): ExportData {
       { id: 'a|3000', habitId: 'h2', day: '2026-12-11', at: 3000, device: 'a', slipped: true, trigger: 'stress' },
       { id: 'a|4000', habitId: 'gone', day: '2026-12-11', at: 4000, device: 'a', slipped: false, trigger: '' },
     ],
+    dailies: [{ day: '2026-12-12', text: 'Call the bank', frog: true, doneAt: 9000 }],
     settings,
   };
 }
@@ -113,6 +114,7 @@ describe("Dinpanji's own files", () => {
       { habit: 'Walk', day: '2026-12-12', start: 1000, minutes: 25, device: 'a' },
       { habit: '', day: '2026-12-12', start: 2000, minutes: 50, device: 'a' },
     ]);
+    expect(p.dailies).toEqual([{ day: '2026-12-12', text: 'Call the bank', frog: true, doneAt: 9000 }]);
     expect(p.urges).toEqual([{ habit: 'Water', day: '2026-12-11', at: 3000, device: 'a', slipped: true, trigger: 'stress' }]);
   });
 

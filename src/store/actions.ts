@@ -9,12 +9,13 @@ import type { MergeableStore, Store } from 'tinybase';
 import type { DayKey } from '@/core/dates';
 import type { FocusSession } from '@/core/focus/focus';
 import { applyDelta, type CheckInChange } from '@/core/habits/checkin';
+import { cleanDailyText } from '@/core/daily/daily';
 import type { WeekReview } from '@/core/habits/review';
 import type { Habit } from '@/core/habits/types';
 import type { Urge, UrgeTrigger } from '@/core/habits/urges';
 import { normalisePetColor, normalisePetName, type PetColor } from '@/core/pet/pet';
 
-import { TABLES, VALUES, checkInId, habitToRow, restId, reviewToRow, sessionToRow, urgeToRow } from './rows';
+import { TABLES, VALUES, checkInId, dailyToRow, habitToRow, restId, reviewToRow, sessionToRow, urgeToRow } from './rows';
 
 type AnyStore = Store | MergeableStore;
 
@@ -178,4 +179,28 @@ export function removeUrge(store: AnyStore, id: string): void {
 /** Notes what set an urge off, after it was logged. */
 export function setUrgeTrigger(store: AnyStore, id: string, trigger: UrgeTrigger | ''): void {
   if (store.hasRow(TABLES.urges, id)) store.setCell(TABLES.urges, id, 'trigger', trigger);
+}
+
+/**
+ * Picks or changes the day's one thing. Changing only the words keeps it
+ * done if it was; empty text takes it away.
+ */
+export function setDailyOne(store: AnyStore, day: DayKey, text: string, frog: boolean): void {
+  const clean = cleanDailyText(text);
+  if (!clean) {
+    store.delRow(TABLES.daily, day);
+    return;
+  }
+  const doneAt = store.getCell(TABLES.daily, day, 'doneAt');
+  store.setRow(TABLES.daily, day, dailyToRow({ day, text: clean, frog, doneAt: typeof doneAt === 'number' ? doneAt : 0 }));
+}
+
+/** Marks the day's one thing done at `at`, or open again with 0. */
+export function setDailyDone(store: AnyStore, day: DayKey, at: number): void {
+  if (store.hasRow(TABLES.daily, day)) store.setCell(TABLES.daily, day, 'doneAt', at > 0 ? at : 0);
+}
+
+/** Tags the day's one thing as the frog, or takes the tag off. */
+export function setDailyFrog(store: AnyStore, day: DayKey, frog: boolean): void {
+  if (store.hasRow(TABLES.daily, day)) store.setCell(TABLES.daily, day, 'frog', frog);
 }
