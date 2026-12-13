@@ -8,10 +8,10 @@ import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { energyAt, energySchedule, type EnergyPhase } from '@/core/energy/schedule';
-import { DEFAULT_PERSONA } from '@/core/persona/persona';
-import { toMinutes } from '@/core/persona/setup';
-import { usePersona } from '@/store/persona';
+import { useValue } from 'tinybase/ui-react';
+
+import { dayFromProfile, DEFAULT_DAY, energyAt, energySchedule, type EnergyPhase } from '@/core/energy/schedule';
+import { VALUES } from '@/store/rows';
 
 import { Button, Card } from '../components';
 import { useClock } from '../format';
@@ -41,10 +41,10 @@ export function EnergyCard() {
   const { t } = useTranslation();
   const colors = useColors();
   const clock = useClock();
-  const persona = usePersona();
+  const raw = useValue(VALUES.persona);
+  const profile = useMemo(() => dayFromProfile(raw), [raw]);
   const now = useMinuteOfDay();
-  const wake = toMinutes(persona?.wake ?? DEFAULT_PERSONA.wake);
-  const sleep = toMinutes(persona?.sleep ?? DEFAULT_PERSONA.sleep);
+  const { wake, sleep } = profile ?? DEFAULT_DAY;
   const schedule = useMemo(() => energySchedule(wake, sleep), [wake, sleep]);
   const at = energyAt(schedule, now);
   const day = schedule[schedule.length - 1]!.end - schedule[0]!.start;
@@ -90,7 +90,7 @@ export function EnergyCard() {
       <Suspense fallback={null}>
         <EnergyDebtNote />
       </Suspense>
-      {persona ? null : <Button kind="quiet" label={t('energy.setDay')} onPress={() => router.push('/profile')} />}
+      {profile ? null : <Button kind="quiet" label={t('energy.setDay')} onPress={() => router.push('/profile')} />}
     </Card>
   );
 }

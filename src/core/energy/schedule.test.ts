@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { awakeMinutes, energyAt, energySchedule } from './schedule';
+import { DEFAULT_PERSONA } from '../persona/persona';
+import { awakeMinutes, dayFromProfile, DEFAULT_DAY, energyAt, energySchedule } from './schedule';
 
 const h = (hours: number, minutes = 0) => hours * 60 + minutes;
 
@@ -55,4 +56,19 @@ describe('energyAt', () => {
     expect(energyAt(late, h(1, 30)).current?.phase).toBe('windDown');
     expect(energyAt(late, h(9)).current).toBeNull();
   });
+});
+
+describe('dayFromProfile', () => {
+  it('reads wake and bed times from the saved profile', () => {
+    expect(dayFromProfile(JSON.stringify({ wake: '07:15', sleep: '00:30' }))).toEqual({ wake: 435, sleep: 30 });
+  });
+  it('falls back per field and is null with no profile', () => {
+    expect(dayFromProfile(JSON.stringify({ wake: 'soon' }))).toEqual(DEFAULT_DAY);
+    expect(dayFromProfile('')).toBeNull();
+    expect(dayFromProfile('{oops')).toBeNull();
+  });
+});
+
+it('the default day matches the default profile', () => {
+  expect(dayFromProfile(JSON.stringify({ wake: DEFAULT_PERSONA.wake, sleep: DEFAULT_PERSONA.sleep }))).toEqual(DEFAULT_DAY);
 });
