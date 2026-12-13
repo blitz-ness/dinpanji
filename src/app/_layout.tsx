@@ -10,6 +10,7 @@ import { SnapshotKeeper } from '@/store/SnapshotKeeper';
 import { StoreProvider } from '@/store/StoreProvider';
 import { SyncProvider } from '@/store/SyncProvider';
 import { useColors } from '@/ui/theme';
+import { WidgetSync } from '@/widgets/WidgetSync';
 
 export default function RootLayout() {
   const colors = useColors();
@@ -19,6 +20,7 @@ export default function RootLayout() {
         <SyncProvider>
           <ReminderSync />
           <SnapshotKeeper />
+          <WidgetSync />
           <Stack
             screenOptions={{
               headerShown: false,

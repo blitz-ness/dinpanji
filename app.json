@@ -29,7 +29,29 @@
       "expo-notifications",
       "expo-sqlite",
       "expo-secure-store",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-widgets",
+        {
+          "enableAndroid": true,
+          "widgets": [
+            {
+              "name": "DinpanjiToday",
+              "displayName": "Dinpanji: today",
+              "description": "Check off today's habits from your home screen",
+              "ios": null,
+              "android": {
+                "minWidth": 250,
+                "minHeight": 180,
+                "targetCellWidth": 4,
+                "targetCellHeight": 3,
+                "resizeMode": "both",
+                "initialLayout": "src/widgets/TodayWidget.tsx"
+              }
+            }
+          ]
+        }
+      ]
     ],
     "scheme": [
       "dinpanji",
