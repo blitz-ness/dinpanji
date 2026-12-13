@@ -118,7 +118,7 @@
     "unitPlaceholder": "glasses",
     "unitDefault": "times",
     "minutes": "Minutes a day",
-    "avoidHint": "Check in on days you held back. Noticing an urge counts as progress too.",
+    "avoidHint": "Check in on days you held back. On the habit's page you can also log urges you let pass, slips and what set them off.",
     "when": "When",
     "whichDays": "Which days",
     "timesPerWeek": "Times a week",
@@ -490,6 +490,43 @@
       "step2": "Write every open task into my task list",
       "step3": "Look at tomorrow's calendar and pick its main tasks",
       "step4": "Say \"shutdown complete\" and stop working"
+    }
+  },
+  "quit": {
+    "title": "Breaking the habit",
+    "daysClean_one": "{{n}} day without a slip",
+    "daysClean_other": "{{n}} days without a slip",
+    "longest_one": "Longest run: {{n}} day",
+    "longest_other": "Longest run: {{n}} days",
+    "passed": "I felt an urge and let it pass",
+    "slipped": "I slipped",
+    "passedNote": "Well done. Each urge you let pass is a vote for the person you want to be.",
+    "slipNote": "That's one day, not the end of your run. Never miss twice: hold back tomorrow.",
+    "triggerQuestion": "What set it off?",
+    "trigger": {
+      "stress": "Stress",
+      "boredom": "Boredom",
+      "tired": "Tiredness",
+      "people": "Certain people",
+      "place": "A place",
+      "other": "Something else"
+    },
+    "done": "Done",
+    "undo": "Undo",
+    "undoSlipHint": "Undo removes the slip. If you had already marked today as held back, mark it again below.",
+    "week": "This week: {{passed}} and {{slips}}.",
+    "passedCount_one": "{{n}} urge let pass",
+    "passedCount_other": "{{n}} urges let pass",
+    "slipCount_one": "{{n}} slip",
+    "slipCount_other": "{{n}} slips",
+    "peak": "Urges come most in the {{part}}.",
+    "top": "They are most often set off by {{trigger}}.",
+    "tip": {
+      "stress": "When stress hits, take a short walk or a few slow breaths before you decide anything.",
+      "boredom": "Plan something for idle moments, like a book or a small task, so the gap is already filled.",
+      "tired": "Tiredness makes urges stronger. An earlier night may help more than willpower.",
+      "people": "Plan what you'll say or do before you see the people who bring the urge on.",
+      "place": "Change your route, or move the cue out of sight, so the place loses its pull."
     }
   }
 }

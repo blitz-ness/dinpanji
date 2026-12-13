@@ -12,8 +12,16 @@ import { normaliseSession, type FocusSession } from '@/core/focus/focus';
 import { normaliseHabit } from '@/core/habits/habit';
 import { MAX_ONE_THING_LENGTH, MAX_REVIEW_NOTE_LENGTH, type WeekReview } from '@/core/habits/review';
 import type { CheckIn, Habit, RestDay } from '@/core/habits/types';
+import { normaliseUrge, type Urge } from '@/core/habits/urges';
 
-export const TABLES = { habits: 'habits', checkIns: 'checkIns', rests: 'rests', reviews: 'reviews', focus: 'focus' } as const;
+export const TABLES = {
+  habits: 'habits',
+  checkIns: 'checkIns',
+  rests: 'rests',
+  reviews: 'reviews',
+  focus: 'focus',
+  urges: 'urges',
+} as const;
 export const VALUES = { habitLimit: 'habitLimit', petName: 'petName', petColor: 'petColor', petHidden: 'petHidden' } as const;
 
 function parseJson(value: unknown): unknown {
@@ -128,4 +136,18 @@ export function tableToSessions(table: Table): FocusSession[] {
     if (session) out.push(session);
   }
   return out.sort((a, b) => a.start - b.start);
+}
+
+/** Urges and slips for habits being quit, one row each, keyed by `${device}|${at}`. */
+export function urgeToRow(urge: Urge): Row {
+  return { habitId: urge.habitId, day: urge.day, at: urge.at, device: urge.device, slipped: urge.slipped, trigger: urge.trigger };
+}
+
+export function tableToUrges(table: Table): Urge[] {
+  const out: Urge[] = [];
+  for (const [id, row] of Object.entries(table)) {
+    const urge = normaliseUrge(id, row);
+    if (urge) out.push(urge);
+  }
+  return out.sort((a, b) => a.at - b.at);
 }

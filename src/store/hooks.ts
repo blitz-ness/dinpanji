@@ -10,10 +10,11 @@ import { normaliseLimit } from '@/core/habits/habit';
 import { buildLogs, type HabitLog } from '@/core/habits/log';
 import type { WeekReview } from '@/core/habits/review';
 import type { CheckIn, Habit } from '@/core/habits/types';
+import type { Urge } from '@/core/habits/urges';
 import { activeDayKeys, normalisePetColor, normalisePetName, petState, type PetColor, type PetState } from '@/core/pet/pet';
 
 import { DeviceContext } from './StoreProvider';
-import { TABLES, VALUES, tableToCheckIns, tableToHabits, tableToRests, tableToReviews, tableToSessions } from './rows';
+import { TABLES, VALUES, tableToCheckIns, tableToHabits, tableToRests, tableToReviews, tableToSessions, tableToUrges } from './rows';
 
 /** The app's store. Only valid inside StoreProvider. */
 export function useAppStore(): MergeableStore {
@@ -90,6 +91,15 @@ export function useReviews(): WeekReview[] {
 export function useFocusSessions(): FocusSession[] {
   const table = useTable(TABLES.focus);
   return useMemo(() => tableToSessions(table), [table]);
+}
+
+/** Urges and slips, oldest first; only those for `habitId` when one is given. */
+export function useUrges(habitId?: string): Urge[] {
+  const table = useTable(TABLES.urges);
+  return useMemo(() => {
+    const all = tableToUrges(table);
+    return habitId === undefined ? all : all.filter((u) => u.habitId === habitId);
+  }, [table, habitId]);
 }
 
 export function useHabitLimit(): number {

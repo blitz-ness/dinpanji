@@ -34,6 +34,16 @@ export interface ImportedFocus {
   device: string;
 }
 
+/** An urge or slip from a Dinpanji export, for the habit with this name. */
+export interface ImportedUrge {
+  habit: string;
+  day: DayKey;
+  at: number;
+  device: string;
+  slipped: boolean;
+  trigger: string;
+}
+
 export interface ImportedRest {
   habit: string;
   day: DayKey;
@@ -47,6 +57,7 @@ export interface ImportPlan {
   rests: ImportedRest[];
   reviews: WeekReview[];
   focus: ImportedFocus[];
+  urges: ImportedUrge[];
   /** Rows that had no readable date or habit. */
   skippedRows: number;
 }

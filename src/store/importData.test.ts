@@ -29,6 +29,11 @@ function planOf(overrides: Partial<ImportPlan> = {}): ImportPlan {
       { habit: 'Water', day: '2026-12-10', start: 1000, minutes: 25, device: 'old' },
       { habit: '', day: '2026-12-13', start: 2000, minutes: 25, device: 'old' },
     ],
+    urges: [
+      { habit: 'read', day: '2026-12-11', at: 3000, device: 'old', slipped: true, trigger: 'boredom' },
+      { habit: 'read', day: '2026-12-14', at: 4000, device: 'old', slipped: false, trigger: '' },
+      { habit: 'nobody', day: '2026-12-11', at: 5000, device: 'old', slipped: false, trigger: '' },
+    ],
     skippedRows: 0,
     ...overrides,
   };
@@ -57,6 +62,7 @@ describe('saving an import', () => {
       restsAdded: 1,
       reviewsAdded: 1,
       focusAdded: 1,
+      urgesAdded: 1,
     });
 
     const habits = tableToHabits(store.getTable(TABLES.habits), TODAY);
@@ -82,7 +88,15 @@ describe('saving an import', () => {
     importPlan(store, planOf(), 'dev', 5, TODAY);
     const before = store.getContent();
     const again = importPlan(store, planOf(), 'dev', 6, TODAY);
-    expect(again).toMatchObject({ habitsAdded: 0, habitsMatched: 2, daysAdded: 0, restsAdded: 0, reviewsAdded: 0, focusAdded: 0 });
+    expect(again).toMatchObject({
+      habitsAdded: 0,
+      habitsMatched: 2,
+      daysAdded: 0,
+      restsAdded: 0,
+      reviewsAdded: 0,
+      focusAdded: 0,
+      urgesAdded: 0,
+    });
     expect(store.getContent()).toEqual(before);
   });
 

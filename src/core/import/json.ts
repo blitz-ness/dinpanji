@@ -6,6 +6,7 @@
 import { dayKey, isDayKey, type DayKey } from '../dates';
 import { EXPORT_FORMAT, EXPORT_VERSION } from '../export/export';
 import { normaliseSession } from '../focus/focus';
+import { normaliseUrge } from '../habits/urges';
 import { MAX_ONE_THING_LENGTH, MAX_REVIEW_NOTE_LENGTH, type WeekReview } from '../habits/review';
 import { HABIT_KINDS, type HabitKind } from '../habits/types';
 import { PlanBuilder } from './builder';
@@ -70,6 +71,13 @@ function readDinpanji(data: Json): ImportRead {
     if (!session) continue;
     const habit = session.habitId ? (names.get(session.habitId) ?? '') : '';
     plan.focus.push({ habit, day: session.day, start: session.start, minutes: session.minutes, device: session.device });
+  }
+  for (const raw of Array.isArray(data.urges) ? data.urges : []) {
+    if (!isObject(raw)) continue;
+    const urge = normaliseUrge(text(raw.id), raw);
+    const habit = urge ? names.get(urge.habitId) : undefined;
+    if (!urge || !habit) continue;
+    plan.urges.push({ habit, day: urge.day, at: urge.at, device: urge.device, slipped: urge.slipped, trigger: urge.trigger });
   }
   return plan.habits.length > 0 ? { ok: true, plan } : { ok: false, problem: 'unknown' };
 }

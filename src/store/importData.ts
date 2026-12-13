@@ -10,9 +10,10 @@ import type { MergeableStore, Store } from 'tinybase';
 
 import { minDay, type DayKey } from '@/core/dates';
 import { normaliseHabit } from '@/core/habits/habit';
+import { normaliseUrge, urgeId } from '@/core/habits/urges';
 import type { ImportPlan } from '@/core/import';
 
-import { TABLES, checkInId, habitToRow, restId, reviewToRow, sessionToRow, tableToHabits } from './rows';
+import { TABLES, checkInId, habitToRow, restId, reviewToRow, sessionToRow, tableToHabits, urgeToRow } from './rows';
 
 type AnyStore = Store | MergeableStore;
 
@@ -25,6 +26,7 @@ export interface ImportResult {
   restsAdded: number;
   reviewsAdded: number;
   focusAdded: number;
+  urgesAdded: number;
 }
 
 /** What a plan would add, for the preview: counts and the span of days. */
@@ -50,6 +52,7 @@ export function importPlan(store: AnyStore, plan: ImportPlan, device: string, no
     restsAdded: 0,
     reviewsAdded: 0,
     focusAdded: 0,
+    urgesAdded: 0,
   };
   const firstDay = new Map<string, DayKey>();
   for (const item of [...plan.days, ...plan.rests]) {
@@ -149,6 +152,18 @@ export function importPlan(store: AnyStore, plan: ImportPlan, device: string, no
         sessionToRow({ id, habitId, day: focus.day, start: focus.start, minutes: focus.minutes, device: focus.device }),
       );
       result.focusAdded += 1;
+    }
+
+    // Urges and slips keep their own ids. The imported days already show which days were held back.
+    for (const item of plan.urges) {
+      if (item.day > today) continue;
+      const id = urgeId(item.device, item.at);
+      const habitId = ids.get(item.habit.toLowerCase());
+      if (!habitId || store.hasRow(TABLES.urges, id)) continue;
+      const urge = normaliseUrge(id, { ...item, habitId });
+      if (!urge) continue;
+      store.setRow(TABLES.urges, id, urgeToRow(urge));
+      result.urgesAdded += 1;
     }
   });
 
