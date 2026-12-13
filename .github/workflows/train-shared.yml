@@ -35,18 +35,24 @@ jobs:
           print("License:", rec["metadata"].get("license"), file=sys.stderr)
           for f in rec["files"]:
               print(f["key"], f["size"], file=sys.stderr)
-              if "csv" in f["key"].lower():
-                  print(f["links"]["self"])
+              print(f["links"]["self"])
           PY
           test -s "$RUNNER_TEMP/files.txt"
           while read -r url; do
             name="$RUNNER_TEMP/lifesnaps/$(basename "${url%/content}")"
             curl -fsSL --retry 3 -o "$name" "$url"
             case "$name" in
-              *.zip) unzip -q -o "$name" -d "$RUNNER_TEMP/lifesnaps" ;;
+              *.zip)
+                unzip -l "$name" | tail -n +4 | head -60
+                # Only the CSV exports are needed, not the MongoDB dumps.
+                unzip -q -o "$name" '*.csv' '*csv*.zip' -d "$RUNNER_TEMP/lifesnaps" || true
+                rm -f "$name" ;;
               *.tar.gz|*.tgz) tar -xzf "$name" -C "$RUNNER_TEMP/lifesnaps" ;;
             esac
           done < "$RUNNER_TEMP/files.txt"
+          find "$RUNNER_TEMP/lifesnaps" -name '*.zip' -print0 | while IFS= read -r -d '' inner; do
+            unzip -q -o "$inner" -d "$(dirname "$inner")"
+          done
           find "$RUNNER_TEMP/lifesnaps" -name '*.csv' | head -40
       - name: Train and check on people the model never saw
         run: python3 scripts/train-shared.py "$RUNNER_TEMP/lifesnaps" --write | tee "$RUNNER_TEMP/report.txt"
