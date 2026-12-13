@@ -64,7 +64,7 @@ export default function FocusScreen() {
   const nameOf = (id: string) => habits.find((h) => h.id === id)?.name;
 
   return (
-    <Screen back title={t('focus.title')}>
+    <Screen title={t('focus.title')}>
       {run ? (
         <Card>
           <Text style={[type.caption, { color: colors.textMuted }]}>
