@@ -8,7 +8,10 @@ import {
   TABLES,
   tableToCheckIns,
   tableToDailies,
+  tableToAims,
+  tableToAreas,
   tableToDayLogs,
+  tableToHabitAreas,
   tableToHabits,
   tableToRests,
   tableToReviews,
@@ -49,6 +52,9 @@ export function ExportButtons() {
         urges: tableToUrges(store.getTable(TABLES.urges)),
         dailies: tableToDailies(store.getTable(TABLES.daily)),
         dayLogs: tableToDayLogs(store.getTable(TABLES.daylog)),
+        lifeAreas: tableToAreas(store.getTable(TABLES.areas)),
+        aims: tableToAims(store.getTable(TABLES.aims)),
+        habitAreas: [...tableToHabitAreas(store.getTable(TABLES.habitAreas))].map(([habitId, areaId]) => ({ habitId, areaId })),
         settings: { habitLimit, petName: pet.name, petColor: pet.color, petHidden: pet.hidden },
       };
       const text =

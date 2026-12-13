@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { aimFor, quarterKey } from '@/core/compass/compass';
 import { tapChange } from '@/core/habits/checkin';
 import { isOverLimit } from '@/core/habits/habit';
 import { currentOneThing, reviewDue } from '@/core/habits/review';
@@ -10,6 +11,8 @@ import { buildToday, type TodayItem } from '@/core/habits/today';
 import { applyCheckIn } from '@/store/actions';
 import {
   useAppStore,
+  useAims,
+  useCompassOn,
   useDayLogOn,
   useDeviceId,
   useHabitLimit,
@@ -32,7 +35,7 @@ import { minTouchTarget, radius, space, type } from '@/ui/tokens';
 import { FocusCard } from '@/ui/focus/FocusCard';
 import { UpdateBanner } from '@/ui/update/UpdateBanner';
 
-function HeaderLink({ label, href }: { label: string; href: '/stats' | '/settings' | '/focus' }) {
+function HeaderLink({ label, href }: { label: string; href: '/stats' | '/settings' | '/focus' | '/compass' }) {
   const colors = useColors();
   return (
     <Pressable accessibilityRole="link" onPress={() => router.push(href)} style={[styles.headerLink, { borderColor: colors.border }]}>
@@ -55,6 +58,9 @@ export default function TodayScreen() {
   const pet = usePet();
   const petSettings = usePetSettings();
   const dayLogOn = useDayLogOn();
+  const compassOn = useCompassOn();
+  const aims = useAims();
+  const quarterAim = compassOn ? aimFor(aims, quarterKey(today)) : null;
   const reviews = useReviews();
   const due = useMemo(() => reviewDue(habits, reviews, today, weekStart), [habits, reviews, today, weekStart]);
   const oneThing = useMemo(() => currentOneThing(reviews, today, weekStart), [reviews, today, weekStart]);
@@ -90,6 +96,7 @@ export default function TodayScreen() {
     <Screen
       right={
         <View style={styles.headerLinks}>
+          {compassOn ? <HeaderLink label={t('compass.short')} href="/compass" /> : null}
           <HeaderLink label={t('focus.title')} href="/focus" />
           <HeaderLink label={t('stats.title')} href="/stats" />
           <HeaderLink label={t('settings.title')} href="/settings" />
@@ -108,7 +115,12 @@ export default function TodayScreen() {
 
       {dayLogOn ? <DayLogCard key={today} today={today} /> : null}
 
-      <OneThingCard key={today} today={today} onDone={() => setCelebrate((n) => n + 1)} />
+      <OneThingCard
+        key={today}
+        today={today}
+        quarterAim={quarterAim && quarterAim.doneAt === 0 ? quarterAim.text : null}
+        onDone={() => setCelebrate((n) => n + 1)}
+      />
 
       <FocusCard />
 

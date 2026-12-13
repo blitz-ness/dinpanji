@@ -9,6 +9,7 @@ import type { MergeableStore, Store } from 'tinybase';
 import type { DayKey } from '@/core/dates';
 import type { FocusSession } from '@/core/focus/focus';
 import { applyDelta, type CheckInChange } from '@/core/habits/checkin';
+import { cleanAimText, cleanAreaName, cleanEmoji, MAX_AREAS } from '@/core/compass/compass';
 import { cleanDailyText } from '@/core/daily/daily';
 import { cleanField, normaliseDayLog, type DayLogField } from '@/core/daylog/daylog';
 import { HEALTH_DEVICE, type HealthWrite } from '@/core/health/health';
@@ -17,7 +18,19 @@ import type { Habit } from '@/core/habits/types';
 import type { Urge, UrgeTrigger } from '@/core/habits/urges';
 import { normalisePetColor, normalisePetName, type PetColor } from '@/core/pet/pet';
 
-import { TABLES, VALUES, checkInId, dailyToRow, habitToRow, restId, reviewToRow, sessionToRow, urgeToRow } from './rows';
+import {
+  TABLES,
+  VALUES,
+  areaToRow,
+  checkInId,
+  dailyToRow,
+  habitToRow,
+  restId,
+  reviewToRow,
+  sessionToRow,
+  tableToAreas,
+  urgeToRow,
+} from './rows';
 
 type AnyStore = Store | MergeableStore;
 
@@ -246,4 +259,68 @@ export function setDayLogField(store: AnyStore, day: DayKey, field: DayLogField,
 /** Shows or hides the daily check-in on Today. */
 export function setDayLogOn(store: AnyStore, on: boolean): void {
   store.setValue(VALUES.dayLogOn, on);
+}
+
+/** Shows or hides the life compass. */
+export function setCompassOn(store: AnyStore, on: boolean): void {
+  store.setValue(VALUES.compassOn, on);
+}
+
+/** Adds a life area at the end. Returns its id, or null when the name is empty or six areas already exist. */
+export function addArea(store: AnyStore, name: string, emoji: string): string | null {
+  const clean = cleanAreaName(name);
+  const areas = tableToAreas(store.getTable(TABLES.areas));
+  if (!clean || areas.length >= MAX_AREAS) return null;
+  const id = getUniqueId(12);
+  const order = areas.length > 0 ? Math.max(...areas.map((a) => a.order)) + 1 : 0;
+  store.setRow(TABLES.areas, id, areaToRow({ name: clean, emoji: cleanEmoji(emoji), order }));
+  return id;
+}
+
+/** Renames an area. An empty name keeps the old one. */
+export function updateArea(store: AnyStore, id: string, name: string, emoji: string): void {
+  const clean = cleanAreaName(name);
+  if (!clean || !store.hasRow(TABLES.areas, id)) return;
+  store.transaction(() => {
+    store.setCell(TABLES.areas, id, 'name', clean);
+    store.setCell(TABLES.areas, id, 'emoji', cleanEmoji(emoji));
+  });
+}
+
+/** Removes an area and its links. Habits and aims stay; they just serve no area. */
+export function removeArea(store: AnyStore, id: string): void {
+  store.transaction(() => {
+    store.delRow(TABLES.areas, id);
+    for (const [habitId, row] of Object.entries(store.getTable(TABLES.habitAreas))) {
+      if (row.areaId === id) store.delRow(TABLES.habitAreas, habitId);
+    }
+    for (const [period, row] of Object.entries(store.getTable(TABLES.aims))) {
+      if (row.areaId === id) store.setCell(TABLES.aims, period, 'areaId', '');
+    }
+  });
+}
+
+/** Links a habit to an area, or unlinks it with ''. */
+export function linkHabitArea(store: AnyStore, habitId: string, areaId: string): void {
+  if (areaId) store.setRow(TABLES.habitAreas, habitId, { areaId });
+  else store.delRow(TABLES.habitAreas, habitId);
+}
+
+/** Sets the aim for a year ("2026") or quarter ("2026-Q4"). Empty text removes it. */
+export function setAim(store: AnyStore, period: string, text: string, areaId: string): void {
+  const clean = cleanAimText(text);
+  if (!clean) {
+    store.delRow(TABLES.aims, period);
+    return;
+  }
+  store.transaction(() => {
+    store.setCell(TABLES.aims, period, 'text', clean);
+    store.setCell(TABLES.aims, period, 'areaId', areaId);
+    if (!store.hasCell(TABLES.aims, period, 'doneAt')) store.setCell(TABLES.aims, period, 'doneAt', 0);
+  });
+}
+
+/** Marks an aim reached (a time) or open again (0). */
+export function setAimDone(store: AnyStore, period: string, at: number): void {
+  if (store.hasRow(TABLES.aims, period)) store.setCell(TABLES.aims, period, 'doneAt', at > 0 ? at : 0);
 }

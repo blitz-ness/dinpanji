@@ -10,6 +10,7 @@ import { normaliseLimit } from '@/core/habits/habit';
 import { buildLogs, type HabitLog } from '@/core/habits/log';
 import type { WeekReview } from '@/core/habits/review';
 import type { CheckIn, Habit } from '@/core/habits/types';
+import type { Aim, LifeArea } from '@/core/compass/compass';
 import type { DailyOne } from '@/core/daily/daily';
 import type { DayLog } from '@/core/daylog/daylog';
 import type { Urge } from '@/core/habits/urges';
@@ -19,9 +20,12 @@ import { DeviceContext } from './StoreProvider';
 import {
   TABLES,
   VALUES,
+  tableToAims,
+  tableToAreas,
   tableToCheckIns,
   tableToDailies,
   tableToDayLogs,
+  tableToHabitAreas,
   tableToHabits,
   tableToRests,
   tableToReviews,
@@ -187,4 +191,27 @@ export function useDayLogs(): DayLog[] {
 /** Whether the daily check-in shows on Today. Off until turned on. */
 export function useDayLogOn(): boolean {
   return useValue(VALUES.dayLogOn) === true;
+}
+
+/** Whether the life compass is in use. Off until turned on. */
+export function useCompassOn(): boolean {
+  return useValue(VALUES.compassOn) === true;
+}
+
+/** Life areas in their order, six at most. */
+export function useAreas(): LifeArea[] {
+  const table = useTable(TABLES.areas);
+  return useMemo(() => tableToAreas(table), [table]);
+}
+
+/** The year's and quarter's aims, oldest first. */
+export function useAims(): Aim[] {
+  const table = useTable(TABLES.aims);
+  return useMemo(() => tableToAims(table), [table]);
+}
+
+/** Which area each habit serves, by habit id. */
+export function useHabitAreas(): Map<string, string> {
+  const table = useTable(TABLES.habitAreas);
+  return useMemo(() => tableToHabitAreas(table), [table]);
 }

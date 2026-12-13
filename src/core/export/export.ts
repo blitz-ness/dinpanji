@@ -9,6 +9,7 @@ import { buildLogs, isDoneOn } from '../habits/log';
 import type { WeekReview } from '../habits/review';
 import type { CheckIn, Habit, RestDay } from '../habits/types';
 import type { DailyOne } from '../daily/daily';
+import type { Aim, LifeArea } from '../compass/compass';
 import type { DayLog } from '../daylog/daylog';
 import type { Urge } from '../habits/urges';
 
@@ -26,6 +27,10 @@ export interface ExportData {
   urges: Urge[];
   dailies: DailyOne[];
   dayLogs: DayLog[];
+  lifeAreas: LifeArea[];
+  aims: Aim[];
+  /** Which area each habit serves. */
+  habitAreas: { habitId: string; areaId: string }[];
   settings: { habitLimit: number; petName: string; petColor: string; petHidden: boolean };
 }
 
@@ -57,6 +62,9 @@ export function exportJson(data: ExportData, meta: ExportMeta): string {
       urges: [...data.urges].sort((a, b) => a.at - b.at || a.device.localeCompare(b.device)),
       dailies: [...data.dailies].sort((a, b) => a.day.localeCompare(b.day)),
       dayLogs: [...data.dayLogs].sort((a, b) => a.day.localeCompare(b.day)),
+      lifeAreas: [...data.lifeAreas].sort((a, b) => a.order - b.order || a.id.localeCompare(b.id)),
+      aims: [...data.aims].sort((a, b) => a.period.localeCompare(b.period)),
+      habitAreas: [...data.habitAreas].sort((a, b) => a.habitId.localeCompare(b.habitId)),
     },
     null,
     2,

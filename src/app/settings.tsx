@@ -3,23 +3,56 @@ import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, Platform, Text } from 'react-native';
+import { Linking, Platform, StyleSheet, Text, View } from 'react-native';
 
 import { PRIVACY_URL, bugReportUrl, versionLabel } from '@/core/feedback';
 import { MAX_HABIT_LIMIT } from '@/core/habits/habit';
 import { MAX_PET_NAME_LENGTH, PET_COLORS, type PetColor } from '@/core/pet';
 import { setLanguage, type Language } from '@/i18n';
 import { supported as remindersSupported } from '@/reminders/notify';
-import { setDayLogOn, setHabitLimit, setPetColor, setPetHidden, setPetName } from '@/store/actions';
-import { useAppStore, useDayLogOn, useHabitLimit, usePetSettings } from '@/store/hooks';
+import { setCompassOn, setDayLogOn, setHabitLimit, setPetColor, setPetHidden, setPetName } from '@/store/actions';
+import { useAppStore, useCompassOn, useDayLogOn, useHabitLimit, usePetSettings } from '@/store/hooks';
 import { Button, Card, Choice, Field, Screen, SectionTitle, Stepper } from '@/ui/components';
 import { ExportButtons } from '@/ui/export/ExportData';
 import { ImportButtons } from '@/ui/import/ImportData';
 import { useFormat } from '@/ui/format';
 import { SyncSettings } from '@/ui/sync/SyncSettings';
 import { useColors } from '@/ui/theme';
-import { type } from '@/ui/tokens';
+import { space, type } from '@/ui/tokens';
 import { isCheckOn, setCheckOn } from '@/ui/update/updateCheck';
+
+/** One optional area: an On/Off choice, what it adds, and a way in once it is on. */
+function AreaSwitch({
+  label,
+  hint,
+  on,
+  onChange,
+  open,
+}: {
+  label: string;
+  hint: string;
+  on: boolean;
+  onChange: (on: boolean) => void;
+  open?: () => void;
+}) {
+  const { t } = useTranslation();
+  const colors = useColors();
+  return (
+    <View style={styles.area}>
+      <Choice<'on' | 'off'>
+        label={label}
+        options={[
+          { value: 'on', label: t('settings.areaOn') },
+          { value: 'off', label: t('settings.areaOff') },
+        ]}
+        value={on ? 'on' : 'off'}
+        onChange={(v) => onChange(v === 'on')}
+      />
+      <Text style={[type.caption, { color: colors.textMuted }]}>{hint}</Text>
+      {on && open ? <Button kind="quiet" label={t('settings.areaOpen', { name: label })} onPress={open} /> : null}
+    </View>
+  );
+}
 
 export default function SettingsScreen() {
   const { t, i18n } = useTranslation();
@@ -29,6 +62,7 @@ export default function SettingsScreen() {
   const limit = useHabitLimit();
   const pet = usePetSettings();
   const dayLogOn = useDayLogOn();
+  const compassOn = useCompassOn();
   const [petName, setPetNameText] = useState(pet.name);
   const [updatesOn, setUpdatesOn] = useState(isCheckOn);
   const app = {
@@ -67,16 +101,14 @@ export default function SettingsScreen() {
       <SectionTitle>{t('settings.areas')}</SectionTitle>
       <Card>
         <Text style={[type.body, { color: colors.text }]}>{t('settings.areasBody')}</Text>
-        <Choice<'on' | 'off'>
-          label={t('settings.dayLog')}
-          options={[
-            { value: 'on', label: t('settings.areaOn') },
-            { value: 'off', label: t('settings.areaOff') },
-          ]}
-          value={dayLogOn ? 'on' : 'off'}
-          onChange={(v) => setDayLogOn(store, v === 'on')}
+        <AreaSwitch label={t('settings.dayLog')} hint={t('settings.dayLogHint')} on={dayLogOn} onChange={(v) => setDayLogOn(store, v)} />
+        <AreaSwitch
+          label={t('settings.compass')}
+          hint={t('settings.compassHint')}
+          on={compassOn}
+          onChange={(v) => setCompassOn(store, v)}
+          open={() => router.push('/compass')}
         />
-        <Text style={[type.caption, { color: colors.textMuted }]}>{t('settings.dayLogHint')}</Text>
       </Card>
 
       <SectionTitle>{t('settings.pet')}</SectionTitle>
@@ -165,3 +197,7 @@ export default function SettingsScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  area: { gap: space.xs },
+});

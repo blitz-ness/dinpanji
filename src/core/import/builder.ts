@@ -91,6 +91,9 @@ export class PlanBuilder {
       urges: [],
       dailies: [],
       dayLogs: [],
+      lifeAreas: [],
+      aims: [],
+      habitAreas: [],
       skippedRows: this.skippedRows,
     };
     for (const entry of this.entries.values()) {

@@ -16,6 +16,7 @@ The first public beta. Everything below is new.
 - **Break-a-habit mode:** log an urge you let pass or a slip, note what set it off, and see days since the last slip, your longest run and when urges come most.
 - **Daily one thing:** pick the one task that would make today good, tag it as your frog to do first, mark it done and carry over one that wasn't.
 - **Daily check-in:** an optional ten-second check-in on Today for mood, energy, last night's sleep and one word, with averages for the last seven days. Sleep can fill in from Health Connect or Apple Health. Turn it on in Settings under Areas.
+- **Life compass:** up to six areas of life, one aim for the year and one for the quarter, and habits linked to each area, with how each area's habits went in the last seven days. The quarter's aim shows above today's one thing. Turn it on in Settings under Areas.
 - **Patterns:** a card on Stats shows mood and energy for the last two weeks and, after 14 check-ins, what tends to go with better days: sleep, focus time, the one thing and your habits. Worked out on the device, and shown only when the difference is steady.
 - **Health Connect on Android:** a count habit can fill in from your steps and a minutes habit from your exercise minutes. The Android app now needs Android 8 or newer.
 - **Apple Health on iPhone:** the same habits can fill in from Apple Health, with exercise minutes taken from the exercise ring or your workouts, whichever is more.

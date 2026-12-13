@@ -8,6 +8,7 @@ import type { Row, Table } from 'tinybase';
 
 import type { DayKey } from '@/core/dates';
 import { isDayKey } from '@/core/dates';
+import { MAX_AREAS, normaliseAim, normaliseArea, sortAreas, type Aim, type LifeArea } from '@/core/compass/compass';
 import { normaliseDaily, type DailyOne } from '@/core/daily/daily';
 import { normaliseDayLog, type DayLog } from '@/core/daylog/daylog';
 import { normaliseSession, type FocusSession } from '@/core/focus/focus';
@@ -25,6 +26,9 @@ export const TABLES = {
   urges: 'urges',
   daily: 'daily',
   daylog: 'daylog',
+  areas: 'areas',
+  aims: 'aims',
+  habitAreas: 'habitAreas',
 } as const;
 export const VALUES = {
   habitLimit: 'habitLimit',
@@ -32,6 +36,7 @@ export const VALUES = {
   petColor: 'petColor',
   petHidden: 'petHidden',
   dayLogOn: 'dayLogOn',
+  compassOn: 'compassOn',
 } as const;
 
 function parseJson(value: unknown): unknown {
@@ -189,4 +194,41 @@ export function tableToDayLogs(table: Table): DayLog[] {
     if (log) out.push(log);
   }
   return out.sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0));
+}
+
+/** Life areas, one row each, keyed by a random id. Only the first six count. */
+export function areaToRow(area: Omit<LifeArea, 'id'>): Row {
+  return { name: area.name, emoji: area.emoji, order: area.order };
+}
+
+export function tableToAreas(table: Table): LifeArea[] {
+  const out: LifeArea[] = [];
+  for (const [id, row] of Object.entries(table)) {
+    const area = normaliseArea(id, row);
+    if (area) out.push(area);
+  }
+  return sortAreas(out).slice(0, MAX_AREAS);
+}
+
+/** The year's and the quarter's aims, keyed by "2026" or "2026-Q4". */
+export function aimToRow(aim: Aim): Row {
+  return { text: aim.text, areaId: aim.areaId, doneAt: aim.doneAt };
+}
+
+export function tableToAims(table: Table): Aim[] {
+  const out: Aim[] = [];
+  for (const [period, row] of Object.entries(table)) {
+    const aim = normaliseAim(period, row);
+    if (aim) out.push(aim);
+  }
+  return out.sort((a, b) => (a.period < b.period ? -1 : a.period > b.period ? 1 : 0));
+}
+
+/** Which area each habit serves, keyed by the habit's id. Kept apart from the habit so linking never touches it. */
+export function tableToHabitAreas(table: Table): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const [habitId, row] of Object.entries(table)) {
+    if (typeof row.areaId === 'string' && row.areaId) out.set(habitId, row.areaId);
+  }
+  return out;
 }

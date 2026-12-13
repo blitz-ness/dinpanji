@@ -16,6 +16,8 @@ function safe<T>(make: () => T, fallback: T): T {
 export interface Formatters {
   locale: string;
   number: (n: number) => string;
+  /** A number with no grouping, for years: "2026", "২০২৬". */
+  digits: (n: number) => string;
   percent: (fraction: number) => string;
   /** "Saturday, 12 December" */
   longDate: (day: DayKey) => string;
@@ -34,6 +36,7 @@ export function useFormat(): Formatters {
   return useMemo(() => {
     const locale = LOCALES[lang] ?? 'en-GB';
     const num = safe(() => new Intl.NumberFormat(locale), null);
+    const plain = safe(() => new Intl.NumberFormat(locale, { useGrouping: false }), null);
     const pct = safe(() => new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }), null);
     const long = safe(() => new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }), null);
     const short = safe(() => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }), null);
@@ -43,6 +46,7 @@ export function useFormat(): Formatters {
     return {
       locale,
       number,
+      digits: (n) => plain?.format(n) ?? String(n),
       percent: (f) => pct?.format(f) ?? `${Math.round(f * 100)}%`,
       longDate: (day) => long?.format(dateOf(day)) ?? day,
       shortDate: (day) => short?.format(dateOf(day)) ?? day,
