@@ -8,3 +8,5 @@ export * from './today';
 export * from './types';
 export * from './checkin';
 export * from './review';
+export * from './routine';
+export * from './templates';

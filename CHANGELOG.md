@@ -12,6 +12,7 @@ The first public beta. Everything below is new.
 - **Today and stats:** habits grouped by time of day, a strength score that forgives a missed day, heatmaps and a daily summary.
 - **The pet:** grows with the days you show up, changes mood, picks up traits from your habits, and keeps a journal.
 - **Focus timer:** time a block of deep work, alone or for a minutes habit, with a phone alarm at the end and a scoreboard of deep hours by week.
+- **Routines:** a habit can have a few steps to tick off each day, and the evening shutdown routine from Deep Work is ready to add from the new-habit screen.
 - **Weekly review:** wins and misses, suggestions to make a habit bigger or smaller, and one thing to focus on next week.
 - **Sync without a server:** your own Google Drive, with optional passphrase encryption and 14 days of daily snapshots.
 - **Android home-screen widget:** today's habits, checked off with a tap.

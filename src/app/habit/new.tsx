@@ -1,12 +1,14 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text } from 'react-native';
 
 import { DEFAULT_EMOJI, isOverLimit } from '@/core/habits/habit';
+import { HABIT_TEMPLATES, templateById, type HabitTemplate } from '@/core/habits/templates';
 import { requestPermission } from '@/reminders/notify';
 import { createHabit } from '@/store/actions';
 import { useAppStore, useHabitLimit, useHabits, useToday } from '@/store/hooks';
-import { Button, Card, Screen } from '@/ui/components';
+import { Button, Card, Screen, SectionTitle } from '@/ui/components';
 import { useFormat } from '@/ui/format';
 import { HabitForm, type HabitFormValue } from '@/ui/HabitForm';
 import { useColors } from '@/ui/theme';
@@ -21,8 +23,10 @@ export default function NewHabitScreen() {
   const habits = useHabits();
   const limit = useHabitLimit();
   const active = habits.filter((h) => !h.archived).length;
+  const params = useLocalSearchParams<{ template?: string }>();
+  const [template, setTemplate] = useState<HabitTemplate | undefined>(() => templateById(params.template));
 
-  const initial: HabitFormValue = {
+  const blank: HabitFormValue = {
     name: '',
     emoji: DEFAULT_EMOJI,
     identity: '',
@@ -30,6 +34,7 @@ export default function NewHabitScreen() {
     place: '',
     tiny: '',
     reason: '',
+    steps: [],
     timeOfDay: 'anytime',
     kind: 'check',
     target: 1,
@@ -39,6 +44,22 @@ export default function NewHabitScreen() {
     startDay: today,
     archived: false,
   };
+
+  const fromTemplate = (tpl: HabitTemplate): HabitFormValue => ({
+    ...blank,
+    name: t(`templates.${tpl.id}.name`),
+    emoji: tpl.emoji,
+    identity: t(`templates.${tpl.id}.identity`),
+    cue: t(`templates.${tpl.id}.cue`),
+    tiny: t(`templates.${tpl.id}.tiny`),
+    reason: t(`templates.${tpl.id}.reason`),
+    steps: Array.from({ length: tpl.stepCount }, (_, i) => t(`templates.${tpl.id}.step${i + 1}`)),
+    timeOfDay: tpl.timeOfDay,
+    kind: tpl.kind,
+    schedule: tpl.schedule,
+    reminders: [tpl.reminder],
+  });
+  const initial = template ? fromTemplate(template) : blank;
 
   const save = (value: HabitFormValue) => {
     createHabit(store, value);
@@ -55,7 +76,27 @@ export default function NewHabitScreen() {
           <Button label={t('builder.limitRaise')} onPress={() => router.replace('/settings')} />
         </Card>
       ) : (
-        <HabitForm initial={initial} onSave={save} saveLabel={t('builder.create')} />
+        <>
+          {template ? (
+            <Card muted>
+              <Text style={[type.body, { color: colors.text }]}>{t('templates.filled', { name: t(`templates.${template.id}.name`) })}</Text>
+              <Button kind="quiet" label={t('templates.blank')} onPress={() => setTemplate(undefined)} />
+            </Card>
+          ) : (
+            <>
+              <SectionTitle>{t('templates.title')}</SectionTitle>
+              {HABIT_TEMPLATES.map((tpl) => (
+                <Card key={tpl.id}>
+                  <Text style={[type.heading, { color: colors.text }]}>{`${tpl.emoji} ${t(`templates.${tpl.id}.name`)}`}</Text>
+                  <Text style={[type.caption, { color: colors.textMuted }]}>{t(`templates.${tpl.id}.about`)}</Text>
+                  <Button label={t('templates.use')} onPress={() => setTemplate(tpl)} />
+                </Card>
+              ))}
+              <SectionTitle>{t('templates.own')}</SectionTitle>
+            </>
+          )}
+          <HabitForm key={template?.id ?? 'blank'} focusName={false} initial={initial} onSave={save} saveLabel={t('builder.create')} />
+        </>
       )}
     </Screen>
   );

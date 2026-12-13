@@ -34,6 +34,7 @@ export function habitToRow(habit: Omit<Habit, 'id'>): Row {
     place: habit.place,
     tiny: habit.tiny,
     reason: habit.reason,
+    steps: JSON.stringify(habit.steps),
     timeOfDay: habit.timeOfDay,
     kind: habit.kind,
     target: habit.target,
@@ -47,7 +48,11 @@ export function habitToRow(habit: Omit<Habit, 'id'>): Row {
 }
 
 export function rowToHabit(id: string, row: Row, today: DayKey): Habit {
-  return normaliseHabit(id, { ...row, schedule: parseJson(row.schedule), reminders: parseJson(row.reminders) }, today);
+  return normaliseHabit(
+    id,
+    { ...row, schedule: parseJson(row.schedule), reminders: parseJson(row.reminders), steps: parseJson(row.steps) },
+    today,
+  );
 }
 
 /** All habits with a name, in a stable order. */

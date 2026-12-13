@@ -135,7 +135,12 @@
     "reasonPlaceholder": "so I fall asleep calmer",
     "limitTitle": "You're working on {{limit}} habits already.",
     "limitBody": "Fewer habits, done well, beat many done half way. You can archive one, or raise your limit.",
-    "limitRaise": "Change the limit"
+    "limitRaise": "Change the limit",
+    "steps": "Steps",
+    "stepsHint": "Optional. Give a routine a few steps to tick off each day; ticking the last one marks the habit done.",
+    "stepLabel": "Step {{n}}",
+    "removeStep": "Remove step {{n}}",
+    "addStep": "Add a step"
   },
   "edit": {
     "title": "Edit habit",
@@ -175,7 +180,9 @@
     "last30": "Last 30 days",
     "totalDays": "Days done",
     "bestTime": "Usually done",
-    "calendar": "Calendar"
+    "calendar": "Calendar",
+    "steps": "Steps",
+    "stepsDone": "All steps done for today."
   },
   "stats": {
     "title": "Progress",
@@ -465,5 +472,24 @@
     "todayCardPaused": "Focus session paused",
     "open": "Open timer",
     "startForHabit": "Start a focus session"
+  },
+  "templates": {
+    "title": "Ready-made",
+    "own": "Or make your own",
+    "use": "Use this",
+    "filled": "Filled in from {{name}}. Change anything before you save it.",
+    "blank": "Start blank instead",
+    "shutdown": {
+      "name": "Evening shutdown",
+      "about": "From Deep Work: close the workday with the same short checklist, so work stays at work and your evening is yours.",
+      "identity": "someone who ends the workday on purpose",
+      "cue": "when I finish my last task of the workday",
+      "tiny": "write down tomorrow's first task",
+      "reason": "So my mind can rest tonight, knowing nothing is forgotten.",
+      "step1": "Check messages and email for anything that can't wait",
+      "step2": "Write every open task into my task list",
+      "step3": "Look at tomorrow's calendar and pick its main tasks",
+      "step4": "Say \"shutdown complete\" and stop working"
+    }
   }
 }
