@@ -100,7 +100,10 @@
     "homeHint": "Each object is one of your habits. It lights up once you finish it today.",
     "journal": "Its journal",
     "journalEmpty": "The journal starts on the day of your first check-in.",
-    "settings": "Name and colour"
+    "settings": "Name and colour",
+    "tapToPat": "Tap to give a pat",
+    "journalAll": "Show all {{n}} entries",
+    "journalLess": "Show the latest only"
   },
   "builder": {
     "newTitle": "New habit",
@@ -533,7 +536,8 @@
     "flowAvg_one": "Flow {{avg}} of 5 from {{n}} rated session in 30 days.",
     "flowAvg_other": "Flow {{avg}} of 5 from {{n}} rated sessions in 30 days.",
     "flowBest": "Flow {{avg}} of 5 in 30 days. Your best focus comes in the {{part}}.",
-    "shortOnSleep": "You're short on sleep lately, so a 25-minute block may go better than a long one."
+    "shortOnSleep": "You're short on sleep lately, so a 25-minute block may go better than a long one.",
+    "otherLength": "Other"
   },
   "quit": {
     "title": "Breaking the habit",
