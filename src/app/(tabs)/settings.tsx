@@ -7,6 +7,7 @@ import { Text } from 'react-native';
 import { versionLabel } from '@/core/feedback';
 import { setLanguage, type Language } from '@/i18n';
 import {
+  useAdhdOn,
   useAttentionOn,
   useBodyOn,
   useCompassOn,
@@ -32,6 +33,7 @@ export default function SettingsScreen() {
   const colors = useColors();
   const limit = useHabitLimit();
   const pet = usePetSettings();
+  const adhdOn = useAdhdOn();
   const areasOn = [
     useDayLogOn(),
     useEnergyOn(),
@@ -74,6 +76,11 @@ export default function SettingsScreen() {
           title={t('settings.areas')}
           detail={areasOn === 0 ? t('settings.areasNone') : t('settings.areasOn', { count: areasOn, n: f.number(areasOn) })}
           onPress={open('/prefs/areas')}
+        />
+        <MenuRow
+          title={t('settings.adhd')}
+          detail={adhdOn ? t('settings.adhdOn') : t('settings.adhdSub')}
+          onPress={open('/prefs/focus-support')}
         />
         <MenuRow
           title={t('settings.pet')}

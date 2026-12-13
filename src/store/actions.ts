@@ -417,6 +417,14 @@ export function setEnergyOn(store: AnyStore, on: boolean): void {
   store.setValue(VALUES.energyOn, on);
 }
 
+export function setAdhdOn(store: AnyStore, on: boolean): void {
+  store.setValue(VALUES.adhdOn, on);
+}
+
+export function setAdhdRewards(store: AnyStore, rewards: readonly string[]): void {
+  store.setValue(VALUES.adhdRewards, JSON.stringify(rewards));
+}
+
 /** Shows or hides body and rest. */
 export function setBodyOn(store: AnyStore, on: boolean): void {
   store.setValue(VALUES.bodyOn, on);

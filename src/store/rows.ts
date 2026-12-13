@@ -87,6 +87,10 @@ export const VALUES = {
   predictOff: 'predictOff',
   /** True when the experimental on-phone AI may reword predictions. */
   aiOn: 'aiOn',
+  /** True when focus support shows one habit at a time on Today; see core/adhd. */
+  adhdOn: 'adhdOn',
+  /** The person's reward menu for focus support, as a JSON array of text. */
+  adhdRewards: 'adhdRewards',
 } as const;
 
 function parseJson(value: unknown): unknown {

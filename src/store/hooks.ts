@@ -313,6 +313,10 @@ export function useEnergyOn(): boolean {
   return useValue(VALUES.energyOn) === true;
 }
 
+export function useAdhdOn(): boolean {
+  return useValue(VALUES.adhdOn) === true;
+}
+
 /** Whether body and rest is in use. Off until turned on. */
 export function useBodyOn(): boolean {
   return useValue(VALUES.bodyOn) === true;

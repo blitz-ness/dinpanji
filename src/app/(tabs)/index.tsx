@@ -14,6 +14,7 @@ import { AreaStrings } from '@/i18n/AreaStrings';
 import { applyCheckIn } from '@/store/actions';
 import { VALUES } from '@/store/rows';
 import {
+  useAdhdOn,
   useAppStore,
   useAims,
   useCompassOn,
@@ -62,6 +63,7 @@ const NotebookCard = lazy(() => import('@/ui/books').then((m) => ({ default: m.N
 const ResetCard = lazy(() => import('@/ui/books').then((m) => ({ default: m.ResetCard })));
 const SlipCard = lazy(() => import('@/ui/predict/Hints').then((m) => ({ default: m.SlipCard })));
 const PlanCard = lazy(() => import('@/ui/plan/area').then((m) => ({ default: m.PlanCard })));
+const NowCard = lazy(() => import('@/ui/adhd/area').then((m) => ({ default: m.NowCard })));
 
 function HeaderLink({ label, href }: { label: string; href: '/compass' }) {
   const colors = useColors();
@@ -96,6 +98,10 @@ export default function TodayScreen() {
   const moneyOn = useMoneyOn();
   const readingOn = useReadingOn();
   const peopleOn = usePeopleOn();
+  const adhdOn = useAdhdOn();
+  // With focus support on, the full list and the extra cards wait behind a tap.
+  const [showList, setShowList] = useState(false);
+  const [showMore, setShowMore] = useState(false);
   const pauses = usePauses();
   const season = useMemo(() => currentOrNext(pauses, today), [pauses, today]);
   const hour = useHour();
@@ -127,6 +133,8 @@ export default function TodayScreen() {
 
   const hasMore =
     dayLogOn || energyOn || reflectOn || planOn || bodyOn || attentionOn || peopleOn || readingOn || moneyOn || oneThing !== null;
+  const listShown = !adhdOn || showList;
+  const moreShown = !adhdOn || showMore;
 
   return (
     <Screen right={compassOn ? <HeaderLink label={t('today.compass')} href="/compass" /> : undefined}>
@@ -166,16 +174,36 @@ export default function TodayScreen() {
         onDone={() => setCelebrate((n) => n + 1)}
       />
 
-      {view.sections.map((section) => (
-        <View key={section.timeOfDay} style={styles.section}>
-          <SectionTitle>{t(`time.${section.timeOfDay}`)}</SectionTitle>
-          {section.items.map((item) => (
-            <HabitRow key={item.habit.id} item={item} onTap={onTap} onTiny={onTiny} />
-          ))}
-        </View>
-      ))}
+      {adhdOn && activeCount > 0 ? (
+        <AreaStrings>
+          <NowCard key={today} view={view} today={today} hour={hour} onTap={onTap} onTiny={onTiny} />
+        </AreaStrings>
+      ) : null}
 
-      {view.later.length > 0 ? (
+      {adhdOn && activeCount > 0 ? (
+        <Button
+          kind="quiet"
+          label={
+            showList
+              ? t('today.hideList')
+              : t('today.showList', { count: view.dueCount + view.later.length, n: f.number(view.dueCount + view.later.length) })
+          }
+          onPress={() => setShowList((v) => !v)}
+        />
+      ) : null}
+
+      {listShown
+        ? view.sections.map((section) => (
+            <View key={section.timeOfDay} style={styles.section}>
+              <SectionTitle>{t(`time.${section.timeOfDay}`)}</SectionTitle>
+              {section.items.map((item) => (
+                <HabitRow key={item.habit.id} item={item} onTap={onTap} onTiny={onTiny} />
+              ))}
+            </View>
+          ))
+        : null}
+
+      {listShown && view.later.length > 0 ? (
         <View style={styles.section}>
           <SectionTitle>{t('today.later')}</SectionTitle>
           {view.later.map((item) => (
@@ -206,69 +234,72 @@ export default function TodayScreen() {
       ) : null}
 
       {hasMore ? <SectionTitle>{t('today.more')}</SectionTitle> : null}
+      {hasMore && adhdOn ? (
+        <Button kind="quiet" label={showMore ? t('today.hideMore') : t('today.showMore')} onPress={() => setShowMore((v) => !v)} />
+      ) : null}
 
-      {dayLogOn ? (
+      {moreShown && dayLogOn ? (
         <AreaStrings>
           <DayLogCard key={today} today={today} />
         </AreaStrings>
       ) : null}
 
-      {energyOn ? (
+      {moreShown && energyOn ? (
         <AreaStrings>
           <EnergyCard />
         </AreaStrings>
       ) : null}
 
-      {reflectOn ? (
+      {moreShown && reflectOn ? (
         <AreaStrings>
           <NotebookCard today={today} />
         </AreaStrings>
       ) : null}
 
-      {planOn ? (
+      {moreShown && planOn ? (
         <AreaStrings>
           <PlanCard today={today} />
         </AreaStrings>
       ) : null}
 
-      {bodyOn ? (
+      {moreShown && bodyOn ? (
         <AreaStrings>
           <BodyCard today={today} />
         </AreaStrings>
       ) : null}
 
-      {attentionOn ? (
+      {moreShown && attentionOn ? (
         <AreaStrings>
           <ResetCard today={today} />
           <AttentionCard today={today} />
         </AreaStrings>
       ) : null}
 
-      {peopleOn ? (
+      {moreShown && peopleOn ? (
         <AreaStrings>
           <PeopleCard today={today} />
         </AreaStrings>
       ) : null}
 
-      {readingOn ? (
+      {moreShown && readingOn ? (
         <AreaStrings>
           <ReadingCard today={today} />
         </AreaStrings>
       ) : null}
 
-      {reflectOn && hour >= 18 ? (
+      {moreShown && reflectOn && hour >= 18 ? (
         <AreaStrings>
           <ReflectCard today={today} />
         </AreaStrings>
       ) : null}
 
-      {moneyOn ? (
+      {moreShown && moneyOn ? (
         <AreaStrings>
           <MoneyCard today={today} />
         </AreaStrings>
       ) : null}
 
-      {oneThing ? (
+      {moreShown && oneThing ? (
         <Card>
           <Text style={[type.caption, { color: colors.textMuted }]}>{t('review.oneThingLabel')}</Text>
           <Text style={[type.heading, { color: colors.text }]}>{oneThing}</Text>
