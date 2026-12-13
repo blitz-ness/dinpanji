@@ -6,6 +6,9 @@
  * night's sleep against your need, yesterday's check-in and how yesterday's
  * habits went); watch and phone-use signals can join later as more features.
  * It stays quiet until it has proved better than simply guessing your usual.
+ *
+ * The weights start from research and are pulled toward it rather than
+ * toward zero (ADR 0035), so a short history gives steadier guesses.
  */
 import { addDays, type DayKey } from '../dates';
 import type { DayLog } from '../daylog/daylog';
@@ -14,6 +17,7 @@ import { isDoneOn, logFor, type HabitLog } from '../habits/log';
 import { isPlannedOn } from '../habits/schedule';
 import type { Habit } from '../habits/types';
 import { bodyState, type DaySignals } from '../signals/signals';
+import { solve } from './solve';
 
 /** Check-ins needed before guessing. */
 export const MIN_GUESS_DAYS = 14;
@@ -54,8 +58,23 @@ export interface DayGuessInput {
 }
 
 const N = 9;
-/** How strongly the weights are pulled toward zero, so a feature seen on only a few days can't run away. */
-const RIDGE = 0.5;
+/**
+ * How strongly the weights are pulled toward the research weights (the same pull that used to go toward zero), so a feature seen on only a
+ * few days can't run away. Your own check-ins outweigh it within a couple of weeks.
+ */
+const PRIOR_STRENGTH = 0.5;
+
+/**
+ * Starting weights from research (ADR 0035), in scale points per feature unit, in the order of features(): sleep
+ * against need predicts next-day mood and energy (Triantafillou et al. 2019), mood and energy carry over from day to
+ * day (emotional inertia, Kuppens et al. 2010), progress on goals lifts mood (the progress principle, Amabile and
+ * Kramer 2011), lower HRV and a raised resting heart rate go with stress and strain (Kim et al. 2018), and late-night
+ * phone use leaves people more depleted the next morning (Lanaj, Johnson and Barnes 2014).
+ */
+export const GUESS_PRIOR: Readonly<Record<GuessField, readonly number[]>> = {
+  energy: [0.3, 0, 0.3, 0, 0.4, 0, 0.8, -0.3, -0.2],
+  mood: [0.2, 0, 0.35, 0, 0.6, 0, 0.5, -0.2, -0.15],
+};
 
 interface Row {
   x: number[];
@@ -99,34 +118,23 @@ function features(input: DayGuessInput, byDay: Map<DayKey, DayLog>, day: DayKey,
   ];
 }
 
-/** Ridge regression solved exactly (a 9 by 9 system), with the intercept left unpenalised. */
-function fit(rows: Row[]): { w: number[]; b: number } {
+/** Ridge regression toward the research weights, solved exactly (a 10 by 10 system), with the intercept left free. */
+function fit(rows: Row[], prior: readonly number[]): { w: number[]; b: number } {
   const k = N + 1;
-  const a = Array.from({ length: k }, () => new Array<number>(k + 1).fill(0));
+  const a = Array.from({ length: k }, () => new Array<number>(k).fill(0));
+  const rhs = new Array<number>(k).fill(0);
   for (const r of rows) {
     const x = [...r.x, 1];
     for (let i = 0; i < k; i++) {
       for (let j = 0; j < k; j++) a[i]![j]! += x[i]! * x[j]!;
-      a[i]![k]! += x[i]! * r.y;
+      rhs[i]! += x[i]! * r.y;
     }
   }
-  for (let i = 0; i < N; i++) a[i]![i]! += RIDGE;
-  // Gauss-Jordan elimination with partial pivoting.
-  for (let c = 0; c < k; c++) {
-    let pivot = c;
-    for (let r = c + 1; r < k; r++) if (Math.abs(a[r]![c]!) > Math.abs(a[pivot]![c]!)) pivot = r;
-    [a[c], a[pivot]] = [a[pivot]!, a[c]!];
-    const p = a[c]![c]!;
-    if (Math.abs(p) < 1e-9) continue;
-    for (let j = c; j <= k; j++) a[c]![j]! /= p;
-    for (let r = 0; r < k; r++) {
-      if (r === c) continue;
-      const f = a[r]![c]!;
-      if (f === 0) continue;
-      for (let j = c; j <= k; j++) a[r]![j]! -= f * a[c]![j]!;
-    }
+  for (let i = 0; i < N; i++) {
+    a[i]![i]! += PRIOR_STRENGTH;
+    rhs[i]! += PRIOR_STRENGTH * prior[i]!;
   }
-  const solution = a.map((row) => row[k]!);
+  const solution = solve(a, rhs);
   return { w: solution.slice(0, N), b: solution[N]! };
 }
 
@@ -151,11 +159,12 @@ export function guessToday(input: DayGuessInput, field: GuessField): DayGuess | 
   const train = rows.slice(0, -GUESS_CHECK_DAYS);
   const check = rows.slice(-GUESS_CHECK_DAYS);
   const usual = train.reduce((a, r) => a + r.y, 0) / train.length;
-  const tried = fit(train);
+  const prior = GUESS_PRIOR[field];
+  const tried = fit(train, prior);
   const err = (f: (r: Row) => number) => check.reduce((a, r) => a + Math.abs(clampScale(f(r)) - r.y), 0);
   // It must beat simply guessing your usual on the days it hasn't seen.
   if (err((r) => predict(tried, r.x)) >= err(() => usual)) return null;
-  const model = fit(rows);
+  const model = fit(rows, prior);
   const sleep = input.sleepToday ?? byDay.get(input.today)?.sleep ?? 0;
   const x = features(input, byDay, input.today, field, sleep);
   const value = clampScale(predict(model, x));

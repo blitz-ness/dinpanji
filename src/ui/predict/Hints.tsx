@@ -15,7 +15,7 @@ import { SCALE_MAX, type DayLog } from '@/core/daylog/daylog';
 import { sleepNeedFromText } from '@/core/persona/sleepNeed';
 import { cleanAiText, slipPrompt, type SlipFacts } from '@/core/predict/aiWording';
 import { guessToday, type DayGuess } from '@/core/predict/dayGuess';
-import { atRiskToday, trainSlipModel, type SlipInput, type SlipModel } from '@/core/predict/slip';
+import { atRiskToday, slipModelFor, type SlipInput, type SlipModel } from '@/core/predict/slip';
 import { checkInTiny, setDayLogField } from '@/store/actions';
 import { useAppStore, useDayLogs, useDeviceId, useHabits, useLogs, usePausedDays } from '@/store/hooks';
 import { VALUES } from '@/store/rows';
@@ -31,7 +31,7 @@ let cached: { key: string; model: SlipModel | null } | null = null;
 /** Trains at most once a day (and again when the habits change), since training only looks at past days. */
 function slipModel(input: SlipInput): SlipModel | null {
   const key = `${input.today}|${input.habits.map((h) => `${h.id}:${JSON.stringify(h.schedule)}`).join(',')}|${input.dayLogs.length}|${input.signals?.length ?? 0}`;
-  if (cached?.key !== key) cached = { key, model: trainSlipModel(input) };
+  if (cached?.key !== key) cached = { key, model: slipModelFor(input) };
   return cached.model;
 }
 
@@ -102,6 +102,7 @@ export function SlipCard({ today }: { today: DayKey }) {
           </Text>
         </>
       )}
+      {risk.research ? <Text style={[type.caption, { color: colors.textMuted }]}>{t('predict.fromResearch')}</Text> : null}
       <View style={styles.row}>
         {habit.tiny ? (
           <Button
