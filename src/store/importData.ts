@@ -22,6 +22,7 @@ import {
   dailyToRow,
   dayLogToRow,
   habitToRow,
+  moveToRow,
   planItemToRow,
   restId,
   reviewToRow,
@@ -48,6 +49,7 @@ export interface ImportResult {
   areasAdded: number;
   aimsAdded: number;
   planItemsAdded: number;
+  movesAdded: number;
 }
 
 /** What a plan would add, for the preview: counts and the span of days. */
@@ -79,6 +81,7 @@ export function importPlan(store: AnyStore, plan: ImportPlan, device: string, no
     areasAdded: 0,
     aimsAdded: 0,
     planItemsAdded: 0,
+    movesAdded: 0,
   };
   const firstDay = new Map<string, DayKey>();
   for (const item of [...plan.days, ...plan.rests]) {
@@ -235,6 +238,14 @@ export function importPlan(store: AnyStore, plan: ImportPlan, device: string, no
       store.setRow(TABLES.plan, item.id, planItemToRow({ ...item, areaId: areaIds.get(item.areaId) ?? '' }));
       result.planItemsAdded += 1;
     }
+
+    // Movement keeps its id too. A day from Health that is already here keeps this device's reading.
+    for (const move of plan.moves) {
+      if (move.day > today || store.hasRow(TABLES.moves, move.id)) continue;
+      store.setRow(TABLES.moves, move.id, moveToRow(move));
+      result.movesAdded += 1;
+    }
+    for (const day of plan.bodyRests) if (day <= today) store.setRow(TABLES.restDays, day, { day });
 
     // A habit that already serves an area keeps it.
     for (const link of plan.habitAreas) {

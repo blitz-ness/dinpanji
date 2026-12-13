@@ -9,6 +9,7 @@ import { normaliseSession } from '../focus/focus';
 import { normaliseDaily } from '../daily/daily';
 import { normaliseAim, normaliseArea } from '../compass/compass';
 import { normaliseDayLog } from '../daylog/daylog';
+import { normaliseMove } from '../body/body';
 import { normalisePlanItem } from '../plan/plan';
 import { normaliseUrge } from '../habits/urges';
 import { MAX_ONE_THING_LENGTH, MAX_REVIEW_NOTE_LENGTH, type WeekReview } from '../habits/review';
@@ -103,6 +104,11 @@ function readDinpanji(data: Json): ImportRead {
     const item = isObject(raw) ? normalisePlanItem(raw.id, raw) : null;
     if (item) plan.planItems.push(item);
   }
+  for (const raw of Array.isArray(data.moves) ? data.moves : []) {
+    const move = isObject(raw) ? normaliseMove(raw.id, raw) : null;
+    if (move) plan.moves.push(move);
+  }
+  for (const raw of Array.isArray(data.bodyRests) ? data.bodyRests : []) if (isDayKey(raw)) plan.bodyRests.push(raw);
   for (const raw of Array.isArray(data.habitAreas) ? data.habitAreas : []) {
     const habit = isObject(raw) ? names.get(text(raw.habitId)) : undefined;
     if (habit && isObject(raw) && typeof raw.areaId === 'string' && raw.areaId) plan.habitAreas.push({ habit, areaId: raw.areaId });

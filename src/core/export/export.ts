@@ -11,6 +11,7 @@ import type { CheckIn, Habit, RestDay } from '../habits/types';
 import type { DailyOne } from '../daily/daily';
 import type { Aim, LifeArea } from '../compass/compass';
 import type { DayLog } from '../daylog/daylog';
+import type { Move } from '../body/body';
 import type { PlanItem } from '../plan/plan';
 import type { Urge } from '../habits/urges';
 
@@ -33,6 +34,9 @@ export interface ExportData {
   /** Which area each habit serves. */
   habitAreas: { habitId: string; areaId: string }[];
   planItems: PlanItem[];
+  moves: Move[];
+  /** Planned rest days for the whole of you. */
+  bodyRests: DayKey[];
   settings: { habitLimit: number; petName: string; petColor: string; petHidden: boolean };
 }
 
@@ -68,6 +72,8 @@ export function exportJson(data: ExportData, meta: ExportMeta): string {
       aims: [...data.aims].sort((a, b) => a.period.localeCompare(b.period)),
       habitAreas: [...data.habitAreas].sort((a, b) => a.habitId.localeCompare(b.habitId)),
       planItems: [...data.planItems].sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id)),
+      moves: [...data.moves].sort((a, b) => a.day.localeCompare(b.day) || a.at - b.at || a.id.localeCompare(b.id)),
+      bodyRests: [...data.bodyRests].sort(),
     },
     null,
     2,

@@ -90,11 +90,10 @@ export function buildJournal(
   }
 
   for (const review of reviews) {
-    if (review.day <= today) entries.push({ kind: 'review', day: review.day, weekStart: review.weekStart, oneThing: review.oneThing.trim() });
+    if (review.day <= today)
+      entries.push({ kind: 'review', day: review.day, weekStart: review.weekStart, oneThing: review.oneThing.trim() });
   }
 
-  entries.sort((a, b) =>
-    a.day === b.day ? KIND_ORDER[b.kind] - KIND_ORDER[a.kind] : a.day < b.day ? 1 : -1,
-  );
+  entries.sort((a, b) => (a.day === b.day ? KIND_ORDER[b.kind] - KIND_ORDER[a.kind] : a.day < b.day ? 1 : -1));
   return entries.slice(0, JOURNAL_LIMIT);
 }

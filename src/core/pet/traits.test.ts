@@ -45,10 +45,7 @@ describe('rankTraits', () => {
   });
 
   it('breaks ties by a fixed order and skips traits with no days', () => {
-    expect(rankTraits([read, run], logsFor({ read: 2, run: 2 }), TODAY).map((t) => t.trait)).toEqual([
-      'reader',
-      'mover',
-    ]);
+    expect(rankTraits([read, run], logsFor({ read: 2, run: 2 }), TODAY).map((t) => t.trait)).toEqual(['reader', 'mover']);
     expect(rankTraits([read, run], logsFor({}), TODAY)).toEqual([]);
   });
 });

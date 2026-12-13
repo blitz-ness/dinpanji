@@ -11,6 +11,7 @@ import { isDayKey } from '@/core/dates';
 import { MAX_AREAS, normaliseAim, normaliseArea, sortAreas, type Aim, type LifeArea } from '@/core/compass/compass';
 import { normaliseDaily, type DailyOne } from '@/core/daily/daily';
 import { normaliseDayLog, type DayLog } from '@/core/daylog/daylog';
+import { normaliseMove, type Move } from '@/core/body/body';
 import { normalisePlanItem, type PlanItem } from '@/core/plan/plan';
 import { normaliseSession, type FocusSession } from '@/core/focus/focus';
 import { normaliseHabit } from '@/core/habits/habit';
@@ -31,6 +32,8 @@ export const TABLES = {
   aims: 'aims',
   habitAreas: 'habitAreas',
   plan: 'plan',
+  moves: 'moves',
+  restDays: 'restDays',
 } as const;
 export const VALUES = {
   habitLimit: 'habitLimit',
@@ -41,6 +44,10 @@ export const VALUES = {
   compassOn: 'compassOn',
   planOn: 'planOn',
   planCap: 'planCap',
+  bodyOn: 'bodyOn',
+  targetEndurance: 'targetEndurance',
+  targetStrength: 'targetStrength',
+  targetMobility: 'targetMobility',
 } as const;
 
 function parseJson(value: unknown): unknown {
@@ -258,4 +265,25 @@ export function tableToPlanItems(table: Table): PlanItem[] {
     if (item) out.push(item);
   }
   return out.sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id));
+}
+
+/** Movement and breathing, one row each. A row from Health is keyed `health|day` so a later read replaces it. */
+export function moveToRow(move: Move): Row {
+  return { day: move.day, kind: move.kind, minutes: move.minutes, at: move.at };
+}
+
+export function tableToMoves(table: Table): Move[] {
+  const out: Move[] = [];
+  for (const [id, row] of Object.entries(table)) {
+    const move = normaliseMove(id, row);
+    if (move) out.push(move);
+  }
+  return out.sort((a, b) => a.day.localeCompare(b.day) || a.at - b.at || a.id.localeCompare(b.id));
+}
+
+/** Planned rest days for the whole of you, keyed by day. */
+export function tableToRestDays(table: Table): Set<DayKey> {
+  const out = new Set<DayKey>();
+  for (const [id, row] of Object.entries(table)) if (isDayKey(id) && row.day === id) out.add(id);
+  return out;
 }

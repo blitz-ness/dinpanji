@@ -10,7 +10,7 @@ your data.
 
 - **On your device:** your habits, check-ins, rest days, weekly reviews, focus sessions, urges and slips
   you log for habits you're breaking, your daily one things, your daily check-ins (mood, energy, sleep and a word),
-  your life areas and the aims for the year and quarter, your planned tasks and inbox, the pet's name and colour, and your settings. On phones they are in the app's
+  your life areas and the aims for the year and quarter, your planned tasks and inbox, the movement and breathing you log and your planned rest days, the pet's name and colour, and your settings. On phones they are in the app's
   private storage; in the web app, in your browser's storage for the site.
 - **In your Google Drive, only if you turn on sync:** a folder of sync files
   and daily snapshots holding the same data, so your devices stay the same.
@@ -48,6 +48,10 @@ your data.
   in:** the app reads last night's sleep sessions and saves only the total
   minutes as that day's sleep. It never writes to Health Connect and keeps no
   individual records.
+- **Health Connect (exercise for body and rest), only if you press Fill in:**
+  the app reads your exercise minutes for the last 7 days and saves one total
+  per day as endurance. It never writes to Health Connect and keeps no
+  individual records.
 - **Vibration:** for a small tap when you check in.
 
 The app does not ask for your location, contacts, camera, microphone or files.
@@ -64,6 +68,9 @@ The app does not ask for your location, contacts, camera, microphone or files.
   the app reads last night's sleep and saves only the total minutes as that
   day's sleep. It never writes to Apple Health and keeps no individual
   records.
+- **Apple Health (exercise for body and rest), only if you press Fill in:**
+  the app reads your exercise minutes for the last 7 days and saves one total
+  per day as endurance. It never writes to Apple Health.
 
 ## Your control
 
