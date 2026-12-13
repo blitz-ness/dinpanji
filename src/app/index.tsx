@@ -26,15 +26,12 @@ import { HabitRow } from '@/ui/HabitRow';
 import { PetCard } from '@/ui/PetCard';
 import { useColors } from '@/ui/theme';
 import { minTouchTarget, radius, space, type } from '@/ui/tokens';
+import { UpdateBanner } from '@/ui/update/UpdateBanner';
 
 function HeaderLink({ label, href }: { label: string; href: '/stats' | '/settings' }) {
   const colors = useColors();
   return (
-    <Pressable
-      accessibilityRole="link"
-      onPress={() => router.push(href)}
-      style={[styles.headerLink, { borderColor: colors.border }]}
-    >
+    <Pressable accessibilityRole="link" onPress={() => router.push(href)} style={[styles.headerLink, { borderColor: colors.border }]}>
       <Text style={[type.caption, { color: colors.text }]}>{label}</Text>
     </Pressable>
   );
@@ -101,6 +98,8 @@ export default function TodayScreen() {
         {summary ? <Text style={[type.body, { color: colors.accent }]}>{summary}</Text> : null}
       </View>
 
+      <UpdateBanner />
+
       {oneThing ? (
         <Card>
           <Text style={[type.caption, { color: colors.textMuted }]}>{t('review.oneThingLabel')}</Text>
@@ -144,9 +143,7 @@ export default function TodayScreen() {
 
       {isOverLimit(activeCount, limit) ? (
         <Card muted>
-          <Text style={[type.caption, { color: colors.textMuted }]}>
-            {t('today.atLimit', { limit: f.number(limit) })}
-          </Text>
+          <Text style={[type.caption, { color: colors.textMuted }]}>{t('today.atLimit', { limit: f.number(limit) })}</Text>
         </Card>
       ) : (
         <Button kind="primary" label={t('today.newHabit')} onPress={() => router.push('/habit/new')} />

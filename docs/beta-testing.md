@@ -19,7 +19,9 @@ the last several years.
 
 ## Update
 
-Install the newer APK from the releases page over the old one. Your data stays.
+When a newer version is out, the app shows a card on the Today screen with a
+Download button. Install the newer APK from the releases page over the old
+one. Your data stays.
 
 ## Keep your data safe
 
