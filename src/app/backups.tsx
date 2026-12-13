@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text } from 'react-native';
 
+import { AreaStrings } from '@/i18n/AreaStrings';
 import { useAppStore, useDeviceId } from '@/store/hooks';
 import { localShelf } from '@/store/snapshotShelf';
 import { listSnapshots, restoreSnapshot, UNDO_SLOT } from '@/sync';
@@ -11,7 +12,7 @@ import { useFormat } from '@/ui/format';
 import { useColors } from '@/ui/theme';
 import { type } from '@/ui/tokens';
 
-export default function BackupsScreen() {
+function BackupsScreen() {
   const { t } = useTranslation();
   const f = useFormat();
   const colors = useColors();
@@ -97,5 +98,14 @@ export default function BackupsScreen() {
         })
       )}
     </Screen>
+  );
+}
+
+/** This screen's text loads with it on the web (see i18n/areas.web.ts). */
+export default function BackupsScreenWithStrings() {
+  return (
+    <AreaStrings>
+      <BackupsScreen />
+    </AreaStrings>
   );
 }

@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { AreaStrings } from '@/i18n/AreaStrings';
 import { addDays } from '@/core/dates';
 import { stepFor } from '@/core/habits/checkin';
 import { completionOn, logFor } from '@/core/habits/log';
@@ -33,7 +34,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
-export default function HabitDetailScreen() {
+function HabitDetailScreen() {
   const { t } = useTranslation();
   const f = useFormat();
   const colors = useColors();
@@ -250,3 +251,12 @@ const styles = StyleSheet.create({
   stats: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space.lg },
   stat: { width: '50%', gap: 2 },
 });
+
+/** This screen's text loads with it on the web (see i18n/areas.web.ts). */
+export default function HabitDetailScreenWithStrings() {
+  return (
+    <AreaStrings>
+      <HabitDetailScreen />
+    </AreaStrings>
+  );
+}
