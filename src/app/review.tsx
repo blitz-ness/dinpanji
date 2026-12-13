@@ -13,8 +13,23 @@ import {
   type ScaleSuggestion,
 } from '@/core/habits/review';
 import type { Habit } from '@/core/habits/types';
+import { aimFor, areaWeeks, daysLeft, quarterKey } from '@/core/compass/compass';
+import { inboxOf, leftovers } from '@/core/plan/plan';
 import { saveReview, updateHabit } from '@/store/actions';
-import { useAppStore, useHabits, useLogs, useReviews, useToday, useWeekStart } from '@/store/hooks';
+import {
+  useAims,
+  useAppStore,
+  useAreas,
+  useCompassOn,
+  useHabitAreas,
+  useHabits,
+  useLogs,
+  usePlanItems,
+  usePlanOn,
+  useReviews,
+  useToday,
+  useWeekStart,
+} from '@/store/hooks';
 import { Button, Card, Field, Screen, SectionTitle } from '@/ui/components';
 import { useFormat, type Formatters } from '@/ui/format';
 import { useColors } from '@/ui/theme';
@@ -40,6 +55,57 @@ function changeText(habit: Habit, suggestion: ScaleSuggestion, t: TFunction, f: 
     case 'tiny':
       return t('review.tryTiny', { tiny: habit.tiny });
   }
+}
+
+/** Before next week: what waits in the inbox, and the areas that got no time. Shown only with those areas on. */
+function ReadyCard() {
+  const { t } = useTranslation();
+  const f = useFormat();
+  const colors = useColors();
+  const today = useToday();
+  const planOn = usePlanOn();
+  const compassOn = useCompassOn();
+  const items = usePlanItems();
+  const areas = useAreas();
+  const aims = useAims();
+  const habits = useHabits();
+  const logs = useLogs();
+  const links = useHabitAreas();
+  const inbox = planOn ? inboxOf(items).length : 0;
+  const left = planOn ? leftovers(items, today).length : 0;
+  const quiet = compassOn
+    ? areaWeeks(areas, habits, links, logs, today)
+        .filter((w) => w.habits.length > 0 && w.done === 0)
+        .map((w) => `${w.area.emoji} ${w.area.name}`)
+    : [];
+  const quarter = quarterKey(today);
+  const aim = compassOn ? aimFor(aims, quarter) : null;
+  if (!planOn && !compassOn) return null;
+  return (
+    <>
+      <SectionTitle>{t('review.readyTitle')}</SectionTitle>
+      <Card>
+        {aim && aim.doneAt === 0 ? (
+          <Text style={[type.body, { color: colors.text }]}>
+            {t('review.readyAim', { aim: aim.text, count: daysLeft(quarter, today), n: f.number(daysLeft(quarter, today)) })}
+          </Text>
+        ) : null}
+        {quiet.length > 0 ? (
+          <Text style={[type.body, { color: colors.text }]}>{t('review.readyQuiet', { areas: quiet.join(', ') })}</Text>
+        ) : compassOn ? (
+          <Text style={[type.body, { color: colors.textMuted }]}>{t('review.readyBalanced')}</Text>
+        ) : null}
+        {planOn ? (
+          <>
+            <Text style={[type.body, { color: colors.text }]}>
+              {inbox + left === 0 ? t('review.readyClear') : t('review.readyInbox', { inbox: f.number(inbox), left: f.number(left) })}
+            </Text>
+            {inbox + left > 0 ? <Button label={t('review.readySort')} onPress={() => router.push('/plan')} /> : null}
+          </>
+        ) : null}
+      </Card>
+    </>
+  );
 }
 
 export default function ReviewScreen() {
@@ -156,6 +222,8 @@ export default function ReviewScreen() {
           </>
         )}
       </Card>
+
+      <ReadyCard />
 
       <SectionTitle>{t('review.nextTitle')}</SectionTitle>
       <Card>

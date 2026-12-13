@@ -7,6 +7,7 @@ import {
   FOCUS_PRESETS,
   MAX_FOCUS_MINUTES,
   MIN_FOCUS_MINUTES,
+  clampMinutes,
   elapsedMs,
   focusedMinutes,
   remainingMs,
@@ -28,7 +29,7 @@ export default function FocusScreen() {
   const f = useFormat();
   const ff = useFocusFormat();
   const colors = useColors();
-  const params = useLocalSearchParams<{ habit?: string }>();
+  const params = useLocalSearchParams<{ habit?: string; minutes?: string }>();
   const today = useToday();
   const weekStart = useWeekStart();
   const habits = useHabits();
@@ -47,7 +48,9 @@ export default function FocusScreen() {
 
   const firstHabit = minuteHabits.some((h) => h.id === params.habit) ? (params.habit ?? '') : '';
   const [habitId, setHabitId] = useState(firstHabit);
-  const [minutes, setMinutes] = useState(() => suggest(firstHabit));
+  // A deep work block from the day planner opens the timer at its length.
+  const asked = Number(params.minutes);
+  const [minutes, setMinutes] = useState(() => (Number.isFinite(asked) && asked > 0 ? clampMinutes(asked) : suggest(firstHabit)));
   const score = useMemo(() => scoreboard(sessions, today, weekStart), [sessions, today, weekStart]);
   const bestShown = Math.max(1, ...score.weeks.map((w) => w.minutes));
 

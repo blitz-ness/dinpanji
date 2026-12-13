@@ -1,6 +1,8 @@
 import type { DayKey } from '../dates';
 import type { DailyOne } from '../daily/daily';
+import type { Aim, LifeArea } from '../compass/compass';
 import type { DayLog } from '../daylog/daylog';
+import type { PlanItem } from '../plan/plan';
 import type { WeekReview } from '../habits/review';
 import type { HabitKind } from '../habits/types';
 
@@ -62,6 +64,13 @@ export interface ImportPlan {
   urges: ImportedUrge[];
   dailies: DailyOne[];
   dayLogs: DayLog[];
+  lifeAreas: LifeArea[];
+  /** Aims, with areaId naming an area in lifeAreas. */
+  aims: Aim[];
+  /** Habit names and the id of the area in lifeAreas each serves. */
+  habitAreas: { habit: string; areaId: string }[];
+  /** Tasks and inbox items, with areaId naming an area in lifeAreas. */
+  planItems: PlanItem[];
   /** Rows that had no readable date or habit. */
   skippedRows: number;
 }

@@ -20,25 +20,13 @@ import { useAppStore, useDayLogs, usePetSettings } from '@/store/hooks';
 import { TABLES } from '@/store/rows';
 
 import { Button, Card, Chips, Field, Stepper } from './components';
-import { useFormat } from './format';
+import { useDuration, useFormat } from './format';
 import { tick } from './motion';
 import { useColors } from './theme';
 import { space, type } from './tokens';
 
 const MOOD_FACES = ['😞', '🙁', '😐', '🙂', '😄'] as const;
 const LEVELS = Array.from({ length: SCALE_MAX }, (_, i) => i + 1);
-
-/** "7 h 30 min", "7 h" or "45 min" in the person's language. */
-export function useSleepText(): (minutes: number) => string {
-  const { t } = useTranslation();
-  const f = useFormat();
-  return (minutes) => {
-    const h = Math.floor(minutes / 60);
-    const m = Math.round(minutes % 60);
-    if (h === 0) return t('focus.m', { m: f.number(m) });
-    return m === 0 ? t('daylog.hours', { h: f.number(h) }) : t('focus.hm', { h: f.number(h), m: f.number(m) });
-  };
-}
 
 /**
  * The ten-second check-in on Today: mood, energy, last night's sleep and one
@@ -52,7 +40,7 @@ export function DayLogCard({ today }: { today: DayKey }) {
   const store = useAppStore();
   const logs = useDayLogs();
   const pet = usePetSettings();
-  const sleepText = useSleepText();
+  const sleepText = useDuration();
   const log = logs.find((l) => l.day === today) ?? { day: today, mood: 0, energy: 0, sleep: 0, word: '' };
   const week = useMemo(() => weekFeel(logs, today), [logs, today]);
   const company = useMemo(() => needsCompany(logs, today), [logs, today]);

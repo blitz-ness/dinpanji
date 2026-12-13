@@ -8,20 +8,25 @@
 import { getUniqueId } from 'tinybase/common';
 import type { MergeableStore, Store } from 'tinybase';
 
+import { sortAreas } from '@/core/compass/compass';
 import { minDay, type DayKey } from '@/core/dates';
 import { normaliseHabit } from '@/core/habits/habit';
 import { normaliseUrge, urgeId } from '@/core/habits/urges';
 import type { ImportPlan } from '@/core/import';
 
+import { addArea, linkHabitArea } from './actions';
 import {
   TABLES,
+  aimToRow,
   checkInId,
   dailyToRow,
   dayLogToRow,
   habitToRow,
+  planItemToRow,
   restId,
   reviewToRow,
   sessionToRow,
+  tableToAreas,
   tableToHabits,
   urgeToRow,
 } from './rows';
@@ -40,6 +45,9 @@ export interface ImportResult {
   urgesAdded: number;
   dailiesAdded: number;
   dayLogsAdded: number;
+  areasAdded: number;
+  aimsAdded: number;
+  planItemsAdded: number;
 }
 
 /** What a plan would add, for the preview: counts and the span of days. */
@@ -68,6 +76,9 @@ export function importPlan(store: AnyStore, plan: ImportPlan, device: string, no
     urgesAdded: 0,
     dailiesAdded: 0,
     dayLogsAdded: 0,
+    areasAdded: 0,
+    aimsAdded: 0,
+    planItemsAdded: 0,
   };
   const firstDay = new Map<string, DayKey>();
   for (const item of [...plan.days, ...plan.rests]) {
@@ -193,6 +204,43 @@ export function importPlan(store: AnyStore, plan: ImportPlan, device: string, no
       if (log.day > today || store.hasRow(TABLES.daylog, log.day)) continue;
       store.setRow(TABLES.daylog, log.day, dayLogToRow(log));
       result.dayLogsAdded += 1;
+    }
+
+    // Areas join by name; new ones are added while there is room for six.
+    const areaIds = new Map<string, string>();
+    const byName = new Map(tableToAreas(store.getTable(TABLES.areas)).map((a) => [a.name.toLowerCase(), a.id]));
+    for (const area of sortAreas(plan.lifeAreas)) {
+      const found = byName.get(area.name.toLowerCase());
+      if (found) {
+        areaIds.set(area.id, found);
+        continue;
+      }
+      const id = addArea(store, area.name, area.emoji);
+      if (!id) continue;
+      byName.set(area.name.toLowerCase(), id);
+      areaIds.set(area.id, id);
+      result.areasAdded += 1;
+    }
+
+    // A year or quarter that already has an aim keeps it.
+    for (const aim of plan.aims) {
+      if (store.hasRow(TABLES.aims, aim.period)) continue;
+      store.setRow(TABLES.aims, aim.period, aimToRow({ ...aim, areaId: areaIds.get(aim.areaId) ?? '' }));
+      result.aimsAdded += 1;
+    }
+
+    // Tasks keep their id, so importing the same file twice adds them once.
+    for (const item of plan.planItems) {
+      if (store.hasRow(TABLES.plan, item.id)) continue;
+      store.setRow(TABLES.plan, item.id, planItemToRow({ ...item, areaId: areaIds.get(item.areaId) ?? '' }));
+      result.planItemsAdded += 1;
+    }
+
+    // A habit that already serves an area keeps it.
+    for (const link of plan.habitAreas) {
+      const habitId = ids.get(link.habit.toLowerCase());
+      const areaId = areaIds.get(link.areaId);
+      if (habitId && areaId && !store.hasRow(TABLES.habitAreas, habitId)) linkHabitArea(store, habitId, areaId);
     }
   });
 

@@ -6,7 +6,17 @@ import type { ImportPlan } from '@/core/import';
 
 import { createHabit } from './actions';
 import { importPlan, previewPlan } from './importData';
-import { TABLES, tableToCheckIns, tableToHabits, tableToRests, tableToReviews, tableToSessions } from './rows';
+import {
+  TABLES,
+  tableToAims,
+  tableToAreas,
+  tableToCheckIns,
+  tableToHabitAreas,
+  tableToHabits,
+  tableToRests,
+  tableToReviews,
+  tableToSessions,
+} from './rows';
 
 const TODAY = '2026-12-12';
 
@@ -42,6 +52,17 @@ function planOf(overrides: Partial<ImportPlan> = {}): ImportPlan {
       { day: '2026-12-11', mood: 4, energy: 3, sleep: 450, word: 'calm' },
       { day: '2026-12-14', mood: 2, energy: 2, sleep: 0, word: '' },
     ],
+    lifeAreas: [
+      { id: 'f1', name: 'Health', emoji: '💪', order: 0 },
+      { id: 'f2', name: 'Mind', emoji: '📚', order: 1 },
+    ],
+    aims: [{ period: '2026-Q4', text: 'Read 5 books', areaId: 'f2', doneAt: 0 }],
+    habitAreas: [
+      { habit: 'read', areaId: 'f2' },
+      { habit: 'Water', areaId: 'f1' },
+      { habit: 'nobody', areaId: 'f1' },
+    ],
+    planItems: [{ id: 'p1', text: 'Book the hall', day: '', start: -1, minutes: 30, deep: false, doneAt: 0, areaId: 'f2', createdAt: 7 }],
     skippedRows: 0,
     ...overrides,
   };
@@ -73,6 +94,9 @@ describe('saving an import', () => {
       urgesAdded: 1,
       dailiesAdded: 1,
       dayLogsAdded: 1,
+      areasAdded: 2,
+      aimsAdded: 1,
+      planItemsAdded: 1,
     });
 
     const habits = tableToHabits(store.getTable(TABLES.habits), TODAY);
@@ -91,6 +115,12 @@ describe('saving an import', () => {
     expect(tableToReviews(store.getTable(TABLES.reviews))).toHaveLength(1);
     const sessions = tableToSessions(store.getTable(TABLES.focus));
     expect(sessions).toEqual([{ id: 'old|1000', habitId: habits[1]?.id, day: '2026-12-10', start: 1000, minutes: 25, device: 'old' }]);
+    const areas = tableToAreas(store.getTable(TABLES.areas));
+    expect(areas.map((a) => a.name)).toEqual(['Health', 'Mind']);
+    const links = tableToHabitAreas(store.getTable(TABLES.habitAreas));
+    expect(links.get(readId)).toBe(areas[1]?.id);
+    expect(links.get(habits[1]?.id ?? '')).toBe(areas[0]?.id);
+    expect(tableToAims(store.getTable(TABLES.aims))[0]).toMatchObject({ period: '2026-Q4', areaId: areas[1]?.id });
   });
 
   it('changes nothing the second time the same file is imported', () => {
@@ -108,6 +138,9 @@ describe('saving an import', () => {
       urgesAdded: 0,
       dailiesAdded: 0,
       dayLogsAdded: 0,
+      areasAdded: 0,
+      aimsAdded: 0,
+      planItemsAdded: 0,
     });
     expect(store.getContent()).toEqual(before);
   });

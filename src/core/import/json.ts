@@ -7,7 +7,9 @@ import { dayKey, isDayKey, type DayKey } from '../dates';
 import { EXPORT_FORMAT, EXPORT_VERSION } from '../export/export';
 import { normaliseSession } from '../focus/focus';
 import { normaliseDaily } from '../daily/daily';
+import { normaliseAim, normaliseArea } from '../compass/compass';
 import { normaliseDayLog } from '../daylog/daylog';
+import { normalisePlanItem } from '../plan/plan';
 import { normaliseUrge } from '../habits/urges';
 import { MAX_ONE_THING_LENGTH, MAX_REVIEW_NOTE_LENGTH, type WeekReview } from '../habits/review';
 import { HABIT_KINDS, type HabitKind } from '../habits/types';
@@ -88,6 +90,22 @@ function readDinpanji(data: Json): ImportRead {
   for (const raw of Array.isArray(data.dayLogs) ? data.dayLogs : []) {
     const log = isObject(raw) ? normaliseDayLog(raw.day, raw) : null;
     if (log) plan.dayLogs.push(log);
+  }
+  for (const raw of Array.isArray(data.lifeAreas) ? data.lifeAreas : []) {
+    const area = isObject(raw) ? normaliseArea(raw.id, raw) : null;
+    if (area) plan.lifeAreas.push(area);
+  }
+  for (const raw of Array.isArray(data.aims) ? data.aims : []) {
+    const aim = isObject(raw) ? normaliseAim(raw.period, raw) : null;
+    if (aim) plan.aims.push(aim);
+  }
+  for (const raw of Array.isArray(data.planItems) ? data.planItems : []) {
+    const item = isObject(raw) ? normalisePlanItem(raw.id, raw) : null;
+    if (item) plan.planItems.push(item);
+  }
+  for (const raw of Array.isArray(data.habitAreas) ? data.habitAreas : []) {
+    const habit = isObject(raw) ? names.get(text(raw.habitId)) : undefined;
+    if (habit && isObject(raw) && typeof raw.areaId === 'string' && raw.areaId) plan.habitAreas.push({ habit, areaId: raw.areaId });
   }
   return plan.habits.length > 0 ? { ok: true, plan } : { ok: false, problem: 'unknown' };
 }

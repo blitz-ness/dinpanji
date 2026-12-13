@@ -54,7 +54,8 @@
     "restDay": "Rest day",
     "tinyDone": "Tiny version done",
     "neverMissTwice": "Yesterday slipped. Just do the tiny version: {{tiny}}",
-    "tinyAction": "Do the tiny version: {{tiny}}"
+    "tinyAction": "Do the tiny version: {{tiny}}",
+    "compass": "Compass"
   },
   "pet": {
     "seed": "seed",
@@ -197,7 +198,8 @@
     "tapCell": "Tap a day to see its numbers.",
     "cellValue": "{{date}}: {{percent}} done",
     "cellRest": "{{date}}: rest day",
-    "cellOutside": "{{date}}: not tracked"
+    "cellOutside": "{{date}}: not tracked",
+    "patterns": "How your days go"
   },
   "settings": {
     "title": "Settings",
@@ -233,7 +235,12 @@
     "dayLog": "Daily check-in",
     "dayLogHint": "Ten seconds a day: mood, energy, last night's sleep and one word. It stays on your devices.",
     "areaOn": "On",
-    "areaOff": "Off"
+    "areaOff": "Off",
+    "compass": "Life compass",
+    "compassHint": "Up to six areas of life, one aim for the year and one for the quarter, and your habits linked to them. The quarter's aim shows above today's one thing.",
+    "areaOpen": "Open {{name}}",
+    "plan": "Plan the day",
+    "planHint": "An inbox for anything on your mind, today's tasks with times, deep work blocks that start the focus timer, and a limit on how full a day gets. Shows on Today."
   },
   "reminders": {
     "channel": "Habit reminders",
@@ -376,7 +383,15 @@
     "oneThingHint": "The one thing that would make next week a good one.",
     "note": "Notes (optional)",
     "finish": "Finish review",
-    "update": "Save changes"
+    "update": "Save changes",
+    "readyTitle": "Before next week",
+    "readyAim_one": "This quarter: {{aim}}. {{n}} day left.",
+    "readyAim_other": "This quarter: {{aim}}. {{n}} days left.",
+    "readyQuiet": "No time went to {{areas}} this week. Is there one small thing for next week?",
+    "readyBalanced": "Every area with habits got some time this week.",
+    "readyInbox": "{{inbox}} in the inbox and {{left}} unfinished from this week.",
+    "readyClear": "The inbox is clear and nothing is left over.",
+    "readySort": "Sort them now"
   },
   "widget": {
     "title": "Today",
@@ -477,7 +492,8 @@
     "todayCard": "Focus session: {{time}} left",
     "todayCardPaused": "Focus session paused",
     "open": "Open timer",
-    "startForHabit": "Start a focus session"
+    "startForHabit": "Start a focus session",
+    "h": "{{h}} h"
   },
   "templates": {
     "title": "Ready-made",
@@ -549,7 +565,8 @@
     "undo": "Not done yet",
     "change": "Change",
     "run_one": "{{n}} day in a row",
-    "run_other": "{{n}} days in a row"
+    "run_other": "{{n}} days in a row",
+    "quarterAim": "This quarter: {{aim}}"
   },
   "health": {
     "title": "Health Connect",
@@ -581,64 +598,5 @@
       "exercise": "Filled in from your exercise minutes and workouts in Apple Health."
     },
     "openSettings": "Open the Health app"
-  },
-  "daylog": {
-    "title": "How are you today?",
-    "hint": "Ten seconds. Only you see this.",
-    "moodLabel": "Mood",
-    "mood": {
-      "1": "Very low",
-      "2": "Low",
-      "3": "Okay",
-      "4": "Good",
-      "5": "Very good"
-    },
-    "energyLabel": "Energy",
-    "energyScale": "1 is drained, 5 is full of energy.",
-    "energyA11y": "Energy {{n}} of {{max}}",
-    "energyShort": "energy {{n}}",
-    "sleepLabel": "Sleep last night",
-    "sleepAdd": "Add last night's sleep",
-    "sleepClear": "Clear sleep",
-    "sleepFromHealth": "Fill in from {{store}}",
-    "sleepNone": "{{store}} has no sleep for last night yet. You can add it by hand.",
-    "sleepShort": "{{time}} sleep",
-    "hours": "{{h}} h",
-    "wordLabel": "One word for today",
-    "wordHint": "Optional, like \"busy\" or \"calm\".",
-    "done": "Done",
-    "doneTitle": "Today's check-in",
-    "change": "Change",
-    "company": "Thanks for telling me. {{name}} is staying close today.",
-    "companyCalm": "Thanks for checking in. Go gently today.",
-    "week": "Last 7 days: {{values}}",
-    "weekMood": "mood {{n}}",
-    "weekEnergy": "energy {{n}}",
-    "weekSleep": "sleep {{time}}"
-  },
-  "patterns": {
-    "title": "How your days go",
-    "twoWeeks": "Mood and energy, last 14 days",
-    "dayBar": "{{date}}: {{label}} {{n}} of 5",
-    "dayEmpty": "{{date}}: no check-in",
-    "waiting": "Patterns show up after {{needed}} days of check-ins. You have {{n}} so far.",
-    "none": "No clear patterns yet. That's normal; they show up as more days come in.",
-    "caveat": "These show what tends to go together, not what causes what. Worked out on this device.",
-    "factor": {
-      "sleep": "slept 7 hours or more",
-      "focus": "focused for an hour or more",
-      "oneThing": "finished your one thing",
-      "habit": "did {{name}}"
-    },
-    "mood": {
-      "higher": "Your mood is higher on days you {{factor}}: {{with}} against {{without}}.",
-      "lower": "Your mood is lower on days you {{factor}}: {{with}} against {{without}}."
-    },
-    "energy": {
-      "higher": "Your energy is higher on days you {{factor}}: {{with}} against {{without}}.",
-      "lower": "Your energy is lower on days you {{factor}}: {{with}} against {{without}}."
-    },
-    "focusMore": "You focus longer after 7 hours of sleep or more: {{with}} a day against {{without}}.",
-    "focusLess": "You focus less after 7 hours of sleep or more: {{with}} a day against {{without}}."
   }
 }

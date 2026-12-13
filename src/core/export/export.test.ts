@@ -15,6 +15,10 @@ function data(overrides: Partial<ExportData> = {}): ExportData {
     urges: [],
     dailies: [],
     dayLogs: [],
+    lifeAreas: [],
+    aims: [],
+    habitAreas: [],
+    planItems: [],
     settings,
     ...overrides,
   };

@@ -51,9 +51,7 @@ export default function PetScreen() {
       </Pressable>
 
       <Card>
-        <Text style={[type.body, { color: colors.text }]}>
-          {t('pet.activeDays', { days: f.number(pet.activeDays) })}
-        </Text>
+        <Text style={[type.body, { color: colors.text }]}>{t('pet.activeDays', { days: f.number(pet.activeDays) })}</Text>
         <ProgressBar value={pet.progress} label={text.next} />
         <Text style={[type.caption, { color: colors.textMuted }]}>{text.next}</Text>
         <Text style={[type.caption, { color: colors.textMuted }]}>{t('pet.howItGrows')}</Text>
@@ -84,10 +82,7 @@ export default function PetScreen() {
                 key={item.habitId}
                 accessible
                 accessibilityLabel={t(item.doneToday ? 'pet.homeItemDone' : 'pet.homeItem', { name: item.name })}
-                style={[
-                  styles.item,
-                  { borderColor: colors.border, backgroundColor: item.doneToday ? colors.surface : 'transparent' },
-                ]}
+                style={[styles.item, { borderColor: colors.border, backgroundColor: item.doneToday ? colors.surface : 'transparent' }]}
               >
                 <Text style={[styles.itemEmoji, { opacity: item.doneToday ? 1 : 0.35 }]}>{item.emoji}</Text>
               </View>

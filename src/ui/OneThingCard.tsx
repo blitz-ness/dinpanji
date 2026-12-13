@@ -21,7 +21,7 @@ function now(): number {
  * Today's one thing at the top of Today: pick it, tag it as the frog, and
  * mark it done. Yesterday's unfinished one can be carried over.
  */
-export function OneThingCard({ today, onDone }: { today: DayKey; onDone?: () => void }) {
+export function OneThingCard({ today, onDone, quarterAim }: { today: DayKey; onDone?: () => void; quarterAim?: string | null }) {
   const { t } = useTranslation();
   const f = useFormat();
   const colors = useColors();
@@ -58,6 +58,7 @@ export function OneThingCard({ today, onDone }: { today: DayKey; onDone?: () => 
   if (!item || editing) {
     return (
       <Card>
+        {quarterAim ? <Text style={[type.caption, { color: colors.textMuted }]}>{t('daily.quarterAim', { aim: quarterAim })}</Text> : null}
         <Field
           label={t('daily.title')}
           hint={t('daily.prompt')}
@@ -96,6 +97,9 @@ export function OneThingCard({ today, onDone }: { today: DayKey; onDone?: () => 
         {done ? t('daily.doneTitle') : item.frog ? t('daily.frogTitle') : t('daily.title')}
       </Text>
       <Text style={[type.heading, { color: colors.text }, done ? styles.doneText : null]}>{item.text}</Text>
+      {quarterAim && !done ? (
+        <Text style={[type.caption, { color: colors.textMuted }]}>{t('daily.quarterAim', { aim: quarterAim })}</Text>
+      ) : null}
       {!done && item.frog ? <Text style={[type.caption, { color: colors.textMuted }]}>{t('daily.frogHint')}</Text> : null}
       {done && stats.run > 1 ? (
         <Text accessibilityLiveRegion="polite" style={[type.body, { color: colors.accent }]}>

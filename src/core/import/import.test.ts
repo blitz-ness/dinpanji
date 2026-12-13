@@ -94,6 +94,13 @@ function sample(): ExportData {
     ],
     dailies: [{ day: '2026-12-12', text: 'Call the bank', frog: true, doneAt: 9000 }],
     dayLogs: [{ day: '2026-12-12', mood: 4, energy: 3, sleep: 450, word: 'calm' }],
+    lifeAreas: [{ id: 'ar1', name: 'Health', emoji: '💪', order: 0 }],
+    aims: [{ period: '2026-Q4', text: 'Walk daily', areaId: 'ar1', doneAt: 0 }],
+    habitAreas: [
+      { habitId: 'h3', areaId: 'ar1' },
+      { habitId: 'gone', areaId: 'ar1' },
+    ],
+    planItems: [{ id: 'p1', text: 'Book the hall', day: '', start: -1, minutes: 30, deep: false, doneAt: 0, areaId: 'ar1', createdAt: 7 }],
     settings,
   };
 }
@@ -117,6 +124,10 @@ describe("Dinpanji's own files", () => {
     ]);
     expect(p.dailies).toEqual([{ day: '2026-12-12', text: 'Call the bank', frog: true, doneAt: 9000 }]);
     expect(p.dayLogs).toEqual([{ day: '2026-12-12', mood: 4, energy: 3, sleep: 450, word: 'calm' }]);
+    expect(p.lifeAreas).toEqual(sample().lifeAreas);
+    expect(p.aims).toEqual(sample().aims);
+    expect(p.habitAreas).toEqual([{ habit: 'Walk', areaId: 'ar1' }]);
+    expect(p.planItems).toEqual(sample().planItems);
     expect(p.urges).toEqual([{ habit: 'Water', day: '2026-12-11', at: 3000, device: 'a', slipped: true, trigger: 'stress' }]);
   });
 
