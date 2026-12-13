@@ -199,7 +199,10 @@
     "stepsDone": "All steps done for today.",
     "inSeason": "Today is part of your gentle season, so it rests.",
     "fiveStart": "Count me in: 5, 4, 3, 2, 1",
-    "go": "Go. Start with: {{first}}"
+    "go": "Go. Start with: {{first}}",
+    "doneLine": "Done for today. Nice work.",
+    "going": "How it's going",
+    "plan": "Your plan"
   },
   "stats": {
     "title": "Progress",
@@ -215,7 +218,9 @@
     "cellValue": "{{date}}: {{percent}} done",
     "cellRest": "{{date}}: rest day",
     "cellOutside": "{{date}}: not tracked",
-    "patterns": "How your days go"
+    "patterns": "How your days go",
+    "emptyBody": "Your progress shows here once you have a habit to check in.",
+    "start": "Add your first habit"
   },
   "settings": {
     "title": "Settings",

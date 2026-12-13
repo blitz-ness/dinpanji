@@ -103,34 +103,13 @@ export default function HabitDetailScreen() {
         </Pressable>
       }
     >
-      {details.length > 0 ? (
-        <Card>
-          {details.map((line) => (
-            <Text key={line} style={[type.body, { color: colors.text }]}>
-              {line}
-            </Text>
-          ))}
-        </Card>
-      ) : null}
-
-      {habit.kind === 'avoid' && !habit.archived ? (
-        <>
-          <SectionTitle>{t('quit.title')}</SectionTitle>
-          <QuitCard habit={habit} today={today} />
-        </>
-      ) : null}
-
-      {habit.steps.length > 0 ? (
-        <>
-          <SectionTitle>{t('detail.steps')}</SectionTitle>
-          <Card>
-            <RoutineSteps key={`${habit.id}|${today}`} habit={habit} day={today} done={doneToday} />
-          </Card>
-        </>
-      ) : null}
-
       <SectionTitle>{t('detail.today')}</SectionTitle>
       <Card>
+        {doneToday ? (
+          <Text accessibilityLiveRegion="polite" style={[type.body, { color: colors.accent }]}>
+            {t('detail.doneLine')}
+          </Text>
+        ) : null}
         {habit.health ? (
           <Text style={[type.caption, { color: colors.textMuted }]}>{t(`${healthText}.linkedNote.${habit.health}`)}</Text>
         ) : null}
@@ -201,9 +180,28 @@ export default function HabitDetailScreen() {
         )}
       </Card>
 
-      <SectionTitle>{t('detail.strength')}</SectionTitle>
+      {habit.kind === 'avoid' && !habit.archived ? (
+        <>
+          <SectionTitle>{t('quit.title')}</SectionTitle>
+          <QuitCard habit={habit} today={today} />
+        </>
+      ) : null}
+
+      {habit.steps.length > 0 ? (
+        <>
+          <SectionTitle>{t('detail.steps')}</SectionTitle>
+          <Card>
+            <RoutineSteps key={`${habit.id}|${today}`} habit={habit} day={today} done={doneToday} />
+          </Card>
+        </>
+      ) : null}
+
+      <SectionTitle>{t('detail.going')}</SectionTitle>
       <Card>
-        <Text style={[type.title, { color: colors.accent }]}>{f.percent(data.strength)}</Text>
+        <View style={styles.strengthHead}>
+          <Text style={[type.title, { color: colors.accent }]}>{f.percent(data.strength)}</Text>
+          <Text style={[type.caption, { color: colors.textMuted }]}>{t('detail.strength')}</Text>
+        </View>
         <ProgressBar value={data.strength} label={t('detail.strengthLabel', { percent: f.percent(data.strength) })} />
         <View style={styles.trend} importantForAccessibility="no-hide-descendants">
           {data.trend.map((p) => (
@@ -211,11 +209,7 @@ export default function HabitDetailScreen() {
           ))}
         </View>
         <Text style={[type.caption, { color: colors.textMuted }]}>{t('detail.strengthHint')}</Text>
-      </Card>
-
-      <SectionTitle>{t('detail.numbers')}</SectionTitle>
-      <Card>
-        <View style={styles.stats}>
+        <View style={[styles.stats, styles.statsTop, { borderTopColor: colors.border }]}>
           <Stat label={t('detail.last7')} value={pct(data.week)} />
           <Stat label={t('detail.last30')} value={pct(data.month)} />
           <Stat label={t('detail.totalDays')} value={f.number(data.total)} />
@@ -227,6 +221,19 @@ export default function HabitDetailScreen() {
       <Card>
         <Heatmap weeks={data.weeks} weekStart={weekStart} />
       </Card>
+
+      {details.length > 0 ? (
+        <>
+          <SectionTitle>{t('detail.plan')}</SectionTitle>
+          <Card>
+            {details.map((line) => (
+              <Text key={line} style={[type.body, { color: colors.text }]}>
+                {line}
+              </Text>
+            ))}
+          </Card>
+        </>
+      ) : null}
     </Screen>
   );
 }
@@ -238,6 +245,8 @@ const styles = StyleSheet.create({
   round: { width: 52, height: 52, borderRadius: radius.full, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   trend: { flexDirection: 'row', alignItems: 'flex-end', gap: 2, height: 40 },
   trendBar: { flex: 1, borderRadius: 2, opacity: 0.7 },
+  strengthHead: { flexDirection: 'row', alignItems: 'baseline', gap: space.sm },
+  statsTop: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: space.md, marginTop: space.xs },
   stats: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space.lg },
   stat: { width: '50%', gap: 2 },
 });

@@ -8,7 +8,7 @@ import { AreaStrings } from '@/i18n/AreaStrings';
 import { dailySummary } from '@/core/habits/stats';
 import { strength } from '@/core/habits/strength';
 import { useDayLogOn, useDayLogs, useHabits, useLogs, useToday } from '@/store/hooks';
-import { Card, ProgressBar, Screen, SectionTitle } from '@/ui/components';
+import { Button, Card, ProgressBar, Screen, SectionTitle } from '@/ui/components';
 import { useFormat } from '@/ui/format';
 import { useColors } from '@/ui/theme';
 import { minTouchTarget, space, type } from '@/ui/tokens';
@@ -31,6 +31,8 @@ export default function StatsScreen() {
   const month = useMemo(() => dailySummary(active, logs, today, 30), [active, logs, today]);
   const monthDone = month.reduce((s, d) => s + d.done, 0);
   const monthPlanned = month.reduce((s, d) => s + d.planned, 0);
+  const weekDone = week.reduce((s, d) => s + d.done, 0);
+  const weekPlanned = week.reduce((s, d) => s + d.planned, 0);
   const strengths = useMemo(
     () => active.map((h) => ({ habit: h, score: strength(h, logFor(logs, h.id), today) })).sort((a, b) => b.score - a.score),
     [active, logs, today],
@@ -38,11 +40,36 @@ export default function StatsScreen() {
 
   return (
     <Screen title={t('stats.title')}>
-      <SectionTitle>{t('stats.week')}</SectionTitle>
+      {habits.length === 0 ? (
+        <Card>
+          <Text style={[type.body, { color: colors.text }]}>{t('stats.emptyBody')}</Text>
+          <Button kind="primary" label={t('stats.start')} onPress={() => router.push('/habit/new')} />
+        </Card>
+      ) : null}
+
       <Card>
+        <View style={styles.headline}>
+          <View
+            style={styles.headStat}
+            accessible
+            accessibilityLabel={`${t('stats.week')}: ${weekPlanned === 0 ? '–' : f.percent(weekDone / weekPlanned)}`}
+          >
+            <Text style={[type.title, { color: colors.accent }]}>{weekPlanned === 0 ? '–' : f.percent(weekDone / weekPlanned)}</Text>
+            <Text style={[type.caption, { color: colors.textMuted }]}>{t('stats.week')}</Text>
+          </View>
+          <View
+            style={styles.headStat}
+            accessible
+            accessibilityLabel={`${t('stats.month')}: ${monthPlanned === 0 ? '–' : f.percent(monthDone / monthPlanned)}`}
+          >
+            <Text style={[type.title, { color: colors.text }]}>{monthPlanned === 0 ? '–' : f.percent(monthDone / monthPlanned)}</Text>
+            <Text style={[type.caption, { color: colors.textMuted }]}>{t('stats.month')}</Text>
+          </View>
+        </View>
         <View style={styles.bars}>
           {week.map((d) => {
             const value = d.planned === 0 ? 0 : d.done / d.planned;
+            const isToday = d.day === today;
             return (
               <View
                 key={d.day}
@@ -51,13 +78,20 @@ export default function StatsScreen() {
                 accessibilityLabel={t('stats.dayBar', { date: f.longDate(d.day), done: f.number(d.done), planned: f.number(d.planned) })}
               >
                 <View style={[styles.barTrack, { backgroundColor: colors.surfaceMuted }]}>
-                  <View style={[styles.barFill, { height: `${value * 100}%`, backgroundColor: colors.accent }]} />
+                  <View
+                    style={[styles.barFill, { height: `${value * 100}%`, backgroundColor: colors.accent, opacity: isToday ? 1 : 0.55 }]}
+                  />
                 </View>
-                <Text style={[type.caption, { color: colors.textMuted }]}>{f.weekdayName(new Date(`${d.day}T12:00:00`).getDay())}</Text>
+                <Text style={[type.caption, { color: isToday ? colors.text : colors.textMuted, fontWeight: isToday ? '700' : '400' }]}>
+                  {f.weekdayName(new Date(`${d.day}T12:00:00`).getDay())}
+                </Text>
               </View>
             );
           })}
         </View>
+        <Text style={[type.caption, { color: colors.textMuted }]}>
+          {t('stats.monthDetail', { done: f.number(monthDone), planned: f.number(monthPlanned) })}
+        </Text>
       </Card>
 
       {dayLogOn || hasDayLogs ? (
@@ -69,35 +103,28 @@ export default function StatsScreen() {
         </>
       ) : null}
 
-      <SectionTitle>{t('stats.month')}</SectionTitle>
-      <Card>
-        <Text style={[type.title, { color: colors.text }]}>{monthPlanned === 0 ? '–' : f.percent(monthDone / monthPlanned)}</Text>
-        <Text style={[type.caption, { color: colors.textMuted }]}>
-          {t('stats.monthDetail', { done: f.number(monthDone), planned: f.number(monthPlanned) })}
-        </Text>
-      </Card>
-
-      <SectionTitle>{t('stats.strengths')}</SectionTitle>
-      <Card>
-        {strengths.length === 0 ? <Text style={[type.body, { color: colors.textMuted }]}>{t('stats.none')}</Text> : null}
-        {strengths.map(({ habit, score }) => (
-          <Pressable
-            key={habit.id}
-            accessibilityRole="button"
-            accessibilityLabel={t('stats.strengthRow', { name: habit.name, percent: f.percent(score) })}
-            onPress={() => router.push({ pathname: '/habit/[id]', params: { id: habit.id } })}
-            style={styles.strengthRow}
-          >
-            <View style={styles.strengthText}>
-              <Text style={[type.body, { color: colors.text }]} numberOfLines={1}>
-                {habit.emoji} {habit.name}
-              </Text>
-              <Text style={[type.body, { color: colors.textMuted }]}>{f.percent(score)}</Text>
-            </View>
-            <ProgressBar value={score} label={habit.name} />
-          </Pressable>
-        ))}
-      </Card>
+      {strengths.length > 0 ? <SectionTitle>{t('stats.strengths')}</SectionTitle> : null}
+      {strengths.length > 0 ? (
+        <Card>
+          {strengths.map(({ habit, score }) => (
+            <Pressable
+              key={habit.id}
+              accessibilityRole="button"
+              accessibilityLabel={t('stats.strengthRow', { name: habit.name, percent: f.percent(score) })}
+              onPress={() => router.push({ pathname: '/habit/[id]', params: { id: habit.id } })}
+              style={styles.strengthRow}
+            >
+              <View style={styles.strengthText}>
+                <Text style={[type.body, { color: colors.text }]} numberOfLines={1}>
+                  {habit.emoji} {habit.name}
+                </Text>
+                <Text style={[type.body, { color: colors.textMuted }]}>{f.percent(score)}</Text>
+              </View>
+              <ProgressBar value={score} label={habit.name} />
+            </Pressable>
+          ))}
+        </Card>
+      ) : null}
 
       {archived.length > 0 ? (
         <>
@@ -123,6 +150,8 @@ export default function StatsScreen() {
 }
 
 const styles = StyleSheet.create({
+  headline: { flexDirection: 'row', gap: space.lg },
+  headStat: { flex: 1, gap: 2 },
   bars: { flexDirection: 'row', justifyContent: 'space-between', gap: space.sm },
   barColumn: { flex: 1, alignItems: 'center', gap: space.xs },
   barTrack: { width: '100%', height: 96, borderRadius: 6, overflow: 'hidden', justifyContent: 'flex-end' },
