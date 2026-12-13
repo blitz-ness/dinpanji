@@ -58,7 +58,7 @@ Every push to `main` builds an installable APK. Open the latest run of the **And
 2. **Core tracker, offline:** habit builder, schedules, Today screen, check-ins, strength score, reminders, stats.
 3. **The pet:** growth stages, moods, traits, home and journal, drawn in code until the Rive art is ready.
 4. **Sync:** Drive synchronizer and per-device files (done; set up Google sign-in with [these steps](docs/google-sign-in.md)), opt-in passphrase encryption and daily snapshots (done).
-5. **Widgets, weekly review and polish:** the weekly review, the Android home-screen widget and export to JSON and CSV are done.
+5. **Widgets, weekly review and polish:** the weekly review, the Android home-screen widget, export to JSON and CSV, and import from Loop, Habitify, Dinpanji and any CSV or JSON are done ([docs/importing.md](docs/importing.md)).
 6. **Public beta.**
 7. **Version 1.x:** focus timer, break-a-habit mode, Health Connect and HealthKit.
 

@@ -1,0 +1,79 @@
+import { createMergeableStore } from 'tinybase';
+import { describe, expect, it } from 'vitest';
+
+import { normaliseHabit } from '@/core/habits/habit';
+import type { ImportPlan } from '@/core/import';
+
+import { createHabit } from './actions';
+import { importPlan, previewPlan } from './importData';
+import { TABLES, tableToCheckIns, tableToHabits, tableToRests, tableToReviews } from './rows';
+
+const TODAY = '2026-12-12';
+
+function planOf(overrides: Partial<ImportPlan> = {}): ImportPlan {
+  return {
+    source: 'csv',
+    habits: [
+      { name: 'read', kind: 'check', target: 1, unit: '', archived: false },
+      { name: 'Water', kind: 'count', target: 8, unit: 'glasses', archived: false, details: { emoji: '💧', cue: 'after waking' } },
+    ],
+    days: [
+      { habit: 'read', day: '2026-11-01', amount: 1, tiny: false },
+      { habit: 'read', day: TODAY, amount: 1, tiny: false },
+      { habit: 'Water', day: '2026-12-10', amount: 6, tiny: false },
+      { habit: 'Water', day: '2026-12-13', amount: 8, tiny: false },
+    ],
+    rests: [{ habit: 'Water', day: '2026-12-11' }],
+    reviews: [{ weekStart: '2026-12-06', day: TODAY, oneThing: 'Drink more', note: '' }],
+    skippedRows: 0,
+    ...overrides,
+  };
+}
+
+describe('saving an import', () => {
+  it('adds new habits, joins ones with the same name, and keeps days you already have', () => {
+    const store = createMergeableStore('a');
+    const { id: _id, order: _order, ...read } = normaliseHabit('x', { name: 'Read', startDay: '2026-12-01' }, TODAY);
+    const readId = createHabit(store, read);
+    store.setRow(TABLES.checkIns, `${readId}|${TODAY}|other`, {
+      habitId: readId,
+      day: TODAY,
+      device: 'other',
+      amount: 1,
+      tiny: false,
+      at: 1,
+    });
+
+    const result = importPlan(store, planOf(), 'dev', 5, TODAY);
+    expect(result).toEqual({ habitsAdded: 1, habitsMatched: 1, daysAdded: 2, daysSkipped: 2, restsAdded: 1, reviewsAdded: 1 });
+
+    const habits = tableToHabits(store.getTable(TABLES.habits), TODAY);
+    expect(habits.map((h) => [h.name, h.startDay, h.order])).toEqual([
+      ['Read', '2026-11-01', 0],
+      ['Water', '2026-12-10', 1],
+    ]);
+    expect(habits[1]).toMatchObject({ kind: 'count', target: 8, unit: 'glasses', emoji: '💧', cue: 'after waking' });
+    const checkIns = tableToCheckIns(store.getTable(TABLES.checkIns));
+    expect(checkIns.map((c) => `${c.day} ${c.device} ${c.amount}`).sort()).toEqual([
+      '2026-11-01 dev 1',
+      '2026-12-10 dev 6',
+      `${TODAY} other 1`,
+    ]);
+    expect(tableToRests(store.getTable(TABLES.rests))).toHaveLength(1);
+    expect(tableToReviews(store.getTable(TABLES.reviews))).toHaveLength(1);
+  });
+
+  it('changes nothing the second time the same file is imported', () => {
+    const store = createMergeableStore('a');
+    importPlan(store, planOf(), 'dev', 5, TODAY);
+    const before = store.getContent();
+    const again = importPlan(store, planOf(), 'dev', 6, TODAY);
+    expect(again).toMatchObject({ habitsAdded: 0, habitsMatched: 2, daysAdded: 0, restsAdded: 0, reviewsAdded: 0 });
+    expect(store.getContent()).toEqual(before);
+  });
+
+  it('previews the habits and the span of days, leaving out days after today', () => {
+    expect(previewPlan(planOf(), TODAY)).toEqual({ habits: 2, days: 3, first: '2026-11-01', last: TODAY });
+    expect(previewPlan(planOf({ days: [] }), TODAY)).toEqual({ habits: 2, days: 0, first: null, last: null });
+  });
+});

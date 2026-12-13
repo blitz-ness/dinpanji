@@ -1,0 +1,49 @@
+# Importing your history
+
+**Settings > Your data > Choose a file to import** brings in history from another habit app or from a Dinpanji export. The app shows what it found before saving anything. It only adds: habits with the same name are joined, days you already have stay as they are, and importing the same file again adds nothing.
+
+## Loop Habit Tracker
+
+In Loop, open **Settings > Export as CSV** and save or share the zip file to your phone. Choose that zip file in Dinpanji. You can also choose `Checkmarks.csv` from inside it. Loop's `Scores.csv` holds scores, not check-ins, so it can't be imported on its own.
+
+Days Loop marks as done become check-ins, and skipped days become rest days. Days Loop filled in by itself, for habits that aren't daily, are left out.
+
+## Habitify
+
+In Habitify, export your data as CSV and choose that file. Completed days become check-ins, skipped days become rest days, and partly done counts keep their amount. Time units become minutes habits.
+
+## Dinpanji
+
+Both exports from **Settings > Your data** can be imported. The JSON file brings back everything, including each habit's details and your weekly reviews.
+
+## A spreadsheet or another app
+
+Save it as CSV (comma, semicolon or tab separated) in one of these shapes. Column names can be in any order and any case.
+
+One row per habit per day:
+
+| date       | habit | done | amount |
+| ---------- | ----- | ---- | ------ |
+| 2026-12-01 | Read  | yes  |        |
+| 2026-12-01 | Water |      | 6      |
+
+- **date** (or day): the day.
+- **habit** (or name, title, task): the habit's name.
+- **done** (or completed, status): yes, true, 1, x, ✓, done or completed for a day done; skipped for a rest day. Without this column, every row counts as done.
+- **amount** (or value, count, quantity, total): how much, for habits with a number.
+- Optional: **unit**, **target**, **kind** (check, count, minutes or avoid), **tiny** and **rest day**.
+
+Or a date column and one column per habit, with a mark or a number in each cell:
+
+| date       | Read | Water |
+| ---------- | ---- | ----- |
+| 2026-12-01 | x    | 6     |
+| 2026-12-02 |      | 8     |
+
+JSON works too: a list of habits, each with a name and a list of days, where a day is a date or an object with a `day` or `date` and optional `done` and `amount`.
+
+Dates can be written `2026-12-01`, `2026/12/01`, `20261201`, `01/12/2026` or `12/01/2026`. For the last two, the other dates in the file decide whether the day or the month comes first.
+
+## What isn't kept
+
+Reminders, schedules, notes and colours from other apps aren't imported. Habits are daily until you change them. A habit you renamed in the other app arrives as a second habit; delete or archive the one you don't want.
