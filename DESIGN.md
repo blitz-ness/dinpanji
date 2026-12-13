@@ -40,4 +40,4 @@ Dinpanji should feel calm, warm and quick: as fast to use as a light switch, as 
 | Sync of a typical day's changes | Under 2 s on 4G | Integration test against a fake Drive |
 | Five years of daily data for 20 habits | Opens and charts without lag | Seeded performance test (`src/core/performance.test.ts`) |
 
-Measured on 2026-12-13, the web first load is about 393 KB. React, React DOM, React Native Web and Expo Router alone are about 294 KB of that, so the 300 KB target can't be met without changing the web stack. CI warns above 300 KB and fails above 400 KB.
+Measured on 2026-12-13, the web first load is about 381 KB with tree shaking on (ADR 19). React, React DOM, React Native Web and Expo Router alone are about 297 KB of that, so the 300 KB target can't be met without changing the web stack. CI warns above 300 KB and fails above 400 KB.

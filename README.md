@@ -36,7 +36,7 @@ Every push to `main` builds an installable APK. Open the latest run of the **And
 | `npm run lint` | ESLint with Expo's rules |
 | `npm run typecheck` | TypeScript in strict mode |
 | `npm test` | Unit tests for `src/core` and `src/sync` (Vitest) |
-| `npm run build:web` | Static web build in `dist/` |
+| `npm run build:web` | Static web build in `dist/` (CI also sets the tree-shaking flags from ADR 19) |
 
 ## Project layout
 
