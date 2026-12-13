@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
@@ -154,6 +155,7 @@ function BodyScreenBody() {
   return (
     <Screen back title={t('body.title')}>
       <Text style={[type.body, { color: colors.textMuted }]}>{t('body.intro')}</Text>
+      <Button kind="quiet" label={t('settings.health')} onPress={() => router.push('/health')} />
 
       <Card>
         <BodyWeekBars week={week} />

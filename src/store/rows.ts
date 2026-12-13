@@ -77,6 +77,8 @@ export const VALUES = {
   peopleOn: 'peopleOn',
   /** The person's profile as JSON; see core/persona. */
   persona: 'persona',
+  /** Height and weight as JSON, both optional; see core/wellbeing. */
+  bodySize: 'bodySize',
 } as const;
 
 function parseJson(value: unknown): unknown {

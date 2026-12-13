@@ -86,6 +86,22 @@ export const STARTER_PACKS: readonly StarterPack[] = [
     ],
   },
   {
+    // WHO's healthy diet: at least 400 g of fruit and vegetables a day, less than
+    // 5 g of salt and free sugars under a tenth of energy; EFSA's 2 to 2.5 litres
+    // of water. Habits to tick off, never calories to count.
+    id: 'food',
+    emoji: '🥗',
+    goals: ['health'],
+    areas: [],
+    habits: [
+      { key: 'veg', emoji: '🥦', timeOfDay: 'afternoon', anchor: 'midday' },
+      { key: 'fruit', emoji: '🍎', timeOfDay: 'afternoon', anchor: 'midday', offset: 180 },
+      { key: 'water', emoji: '💧', kind: 'count', target: 8, unit: true, timeOfDay: 'anytime', anchor: 'wake', offset: 30 },
+      { key: 'nosugar', emoji: '🥤', kind: 'avoid', timeOfDay: 'anytime', anchor: 'midday', offset: 60 },
+      { key: 'lesssalt', emoji: '🧂', timeOfDay: 'evening', anchor: 'bed', offset: -180 },
+    ],
+  },
+  {
     // Why We Sleep and the Rise app's sleep habits: the same wake time, daylight
     // soon after, no caffeine in the ten hours before bed, and a screen-free last hour.
     id: 'sleep',
