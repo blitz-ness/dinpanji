@@ -87,6 +87,8 @@ export const VALUES = {
   predictOff: 'predictOff',
   /** True when the experimental on-phone AI may reword predictions. */
   aiOn: 'aiOn',
+  /** True when reminders keep to the set time and wording instead of learning. */
+  learnRemindersOff: 'learnRemindersOff',
 } as const;
 
 function parseJson(value: unknown): unknown {
