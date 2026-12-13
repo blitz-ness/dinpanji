@@ -42,4 +42,11 @@ describe('starter packs', () => {
     expect(suggestedPacks({ ...DEFAULT_PERSONA, day: 'home' })).toEqual([]);
     expect(packsFor(null)).toHaveLength(STARTER_PACKS.length);
   });
+
+  it('has an eat well pack with no calorie counting', () => {
+    const food = packById('food')!;
+    const habits = packHabits(food, DEFAULT_PERSONA, (k) => k, TODAY);
+    expect(habits.map((h) => h.emoji)).toEqual(['🥦', '🍎', '💧', '🥤', '🧂']);
+    expect(habits.find((h) => h.emoji === '🥤')!.kind).toBe('avoid');
+  });
 });

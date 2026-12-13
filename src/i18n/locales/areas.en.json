@@ -866,7 +866,35 @@
         "identity": "someone who sleeps well",
         "cue": "after lunch",
         "tiny": "switch to water or herbal tea"
+      },
+      "veg": {
+        "name": "Vegetables with lunch",
+        "identity": "someone who eats well",
+        "cue": "when I serve my lunch",
+        "tiny": "add one spoon of vegetables"
+      },
+      "fruit": {
+        "name": "A piece of fruit",
+        "identity": "someone who eats well",
+        "cue": "with my afternoon tea",
+        "tiny": "eat a few bites of fruit"
+      },
+      "nosugar": {
+        "name": "No sugary drinks",
+        "identity": "someone who looks after their body",
+        "cue": "when I feel like a soft drink",
+        "tiny": "have water first"
+      },
+      "lesssalt": {
+        "name": "No extra salt at dinner",
+        "identity": "someone who looks after their heart",
+        "cue": "when I sit down to dinner",
+        "tiny": "taste before adding salt"
       }
+    },
+    "food": {
+      "name": "Eat well",
+      "about": "Vegetables and fruit every day, water, no sugary drinks and less salt. No calorie counting."
     }
   },
   "profile": {
@@ -981,5 +1009,88 @@
     "moved": "{{name}}: {{from}} → {{to}}",
     "undo": "Undo",
     "packs": "Starter packs"
+  },
+  "checkup": {
+    "title": "Your health",
+    "intro": "How your last week compares with common health guidelines, from what you already log. A guide, not medical advice.",
+    "summary_one": "{{good}} of {{total}} looks good this week.",
+    "summary_other": "{{good}} of {{total}} look good this week.",
+    "status": {
+      "good": "Good",
+      "gap": "Room to grow",
+      "unknown": "Not enough to tell"
+    },
+    "value": {
+      "minutes": "{{done}} of {{goal}} minutes this week",
+      "days": "{{done}} of {{goal}} days this week",
+      "debt": "Sleep debt: {{time}}"
+    },
+    "move": {
+      "title": "Movement",
+      "unknown": "Log walks or workouts in Body and rest, or add a walking habit, to see your week.",
+      "good": "You're moving as much as the guidelines suggest.",
+      "change": "Add a 10-minute walk after a meal you already eat. Short walks add up."
+    },
+    "strength": {
+      "title": "Strength",
+      "unknown": "Log strength days in Body and rest to see them here.",
+      "good": "Strong muscles and bones, as the guidelines suggest.",
+      "change": "Two short sessions a week count: push-ups, squats or carrying something heavy."
+    },
+    "sleep": {
+      "title": "Sleep",
+      "unknown": "Log last night's sleep in the daily check-in for three nights to see your sleep debt.",
+      "good": "Your sleep debt is in a good range.",
+      "change": "Go to bed 30 minutes earlier for a few nights to pay it back."
+    },
+    "plants": {
+      "title": "Fruit and vegetables",
+      "unknown": "Add a vegetables or fruit habit to see how often you eat them.",
+      "good": "You eat fruit or vegetables on most days.",
+      "change": "Add one handful of vegetables to a meal you already eat."
+    },
+    "water": {
+      "title": "Water",
+      "unknown": "Add a water habit to see how often you drink enough.",
+      "good": "You drink enough on most days.",
+      "change": "Keep a full glass or bottle where you work."
+    },
+    "daylight": {
+      "title": "Morning daylight",
+      "unknown": "Add a daylight habit to see it here. Light soon after waking helps you sleep at night.",
+      "good": "You get daylight on most days.",
+      "change": "Step outside for a few minutes soon after waking."
+    },
+    "screens": {
+      "title": "Phone in the evening",
+      "unknown": "Add a screens-off habit, or set phone intentions in Attention, to see it here.",
+      "good": "Your evenings are mostly calm.",
+      "change": "Charge your phone outside the bedroom."
+    },
+    "addPack": "Add {{name}}",
+    "openBody": "Open Body and rest",
+    "turnOnBody": "Turn on Body and rest",
+    "turnOnDayLog": "Turn on the daily check-in",
+    "foodTitle": "Eating well",
+    "food": {
+      "plants": "At least 400 g of fruit and vegetables a day, about five handfuls.",
+      "salt": "Less than 5 g of salt a day, about one teaspoon, cooking included.",
+      "sugar": "Keep added sugar under a tenth of what you eat. Sugary drinks are the easiest to cut.",
+      "water": "About 2 to 2.5 litres of water a day, more in hot weather."
+    },
+    "aboutTitle": "About you",
+    "aboutHint": "All optional, and only on your devices. Your age sets the guidelines for you.",
+    "birthYear": "Year of birth",
+    "addBirthYear": "Add year of birth",
+    "height": "Height",
+    "weight": "Weight",
+    "cm": "{{n}} cm",
+    "kg": "{{n}} kg",
+    "addSize": "Add height and weight",
+    "clearSize": "Remove height and weight",
+    "bmi": "BMI {{n}}",
+    "bmiRange": "The usual adult range is 18.5 to 24.9. For South Asian adults, health risks start rising from 23. BMI is a rough guide and doesn't see muscle.",
+    "bmiYoung": "BMI for under-18s needs growth charts, so it isn't shown.",
+    "sources": "Guidelines: WHO on physical activity (2020) and healthy diet, EFSA on water, WHO expert consultation on BMI in Asian populations (2004)."
   }
 }

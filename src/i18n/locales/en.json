@@ -239,7 +239,9 @@
     "season": "Take a gentle season",
     "seasonHint": "For illness, travel or a hard stretch: your habits rest, keep their strength and stay quiet until you're back.",
     "profile": "Your profile",
-    "profileBody": "A few answers about your day shape your reminders, starter packs and what Today shows. It keeps learning from what you do."
+    "profileBody": "A few answers about your day shape your reminders, starter packs and what Today shows. It keeps learning from what you do.",
+    "health": "Your health",
+    "healthBody": "See how your week compares with health guidelines, from what you already log."
   },
   "reminders": {
     "channel": "Habit reminders",

@@ -47,6 +47,10 @@ export default function SettingsScreen() {
         <Text style={[type.body, { color: colors.text }]}>{t('settings.profileBody')}</Text>
         <Button label={t('settings.profile')} onPress={() => router.push('/profile')} />
       </Card>
+      <Card>
+        <Text style={[type.body, { color: colors.text }]}>{t('settings.healthBody')}</Text>
+        <Button label={t('settings.health')} onPress={() => router.push('/health')} />
+      </Card>
 
       <SectionTitle>{t('settings.language')}</SectionTitle>
       <Card>
