@@ -8,7 +8,7 @@ change anything.
 
 The first public beta. Everything below is new.
 
-- **Habits:** check, count, minutes and break-a-habit kinds; daily, weekday, weekly, monthly and every-few-days schedules; a tiny version that counts as done; rest days; reminders on phones; a gentle limit on how many habits are active at once.
+- **Habits:** a short new-habit form (name, icon, how you check in, when, reminders) with the habit-building details folded under one button; check, count, minutes and break-a-habit kinds; daily, weekday, weekly, monthly and every-few-days schedules; a tiny version that counts as done; rest days; reminders on phones; a gentle limit on how many habits are active at once.
 - **Today and stats:** a tab bar for Today, Focus, Progress and Settings; Today opens with the pet inside a ring that fills as the day's habits get done, a greeting for the time of day and the habits right below, with the optional areas under More for today; habits grouped by time of day, a strength score that forgives a missed day, heatmaps and a daily summary.
 - **The pet:** grows with the days you show up, changes mood, picks up traits from your habits, and keeps a journal.
 - **Focus timer:** time a block of deep work, alone or for a minutes habit, with a phone alarm at the end and a scoreboard of deep hours by week.
