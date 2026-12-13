@@ -363,5 +363,15 @@
     "stale": "Open Dinpanji to see today's habits.",
     "more_one": "+{{n}} more in the app",
     "more_other": "+{{n}} more in the app"
+  },
+  "export": {
+    "body": "Save a copy of your data. JSON keeps everything; CSV opens in any spreadsheet. Both are plain text, not encrypted.",
+    "json": "Export everything (JSON)",
+    "jsonHint": "Saves habits, check-ins, rest days, reviews and settings in one file",
+    "csv": "Export daily totals (CSV)",
+    "csvHint": "Saves one row for each habit on each day, for spreadsheets",
+    "working": "Preparing the file…",
+    "shareTitle": "Save your Dinpanji data",
+    "failed": "The file could not be saved. Please try again."
   }
 }
