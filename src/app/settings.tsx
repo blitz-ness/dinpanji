@@ -1,9 +1,11 @@
+import * as Application from 'expo-application';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text } from 'react-native';
+import { Linking, Text } from 'react-native';
 
+import { PRIVACY_URL, bugReportUrl, versionLabel } from '@/core/feedback';
 import { MAX_HABIT_LIMIT } from '@/core/habits/habit';
 import { MAX_PET_NAME_LENGTH, PET_COLORS, type PetColor } from '@/core/pet';
 import { setLanguage, type Language } from '@/i18n';
@@ -25,6 +27,11 @@ export default function SettingsScreen() {
   const limit = useHabitLimit();
   const pet = usePetSettings();
   const [petName, setPetNameText] = useState(pet.name);
+  const app = {
+    version: Constants.expoConfig?.version ?? '',
+    build: Application.nativeBuildVersion,
+    language: i18n.language === 'bn' ? ('bn' as const) : ('en' as const),
+  };
 
   return (
     <Screen back title={t('settings.title')}>
@@ -102,8 +109,19 @@ export default function SettingsScreen() {
       <SectionTitle>{t('settings.sync')}</SectionTitle>
       <SyncSettings />
 
+      <SectionTitle>{t('settings.help')}</SectionTitle>
+      <Card>
+        <Text style={[type.body, { color: colors.text }]}>{t('settings.helpBody')}</Text>
+        <Button
+          label={t('settings.report')}
+          accessibilityHint={t('settings.reportHint')}
+          onPress={() => void Linking.openURL(bugReportUrl(app))}
+        />
+        <Button label={t('settings.privacy')} onPress={() => void Linking.openURL(PRIVACY_URL)} />
+      </Card>
+
       <Text style={[type.caption, { color: colors.textMuted, textAlign: 'center' }]}>
-        {t('settings.about', { version: Constants.expoConfig?.version ?? '' })}
+        {t('settings.about', { version: versionLabel(app) })}
       </Text>
     </Screen>
   );

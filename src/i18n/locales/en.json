@@ -211,7 +211,12 @@
     "petShowOn": "Show it",
     "petShowOff": "Hide it",
     "petHint": "Hiding it gives you a calm, tracker-only Today screen. It keeps growing either way.",
-    "sync": "Sync"
+    "sync": "Sync",
+    "help": "Help and feedback",
+    "helpBody": "Something wrong or confusing? Reports go to the project's public page on GitHub, so don't include anything private.",
+    "report": "Report a problem",
+    "reportHint": "Opens a bug report form on GitHub in your browser",
+    "privacy": "Privacy policy"
   },
   "reminders": {
     "channel": "Habit reminders",

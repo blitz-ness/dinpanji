@@ -1,0 +1,66 @@
+# Privacy policy
+
+Last updated: 13 December 2026.
+
+Dinpanji is a habit tracker that keeps your data on your own devices. The
+project runs no server, so there is nowhere for us to collect, store or sell
+your data.
+
+## What the app stores, and where
+
+- **On your device:** your habits, check-ins, rest days, weekly reviews, the
+  pet's name and colour, and your settings. On phones they are in the app's
+  private storage; in the web app, in your browser's storage for the site.
+- **In your Google Drive, only if you turn on sync:** a folder of sync files
+  and daily snapshots holding the same data, so your devices stay the same.
+  The app asks Google for the `drive.file` permission only, which lets it see
+  the files it created and nothing else in your Drive. If you set a sync
+  passphrase, those files are encrypted on your device before they are sent,
+  and nobody without the passphrase can read them, including Google and us.
+- **Sign-in tokens** for Google Drive stay on your device, in the system's
+  secure storage on phones.
+
+## What the app does not do
+
+- No account with us, no ads, no analytics, no crash reporting and no
+  tracking of any kind.
+- The app talks to the internet only to sign in to Google and to read and
+  write its own sync files, and only after you turn sync on.
+
+## Permissions on Android
+
+- **Notifications:** for the habit reminders you set. They are scheduled on
+  the phone itself.
+- **Run at startup:** so reminders are set again after the phone restarts.
+- **Internet:** for Google Drive sync.
+- **Vibration:** for a small tap when you check in.
+
+The app does not ask for your location, contacts, camera, microphone or files.
+
+## Your control
+
+- **Export:** Settings > Your data saves everything as a JSON file, or your
+  daily totals as a CSV file.
+- **Delete:** uninstalling the app, or clearing the site's data in your
+  browser, deletes what is on that device. To delete the synced copy, delete
+  the Dinpanji folder in your Google Drive. To stop the app reaching your
+  Drive, turn off sync, or remove Dinpanji from your Google account's
+  third-party access page.
+
+## Reporting problems
+
+"Report a problem" in Settings opens a form on the project's public GitHub
+page. Whatever you write there is public. The form fills in only the app
+version and language.
+
+## Changes
+
+If this policy changes, the new version will be in this file, with its date,
+and listed in the [changelog](CHANGELOG.md).
+
+## Contact
+
+Open an issue on the project's
+[GitHub page](https://github.com/blitz-ness/dinpanji/issues), or for anything
+private, use GitHub's private vulnerability reporting described in
+[SECURITY.md](SECURITY.md).
