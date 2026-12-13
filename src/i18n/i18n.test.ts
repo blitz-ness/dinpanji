@@ -53,3 +53,37 @@ describe('phone strings', () => {
     expect(Object.keys(phone.bundled).sort()).toEqual(['bn', 'en']);
   });
 });
+
+function keys(value: unknown, prefix = ''): string[] {
+  if (typeof value !== 'object' || value === null) return [prefix.replace(/_(one|other)$/, '')];
+  return Object.entries(value).flatMap(([k, v]) => keys(v, prefix ? `${prefix}.${k}` : k));
+}
+
+describe('area strings', () => {
+  it('has every string in both languages', async () => {
+    const [en, bn, areasEn, areasBn] = await Promise.all([
+      import('./locales/en.json'),
+      import('./locales/bn.json'),
+      import('./locales/areas.en.json'),
+      import('./locales/areas.bn.json'),
+    ]);
+    expect([...new Set(keys(bn.default))].sort()).toEqual([...new Set(keys(en.default))].sort());
+    expect([...new Set(keys(areasBn.default))].sort()).toEqual([...new Set(keys(areasEn.default))].sort());
+    const main = new Set(Object.keys(en.default));
+    expect(Object.keys(areasEn.default).filter((k) => main.has(k))).toEqual([]);
+  });
+
+  it('fetches them on the web only when an area shows', async () => {
+    vi.resetModules();
+    vi.doMock('./resources', () => import('./resources.web'));
+    saved.language = null;
+    const { default: i18n } = await import('./index');
+    const areas = await import('./areas.web');
+    expect(areas.areaStringsReady('en')).toBe(false);
+    expect(i18n.exists('compass.title')).toBe(false);
+    await areas.loadAreaStrings('en');
+    expect(areas.areaStringsReady('en')).toBe(true);
+    expect(i18n.t('compass.title')).toBe('Life compass');
+    expect(i18n.t('settings.title')).toBe('Settings');
+  });
+});

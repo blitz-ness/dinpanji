@@ -100,6 +100,7 @@ function sample(): ExportData {
       { habitId: 'h3', areaId: 'ar1' },
       { habitId: 'gone', areaId: 'ar1' },
     ],
+    planItems: [{ id: 'p1', text: 'Book the hall', day: '', start: -1, minutes: 30, deep: false, doneAt: 0, areaId: 'ar1', createdAt: 7 }],
     settings,
   };
 }
@@ -126,6 +127,7 @@ describe("Dinpanji's own files", () => {
     expect(p.lifeAreas).toEqual(sample().lifeAreas);
     expect(p.aims).toEqual(sample().aims);
     expect(p.habitAreas).toEqual([{ habit: 'Walk', areaId: 'ar1' }]);
+    expect(p.planItems).toEqual(sample().planItems);
     expect(p.urges).toEqual([{ habit: 'Water', day: '2026-12-11', at: 3000, device: 'a', slipped: true, trigger: 'stress' }]);
   });
 

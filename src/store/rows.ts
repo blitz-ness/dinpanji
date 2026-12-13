@@ -11,6 +11,7 @@ import { isDayKey } from '@/core/dates';
 import { MAX_AREAS, normaliseAim, normaliseArea, sortAreas, type Aim, type LifeArea } from '@/core/compass/compass';
 import { normaliseDaily, type DailyOne } from '@/core/daily/daily';
 import { normaliseDayLog, type DayLog } from '@/core/daylog/daylog';
+import { normalisePlanItem, type PlanItem } from '@/core/plan/plan';
 import { normaliseSession, type FocusSession } from '@/core/focus/focus';
 import { normaliseHabit } from '@/core/habits/habit';
 import { MAX_ONE_THING_LENGTH, MAX_REVIEW_NOTE_LENGTH, type WeekReview } from '@/core/habits/review';
@@ -29,6 +30,7 @@ export const TABLES = {
   areas: 'areas',
   aims: 'aims',
   habitAreas: 'habitAreas',
+  plan: 'plan',
 } as const;
 export const VALUES = {
   habitLimit: 'habitLimit',
@@ -37,6 +39,8 @@ export const VALUES = {
   petHidden: 'petHidden',
   dayLogOn: 'dayLogOn',
   compassOn: 'compassOn',
+  planOn: 'planOn',
+  planCap: 'planCap',
 } as const;
 
 function parseJson(value: unknown): unknown {
@@ -231,4 +235,27 @@ export function tableToHabitAreas(table: Table): Map<string, string> {
     if (typeof row.areaId === 'string' && row.areaId) out.set(habitId, row.areaId);
   }
   return out;
+}
+
+/** Planned tasks and the inbox, one row each, keyed by a random id. Each field is its own cell. */
+export function planItemToRow(item: PlanItem): Row {
+  return {
+    text: item.text,
+    day: item.day,
+    start: item.start,
+    minutes: item.minutes,
+    deep: item.deep,
+    doneAt: item.doneAt,
+    areaId: item.areaId,
+    createdAt: item.createdAt,
+  };
+}
+
+export function tableToPlanItems(table: Table): PlanItem[] {
+  const out: PlanItem[] = [];
+  for (const [id, row] of Object.entries(table)) {
+    const item = normalisePlanItem(id, row);
+    if (item) out.push(item);
+  }
+  return out.sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id));
 }

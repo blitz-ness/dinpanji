@@ -14,6 +14,7 @@ import {
   type AreaWeek,
   type LifeArea,
 } from '@/core/compass/compass';
+import { AreaStrings } from '@/i18n/AreaStrings';
 import { addArea, linkHabitArea, removeArea, setAim, setAimDone, updateArea } from '@/store/actions';
 import { useAims, useAppStore, useAreas, useHabitAreas, useHabits, useLogs, useToday } from '@/store/hooks';
 import { Button, Card, Chips, Field, Screen, SectionTitle } from '@/ui/components';
@@ -279,7 +280,7 @@ function AddArea({ count }: { count: number }) {
   );
 }
 
-export default function CompassScreen() {
+function CompassScreenBody() {
   const { t } = useTranslation();
   const colors = useColors();
   const today = useToday();
@@ -317,3 +318,11 @@ const styles = StyleSheet.create({
   emojiField: { width: 72 },
   doneText: { textDecorationLine: 'line-through' },
 });
+
+export default function CompassScreen() {
+  return (
+    <AreaStrings>
+      <CompassScreenBody />
+    </AreaStrings>
+  );
+}

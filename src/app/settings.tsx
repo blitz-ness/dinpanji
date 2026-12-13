@@ -10,8 +10,8 @@ import { MAX_HABIT_LIMIT } from '@/core/habits/habit';
 import { MAX_PET_NAME_LENGTH, PET_COLORS, type PetColor } from '@/core/pet';
 import { setLanguage, type Language } from '@/i18n';
 import { supported as remindersSupported } from '@/reminders/notify';
-import { setCompassOn, setDayLogOn, setHabitLimit, setPetColor, setPetHidden, setPetName } from '@/store/actions';
-import { useAppStore, useCompassOn, useDayLogOn, useHabitLimit, usePetSettings } from '@/store/hooks';
+import { setCompassOn, setPlanOn, setDayLogOn, setHabitLimit, setPetColor, setPetHidden, setPetName } from '@/store/actions';
+import { useAppStore, useCompassOn, usePlanOn, useDayLogOn, useHabitLimit, usePetSettings } from '@/store/hooks';
 import { Button, Card, Choice, Field, Screen, SectionTitle, Stepper } from '@/ui/components';
 import { ExportButtons } from '@/ui/export/ExportData';
 import { ImportButtons } from '@/ui/import/ImportData';
@@ -63,6 +63,7 @@ export default function SettingsScreen() {
   const pet = usePetSettings();
   const dayLogOn = useDayLogOn();
   const compassOn = useCompassOn();
+  const planOn = usePlanOn();
   const [petName, setPetNameText] = useState(pet.name);
   const [updatesOn, setUpdatesOn] = useState(isCheckOn);
   const app = {
@@ -108,6 +109,13 @@ export default function SettingsScreen() {
           on={compassOn}
           onChange={(v) => setCompassOn(store, v)}
           open={() => router.push('/compass')}
+        />
+        <AreaSwitch
+          label={t('settings.plan')}
+          hint={t('settings.planHint')}
+          on={planOn}
+          onChange={(v) => setPlanOn(store, v)}
+          open={() => router.push('/plan')}
         />
       </Card>
 

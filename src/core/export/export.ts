@@ -11,6 +11,7 @@ import type { CheckIn, Habit, RestDay } from '../habits/types';
 import type { DailyOne } from '../daily/daily';
 import type { Aim, LifeArea } from '../compass/compass';
 import type { DayLog } from '../daylog/daylog';
+import type { PlanItem } from '../plan/plan';
 import type { Urge } from '../habits/urges';
 
 export const EXPORT_FORMAT = 'dinpanji-export';
@@ -31,6 +32,7 @@ export interface ExportData {
   aims: Aim[];
   /** Which area each habit serves. */
   habitAreas: { habitId: string; areaId: string }[];
+  planItems: PlanItem[];
   settings: { habitLimit: number; petName: string; petColor: string; petHidden: boolean };
 }
 
@@ -65,6 +67,7 @@ export function exportJson(data: ExportData, meta: ExportMeta): string {
       lifeAreas: [...data.lifeAreas].sort((a, b) => a.order - b.order || a.id.localeCompare(b.id)),
       aims: [...data.aims].sort((a, b) => a.period.localeCompare(b.period)),
       habitAreas: [...data.habitAreas].sort((a, b) => a.habitId.localeCompare(b.habitId)),
+      planItems: [...data.planItems].sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id)),
     },
     null,
     2,

@@ -13,6 +13,7 @@ import type { CheckIn, Habit } from '@/core/habits/types';
 import type { Aim, LifeArea } from '@/core/compass/compass';
 import type { DailyOne } from '@/core/daily/daily';
 import type { DayLog } from '@/core/daylog/daylog';
+import { cleanCap, type PlanItem } from '@/core/plan/plan';
 import type { Urge } from '@/core/habits/urges';
 import { activeDayKeys, normalisePetColor, normalisePetName, petState, type PetColor, type PetState } from '@/core/pet/pet';
 
@@ -27,6 +28,7 @@ import {
   tableToDayLogs,
   tableToHabitAreas,
   tableToHabits,
+  tableToPlanItems,
   tableToRests,
   tableToReviews,
   tableToSessions,
@@ -214,4 +216,20 @@ export function useAims(): Aim[] {
 export function useHabitAreas(): Map<string, string> {
   const table = useTable(TABLES.habitAreas);
   return useMemo(() => tableToHabitAreas(table), [table]);
+}
+
+/** Whether the day planner is in use. Off until turned on. */
+export function usePlanOn(): boolean {
+  return useValue(VALUES.planOn) === true;
+}
+
+/** Minutes of tasks a day can hold. */
+export function usePlanCap(): number {
+  return cleanCap(useValue(VALUES.planCap));
+}
+
+/** Every planned task and inbox item, oldest first. */
+export function usePlanItems(): PlanItem[] {
+  const table = useTable(TABLES.plan);
+  return useMemo(() => tableToPlanItems(table), [table]);
 }

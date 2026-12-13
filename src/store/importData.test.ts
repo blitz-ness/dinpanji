@@ -62,6 +62,7 @@ function planOf(overrides: Partial<ImportPlan> = {}): ImportPlan {
       { habit: 'Water', areaId: 'f1' },
       { habit: 'nobody', areaId: 'f1' },
     ],
+    planItems: [{ id: 'p1', text: 'Book the hall', day: '', start: -1, minutes: 30, deep: false, doneAt: 0, areaId: 'f2', createdAt: 7 }],
     skippedRows: 0,
     ...overrides,
   };
@@ -95,6 +96,7 @@ describe('saving an import', () => {
       dayLogsAdded: 1,
       areasAdded: 2,
       aimsAdded: 1,
+      planItemsAdded: 1,
     });
 
     const habits = tableToHabits(store.getTable(TABLES.habits), TODAY);
@@ -138,6 +140,7 @@ describe('saving an import', () => {
       dayLogsAdded: 0,
       areasAdded: 0,
       aimsAdded: 0,
+      planItemsAdded: 0,
     });
     expect(store.getContent()).toEqual(before);
   });

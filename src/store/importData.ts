@@ -22,6 +22,7 @@ import {
   dailyToRow,
   dayLogToRow,
   habitToRow,
+  planItemToRow,
   restId,
   reviewToRow,
   sessionToRow,
@@ -46,6 +47,7 @@ export interface ImportResult {
   dayLogsAdded: number;
   areasAdded: number;
   aimsAdded: number;
+  planItemsAdded: number;
 }
 
 /** What a plan would add, for the preview: counts and the span of days. */
@@ -76,6 +78,7 @@ export function importPlan(store: AnyStore, plan: ImportPlan, device: string, no
     dayLogsAdded: 0,
     areasAdded: 0,
     aimsAdded: 0,
+    planItemsAdded: 0,
   };
   const firstDay = new Map<string, DayKey>();
   for (const item of [...plan.days, ...plan.rests]) {
@@ -224,6 +227,13 @@ export function importPlan(store: AnyStore, plan: ImportPlan, device: string, no
       if (store.hasRow(TABLES.aims, aim.period)) continue;
       store.setRow(TABLES.aims, aim.period, aimToRow({ ...aim, areaId: areaIds.get(aim.areaId) ?? '' }));
       result.aimsAdded += 1;
+    }
+
+    // Tasks keep their id, so importing the same file twice adds them once.
+    for (const item of plan.planItems) {
+      if (store.hasRow(TABLES.plan, item.id)) continue;
+      store.setRow(TABLES.plan, item.id, planItemToRow({ ...item, areaId: areaIds.get(item.areaId) ?? '' }));
+      result.planItemsAdded += 1;
     }
 
     // A habit that already serves an area keeps it.

@@ -94,6 +94,7 @@ export class PlanBuilder {
       lifeAreas: [],
       aims: [],
       habitAreas: [],
+      planItems: [],
       skippedRows: this.skippedRows,
     };
     for (const entry of this.entries.values()) {

@@ -56,3 +56,15 @@ export function useFormat(): Formatters {
     };
   }, [lang]);
 }
+
+/** A length of time in minutes: "7 h 30 min", "7 h" or "45 min", in the person's language. */
+export function useDuration(): (minutes: number) => string {
+  const { t } = useTranslation();
+  const f = useFormat();
+  return (minutes) => {
+    const h = Math.floor(minutes / 60);
+    const m = Math.round(minutes % 60);
+    if (h === 0) return t('focus.m', { m: f.number(m) });
+    return m === 0 ? t('focus.h', { h: f.number(h) }) : t('focus.hm', { h: f.number(h), m: f.number(m) });
+  };
+}

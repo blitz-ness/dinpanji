@@ -7,8 +7,7 @@ import { MIN_LOGGED_DAYS, findPatterns, recentDays, type Pattern } from '@/core/
 import { useDailies, useDayLogs, useFocusSessions, useHabits, useLogs } from '@/store/hooks';
 
 import { Card } from './components';
-import { useSleepText } from './DayLogCard';
-import { useFormat } from './format';
+import { useDuration, useFormat } from './format';
 import { useColors } from './theme';
 import { space, type } from './tokens';
 
@@ -29,7 +28,7 @@ export function PatternsCard({ today }: { today: DayKey }) {
   const habitLogs = useLogs();
   const sessions = useFocusSessions();
   const dailies = useDailies();
-  const durationText = useSleepText();
+  const durationText = useDuration();
 
   const days = useMemo(() => recentDays(logs, today), [logs, today]);
   const result = useMemo(() => {

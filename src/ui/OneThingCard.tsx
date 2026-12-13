@@ -58,7 +58,7 @@ export function OneThingCard({ today, onDone, quarterAim }: { today: DayKey; onD
   if (!item || editing) {
     return (
       <Card>
-        {quarterAim ? <Text style={[type.caption, { color: colors.textMuted }]}>{t('compass.onToday', { aim: quarterAim })}</Text> : null}
+        {quarterAim ? <Text style={[type.caption, { color: colors.textMuted }]}>{t('daily.quarterAim', { aim: quarterAim })}</Text> : null}
         <Field
           label={t('daily.title')}
           hint={t('daily.prompt')}
@@ -98,7 +98,7 @@ export function OneThingCard({ today, onDone, quarterAim }: { today: DayKey; onD
       </Text>
       <Text style={[type.heading, { color: colors.text }, done ? styles.doneText : null]}>{item.text}</Text>
       {quarterAim && !done ? (
-        <Text style={[type.caption, { color: colors.textMuted }]}>{t('compass.onToday', { aim: quarterAim })}</Text>
+        <Text style={[type.caption, { color: colors.textMuted }]}>{t('daily.quarterAim', { aim: quarterAim })}</Text>
       ) : null}
       {!done && item.frog ? <Text style={[type.caption, { color: colors.textMuted }]}>{t('daily.frogHint')}</Text> : null}
       {done && stats.run > 1 ? (

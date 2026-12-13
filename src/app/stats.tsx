@@ -1,17 +1,19 @@
 import { router } from 'expo-router';
-import { useMemo } from 'react';
+import { lazy, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { logFor } from '@/core/habits/log';
+import { AreaStrings } from '@/i18n/AreaStrings';
 import { dailySummary } from '@/core/habits/stats';
 import { strength } from '@/core/habits/strength';
 import { useDayLogOn, useDayLogs, useHabits, useLogs, useToday } from '@/store/hooks';
 import { Card, ProgressBar, Screen, SectionTitle } from '@/ui/components';
 import { useFormat } from '@/ui/format';
-import { PatternsCard } from '@/ui/PatternsCard';
 import { useColors } from '@/ui/theme';
 import { minTouchTarget, space, type } from '@/ui/tokens';
+
+const PatternsCard = lazy(() => import('@/ui/PatternsCard').then((m) => ({ default: m.PatternsCard })));
 
 export default function StatsScreen() {
   const { t } = useTranslation();
@@ -60,8 +62,10 @@ export default function StatsScreen() {
 
       {dayLogOn || hasDayLogs ? (
         <>
-          <SectionTitle>{t('patterns.title')}</SectionTitle>
-          <PatternsCard today={today} />
+          <SectionTitle>{t('stats.patterns')}</SectionTitle>
+          <AreaStrings>
+            <PatternsCard today={today} />
+          </AreaStrings>
         </>
       ) : null}
 

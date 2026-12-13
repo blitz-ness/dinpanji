@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -8,11 +8,13 @@ import { tapChange } from '@/core/habits/checkin';
 import { isOverLimit } from '@/core/habits/habit';
 import { currentOneThing, reviewDue } from '@/core/habits/review';
 import { buildToday, type TodayItem } from '@/core/habits/today';
+import { AreaStrings } from '@/i18n/AreaStrings';
 import { applyCheckIn } from '@/store/actions';
 import {
   useAppStore,
   useAims,
   useCompassOn,
+  usePlanOn,
   useDayLogOn,
   useDeviceId,
   useHabitLimit,
@@ -26,7 +28,6 @@ import {
 } from '@/store/hooks';
 import { Button, Card, Screen, SectionTitle } from '@/ui/components';
 import { useFormat } from '@/ui/format';
-import { DayLogCard } from '@/ui/DayLogCard';
 import { HabitRow } from '@/ui/HabitRow';
 import { OneThingCard } from '@/ui/OneThingCard';
 import { PetCard } from '@/ui/PetCard';
@@ -34,6 +35,10 @@ import { useColors } from '@/ui/theme';
 import { minTouchTarget, radius, space, type } from '@/ui/tokens';
 import { FocusCard } from '@/ui/focus/FocusCard';
 import { UpdateBanner } from '@/ui/update/UpdateBanner';
+
+// Optional areas load only once they are turned on, so the app stays quick for everyone else.
+const DayLogCard = lazy(() => import('@/ui/DayLogCard').then((m) => ({ default: m.DayLogCard })));
+const PlanCard = lazy(() => import('@/ui/plan/PlanCard').then((m) => ({ default: m.PlanCard })));
 
 function HeaderLink({ label, href }: { label: string; href: '/stats' | '/settings' | '/focus' | '/compass' }) {
   const colors = useColors();
@@ -59,6 +64,7 @@ export default function TodayScreen() {
   const petSettings = usePetSettings();
   const dayLogOn = useDayLogOn();
   const compassOn = useCompassOn();
+  const planOn = usePlanOn();
   const aims = useAims();
   const quarterAim = compassOn ? aimFor(aims, quarterKey(today)) : null;
   const reviews = useReviews();
@@ -96,7 +102,7 @@ export default function TodayScreen() {
     <Screen
       right={
         <View style={styles.headerLinks}>
-          {compassOn ? <HeaderLink label={t('compass.short')} href="/compass" /> : null}
+          {compassOn ? <HeaderLink label={t('today.compass')} href="/compass" /> : null}
           <HeaderLink label={t('focus.title')} href="/focus" />
           <HeaderLink label={t('stats.title')} href="/stats" />
           <HeaderLink label={t('settings.title')} href="/settings" />
@@ -113,7 +119,11 @@ export default function TodayScreen() {
 
       <UpdateBanner />
 
-      {dayLogOn ? <DayLogCard key={today} today={today} /> : null}
+      {dayLogOn ? (
+        <AreaStrings>
+          <DayLogCard key={today} today={today} />
+        </AreaStrings>
+      ) : null}
 
       <OneThingCard
         key={today}
@@ -121,6 +131,12 @@ export default function TodayScreen() {
         quarterAim={quarterAim && quarterAim.doneAt === 0 ? quarterAim.text : null}
         onDone={() => setCelebrate((n) => n + 1)}
       />
+
+      {planOn ? (
+        <AreaStrings>
+          <PlanCard today={today} />
+        </AreaStrings>
+      ) : null}
 
       <FocusCard />
 

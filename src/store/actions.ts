@@ -11,6 +11,7 @@ import type { FocusSession } from '@/core/focus/focus';
 import { applyDelta, type CheckInChange } from '@/core/habits/checkin';
 import { cleanAimText, cleanAreaName, cleanEmoji, MAX_AREAS } from '@/core/compass/compass';
 import { cleanDailyText } from '@/core/daily/daily';
+import { cleanCap, cleanItemMinutes, cleanPlanText, cleanStart, DEFAULT_ITEM_MINUTES } from '@/core/plan/plan';
 import { cleanField, normaliseDayLog, type DayLogField } from '@/core/daylog/daylog';
 import { HEALTH_DEVICE, type HealthWrite } from '@/core/health/health';
 import type { WeekReview } from '@/core/habits/review';
@@ -323,4 +324,75 @@ export function setAim(store: AnyStore, period: string, text: string, areaId: st
 /** Marks an aim reached (a time) or open again (0). */
 export function setAimDone(store: AnyStore, period: string, at: number): void {
   if (store.hasRow(TABLES.aims, period)) store.setCell(TABLES.aims, period, 'doneAt', at > 0 ? at : 0);
+}
+
+/** Shows or hides the day planner. */
+export function setPlanOn(store: AnyStore, on: boolean): void {
+  store.setValue(VALUES.planOn, on);
+}
+
+/** How many minutes of tasks a day can hold before the planner says it is too full. */
+export function setPlanCap(store: AnyStore, minutes: number): void {
+  store.setValue(VALUES.planCap, cleanCap(minutes));
+}
+
+/** Adds a task to a day, or to the inbox with day ''. Returns its id, or null for empty text. */
+export function addPlanItem(store: AnyStore, text: string, day: DayKey | '', now: number): string | null {
+  const clean = cleanPlanText(text);
+  if (!clean) return null;
+  const id = getUniqueId(12);
+  store.setRow(TABLES.plan, id, {
+    text: clean,
+    day,
+    start: -1,
+    minutes: DEFAULT_ITEM_MINUTES,
+    deep: false,
+    doneAt: 0,
+    areaId: '',
+    createdAt: now,
+  });
+  return id;
+}
+
+export interface PlanChange {
+  text?: string;
+  start?: number;
+  minutes?: number;
+  deep?: boolean;
+  areaId?: string;
+}
+
+/** Changes some fields of a task. Empty text leaves the text as it was. */
+export function updatePlanItem(store: AnyStore, id: string, change: PlanChange): void {
+  if (!store.hasRow(TABLES.plan, id)) return;
+  store.transaction(() => {
+    if (change.text !== undefined) {
+      const clean = cleanPlanText(change.text);
+      if (clean) store.setCell(TABLES.plan, id, 'text', clean);
+    }
+    if (change.start !== undefined) store.setCell(TABLES.plan, id, 'start', cleanStart(change.start));
+    if (change.minutes !== undefined) store.setCell(TABLES.plan, id, 'minutes', cleanItemMinutes(change.minutes));
+    if (change.deep !== undefined) store.setCell(TABLES.plan, id, 'deep', change.deep);
+    if (change.areaId !== undefined) store.setCell(TABLES.plan, id, 'areaId', change.areaId);
+  });
+}
+
+/** Marks a task done (a time) or open again (0). */
+export function setPlanDone(store: AnyStore, id: string, at: number): void {
+  if (store.hasRow(TABLES.plan, id)) store.setCell(TABLES.plan, id, 'doneAt', at > 0 ? at : 0);
+}
+
+/** Moves tasks to a day, or back to the inbox with ''. A moved task loses its time, which was for the old day. */
+export function movePlanItems(store: AnyStore, ids: string[], day: DayKey | ''): void {
+  store.transaction(() => {
+    for (const id of ids) {
+      if (!store.hasRow(TABLES.plan, id)) continue;
+      store.setCell(TABLES.plan, id, 'day', day);
+      store.setCell(TABLES.plan, id, 'start', -1);
+    }
+  });
+}
+
+export function removePlanItem(store: AnyStore, id: string): void {
+  store.delRow(TABLES.plan, id);
 }

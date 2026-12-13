@@ -13,6 +13,7 @@ import {
   tableToDayLogs,
   tableToHabitAreas,
   tableToHabits,
+  tableToPlanItems,
   tableToRests,
   tableToReviews,
   tableToSessions,
@@ -54,6 +55,7 @@ export function ExportButtons() {
         dayLogs: tableToDayLogs(store.getTable(TABLES.daylog)),
         lifeAreas: tableToAreas(store.getTable(TABLES.areas)),
         aims: tableToAims(store.getTable(TABLES.aims)),
+        planItems: tableToPlanItems(store.getTable(TABLES.plan)),
         habitAreas: [...tableToHabitAreas(store.getTable(TABLES.habitAreas))].map(([habitId, areaId]) => ({ habitId, areaId })),
         settings: { habitLimit, petName: pet.name, petColor: pet.color, petHidden: pet.hidden },
       };
