@@ -10,7 +10,7 @@ your data.
 
 - **On your device:** your habits, check-ins, rest days, weekly reviews, focus sessions, urges and slips
   you log for habits you're breaking, your daily one things, your daily check-ins (mood, energy, sleep and a word),
-  your life areas and the aims for the year and quarter, your planned tasks and inbox, the movement and breathing you log and your planned rest days, your phone-time intentions and the notes on what pulled you away, your evening answers and the list of things you leave undone, your year of birth if you give it, your monthly money look backs (with no amounts), your books, reading days and highlights, the pet's name and colour, and your settings. On phones they are in the app's
+  your life areas and the aims for the year and quarter, your planned tasks and inbox, the movement and breathing you log and your planned rest days, your phone-time intentions and the notes on what pulled you away, your evening answers and the list of things you leave undone, your year of birth if you give it, your monthly money look backs (with no amounts), your books, reading days and highlights, your gentle seasons, the names of the people you add with how often you'd like to be in touch and the days you noted being in touch, the pet's name and colour, and your settings. On phones they are in the app's
   private storage; in the web app, in your browser's storage for the site.
 - **In your Google Drive, only if you turn on sync:** a folder of sync files
   and daily snapshots holding the same data, so your devices stay the same.

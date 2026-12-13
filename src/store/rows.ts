@@ -15,6 +15,8 @@ import { normaliseAttentionDay, normaliseDistraction, type AttentionDay, type Di
 import { normaliseMove, type Move } from '@/core/body/body';
 import { normaliseReflection, normaliseUndone, type Reflection, type UndoneItem } from '@/core/reflect/reflect';
 import { normaliseMoneyMonth, type MoneyMonth } from '@/core/money/money';
+import { normalisePause, type Pause } from '@/core/pause/pause';
+import { normaliseContact, normalisePerson, type Contact, type Person } from '@/core/people/people';
 import { normaliseBook, normaliseHighlight, normaliseReadDay, type Book, type Highlight, type ReadDay } from '@/core/reading/reading';
 import { normalisePlanItem, type PlanItem } from '@/core/plan/plan';
 import { normaliseSession, type FocusSession } from '@/core/focus/focus';
@@ -46,6 +48,9 @@ export const TABLES = {
   books: 'books',
   highlights: 'highlights',
   readDays: 'readDays',
+  pauses: 'pauses',
+  people: 'people',
+  contacts: 'contacts',
 } as const;
 export const VALUES = {
   habitLimit: 'habitLimit',
@@ -65,6 +70,7 @@ export const VALUES = {
   birthYear: 'birthYear',
   moneyOn: 'moneyOn',
   readingOn: 'readingOn',
+  peopleOn: 'peopleOn',
 } as const;
 
 function parseJson(value: unknown): unknown {
@@ -407,4 +413,44 @@ export function tableToReadDays(table: Table): ReadDay[] {
     if (d) out.push(d);
   }
   return out.sort((a, b) => a.day.localeCompare(b.day) || a.bookId.localeCompare(b.bookId));
+}
+
+/** Gentle seasons, oldest first. */
+export function pauseToRow(p: Pause): Row {
+  return { from: p.from, to: p.to, reason: p.reason, note: p.note };
+}
+
+export function tableToPauses(table: Table): Pause[] {
+  const out: Pause[] = [];
+  for (const [id, row] of Object.entries(table)) {
+    const p = normalisePause(id, row);
+    if (p) out.push(p);
+  }
+  return out.sort((a, b) => a.from.localeCompare(b.from) || a.id.localeCompare(b.id));
+}
+
+export function personToRow(p: Person): Row {
+  return { name: p.name, every: p.every, close: p.close, note: p.note, since: p.since };
+}
+
+export function tableToPeople(table: Table): Person[] {
+  const out: Person[] = [];
+  for (const [id, row] of Object.entries(table)) {
+    const p = normalisePerson(id, row);
+    if (p) out.push(p);
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+}
+
+export function contactToRow(c: Contact): Row {
+  return { personId: c.personId, day: c.day, kind: c.kind };
+}
+
+export function tableToContacts(table: Table): Contact[] {
+  const out: Contact[] = [];
+  for (const [id, row] of Object.entries(table)) {
+    const c = normaliseContact(id, row);
+    if (c) out.push(c);
+  }
+  return out.sort((a, b) => a.day.localeCompare(b.day) || a.id.localeCompare(b.id));
 }

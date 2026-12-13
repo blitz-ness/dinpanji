@@ -9,7 +9,7 @@ import { completionOn, logFor } from '@/core/habits/log';
 import { bestDayPart, checkInTimes, completionRate, heatmap, totalDoneDays } from '@/core/habits/stats';
 import { strength, strengthTrend } from '@/core/habits/strength';
 import { applyCheckIn, setRestDay } from '@/store/actions';
-import { useAppStore, useCheckIns, useDeviceId, useHabit, useLogs, useToday, useWeekStart } from '@/store/hooks';
+import { useAppStore, useCheckIns, useDeviceId, useHabit, useLogs, usePausedDays, useToday, useWeekStart } from '@/store/hooks';
 import { Button, Card, ProgressBar, Screen, SectionTitle } from '@/ui/components';
 import { useFormat } from '@/ui/format';
 import { healthSupported, healthText, openHealthSettings } from '@/health/healthConnect';
@@ -39,6 +39,7 @@ export default function HabitDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const habit = useHabit(id);
   const logs = useLogs();
+  const paused = usePausedDays();
   const checkIns = useCheckIns();
   const store = useAppStore();
   const device = useDeviceId();
@@ -71,6 +72,7 @@ export default function HabitDetailScreen() {
   const amount = total?.amount ?? 0;
   const doneToday = completionOn(habit, log, today) >= 1;
   const resting = log.rests.has(today);
+  const inSeason = paused.has(today);
   const counted = habit.kind === 'count' || habit.kind === 'minutes';
   const change = (delta: number) => {
     if (delta > 0 && amount < habit.target && amount + delta >= habit.target) celebrate();
@@ -185,12 +187,16 @@ export default function HabitDetailScreen() {
         {habit.kind === 'minutes' && !habit.archived ? (
           <Button label={t('focus.startForHabit')} onPress={() => router.push({ pathname: '/focus', params: { habit: habit.id } })} />
         ) : null}
-        <Button
-          kind="quiet"
-          label={resting ? t('detail.endRest') : t('detail.rest')}
-          accessibilityHint={t('detail.restHint')}
-          onPress={() => setRestDay(store, habit.id, today, !resting)}
-        />
+        {inSeason ? (
+          <Text style={[type.caption, { color: colors.textMuted }]}>{t('detail.inSeason')}</Text>
+        ) : (
+          <Button
+            kind="quiet"
+            label={resting ? t('detail.endRest') : t('detail.rest')}
+            accessibilityHint={t('detail.restHint')}
+            onPress={() => setRestDay(store, habit.id, today, !resting)}
+          />
+        )}
       </Card>
 
       <SectionTitle>{t('detail.strength')}</SectionTitle>

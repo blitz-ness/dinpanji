@@ -19,6 +19,8 @@ import { bodyTraitDays, cleanTarget, type Move, type Targets } from '@/core/body
 import { cleanCap, type PlanItem } from '@/core/plan/plan';
 import type { MoneyMonth } from '@/core/money/money';
 import { readingDays, type Book, type Highlight, type ReadDay } from '@/core/reading/reading';
+import { pausedDays, pauseRests, type Pause } from '@/core/pause/pause';
+import { carerDays, type Contact, type Person } from '@/core/people/people';
 import type { Urge } from '@/core/habits/urges';
 import { activeDayKeys, normalisePetColor, normalisePetName, petState, type PetColor, type PetState } from '@/core/pet/pet';
 import type { PetTrait } from '@/core/pet/traits';
@@ -49,6 +51,9 @@ import {
   tableToBooks,
   tableToHighlights,
   tableToReadDays,
+  tableToPauses,
+  tableToPeople,
+  tableToContacts,
 } from './rows';
 
 /** The app's store. Only valid inside StoreProvider. */
@@ -112,10 +117,29 @@ export function useCheckIns(): CheckIn[] {
   return useMemo(() => tableToCheckIns(table), [table]);
 }
 
+/** Each habit's log, with every day of a gentle season counted as a rest day. */
 export function useLogs(): Map<string, HabitLog> {
   const checkIns = useCheckIns();
   const rests = useTable(TABLES.rests);
-  return useMemo(() => buildLogs(checkIns, tableToRests(rests)), [checkIns, rests]);
+  const habitIds = Object.keys(useTable(TABLES.habits)).join(',');
+  const paused = usePausedDays();
+  return useMemo(
+    () => buildLogs(checkIns, [...tableToRests(rests), ...pauseRests(habitIds ? habitIds.split(',') : [], paused)]),
+    [checkIns, rests, habitIds, paused],
+  );
+}
+
+/** Gentle seasons, oldest first. */
+export function usePauses(): Pause[] {
+  const table = useTable(TABLES.pauses);
+  return useMemo(() => tableToPauses(table), [table]);
+}
+
+/** Every day of a gentle season up to today. */
+export function usePausedDays(): Set<DayKey> {
+  const pauses = usePauses();
+  const today = useToday();
+  return useMemo(() => pausedDays(pauses, today), [pauses, today]);
 }
 
 export function useReviews(): WeekReview[] {
@@ -182,6 +206,8 @@ function useAreaTraits(today: DayKey): Map<PetTrait, number> {
   const reflections = useReflections();
   const readingOn = useReadingOn();
   const readDays = useReadDays();
+  const peopleOn = usePeopleOn();
+  const contacts = useContacts();
   return useMemo(() => {
     const out = new Map<PetTrait, number>();
     const add = (trait: PetTrait, days: number) => {
@@ -191,8 +217,9 @@ function useAreaTraits(today: DayKey): Map<PetTrait, number> {
     if (attentionOn) add('calm', attentionTraitDays(attention, today));
     if (reflectOn) add('learner', reflectTraitDays(reflections, today));
     if (readingOn) add('reader', readingDays(readDays, today).size);
+    if (peopleOn) add('carer', carerDays(contacts, today));
     return out;
-  }, [bodyOn, attentionOn, reflectOn, readingOn, moves, attention, reflections, readDays, today]);
+  }, [bodyOn, attentionOn, reflectOn, readingOn, peopleOn, moves, attention, reflections, readDays, contacts, today]);
 }
 
 export function usePet(): PetState {
@@ -203,11 +230,13 @@ export function usePet(): PetState {
   const hour = useHour();
   const restDays = useRestDays();
   const bodyOn = useBodyOn();
+  const paused = usePausedDays();
   const extra = useAreaTraits(today);
-  return useMemo(
-    () => petState(habits, logs, days, today, hour, extra, bodyOn ? restDays : undefined),
-    [habits, logs, days, today, hour, extra, restDays, bodyOn],
-  );
+  return useMemo(() => {
+    // A gentle season counts like a planned rest: the pet stays content and keeps you company.
+    const rests = bodyOn ? (paused.size > 0 ? new Set([...restDays, ...paused]) : restDays) : paused.size > 0 ? paused : undefined;
+    return petState(habits, logs, days, today, hour, extra, rests);
+  }, [habits, logs, days, today, hour, extra, restDays, bodyOn, paused]);
 }
 
 export interface PetSettings {
@@ -381,4 +410,21 @@ export function useHighlights(): Highlight[] {
 export function useReadDays(): ReadDay[] {
   const table = useTable(TABLES.readDays);
   return useMemo(() => tableToReadDays(table), [table]);
+}
+
+/** Whether People is in use. Off until turned on. */
+export function usePeopleOn(): boolean {
+  return useValue(VALUES.peopleOn) === true;
+}
+
+/** The people who matter to you, by name. */
+export function usePeople(): Person[] {
+  const table = useTable(TABLES.people);
+  return useMemo(() => tableToPeople(table), [table]);
+}
+
+/** Times you were in touch, oldest first. */
+export function useContacts(): Contact[] {
+  const table = useTable(TABLES.contacts);
+  return useMemo(() => tableToContacts(table), [table]);
 }

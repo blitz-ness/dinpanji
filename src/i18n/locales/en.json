@@ -183,7 +183,8 @@
     "bestTime": "Usually done",
     "calendar": "Calendar",
     "steps": "Steps",
-    "stepsDone": "All steps done for today."
+    "stepsDone": "All steps done for today.",
+    "inSeason": "Today is part of your gentle season, so it rests."
   },
   "stats": {
     "title": "Progress",
@@ -230,7 +231,9 @@
     "updatesHint": "Once a day, the app asks the project's GitHub page whether a newer version is out.",
     "updatesOn": "On",
     "updatesOff": "Off",
-    "areas": "Areas"
+    "areas": "Areas",
+    "season": "Take a gentle season",
+    "seasonHint": "For illness, travel or a hard stretch: your habits rest, keep their strength and stay quiet until you're back."
   },
   "reminders": {
     "channel": "Habit reminders",

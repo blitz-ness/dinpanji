@@ -8,6 +8,7 @@ import { tapChange } from '@/core/habits/checkin';
 import { isOverLimit } from '@/core/habits/habit';
 import { currentOneThing, reviewDue } from '@/core/habits/review';
 import { buildToday, type TodayItem } from '@/core/habits/today';
+import { currentOrNext } from '@/core/pause/pause';
 import { AreaStrings } from '@/i18n/AreaStrings';
 import { applyCheckIn } from '@/store/actions';
 import {
@@ -20,6 +21,8 @@ import {
   useReflectOn,
   useMoneyOn,
   useReadingOn,
+  usePauses,
+  usePeopleOn,
   useHour,
   useDayLogOn,
   useDeviceId,
@@ -49,6 +52,8 @@ const ReadingCard = lazy(() => import('@/ui/reading/ReadingCard').then((m) => ({
 const MoneyCard = lazy(() => import('@/ui/money/MoneyCard').then((m) => ({ default: m.MoneyCard })));
 const ReflectCard = lazy(() => import('@/ui/reflect/ReflectCard').then((m) => ({ default: m.ReflectCard })));
 const BodyCard = lazy(() => import('@/ui/body/BodyCard').then((m) => ({ default: m.BodyCard })));
+const PauseCard = lazy(() => import('@/ui/pause/PauseCard').then((m) => ({ default: m.PauseCard })));
+const PeopleCard = lazy(() => import('@/ui/people/PeopleCard').then((m) => ({ default: m.PeopleCard })));
 const PlanCard = lazy(() => import('@/ui/plan/PlanCard').then((m) => ({ default: m.PlanCard })));
 
 function HeaderLink({ label, href }: { label: string; href: '/stats' | '/settings' | '/focus' | '/compass' }) {
@@ -81,6 +86,9 @@ export default function TodayScreen() {
   const reflectOn = useReflectOn();
   const moneyOn = useMoneyOn();
   const readingOn = useReadingOn();
+  const peopleOn = usePeopleOn();
+  const pauses = usePauses();
+  const season = useMemo(() => currentOrNext(pauses, today), [pauses, today]);
   const hour = useHour();
   const aims = useAims();
   const quarterAim = compassOn ? aimFor(aims, quarterKey(today)) : null;
@@ -136,6 +144,12 @@ export default function TodayScreen() {
 
       <UpdateBanner />
 
+      {season ? (
+        <AreaStrings>
+          <PauseCard pause={season} today={today} />
+        </AreaStrings>
+      ) : null}
+
       {dayLogOn ? (
         <AreaStrings>
           <DayLogCard key={today} today={today} />
@@ -168,6 +182,12 @@ export default function TodayScreen() {
       ) : null}
 
       <FocusCard />
+
+      {peopleOn ? (
+        <AreaStrings>
+          <PeopleCard today={today} />
+        </AreaStrings>
+      ) : null}
 
       {readingOn ? (
         <AreaStrings>

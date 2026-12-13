@@ -83,6 +83,13 @@ function planOf(overrides: Partial<ImportPlan> = {}): ImportPlan {
       { bookId: 'b1', day: '2026-12-11' },
       { bookId: 'b1', day: '2026-12-14' },
     ],
+    pauses: [{ id: 'z1', from: '2026-11-20', to: '2026-11-24', reason: 'travel', note: '' }],
+    people: [{ id: 'pp1', name: 'Rahim', every: 14, close: true, note: '', since: '2026-11-01' }],
+    contacts: [
+      { id: 'c1', personId: 'pp1', day: '2026-12-02', kind: 'met' },
+      { id: 'c2', personId: 'nobody', day: '2026-12-02', kind: 'met' },
+      { id: 'c3', personId: 'pp1', day: '2026-12-20', kind: 'met' },
+    ],
     skippedRows: 0,
     ...overrides,
   };
@@ -120,6 +127,7 @@ describe('saving an import', () => {
       movesAdded: 1,
       mindAdded: 3,
       booksAdded: 3,
+      peopleAdded: 3,
     });
 
     const habits = tableToHabits(store.getTable(TABLES.habits), TODAY);
@@ -171,6 +179,7 @@ describe('saving an import', () => {
       movesAdded: 0,
       mindAdded: 0,
       booksAdded: 0,
+      peopleAdded: 0,
     });
     expect(store.getContent()).toEqual(before);
   });

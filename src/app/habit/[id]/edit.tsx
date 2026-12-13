@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -7,9 +8,12 @@ import { deleteHabit, setArchived, updateHabit } from '@/store/actions';
 import { useAppStore, useHabit } from '@/store/hooks';
 import { Button, Card, Screen } from '@/ui/components';
 import { confirm } from '@/ui/confirm';
-import { HabitForm, type HabitFormValue } from '@/ui/HabitForm';
+import type { HabitFormValue } from '@/ui/HabitForm';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
+
+// The form is shared by the new and edit screens; loading it on demand keeps it out of every page's first load.
+const HabitForm = lazy(() => import('@/ui/HabitForm').then((m) => ({ default: m.HabitForm })));
 
 export default function EditHabitScreen() {
   const { t } = useTranslation();
@@ -41,11 +45,11 @@ export default function EditHabitScreen() {
 
   return (
     <Screen back title={t('edit.title')}>
-      <HabitForm initial={habit} onSave={save} saveLabel={t('edit.save')} />
+      <Suspense fallback={null}>
+        <HabitForm initial={habit} onSave={save} saveLabel={t('edit.save')} />
+      </Suspense>
       <Card muted>
-        <Text style={[type.caption, { color: colors.textMuted }]}>
-          {habit.archived ? t('edit.archivedNote') : t('edit.archiveNote')}
-        </Text>
+        <Text style={[type.caption, { color: colors.textMuted }]}>{habit.archived ? t('edit.archivedNote') : t('edit.archiveNote')}</Text>
         <View style={styles.actions}>
           <Button
             label={habit.archived ? t('edit.unarchive') : t('edit.archive')}

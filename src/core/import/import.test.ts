@@ -122,6 +122,9 @@ function sample(): ExportData {
     ],
     highlights: [{ id: 'k1', bookId: 'b1', day: '2026-12-01', text: 'Depth is rare', note: 'Block mornings', areaId: 'f1' }],
     readDays: [{ bookId: 'b1', day: '2026-12-01' }],
+    pauses: [{ id: 'z1', from: '2026-11-20', to: '2026-11-24', reason: 'travel', note: 'Sylhet' }],
+    people: [{ id: 'pp1', name: 'Rahim', every: 14, close: true, note: '', since: '2026-11-01' }],
+    contacts: [{ id: 'c1', personId: 'pp1', day: '2026-12-02', kind: 'met' }],
     settings,
   };
 }
@@ -151,6 +154,7 @@ describe("Dinpanji's own files", () => {
     expect(p.planItems).toEqual(sample().planItems);
     expect(p.moves).toEqual(sample().moves);
     expect(p.bodyRests).toEqual(['2026-12-10']);
+    expect([p.pauses, p.people, p.contacts]).toEqual([sample().pauses, sample().people, sample().contacts]);
     expect([p.moneyMonths, p.books, p.highlights, p.readDays]).toEqual([
       sample().moneyMonths,
       sample().books,

@@ -64,6 +64,13 @@ export default function SettingsScreen() {
           format={f.number}
         />
         <Text style={[type.caption, { color: colors.textMuted }]}>{t('settings.limitHint')}</Text>
+        <Button
+          kind="quiet"
+          label={t('settings.season')}
+          accessibilityHint={t('settings.seasonHint')}
+          onPress={() => router.push('/pause')}
+        />
+        <Text style={[type.caption, { color: colors.textMuted }]}>{t('settings.seasonHint')}</Text>
       </Card>
 
       <SectionTitle>{t('settings.areas')}</SectionTitle>

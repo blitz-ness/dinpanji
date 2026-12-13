@@ -11,6 +11,8 @@ import { normaliseAim, normaliseArea } from '../compass/compass';
 import { normaliseDayLog } from '../daylog/daylog';
 import { normaliseMoneyMonth } from '../money/money';
 import { normaliseBook, normaliseHighlight, normaliseReadDay } from '../reading/reading';
+import { normalisePause } from '../pause/pause';
+import { normaliseContact, normalisePerson } from '../people/people';
 import { normaliseAttentionDay, normaliseDistraction } from '../attention/attention';
 import { normaliseMove } from '../body/body';
 import { normaliseReflection, normaliseUndone } from '../reflect/reflect';
@@ -144,6 +146,18 @@ function readDinpanji(data: Json): ImportRead {
   for (const raw of Array.isArray(data.readDays) ? data.readDays : []) {
     const d = isObject(raw) ? normaliseReadDay(raw) : null;
     if (d) plan.readDays.push(d);
+  }
+  for (const raw of Array.isArray(data.pauses) ? data.pauses : []) {
+    const p = isObject(raw) ? normalisePause(raw.id, raw) : null;
+    if (p) plan.pauses.push(p);
+  }
+  for (const raw of Array.isArray(data.people) ? data.people : []) {
+    const p = isObject(raw) ? normalisePerson(raw.id, raw) : null;
+    if (p) plan.people.push(p);
+  }
+  for (const raw of Array.isArray(data.contacts) ? data.contacts : []) {
+    const c = isObject(raw) ? normaliseContact(raw.id, raw) : null;
+    if (c) plan.contacts.push(c);
   }
   if (typeof data.birthYear === 'number' && Number.isInteger(data.birthYear) && data.birthYear >= 1900) plan.birthYear = data.birthYear;
   for (const raw of Array.isArray(data.habitAreas) ? data.habitAreas : []) {

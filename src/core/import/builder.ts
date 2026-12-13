@@ -106,6 +106,9 @@ export class PlanBuilder {
       books: [],
       highlights: [],
       readDays: [],
+      pauses: [],
+      people: [],
+      contacts: [],
       skippedRows: this.skippedRows,
     };
     for (const entry of this.entries.values()) {

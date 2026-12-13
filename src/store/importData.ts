@@ -13,6 +13,7 @@ import { minDay, type DayKey } from '@/core/dates';
 import { normaliseHabit } from '@/core/habits/habit';
 import { normaliseUrge, urgeId } from '@/core/habits/urges';
 import type { ImportPlan } from '@/core/import';
+import { overlaps } from '@/core/pause/pause';
 
 import { addArea, linkHabitArea, setBirthYear } from './actions';
 import {
@@ -37,6 +38,10 @@ import {
   moneyMonthToRow,
   bookToRow,
   highlightToRow,
+  pauseToRow,
+  personToRow,
+  contactToRow,
+  tableToPauses,
   urgeToRow,
 } from './rows';
 
@@ -62,6 +67,8 @@ export interface ImportResult {
   mindAdded: number;
   /** Money look-backs, books, highlights and reading days. */
   booksAdded: number;
+  /** Gentle seasons, people and times in touch. */
+  peopleAdded: number;
 }
 
 /** What a plan would add, for the preview: counts and the span of days. */
@@ -96,6 +103,7 @@ export function importPlan(store: AnyStore, plan: ImportPlan, device: string, no
     movesAdded: 0,
     mindAdded: 0,
     booksAdded: 0,
+    peopleAdded: 0,
   };
   const firstDay = new Map<string, DayKey>();
   for (const item of [...plan.days, ...plan.rests]) {
@@ -290,6 +298,26 @@ export function importPlan(store: AnyStore, plan: ImportPlan, device: string, no
       if (d.day > today || (!bookIds.has(d.bookId) && !store.hasRow(TABLES.books, d.bookId))) continue;
       const id = `${d.bookId}|${d.day}`;
       if (!store.hasRow(TABLES.readDays, id)) store.setRow(TABLES.readDays, id, { bookId: d.bookId, day: d.day });
+    }
+
+    // Seasons and people are the same: yours stay, the file's fill the gaps.
+    const addPeopleRow = (table: string, id: string, row: Row) => {
+      if (store.hasRow(table, id)) return;
+      store.setRow(table, id, row);
+      result.peopleAdded += 1;
+    };
+    const kept = tableToPauses(store.getTable(TABLES.pauses));
+    for (const p of plan.pauses) {
+      // A season that overlaps one of yours is left out, so a day is never in two.
+      if (store.hasRow(TABLES.pauses, p.id) || overlaps(kept, p.from, p.to)) continue;
+      addPeopleRow(TABLES.pauses, p.id, pauseToRow(p));
+      kept.push(p);
+    }
+    const personIds = new Set(plan.people.map((p) => p.id));
+    for (const p of plan.people) addPeopleRow(TABLES.people, p.id, personToRow(p));
+    for (const c of plan.contacts) {
+      if (c.day > today || (!personIds.has(c.personId) && !store.hasRow(TABLES.people, c.personId))) continue;
+      addPeopleRow(TABLES.contacts, c.id, contactToRow(c));
     }
 
     // A habit that already serves an area keeps it.
