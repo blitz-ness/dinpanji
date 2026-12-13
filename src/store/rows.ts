@@ -8,11 +8,12 @@ import type { Row, Table } from 'tinybase';
 
 import type { DayKey } from '@/core/dates';
 import { isDayKey } from '@/core/dates';
+import { normaliseSession, type FocusSession } from '@/core/focus/focus';
 import { normaliseHabit } from '@/core/habits/habit';
 import { MAX_ONE_THING_LENGTH, MAX_REVIEW_NOTE_LENGTH, type WeekReview } from '@/core/habits/review';
 import type { CheckIn, Habit, RestDay } from '@/core/habits/types';
 
-export const TABLES = { habits: 'habits', checkIns: 'checkIns', rests: 'rests', reviews: 'reviews' } as const;
+export const TABLES = { habits: 'habits', checkIns: 'checkIns', rests: 'rests', reviews: 'reviews', focus: 'focus' } as const;
 export const VALUES = { habitLimit: 'habitLimit', petName: 'petName', petColor: 'petColor', petHidden: 'petHidden' } as const;
 
 function parseJson(value: unknown): unknown {
@@ -46,11 +47,7 @@ export function habitToRow(habit: Omit<Habit, 'id'>): Row {
 }
 
 export function rowToHabit(id: string, row: Row, today: DayKey): Habit {
-  return normaliseHabit(
-    id,
-    { ...row, schedule: parseJson(row.schedule), reminders: parseJson(row.reminders) },
-    today,
-  );
+  return normaliseHabit(id, { ...row, schedule: parseJson(row.schedule), reminders: parseJson(row.reminders) }, today);
 }
 
 /** All habits with a name, in a stable order. */
@@ -112,4 +109,18 @@ export function tableToReviews(table: Table): WeekReview[] {
     });
   }
   return out.sort((a, b) => (a.weekStart < b.weekStart ? -1 : a.weekStart > b.weekStart ? 1 : 0));
+}
+
+/** Focus sessions, one row per session, keyed by `${device}|${start}`. */
+export function sessionToRow(session: FocusSession): Row {
+  return { habitId: session.habitId, day: session.day, start: session.start, minutes: session.minutes, device: session.device };
+}
+
+export function tableToSessions(table: Table): FocusSession[] {
+  const out: FocusSession[] = [];
+  for (const [id, row] of Object.entries(table)) {
+    const session = normaliseSession(id, row);
+    if (session) out.push(session);
+  }
+  return out.sort((a, b) => a.start - b.start);
 }

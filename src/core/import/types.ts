@@ -25,6 +25,15 @@ export interface ImportedDay {
   tiny: boolean;
 }
 
+/** A focus session from a Dinpanji export; `habit` is the habit's name, or '' for focus time on its own. */
+export interface ImportedFocus {
+  habit: string;
+  day: DayKey;
+  start: number;
+  minutes: number;
+  device: string;
+}
+
 export interface ImportedRest {
   habit: string;
   day: DayKey;
@@ -37,6 +46,7 @@ export interface ImportPlan {
   days: ImportedDay[];
   rests: ImportedRest[];
   reviews: WeekReview[];
+  focus: ImportedFocus[];
   /** Rows that had no readable date or habit. */
   skippedRows: number;
 }

@@ -12,7 +12,7 @@ import { minDay, type DayKey } from '@/core/dates';
 import { normaliseHabit } from '@/core/habits/habit';
 import type { ImportPlan } from '@/core/import';
 
-import { TABLES, checkInId, habitToRow, restId, reviewToRow, tableToHabits } from './rows';
+import { TABLES, checkInId, habitToRow, restId, reviewToRow, sessionToRow, tableToHabits } from './rows';
 
 type AnyStore = Store | MergeableStore;
 
@@ -24,6 +24,7 @@ export interface ImportResult {
   daysSkipped: number;
   restsAdded: number;
   reviewsAdded: number;
+  focusAdded: number;
 }
 
 /** What a plan would add, for the preview: counts and the span of days. */
@@ -41,7 +42,15 @@ export function previewPlan(plan: ImportPlan, today: DayKey): { habits: number; 
 }
 
 export function importPlan(store: AnyStore, plan: ImportPlan, device: string, now: number, today: DayKey): ImportResult {
-  const result: ImportResult = { habitsAdded: 0, habitsMatched: 0, daysAdded: 0, daysSkipped: 0, restsAdded: 0, reviewsAdded: 0 };
+  const result: ImportResult = {
+    habitsAdded: 0,
+    habitsMatched: 0,
+    daysAdded: 0,
+    daysSkipped: 0,
+    restsAdded: 0,
+    reviewsAdded: 0,
+    focusAdded: 0,
+  };
   const firstDay = new Map<string, DayKey>();
   for (const item of [...plan.days, ...plan.rests]) {
     if (item.day > today) continue;
@@ -126,6 +135,20 @@ export function importPlan(store: AnyStore, plan: ImportPlan, device: string, no
       if (store.hasRow(TABLES.reviews, review.weekStart)) continue;
       store.setRow(TABLES.reviews, review.weekStart, reviewToRow(review));
       result.reviewsAdded += 1;
+    }
+
+    // Focus sessions keep their own ids. Their minutes are already in the imported days.
+    for (const focus of plan.focus) {
+      if (focus.day > today) continue;
+      const id = `${focus.device}|${focus.start}`;
+      if (store.hasRow(TABLES.focus, id)) continue;
+      const habitId = focus.habit ? (ids.get(focus.habit.toLowerCase()) ?? '') : '';
+      store.setRow(
+        TABLES.focus,
+        id,
+        sessionToRow({ id, habitId, day: focus.day, start: focus.start, minutes: focus.minutes, device: focus.device }),
+      );
+      result.focusAdded += 1;
     }
   });
 

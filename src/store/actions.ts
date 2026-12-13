@@ -7,12 +7,13 @@ import { getUniqueId } from 'tinybase/common';
 import type { MergeableStore, Store } from 'tinybase';
 
 import type { DayKey } from '@/core/dates';
+import type { FocusSession } from '@/core/focus/focus';
 import { applyDelta, type CheckInChange } from '@/core/habits/checkin';
 import type { WeekReview } from '@/core/habits/review';
 import type { Habit } from '@/core/habits/types';
 import { normalisePetColor, normalisePetName, type PetColor } from '@/core/pet/pet';
 
-import { TABLES, VALUES, checkInId, habitToRow, restId, reviewToRow } from './rows';
+import { TABLES, VALUES, checkInId, habitToRow, restId, reviewToRow, sessionToRow } from './rows';
 
 type AnyStore = Store | MergeableStore;
 
@@ -44,24 +45,19 @@ export function deleteHabit(store: AnyStore, habitId: string): void {
         if (row.habitId === habitId) store.delRow(table, rowId);
       }
     }
+    // Focus time stays on the scoreboard, no longer tied to the habit.
+    for (const [rowId, row] of Object.entries(store.getTable(TABLES.focus))) {
+      if (row.habitId === habitId) store.setCell(TABLES.focus, rowId, 'habitId', '');
+    }
   });
 }
 
 function rowsForDay(store: AnyStore, habitId: string, day: DayKey) {
-  return Object.entries(store.getTable(TABLES.checkIns)).filter(
-    ([, row]) => row.habitId === habitId && row.day === day,
-  );
+  return Object.entries(store.getTable(TABLES.checkIns)).filter(([, row]) => row.habitId === habitId && row.day === day);
 }
 
 /** Adds `delta` to the day (negative takes away), never going below zero. */
-export function changeAmount(
-  store: AnyStore,
-  habitId: string,
-  day: DayKey,
-  device: string,
-  delta: number,
-  now: number,
-): void {
+export function changeAmount(store: AnyStore, habitId: string, day: DayKey, device: string, delta: number, now: number): void {
   store.transaction(() => {
     const ownId = checkInId(habitId, day, device);
     const rows = rowsForDay(store, habitId, day);
@@ -103,14 +99,7 @@ export function clearDay(store: AnyStore, habitId: string, day: DayKey): void {
   });
 }
 
-export function applyCheckIn(
-  store: AnyStore,
-  habitId: string,
-  day: DayKey,
-  device: string,
-  change: CheckInChange,
-  now: number,
-): void {
+export function applyCheckIn(store: AnyStore, habitId: string, day: DayKey, device: string, change: CheckInChange, now: number): void {
   switch (change.type) {
     case 'clear':
       clearDay(store, habitId, day);
@@ -150,4 +139,19 @@ export function setPetHidden(store: AnyStore, hidden: boolean): void {
 /** Saves a finished weekly review. Doing the review again for the same week replaces it. */
 export function saveReview(store: AnyStore, review: WeekReview): void {
   store.setRow(TABLES.reviews, review.weekStart, reviewToRow(review));
+}
+
+/**
+ * Keeps a finished focus session. When it was for a minutes habit that still
+ * exists, its minutes count towards that habit on the day the session began.
+ * Saving the same session twice changes nothing.
+ */
+export function logFocusSession(store: AnyStore, session: FocusSession, now: number): void {
+  if (store.hasRow(TABLES.focus, session.id)) return;
+  store.transaction(() => {
+    store.setRow(TABLES.focus, session.id, sessionToRow(session));
+    if (session.habitId && store.getCell(TABLES.habits, session.habitId, 'kind') === 'minutes') {
+      changeAmount(store, session.habitId, session.day, session.device, session.minutes, now);
+    }
+  });
 }

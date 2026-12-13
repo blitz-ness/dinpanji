@@ -1,0 +1,177 @@
+/**
+ * The focus timer and the deep-hours scoreboard (Deep Work: count the hours
+ * of undistracted work, and keep a score you can see). A run is the timer
+ * that is going on this device right now; a session is a finished run that
+ * syncs like any other data. A session on a minutes habit also adds its
+ * minutes to that habit for the day.
+ */
+import { addDays, dayKey, isDayKey, startOfWeek, type DayKey } from '../dates';
+
+export const FOCUS_PRESETS = [15, 25, 50, 90] as const;
+export const MIN_FOCUS_MINUTES = 5;
+export const MAX_FOCUS_MINUTES = 180;
+export const DEFAULT_FOCUS_MINUTES = 25;
+export const SCOREBOARD_WEEKS = 8;
+
+/** A focus timer that is running or paused on this device. */
+export interface FocusRun {
+  /** The minutes habit the time goes to, or '' for focus time on its own. */
+  habitId: string;
+  plannedMinutes: number;
+  startedAt: number;
+  /** When it was paused, or null while it runs. */
+  pausedAt: number | null;
+  /** Time spent paused before the current pause, in milliseconds. */
+  pausedMs: number;
+}
+
+/** A finished focus session. */
+export interface FocusSession {
+  /** `${device}|${start}`, so the same session from two syncs is one row. */
+  id: string;
+  habitId: string;
+  day: DayKey;
+  start: number;
+  minutes: number;
+  device: string;
+}
+
+export function clampMinutes(minutes: number): number {
+  if (!Number.isFinite(minutes)) return DEFAULT_FOCUS_MINUTES;
+  return Math.min(MAX_FOCUS_MINUTES, Math.max(MIN_FOCUS_MINUTES, Math.round(minutes)));
+}
+
+/** A good first length for a habit: what is left of today's target, or 25 minutes. */
+export function suggestedMinutes(target: number, doneToday: number): number {
+  const left = target - doneToday;
+  return left >= MIN_FOCUS_MINUTES ? clampMinutes(left) : DEFAULT_FOCUS_MINUTES;
+}
+
+export function startRun(habitId: string, plannedMinutes: number, now: number): FocusRun {
+  return { habitId, plannedMinutes: clampMinutes(plannedMinutes), startedAt: now, pausedAt: null, pausedMs: 0 };
+}
+
+export function pauseRun(run: FocusRun, now: number): FocusRun {
+  return run.pausedAt === null ? { ...run, pausedAt: now } : run;
+}
+
+export function resumeRun(run: FocusRun, now: number): FocusRun {
+  if (run.pausedAt === null) return run;
+  return { ...run, pausedAt: null, pausedMs: run.pausedMs + Math.max(0, now - run.pausedAt) };
+}
+
+/** Focused time so far, never more than the planned length. */
+export function elapsedMs(run: FocusRun, now: number): number {
+  const until = run.pausedAt ?? now;
+  const ms = until - run.startedAt - run.pausedMs;
+  return Math.min(run.plannedMinutes * 60_000, Math.max(0, ms));
+}
+
+export function remainingMs(run: FocusRun, now: number): number {
+  return run.plannedMinutes * 60_000 - elapsedMs(run, now);
+}
+
+export function isFinished(run: FocusRun, now: number): boolean {
+  return remainingMs(run, now) <= 0;
+}
+
+/** When a running timer will reach zero, or null while paused. */
+export function endsAt(run: FocusRun, now: number): number | null {
+  return run.pausedAt === null ? now + remainingMs(run, now) : null;
+}
+
+/** Whole minutes to keep when a run ends now. */
+export function focusedMinutes(run: FocusRun, now: number): number {
+  return Math.floor(elapsedMs(run, now) / 60_000);
+}
+
+/** The session a run becomes, or null when less than a minute was focused. */
+export function sessionFrom(run: FocusRun, device: string, now: number): FocusSession | null {
+  const minutes = focusedMinutes(run, now);
+  if (minutes < 1) return null;
+  return {
+    id: `${device}|${run.startedAt}`,
+    habitId: run.habitId,
+    day: dayKey(new Date(run.startedAt)),
+    start: run.startedAt,
+    minutes,
+    device,
+  };
+}
+
+/** Reads a saved run; anything malformed counts as no run. */
+export function normaliseRun(value: unknown): FocusRun | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const v = value as Record<string, unknown>;
+  const num = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
+  const startedAt = num(v.startedAt);
+  const planned = num(v.plannedMinutes);
+  if (startedAt === null || planned === null) return null;
+  const pausedAt = num(v.pausedAt);
+  return {
+    habitId: typeof v.habitId === 'string' ? v.habitId : '',
+    plannedMinutes: clampMinutes(planned),
+    startedAt,
+    pausedAt,
+    pausedMs: Math.max(0, num(v.pausedMs) ?? 0),
+  };
+}
+
+/** Reads a session from synced data; returns null for anything that can't be trusted. */
+export function normaliseSession(id: string, value: Record<string, unknown>): FocusSession | null {
+  const { habitId, day, start, minutes, device } = value;
+  if (!isDayKey(day) || typeof start !== 'number' || !Number.isFinite(start) || typeof device !== 'string') return null;
+  if (typeof minutes !== 'number' || !Number.isFinite(minutes) || minutes <= 0) return null;
+  return {
+    id,
+    habitId: typeof habitId === 'string' ? habitId : '',
+    day,
+    start,
+    minutes: Math.min(MAX_FOCUS_MINUTES, Math.round(minutes)),
+    device,
+  };
+}
+
+export interface Scoreboard {
+  todayMinutes: number;
+  weekMinutes: number;
+  /** Oldest first, ending with this week. */
+  weeks: { weekStart: DayKey; minutes: number }[];
+  bestWeekMinutes: number;
+  sessionsToday: number;
+}
+
+/** Deep minutes today, this week and in each of the last weeks. */
+export function scoreboard(sessions: FocusSession[], today: DayKey, weekStart: number, weeks = SCOREBOARD_WEEKS): Scoreboard {
+  const thisWeek = startOfWeek(today, weekStart);
+  const starts = Array.from({ length: weeks }, (_, i) => addDays(thisWeek, -7 * (weeks - 1 - i)));
+  const totals = new Map(starts.map((s) => [s, 0]));
+  let todayMinutes = 0;
+  let sessionsToday = 0;
+  let best = 0;
+  const allWeeks = new Map<DayKey, number>();
+  for (const s of sessions) {
+    if (s.day > today) continue;
+    const week = startOfWeek(s.day, weekStart);
+    allWeeks.set(week, (allWeeks.get(week) ?? 0) + s.minutes);
+    if (totals.has(week)) totals.set(week, (totals.get(week) ?? 0) + s.minutes);
+    if (s.day === today) {
+      todayMinutes += s.minutes;
+      sessionsToday += 1;
+    }
+  }
+  for (const m of allWeeks.values()) best = Math.max(best, m);
+  return {
+    todayMinutes,
+    weekMinutes: totals.get(thisWeek) ?? 0,
+    weeks: starts.map((weekStart) => ({ weekStart, minutes: totals.get(weekStart) ?? 0 })),
+    bestWeekMinutes: best,
+    sessionsToday,
+  };
+}
+
+/** Minutes as whole hours and the minutes left over, for "1 h 25 min". */
+export function hoursAndMinutes(minutes: number): { hours: number; minutes: number } {
+  const total = Math.max(0, Math.round(minutes));
+  return { hours: Math.floor(total / 60), minutes: total % 60 };
+}

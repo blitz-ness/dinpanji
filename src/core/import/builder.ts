@@ -81,7 +81,7 @@ export class PlanBuilder {
   }
 
   build(source: ImportSource): ImportPlan {
-    const plan: ImportPlan = { source, habits: [], days: [], rests: [], reviews: [], skippedRows: this.skippedRows };
+    const plan: ImportPlan = { source, habits: [], days: [], rests: [], reviews: [], focus: [], skippedRows: this.skippedRows };
     for (const entry of this.entries.values()) {
       const kind = entry.info.kind ?? 'check';
       const habit: ImportedHabit = {

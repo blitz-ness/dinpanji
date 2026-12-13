@@ -6,7 +6,7 @@ import type { ImportPlan } from '@/core/import';
 
 import { createHabit } from './actions';
 import { importPlan, previewPlan } from './importData';
-import { TABLES, tableToCheckIns, tableToHabits, tableToRests, tableToReviews } from './rows';
+import { TABLES, tableToCheckIns, tableToHabits, tableToRests, tableToReviews, tableToSessions } from './rows';
 
 const TODAY = '2026-12-12';
 
@@ -25,6 +25,10 @@ function planOf(overrides: Partial<ImportPlan> = {}): ImportPlan {
     ],
     rests: [{ habit: 'Water', day: '2026-12-11' }],
     reviews: [{ weekStart: '2026-12-06', day: TODAY, oneThing: 'Drink more', note: '' }],
+    focus: [
+      { habit: 'Water', day: '2026-12-10', start: 1000, minutes: 25, device: 'old' },
+      { habit: '', day: '2026-12-13', start: 2000, minutes: 25, device: 'old' },
+    ],
     skippedRows: 0,
     ...overrides,
   };
@@ -45,7 +49,15 @@ describe('saving an import', () => {
     });
 
     const result = importPlan(store, planOf(), 'dev', 5, TODAY);
-    expect(result).toEqual({ habitsAdded: 1, habitsMatched: 1, daysAdded: 2, daysSkipped: 2, restsAdded: 1, reviewsAdded: 1 });
+    expect(result).toEqual({
+      habitsAdded: 1,
+      habitsMatched: 1,
+      daysAdded: 2,
+      daysSkipped: 2,
+      restsAdded: 1,
+      reviewsAdded: 1,
+      focusAdded: 1,
+    });
 
     const habits = tableToHabits(store.getTable(TABLES.habits), TODAY);
     expect(habits.map((h) => [h.name, h.startDay, h.order])).toEqual([
@@ -61,6 +73,8 @@ describe('saving an import', () => {
     ]);
     expect(tableToRests(store.getTable(TABLES.rests))).toHaveLength(1);
     expect(tableToReviews(store.getTable(TABLES.reviews))).toHaveLength(1);
+    const sessions = tableToSessions(store.getTable(TABLES.focus));
+    expect(sessions).toEqual([{ id: 'old|1000', habitId: habits[1]?.id, day: '2026-12-10', start: 1000, minutes: 25, device: 'old' }]);
   });
 
   it('changes nothing the second time the same file is imported', () => {
@@ -68,7 +82,7 @@ describe('saving an import', () => {
     importPlan(store, planOf(), 'dev', 5, TODAY);
     const before = store.getContent();
     const again = importPlan(store, planOf(), 'dev', 6, TODAY);
-    expect(again).toMatchObject({ habitsAdded: 0, habitsMatched: 2, daysAdded: 0, restsAdded: 0, reviewsAdded: 0 });
+    expect(again).toMatchObject({ habitsAdded: 0, habitsMatched: 2, daysAdded: 0, restsAdded: 0, reviewsAdded: 0, focusAdded: 0 });
     expect(store.getContent()).toEqual(before);
   });
 

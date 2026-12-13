@@ -11,6 +11,7 @@ The first public beta. Everything below is new.
 - **Habits:** check, count, minutes and break-a-habit kinds; daily, weekday, weekly, monthly and every-few-days schedules; a tiny version that counts as done; rest days; reminders on phones; a gentle limit on how many habits are active at once.
 - **Today and stats:** habits grouped by time of day, a strength score that forgives a missed day, heatmaps and a daily summary.
 - **The pet:** grows with the days you show up, changes mood, picks up traits from your habits, and keeps a journal.
+- **Focus timer:** time a block of deep work, alone or for a minutes habit, with a phone alarm at the end and a scoreboard of deep hours by week.
 - **Weekly review:** wins and misses, suggestions to make a habit bigger or smaller, and one thing to focus on next week.
 - **Sync without a server:** your own Google Drive, with optional passphrase encryption and 14 days of daily snapshots.
 - **Android home-screen widget:** today's habits, checked off with a tap.
