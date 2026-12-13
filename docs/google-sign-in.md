@@ -20,7 +20,7 @@ need Google's verification review.
 2. Package name: `app.dinpanji`.
 3. SHA-1 certificate fingerprint of the key that signs the APK. The test APKs from GitHub Actions use React Native's shared debug key:
    `5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25`
-   A store release signed with your own key needs that key's SHA-1 as a second Android client.
+   APKs signed with Dinpanji's own key ([releasing.md](releasing.md)) need that key's SHA-1 as a second Android client. Each Android build prints it in its "Show the signing certificate" step.
 4. Under **Advanced settings**, turn on **Enable custom URI scheme**. The app returns from sign-in through `app.dinpanji:/oauthredirect`.
 
 ## 3. Web client id (for the web app)
