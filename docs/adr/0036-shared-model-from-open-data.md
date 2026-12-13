@@ -19,3 +19,7 @@ ADR 0035 gave the predictions starting weights from research. Many people's data
 - 71 people, mostly in Europe and mostly young adults, may not match a given person. The per-person tuning on the phone (ADR 0032, ADR 0035) is what corrects this.
 - Step goals are a rough stand-in for habits, so the slip weights from LifeSnaps may not beat research. The cross-validation check decides.
 - The dataset's code of conduct forbids re-identifying participants. Only aggregate weights are kept, and the training report shows counts and scores only.
+
+## First run (2026-12-13)
+
+66 of the 71 people had enough days. On people the model never saw, the shared check-in guess missed by 0.59 points on the 1 to 5 scale for energy (research alone: 0.68) and 0.61 for mood (research alone: 0.70), so both ship. The slip weights ranked misses exactly as well as research (AUC 0.612 each), so the slip model keeps the research weights. The data says yesterday's mood and energy carry over most, and sleep against need and HRV matter less than the research weights assumed. Each person's own tuning on the phone still adjusts all of these.
