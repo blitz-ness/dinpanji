@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 
@@ -25,6 +25,8 @@ import { useFormat } from '@/ui/format';
 import { tick } from '@/ui/motion';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
+
+const ShortOnSleep = lazy(() => import('@/ui/SleepDebtLine').then((m) => ({ default: m.ShortOnSleep })));
 
 export default function FocusScreen() {
   const { t } = useTranslation();
@@ -161,6 +163,9 @@ export default function FocusScreen() {
               step={5}
               format={(m) => t('focus.minutes', { count: m, n: f.number(m) })}
             />
+            <Suspense fallback={null}>
+              <ShortOnSleep minutes={minutes} />
+            </Suspense>
             <Button kind="primary" label={t('focus.start')} onPress={() => actions.start(habitId, minutes)} />
           </Card>
         </>

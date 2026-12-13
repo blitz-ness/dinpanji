@@ -95,7 +95,10 @@ function NewHabitBody() {
               <Button kind="quiet" label={t('templates.blank')} onPress={() => setTemplate(undefined)} />
             </Card>
           ) : (
-            <SectionTitle>{t('templates.own')}</SectionTitle>
+            <>
+              <Button kind="quiet" label={t('templates.packs')} onPress={() => router.push('/profile')} />
+              <SectionTitle>{t('templates.own')}</SectionTitle>
+            </>
           )}
           <Suspense fallback={null}>
             <HabitForm key={template?.id ?? 'blank'} focusName={false} initial={initial} onSave={save} saveLabel={t('builder.create')} />

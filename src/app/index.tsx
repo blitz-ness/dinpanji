@@ -236,6 +236,8 @@ export default function TodayScreen() {
         <Card>
           <Text style={[type.body, { color: colors.text }]}>{t('today.empty')}</Text>
           <Text style={[type.caption, { color: colors.textMuted }]}>{t('today.emptyHint')}</Text>
+          <Button kind="primary" label={t('today.setUp')} onPress={() => router.push('/profile')} />
+          <Button kind="quiet" label={t('today.ownHabit')} onPress={() => router.push('/habit/new')} />
         </Card>
       ) : null}
 

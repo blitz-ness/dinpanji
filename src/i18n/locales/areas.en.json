@@ -30,7 +30,11 @@
     "week": "Last 7 days: {{values}}",
     "weekMood": "mood {{n}}",
     "weekEnergy": "energy {{n}}",
-    "weekSleep": "sleep {{time}}"
+    "weekSleep": "sleep {{time}}",
+    "debt": "About {{time}} of sleep debt over the last two weeks",
+    "debtTip": "Going to bed 30 minutes earlier for a few nights pays it back. A lie-in helps too, but keep it under an hour.",
+    "napTip": "A nap of up to 90 minutes in the early afternoon also counts.",
+    "debtOk": "Sleep debt is in a good range, under 5 hours."
   },
   "patterns": {
     "twoWeeks": "Mood and energy, last 14 days",
@@ -574,7 +578,8 @@
       "cue": "before I go to bed",
       "tiny": "put one thing where it belongs",
       "reason": "A lighter home makes a lighter mind."
-    }
+    },
+    "packs": "Starter packs: several habits set up in one tap"
   },
   "purpose": {
     "ikigai": {
@@ -714,5 +719,267 @@
     "stopBody": "It ends yesterday. What you logged stays.",
     "curveA11y": "How strong the pull was each day",
     "past": "{{from}} to {{to}}: {{what}}"
+  },
+  "packs": {
+    "morning": {
+      "name": "Morning person",
+      "about": "A calm start before the phone, today's one thing, then some daylight."
+    },
+    "student": {
+      "name": "Student",
+      "about": "Study in focused blocks, recall what you learned, and read before bed."
+    },
+    "deep": {
+      "name": "Deep work",
+      "about": "One long block of focused work on workdays and a clean stop at the end."
+    },
+    "body": {
+      "name": "Healthy body",
+      "about": "Move every day, drink water and stop eating at about 80% full."
+    },
+    "sleep": {
+      "name": "Better sleep",
+      "about": "The same wake-up time every day and a last hour without screens."
+    },
+    "calm": {
+      "name": "Calm mind",
+      "about": "A few minutes of breathing in the morning and a short journal at night."
+    },
+    "phone": {
+      "name": "Less phone",
+      "about": "Keep the phone out of bed and out of the first hour of the day."
+    },
+    "money": {
+      "name": "Money sense",
+      "about": "Wait a day before buying wants, and look back at spending each week."
+    },
+    "people": {
+      "name": "Close people",
+      "about": "Reach out to someone you care about a few times a week."
+    },
+    "habit": {
+      "onething": {
+        "name": "Pick today's one thing",
+        "identity": "someone who knows what matters today",
+        "cue": "after my morning routine",
+        "tiny": "name one task"
+      },
+      "study": {
+        "name": "Focused study",
+        "identity": "a focused learner",
+        "cue": "when I sit at my desk",
+        "tiny": "study for 10 minutes"
+      },
+      "recall": {
+        "name": "Recall what I learned",
+        "identity": "someone who remembers what they learn",
+        "cue": "after dinner",
+        "tiny": "write down one thing I learned"
+      },
+      "read": {
+        "name": "Read before bed",
+        "identity": "a reader",
+        "cue": "when I get into bed",
+        "tiny": "read one page"
+      },
+      "deepblock": {
+        "name": "Deep work block",
+        "identity": "someone who does work that matters",
+        "cue": "when I start work",
+        "tiny": "work 15 minutes with the phone away"
+      },
+      "walk": {
+        "name": "Walk or move",
+        "identity": "someone who moves every day",
+        "cue": "when I finish work",
+        "tiny": "walk for 5 minutes"
+      },
+      "water": {
+        "name": "Drink water",
+        "identity": "someone who looks after their body",
+        "cue": "when I sit down to eat",
+        "tiny": "drink one glass",
+        "unit": "glasses"
+      },
+      "samewake": {
+        "name": "Up at the same time",
+        "identity": "someone who sleeps well",
+        "cue": "when the alarm goes",
+        "tiny": "get out of bed at the first alarm"
+      },
+      "screensoff": {
+        "name": "Screens off before bed",
+        "identity": "someone who sleeps well",
+        "cue": "an hour before bed",
+        "tiny": "put the phone on charge outside the bedroom"
+      },
+      "breathe": {
+        "name": "Breathe slowly",
+        "identity": "a calm person",
+        "cue": "after I wake up",
+        "tiny": "take three slow breaths"
+      },
+      "journal": {
+        "name": "Short journal",
+        "identity": "someone who knows their own mind",
+        "cue": "before bed",
+        "tiny": "write one line about today"
+      },
+      "nophonebed": {
+        "name": "No phone in bed",
+        "identity": "someone in charge of their attention",
+        "cue": "when I get into bed",
+        "tiny": "put the phone across the room"
+      },
+      "firsthour": {
+        "name": "No phone in the first hour",
+        "identity": "someone who starts the day on their own terms",
+        "cue": "when I wake up",
+        "tiny": "no phone until after breakfast"
+      },
+      "wait": {
+        "name": "Wait a day before buying",
+        "identity": "someone who spends on purpose",
+        "cue": "when I want to buy something",
+        "tiny": "add it to a wish list instead"
+      },
+      "moneyweek": {
+        "name": "Look back at spending",
+        "identity": "someone who knows where their money goes",
+        "cue": "on a quiet evening",
+        "tiny": "check one account"
+      },
+      "reachout": {
+        "name": "Reach out to someone",
+        "identity": "a good friend",
+        "cue": "after dinner",
+        "tiny": "send one message"
+      },
+      "daylight": {
+        "name": "Morning daylight",
+        "identity": "someone who sleeps well",
+        "cue": "after breakfast",
+        "tiny": "step outside for two minutes"
+      },
+      "nocaffeine": {
+        "name": "No caffeine late in the day",
+        "identity": "someone who sleeps well",
+        "cue": "after lunch",
+        "tiny": "switch to water or herbal tea"
+      }
+    }
+  },
+  "profile": {
+    "title": "Your profile",
+    "step": "{{n}} of {{total}}",
+    "q": {
+      "day": "When does your day start and end?",
+      "wake": "Usually up by",
+      "sleep": "Usually asleep by",
+      "best": "When do you think best?",
+      "bestHint": "Deep work and study land here.",
+      "dayType": "Most days are",
+      "goals": "What would you like help with?",
+      "goalsHint": "Pick up to {{max}}. You can change them later.",
+      "pace": "How fast do you want to go?",
+      "need": "How much sleep do you need?",
+      "needHint": "Most adults need 7 to 9 hours. This is how sleep debt is counted, and it adjusts to the nights after which you feel best."
+    },
+    "best": {
+      "morning": "Mornings",
+      "afternoon": "Afternoons",
+      "evening": "Evenings"
+    },
+    "dayType": {
+      "study": "Study",
+      "work": "Work",
+      "home": "Home and family",
+      "mixed": "A mix"
+    },
+    "goal": {
+      "focus": "Focus",
+      "health": "Health",
+      "calm": "Calm",
+      "sleep": "Sleep",
+      "learn": "Learning",
+      "money": "Money",
+      "people": "People",
+      "quit": "Less phone"
+    },
+    "pace": {
+      "gentle": "Gentle",
+      "steady": "Steady"
+    },
+    "paceHint": {
+      "gentle": "Up to {{n}} habits at once, so each one sticks.",
+      "steady": "Up to {{n}} habits at once."
+    },
+    "result": {
+      "title": "Here's what I'll set up",
+      "areas": "Turned on: {{list}}.",
+      "later": "Everything can be changed or turned off later in Settings.",
+      "packs": "Starter packs that fit"
+    },
+    "packPick": "Add this",
+    "packOn": "Added ✓",
+    "packAdd": "Add these habits",
+    "packHave": "You have all of these.",
+    "back": "Back",
+    "next": "Next",
+    "setUp": "Set it up",
+    "save": "Save",
+    "skip": "Skip, I'll start on my own",
+    "summary": {
+      "day": "Up by {{wake}}, asleep by {{sleep}}.",
+      "best": "Best in the {{best}}; most days are {{day}}.",
+      "goals": "Help with {{list}}.",
+      "pace": "A {{pace}} pace and {{need}} of sleep."
+    },
+    "edit": "Change my answers",
+    "noticed": "What I've noticed",
+    "noticedEmpty": "Nothing yet. After a couple of weeks of check-ins, what I notice about your days shows here.",
+    "noticedHint": "Worked out on your phone from the last four weeks. Tap Not right and I stop using it.",
+    "notice": {
+      "start": "Your day usually gets going around {{time}}.",
+      "end": "Your last check-in is usually around {{time}}.",
+      "focus": "You get the most focus time done in the {{part}}.",
+      "flow": "Focus flows best in the {{part}}.",
+      "slip": "{{day}}s are harder for {{name}}.",
+      "tiny": "You lean on tiny versions often, so a gentle pace suits you.",
+      "energy": "Energy is usually highest on {{best}} and lowest on {{worst}}.",
+      "sleep": "You sleep about {{time}} a night.",
+      "need": "You feel best after about {{time}} of sleep.",
+      "rebound": "After a few short nights you catch up with about {{time}}.",
+      "shortLow": "Your energy is lower on days after a short night.",
+      "active": "This week you moved much more than usual, so a little extra sleep will help you recover."
+    },
+    "why": {
+      "days_one": "From {{n}} day",
+      "days_other": "From {{n}} days",
+      "sessions_one": "From {{n}} session",
+      "sessions_other": "From {{n}} sessions",
+      "rated_one": "From {{n}} rated session",
+      "rated_other": "From {{n}} rated sessions",
+      "slip": "Done {{rate}} of the time on that day, {{others}} on others",
+      "tiny": "{{share}} of done days were the tiny version",
+      "logs_one": "From {{n}} check-in",
+      "logs_other": "From {{n}} check-ins",
+      "need_one": "From {{n}} good day",
+      "need_other": "From {{n}} good days",
+      "rebound_one": "From {{n}} catch-up night",
+      "rebound_other": "From {{n}} catch-up nights",
+      "shortLow": "Energy {{low}} after short nights, {{others}} after others",
+      "active": "{{week}} this week, usually {{usual}}"
+    },
+    "notRight": "Not right",
+    "useAgain": "Use it again",
+    "reminders": "Reminders that follow you",
+    "autoTimes": "Move reminders to when I usually do the habit",
+    "on": "On",
+    "off": "Off",
+    "autoTimesHint": "Once a week at most, a reminder moves to just before when you usually check in. Undo puts it back and keeps it there.",
+    "moved": "{{name}}: {{from}} → {{to}}",
+    "undo": "Undo",
+    "packs": "Starter packs"
   }
 }

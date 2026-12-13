@@ -22,9 +22,9 @@ import type { PlanItem } from '../plan/plan';
 import type { Note } from '../notes/notes';
 import type { Reset } from '../reset/reset';
 import type { Urge } from '../habits/urges';
+import { EXPORT_FORMAT, EXPORT_VERSION } from './format';
 
-export const EXPORT_FORMAT = 'dinpanji-export';
-export const EXPORT_VERSION = 1;
+export { EXPORT_FORMAT, EXPORT_VERSION } from './format';
 
 export type ExportKind = 'json' | 'csv';
 

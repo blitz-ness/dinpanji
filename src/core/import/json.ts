@@ -4,7 +4,7 @@
  * the days they were done.
  */
 import { dayKey, isDayKey, type DayKey } from '../dates';
-import { EXPORT_FORMAT, EXPORT_VERSION } from '../export/export';
+import { EXPORT_FORMAT, EXPORT_VERSION } from '../export/format';
 import { normaliseSession } from '../focus/focus';
 import { normaliseDaily } from '../daily/daily';
 import { normaliseAim, normaliseArea } from '../compass/compass';
