@@ -42,7 +42,7 @@ export default function SettingsScreen() {
   };
 
   return (
-    <Screen back title={t('settings.title')}>
+    <Screen title={t('settings.title')}>
       <Card>
         <Text style={[type.body, { color: colors.text }]}>{t('settings.profileBody')}</Text>
         <Button label={t('settings.profile')} onPress={() => router.push('/profile')} />

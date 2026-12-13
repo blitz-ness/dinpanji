@@ -57,7 +57,15 @@
     "tinyAction": "Do the tiny version: {{tiny}}",
     "compass": "Compass",
     "setUp": "Set things up for me",
-    "ownHabit": "Make my own habit"
+    "ownHabit": "Make my own habit",
+    "greet": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening",
+      "night": "Good night"
+    },
+    "petHint": "Opens your companion",
+    "more": "More for today"
   },
   "pet": {
     "seed": "seed",

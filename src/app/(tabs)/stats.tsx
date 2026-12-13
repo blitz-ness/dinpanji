@@ -37,7 +37,7 @@ export default function StatsScreen() {
   );
 
   return (
-    <Screen back title={t('stats.title')}>
+    <Screen title={t('stats.title')}>
       <SectionTitle>{t('stats.week')}</SectionTitle>
       <Card>
         <View style={styles.bars}>
