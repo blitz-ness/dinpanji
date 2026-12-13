@@ -42,6 +42,7 @@ import {
 } from '@/store/hooks';
 import { setInsightIgnored, setPersona, updatePersona, usePersona } from '@/store/persona';
 import { VALUES } from '@/store/rows';
+import { useSignals } from '@/store/signals';
 import { AiSwitch } from '@/ui/predict/AiSwitch';
 import { Button, Card, Chips, Choice, Screen, SectionTitle } from '@/ui/components';
 import { useDuration, useFormat } from '@/ui/format';
@@ -251,6 +252,20 @@ function InsightRow({ insight, ignored, habits }: { insight: Insight; ignored: b
         others: f.number(Math.round(insight.others * 10) / 10),
       });
       break;
+    case 'lateLow':
+      text = t('profile.notice.lateLow');
+      why = t('profile.why.lateLow', {
+        low: f.number(Math.round(insight.low * 10) / 10),
+        others: f.number(Math.round(insight.others * 10) / 10),
+      });
+      break;
+    case 'hrvLow':
+      text = t('profile.notice.hrvLow');
+      why = t('profile.why.hrvLow', {
+        low: f.number(Math.round(insight.low * 10) / 10),
+        others: f.number(Math.round(insight.others * 10) / 10),
+      });
+      break;
     case 'active':
       text = t('profile.notice.active');
       why = t('profile.why.active', { week: duration(insight.minutes), usual: duration(insight.usual) });
@@ -284,6 +299,7 @@ function ProfileView({ persona, onEdit }: { persona: Persona; onEdit: () => void
   const logs = useLogs();
   const sessions = useFocusSessions();
   const dayLogs = useDayLogs();
+  const signals = useSignals();
   const bodyMoves = useMoves();
   const today = useToday();
   const limit = useHabitLimit();
@@ -292,8 +308,9 @@ function ProfileView({ persona, onEdit }: { persona: Persona; onEdit: () => void
   const learning = useLearning();
   const predictOff = useValue(VALUES.predictOff) === true;
   const insights = useMemo(
-    () => learning?.learn({ habits, checkIns, logs, sessions, dayLogs, moves: bodyMoves, sleepNeed: persona.sleepNeed, today }) ?? [],
-    [learning, habits, checkIns, logs, sessions, dayLogs, bodyMoves, persona.sleepNeed, today],
+    () =>
+      learning?.learn({ habits, checkIns, logs, sessions, dayLogs, moves: bodyMoves, sleepNeed: persona.sleepNeed, signals, today }) ?? [],
+    [learning, habits, checkIns, logs, sessions, dayLogs, bodyMoves, persona.sleepNeed, signals, today],
   );
   const refined = useMemo(() => learning?.refine(persona, insights) ?? persona, [learning, persona, insights]);
   const packs = useMemo(() => packsFor(refined), [refined]);

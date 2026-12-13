@@ -95,4 +95,21 @@ describe('body size', () => {
     expect(parseBodySize('{"height":20,"weight":900}')).toEqual({ height: 0, weight: 0 });
     expect(parseBodySize('nope')).toEqual({ height: 0, weight: 0 });
   });
+
+  it('settles the screens check from measured late-night phone use', () => {
+    const signals = Array.from({ length: 7 }, (_, i) => ({
+      day: addDays(TODAY, -i),
+      restingHr: 0,
+      hrv: 0,
+      deep: 0,
+      rem: 0,
+      screen: 0,
+      unlocks: 0,
+      late: i < 4 ? 5 : 90,
+    }));
+    const screens = checkup(input({ signals })).find((c) => c.id === 'screens')!;
+    expect(screens).toMatchObject({ status: 'good', value: 4 });
+    const lateWeek = signals.map((s) => ({ ...s, late: 120 }));
+    expect(checkup(input({ signals: lateWeek })).find((c) => c.id === 'screens')).toMatchObject({ status: 'gap', value: 0 });
+  });
 });

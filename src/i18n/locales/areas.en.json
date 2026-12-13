@@ -979,7 +979,9 @@
       "need": "You feel best after about {{time}} of sleep.",
       "rebound": "After a few short nights you catch up with about {{time}}.",
       "shortLow": "Your energy is lower on days after a short night.",
-      "active": "This week you moved much more than usual, so a little extra sleep will help you recover."
+      "active": "This week you moved much more than usual, so a little extra sleep will help you recover.",
+      "lateLow": "After nights on your phone past 11 PM, your energy is lower the next day.",
+      "hrvLow": "On days your watch shows a low HRV, your energy is lower."
     },
     "why": {
       "days_one": "From {{n}} day",
@@ -997,7 +999,9 @@
       "rebound_one": "From {{n}} catch-up night",
       "rebound_other": "From {{n}} catch-up nights",
       "shortLow": "Energy {{low}} after short nights, {{others}} after others",
-      "active": "{{week}} this week, usually {{usual}}"
+      "active": "{{week}} this week, usually {{usual}}",
+      "lateLow": "Energy {{low}} after late nights, {{others}} after others",
+      "hrvLow": "Energy {{low}} on low-HRV days, {{others}} on others"
     },
     "notRight": "Not right",
     "useAgain": "Use it again",
@@ -1097,7 +1101,25 @@
     "bmi": "BMI {{n}}",
     "bmiRange": "The usual adult range is 18.5 to 24.9. For South Asian adults, health risks start rising from 23. BMI is a rough guide and doesn't see muscle.",
     "bmiYoung": "BMI for under-18s needs growth charts, so it isn't shown.",
-    "sources": "Guidelines: WHO on physical activity (2020) and healthy diet, EFSA on water, WHO expert consultation on BMI in Asian populations (2004)."
+    "sources": "Guidelines: WHO on physical activity (2020) and healthy diet, EFSA on water, WHO expert consultation on BMI in Asian populations (2004).",
+    "signals": {
+      "title": "Watch and phone",
+      "intro": "Optional. Read on this phone and used only to sharpen your predictions, your check-in guess and this check-up.",
+      "heartOn": "Read heart rate and sleep stages from {{store}}",
+      "heart": "Resting heart rate today: {{n}} bpm.",
+      "heartUsual": "Resting heart rate today: {{n}} bpm (usually {{usual}}).",
+      "hrv": "Heart rate variability: {{n}} ms.",
+      "hrvUsual": "Heart rate variability: {{n}} ms (usually {{usual}}).",
+      "stages": "Last night: {{deep}} deep sleep and {{rem}} REM.",
+      "heartNone": "Nothing from your watch for today yet. It shows here once your watch app saves to Health Connect.",
+      "easyDay": "Your HRV is well under your usual, which often means your body is recovering. A lighter day may suit you.",
+      "phoneOn": "Allow usage access for screen time",
+      "phoneHint": "Android opens its usage access list; turn it on for Dinpanji. Only when your screen was on and how often you unlocked are read, never which apps you used.",
+      "phone_one": "Screen time today: {{time}}, {{n}} unlock.",
+      "phone_other": "Screen time today: {{time}}, {{n}} unlocks.",
+      "late": "{{time}} on the phone after 11 PM last night.",
+      "phoneNone": "No screen time read for today yet."
+    }
   },
   "predict": {
     "slip": "{{name}} may be harder today.",
@@ -1107,7 +1129,9 @@
       "rate7": "It has been patchy this week.",
       "shortSleep": "Last night was short.",
       "lowEnergy": "Your energy was low yesterday.",
-      "weekday": "{{day}} is often a harder day for it."
+      "weekday": "{{day}} is often a harder day for it.",
+      "lateNight": "You were on your phone late last night.",
+      "strained": "Your watch shows your body under some strain today."
     },
     "tiny": "The tiny version counts: {{tiny}}.",
     "small": "A small version still counts today.",
@@ -1122,7 +1146,11 @@
       "lowYesterday": "Yesterday was a low day.",
       "goodYesterday": "Yesterday was a good day.",
       "habitsSlipped": "Yesterday's habits slipped.",
-      "habitsKept": "You kept yesterday's habits."
+      "habitsKept": "You kept yesterday's habits.",
+      "hrvLow": "Your heart rate variability is lower than usual.",
+      "hrvHigh": "Your heart rate variability is higher than usual.",
+      "heartHigh": "Your resting heart rate is higher than usual.",
+      "lateScreen": "You were on your phone late last night."
     },
     "right": "That's right",
     "change": "Not quite? Pick your own below, and I'll learn from it.",

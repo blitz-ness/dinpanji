@@ -23,6 +23,8 @@ import { addDays, type DayKey } from '@/core/dates';
 import { nightSleep, nightWindow, type SleepSpan } from '@/core/daylog/daylog';
 import { coveredMinutes, type HealthReadings, type HealthSource, type TimeSpan } from '@/core/health/health';
 
+import type { BodyReading } from './healthConnect';
+
 export type HealthStatus = 'ready' | 'needsUpdate' | 'unavailable';
 
 export const healthSupported = true;
@@ -187,4 +189,16 @@ export async function readSleep(days: DayKey[]): Promise<Map<DayKey, number>> {
     // Nothing read, so nothing is filled in.
   }
   return out;
+}
+
+export async function requestBodySignals(): Promise<boolean> {
+  return false;
+}
+
+export async function bodySignalsGranted(): Promise<boolean> {
+  return false;
+}
+
+export async function readBodySignals(_days: DayKey[]): Promise<Map<DayKey, Partial<BodyReading>>> {
+  return new Map();
 }

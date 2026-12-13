@@ -14,6 +14,7 @@ import type { DayLog } from '../daylog/daylog';
 import { isDoneOn, logFor, type HabitLog } from '../habits/log';
 import { hasFixedDays, isPlannedOn } from '../habits/schedule';
 import type { Habit } from '../habits/types';
+import { bodyState, LATE_MINUTES, strained, type DaySignals } from '../signals/signals';
 
 /** Days of history the model learns from. */
 export const TRAIN_DAYS = 84;
@@ -35,6 +36,8 @@ export const FEATURES = [
   'tinyShare',
   'shortSleep',
   'lowEnergy',
+  'lateNight',
+  'strained',
   'sun',
   'mon',
   'tue',
@@ -45,7 +48,7 @@ export const FEATURES = [
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 /** Features that can be named to the person as a reason. */
-export const REASONS = ['gap', 'missedYesterday', 'rate7', 'shortSleep', 'lowEnergy', 'weekday'] as const;
+export const REASONS = ['gap', 'missedYesterday', 'rate7', 'shortSleep', 'lowEnergy', 'lateNight', 'strained', 'weekday'] as const;
 export type Reason = (typeof REASONS)[number];
 
 export interface SlipInput {
@@ -56,6 +59,8 @@ export interface SlipInput {
   paused?: ReadonlySet<DayKey>;
   /** Sleep need in minutes. */
   sleepNeed: number;
+  /** Watch and phone signals, when read. */
+  signals?: readonly DaySignals[];
   today: DayKey;
 }
 
@@ -120,6 +125,7 @@ export function featuresFor(habit: Habit, log: HabitLog, day: DayKey, input: Sli
   const shortSleep = night && night.sleep > 0 && night.sleep < input.sleepNeed - 60 ? 1 : 0;
   const before = sleepByDay.get(yesterday);
   const lowEnergy = before && before.energy > 0 && before.energy <= 2 ? 1 : 0;
+  const body = bodyState(input.signals ?? [], day);
   const w = weekday(day);
   return [
     Math.log1p(gap - 1),
@@ -129,6 +135,8 @@ export function featuresFor(habit: Habit, log: HabitLog, day: DayKey, input: Sli
     tinyShare,
     shortSleep,
     lowEnergy,
+    body.late !== null && body.late >= LATE_MINUTES ? 1 : 0,
+    strained(body) ? 1 : 0,
     ...WEEKDAY_FEATURES.map((_, i) => (i === w ? 1 : 0)),
   ];
 }
@@ -244,7 +252,9 @@ export function slipRisks(input: SlipInput, model: SlipModel | null = trainSlipM
       ['rate7', model.weights[2]! * (x[2]! - 1)],
       ['shortSleep', model.weights[5]! * x[5]!],
       ['lowEnergy', model.weights[6]! * x[6]!],
-      ['weekday', model.weights[7 + w]!],
+      ['lateNight', model.weights[7]! * x[7]!],
+      ['strained', model.weights[8]! * x[8]!],
+      ['weekday', model.weights[9 + w]!],
     ];
     const reasons = push
       .filter(([, p]) => p > 0.15)

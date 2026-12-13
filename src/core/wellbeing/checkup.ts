@@ -16,6 +16,10 @@ import { DEBT_TARGET_MINUTES, sleepDebt } from '../daylog/sleepDebt';
 import { isDoneOn, logFor, type HabitLog } from '../habits/log';
 import type { Habit } from '../habits/types';
 import { weekKept, type AttentionDay } from '../attention/attention';
+import type { DaySignals } from '../signals/signals';
+
+/** A night with less phone use than this after 11 PM counts as calm. */
+export const CALM_NIGHT_MINUTES = 15;
 
 export const CHECK_IDS = ['move', 'strength', 'sleep', 'plants', 'water', 'daylight', 'screens'] as const;
 export type CheckId = (typeof CHECK_IDS)[number];
@@ -47,6 +51,8 @@ export interface CheckupInput {
   attentionOn: boolean;
   /** The person's sleep need in minutes. */
   sleepNeed: number;
+  /** Watch and phone signals, when read; late-night screen time settles the screens check. */
+  signals?: readonly DaySignals[];
   today: DayKey;
 }
 
@@ -151,6 +157,19 @@ export function checkup(input: CheckupInput): Check[] {
         fix: kept >= MOST_DAYS ? null : { pack: 'phone' },
       };
     }
+  }
+
+  // Measured late-night use, once most of the week is read, is better evidence than a habit.
+  const nights = (input.signals ?? []).filter((x) => x.day > addDays(today, -7) && x.day <= today && x.late >= 0);
+  if (nights.length >= GOOD_DAYS) {
+    const calm = nights.filter((x) => x.late < CALM_NIGHT_MINUTES).length;
+    screens = {
+      id: 'screens',
+      status: calm >= MOST_DAYS ? 'good' : 'gap',
+      value: calm,
+      goal: MOST_DAYS,
+      fix: calm >= MOST_DAYS ? null : { pack: 'phone' },
+    };
   }
 
   return [move, strength, sleep, plants, water, daylight, screens];

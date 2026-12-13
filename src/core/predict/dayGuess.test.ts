@@ -47,4 +47,18 @@ describe('one-tap guess', () => {
       ),
     ).toBeNull();
   });
+
+  it('learns from heart rate variability when a watch is connected', () => {
+    const signals = [];
+    const past: DayLog[] = [];
+    for (let i = 1; i <= 30; i++) {
+      const day = addDays(TODAY, -i);
+      const low = i % 4 === 0;
+      signals.push({ day, restingHr: 0, hrv: low ? 35 : 60, deep: 0, rem: 0, screen: 0, unlocks: 0, late: -1 });
+      past.push({ day, mood: 3, energy: low ? 2 : 4, sleep: 0, word: '' });
+    }
+    signals.push({ day: TODAY, restingHr: 0, hrv: 34, deep: 0, rem: 0, screen: 0, unlocks: 0, late: -1 });
+    const guess = guessToday({ ...input(past, 0), signals }, 'energy');
+    expect(guess).toEqual({ value: 2, reason: 'hrvLow' });
+  });
 });

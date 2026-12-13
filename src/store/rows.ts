@@ -36,6 +36,8 @@ export const TABLES = {
   urges: 'urges',
   daily: 'daily',
   daylog: 'daylog',
+  /** Watch and phone signals per day; see core/signals. */
+  signals: 'signals',
   areas: 'areas',
   aims: 'aims',
   habitAreas: 'habitAreas',

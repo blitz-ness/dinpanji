@@ -19,6 +19,7 @@ import { atRiskToday, trainSlipModel, type SlipInput, type SlipModel } from '@/c
 import { checkInTiny, setDayLogField } from '@/store/actions';
 import { useAppStore, useDayLogs, useDeviceId, useHabits, useLogs, usePausedDays } from '@/store/hooks';
 import { VALUES } from '@/store/rows';
+import { useSignals } from '@/store/signals';
 import { Button, Card } from '@/ui/components';
 import { useFormat } from '@/ui/format';
 import { tick } from '@/ui/motion';
@@ -29,7 +30,7 @@ let cached: { key: string; model: SlipModel | null } | null = null;
 
 /** Trains at most once a day (and again when the habits change), since training only looks at past days. */
 function slipModel(input: SlipInput): SlipModel | null {
-  const key = `${input.today}|${input.habits.map((h) => `${h.id}:${JSON.stringify(h.schedule)}`).join(',')}|${input.dayLogs.length}`;
+  const key = `${input.today}|${input.habits.map((h) => `${h.id}:${JSON.stringify(h.schedule)}`).join(',')}|${input.dayLogs.length}|${input.signals?.length ?? 0}`;
   if (cached?.key !== key) cached = { key, model: trainSlipModel(input) };
   return cached.model;
 }
@@ -71,11 +72,12 @@ export function SlipCard({ today }: { today: DayKey }) {
   const logs = useLogs();
   const dayLogs = useDayLogs();
   const paused = usePausedDays();
+  const signals = useSignals();
   const sleepNeed = sleepNeedFromText(useValue(VALUES.persona));
   const [hidden, setHidden] = useState(false);
   const input = useMemo<SlipInput>(
-    () => ({ habits, logs, dayLogs, paused, sleepNeed, today }),
-    [habits, logs, dayLogs, paused, sleepNeed, today],
+    () => ({ habits, logs, dayLogs, paused, sleepNeed, signals, today }),
+    [habits, logs, dayLogs, paused, sleepNeed, signals, today],
   );
   const risk = useMemo(() => atRiskToday(input, slipModel(input)), [input]);
   const habit = risk ? habits.find((h) => h.id === risk.habitId) : undefined;
@@ -125,10 +127,11 @@ export function GuessLine({ today, log }: { today: DayKey; log: DayLog }) {
   const habits = useHabits();
   const logs = useLogs();
   const dayLogs = useDayLogs();
+  const signals = useSignals();
   const sleepNeed = sleepNeedFromText(useValue(VALUES.persona));
   // Guess once per opening, from what was known before you started answering.
   const [guess] = useState(() => {
-    const input = { dayLogs, habits, logs, sleepNeed, sleepToday: log.sleep, today };
+    const input = { dayLogs, habits, logs, sleepNeed, signals, sleepToday: log.sleep, today };
     return { energy: guessToday(input, 'energy'), mood: guessToday(input, 'mood') };
   });
   const energy: DayGuess | null = log.energy === 0 ? guess.energy : null;

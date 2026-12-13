@@ -15,6 +15,7 @@ import { dayPartOf, type DayPart } from '../habits/stats';
 import type { CheckIn, Habit } from '../habits/types';
 import type { BestTime, Persona } from './persona';
 import { SLEEP_NEED_MAX, SLEEP_NEED_MIN, SLEEP_NEED_STEP } from './sleepNeed';
+import { bodyState, HRV_LOW_RATIO, LATE_MINUTES, type DaySignals } from '../signals/signals';
 
 // Local copies, so this lazily loaded module doesn't pull setup.ts into the shared chunk.
 function toMinutes(time: string): number {
@@ -56,7 +57,9 @@ export type Insight =
   | { id: 'need'; kind: 'need'; minutes: number; days: number }
   | { id: 'rebound'; kind: 'rebound'; minutes: number; times: number }
   | { id: 'shortLow'; kind: 'shortLow'; low: number; others: number }
-  | { id: 'active'; kind: 'active'; minutes: number; usual: number };
+  | { id: 'active'; kind: 'active'; minutes: number; usual: number }
+  | { id: 'lateLow'; kind: 'lateLow'; low: number; others: number }
+  | { id: 'hrvLow'; kind: 'hrvLow'; low: number; others: number };
 
 export interface LearnInput {
   habits: readonly Habit[];
@@ -68,6 +71,8 @@ export interface LearnInput {
   moves?: readonly Move[];
   /** The person's sleep need, to tell short nights from long ones. */
   sleepNeed?: number;
+  /** Watch and phone signals, when read. */
+  signals?: readonly DaySignals[];
   today: DayKey;
 }
 
@@ -270,6 +275,35 @@ function shortLowInsight(dayLogs: readonly DayLog[], today: DayKey, need: number
   return rest - low >= 0.75 ? [{ id: 'shortLow', kind: 'shortLow', low, others: rest }] : [];
 }
 
+function average(xs: number[]): number {
+  return xs.reduce((a, b) => a + b, 0) / xs.length;
+}
+
+/** Whether energy is lower after a late night on the phone, or on days the watch shows a low HRV. */
+function signalInsights(dayLogs: readonly DayLog[], signals: readonly DaySignals[], today: DayKey): Insight[] {
+  const from = addDays(today, -LEARN_DAYS * 2);
+  const energy = new Map(dayLogs.filter((l) => l.day >= from && l.day <= today && l.energy > 0).map((l) => [l.day, l.energy]));
+  const out: Insight[] = [];
+  const late: number[] = [];
+  const calm: number[] = [];
+  const lowHrv: number[] = [];
+  const usualHrv: number[] = [];
+  for (const s of signals) {
+    const e = energy.get(s.day);
+    if (e === undefined) continue;
+    if (s.late >= 0) (s.late >= LATE_MINUTES ? late : calm).push(e);
+    const ratio = bodyState(signals, s.day).hrvRatio;
+    if (ratio !== null) (ratio < HRV_LOW_RATIO ? lowHrv : usualHrv).push(e);
+  }
+  if (late.length >= 4 && calm.length >= 4 && average(calm) - average(late) >= 0.75) {
+    out.push({ id: 'lateLow', kind: 'lateLow', low: average(late), others: average(calm) });
+  }
+  if (lowHrv.length >= 4 && usualHrv.length >= 4 && average(usualHrv) - average(lowHrv) >= 0.75) {
+    out.push({ id: 'hrvLow', kind: 'hrvLow', low: average(lowHrv), others: average(usualHrv) });
+  }
+  return out;
+}
+
 /** A week with much more movement than the four before suggests a little more sleep. */
 function activeInsight(moves: readonly Move[], today: DayKey): Insight[] {
   const weekFrom = addDays(today, -6);
@@ -298,6 +332,7 @@ export function learn(input: LearnInput): Insight[] {
     ...reboundInsight(input.dayLogs, input.today, input.sleepNeed ?? 480),
     ...shortLowInsight(input.dayLogs, input.today, input.sleepNeed ?? 480),
     ...activeInsight(input.moves ?? [], input.today),
+    ...signalInsights(input.dayLogs, input.signals ?? [], input.today),
   ];
 }
 
