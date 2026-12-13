@@ -157,6 +157,9 @@ export default function HabitDetailScreen() {
             }}
           />
         ) : null}
+        {habit.kind === 'minutes' && !habit.archived ? (
+          <Button label={t('focus.startForHabit')} onPress={() => router.push({ pathname: '/focus', params: { habit: habit.id } })} />
+        ) : null}
         <Button
           kind="quiet"
           label={resting ? t('detail.endRest') : t('detail.rest')}

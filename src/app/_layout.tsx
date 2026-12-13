@@ -10,6 +10,7 @@ import { ReminderSync } from '@/reminders/ReminderSync';
 import { SnapshotKeeper } from '@/store/SnapshotKeeper';
 import { StoreProvider } from '@/store/StoreProvider';
 import { SyncProvider } from '@/store/SyncProvider';
+import { FocusKeeper } from '@/ui/focus/focusRun';
 import { useColors } from '@/ui/theme';
 import { WidgetSync } from '@/widgets/WidgetSync';
 
@@ -22,6 +23,7 @@ export default function RootLayout() {
         <LanguageGate fallback={blank}>
           <SyncProvider>
             <ReminderSync />
+            <FocusKeeper />
             <SnapshotKeeper />
             <WidgetSync />
             <Stack

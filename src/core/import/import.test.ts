@@ -84,6 +84,10 @@ function sample(): ExportData {
     ],
     rests: [rest('2026-12-09')],
     reviews: [{ weekStart: '2026-12-06', day: TODAY, oneThing: 'Sleep early', note: 'calm week' }],
+    focusSessions: [
+      { id: 'a|1000', habitId: 'h3', day: '2026-12-12', start: 1000, minutes: 25, device: 'a' },
+      { id: 'a|2000', habitId: '', day: '2026-12-12', start: 2000, minutes: 50, device: 'a' },
+    ],
     settings,
   };
 }
@@ -101,6 +105,10 @@ describe("Dinpanji's own files", () => {
     expect(days(p)).toEqual(['Read 2026-12-10 1', 'Read 2026-12-11 0 tiny', 'Water 2026-12-11 8', 'Walk 2026-12-12 25']);
     expect(p.rests).toEqual([{ habit: 'Read', day: '2026-12-09' }]);
     expect(p.reviews).toEqual(sample().reviews);
+    expect(p.focus).toEqual([
+      { habit: 'Walk', day: '2026-12-12', start: 1000, minutes: 25, device: 'a' },
+      { habit: '', day: '2026-12-12', start: 2000, minutes: 50, device: 'a' },
+    ]);
   });
 
   it('refuses a JSON file from a newer version', () => {

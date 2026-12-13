@@ -1,0 +1,195 @@
+import { useLocalSearchParams } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Platform, StyleSheet, Text, View } from 'react-native';
+
+import {
+  FOCUS_PRESETS,
+  MAX_FOCUS_MINUTES,
+  MIN_FOCUS_MINUTES,
+  elapsedMs,
+  focusedMinutes,
+  remainingMs,
+  scoreboard,
+  suggestedMinutes,
+} from '@/core/focus/focus';
+import { useFocusSessions, useHabits, useLogs, useToday, useWeekStart } from '@/store/hooks';
+import { Button, Card, Choice, ProgressBar, Screen, SectionTitle, Stepper } from '@/ui/components';
+import { confirm } from '@/ui/confirm';
+import { useFocusActions, useFocusState, useNow } from '@/ui/focus/focusRun';
+import { useFocusFormat } from '@/ui/focus/format';
+import { useFormat } from '@/ui/format';
+import { tick } from '@/ui/motion';
+import { useColors } from '@/ui/theme';
+import { space, type } from '@/ui/tokens';
+
+export default function FocusScreen() {
+  const { t } = useTranslation();
+  const f = useFormat();
+  const ff = useFocusFormat();
+  const colors = useColors();
+  const params = useLocalSearchParams<{ habit?: string }>();
+  const today = useToday();
+  const weekStart = useWeekStart();
+  const habits = useHabits();
+  const logs = useLogs();
+  const sessions = useFocusSessions();
+  const { run, last } = useFocusState();
+  const actions = useFocusActions();
+  const now = useNow(run !== null && run.pausedAt === null);
+
+  const minuteHabits = habits.filter((h) => !h.archived && h.kind === 'minutes');
+  const doneToday = (id: string) => logs.get(id)?.totals.get(today)?.amount ?? 0;
+  const suggest = (id: string) => {
+    const habit = minuteHabits.find((h) => h.id === id);
+    return habit ? suggestedMinutes(habit.target, doneToday(habit.id)) : 25;
+  };
+
+  const firstHabit = minuteHabits.some((h) => h.id === params.habit) ? (params.habit ?? '') : '';
+  const [habitId, setHabitId] = useState(firstHabit);
+  const [minutes, setMinutes] = useState(() => suggest(firstHabit));
+  const score = useMemo(() => scoreboard(sessions, today, weekStart), [sessions, today, weekStart]);
+  const bestShown = Math.max(1, ...score.weeks.map((w) => w.minutes));
+
+  const nameOf = (id: string) => habits.find((h) => h.id === id)?.name;
+
+  return (
+    <Screen back title={t('focus.title')}>
+      {run ? (
+        <Card>
+          <Text style={[type.caption, { color: colors.textMuted }]}>
+            {run.pausedAt !== null
+              ? t('focus.paused')
+              : nameOf(run.habitId)
+                ? t('focus.runningFor', { name: nameOf(run.habitId) })
+                : t('focus.running')}
+          </Text>
+          <Text
+            accessibilityRole="timer"
+            accessibilityLabel={t('focus.leftLabel', {
+              count: Math.ceil(remainingMs(run, now) / 60_000),
+              n: f.number(Math.ceil(remainingMs(run, now) / 60_000)),
+            })}
+            style={[styles.clock, { color: colors.text }]}
+          >
+            {ff.clock(remainingMs(run, now))}
+          </Text>
+          <ProgressBar value={elapsedMs(run, now) / (run.plannedMinutes * 60_000)} label={t('focus.progress')} />
+          <Button
+            kind="primary"
+            label={run.pausedAt !== null ? t('focus.resume') : t('focus.pause')}
+            onPress={() => {
+              tick();
+              if (run.pausedAt !== null) actions.resume();
+              else actions.pause();
+            }}
+          />
+          <Button
+            label={t('focus.finish')}
+            accessibilityHint={t('focus.finishHint')}
+            disabled={focusedMinutes(run, now) < 1}
+            onPress={() => actions.finishNow()}
+          />
+          <Button
+            kind="danger"
+            label={t('focus.discard')}
+            onPress={() => {
+              void confirm(t('focus.discardTitle'), t('focus.discardBody'), t('focus.discardYes'), t('common.cancel')).then((yes) => {
+                if (yes) actions.discard();
+              });
+            }}
+          />
+          <Text style={[type.caption, { color: colors.textMuted }]}>
+            {Platform.OS === 'web' ? t('focus.alarmNoteWeb') : t('focus.alarmNote')}
+          </Text>
+        </Card>
+      ) : (
+        <>
+          {last ? (
+            <Card muted>
+              <Text accessibilityLiveRegion="polite" style={[type.body, { color: colors.text }]}>
+                {nameOf(last.habitId)
+                  ? t('focus.savedHabit', { time: ff.duration(last.minutes), name: nameOf(last.habitId) })
+                  : t('focus.saved', { time: ff.duration(last.minutes) })}
+              </Text>
+            </Card>
+          ) : null}
+          <Text style={[type.body, { color: colors.textMuted }]}>{t('focus.intro')}</Text>
+          <Card>
+            <Choice
+              label={t('focus.forLabel')}
+              options={[
+                { value: '', label: t('focus.justFocus') },
+                ...minuteHabits.map((h) => ({ value: h.id, label: `${h.emoji} ${h.name}` })),
+              ]}
+              value={habitId}
+              onChange={(id) => {
+                setHabitId(id);
+                setMinutes(suggest(id));
+              }}
+            />
+            {minuteHabits.length === 0 ? (
+              <Text style={[type.caption, { color: colors.textMuted }]}>{t('focus.noMinutesHabits')}</Text>
+            ) : null}
+            <Choice
+              label={t('focus.length')}
+              options={FOCUS_PRESETS.map((m) => ({ value: m as number, label: t('focus.minutes', { count: m, n: f.number(m) }) }))}
+              value={minutes}
+              onChange={setMinutes}
+            />
+            <Stepper
+              label={t('focus.length')}
+              value={minutes}
+              onChange={setMinutes}
+              min={MIN_FOCUS_MINUTES}
+              max={MAX_FOCUS_MINUTES}
+              step={5}
+              format={(m) => t('focus.minutes', { count: m, n: f.number(m) })}
+            />
+            <Button kind="primary" label={t('focus.start')} onPress={() => actions.start(habitId, minutes)} />
+          </Card>
+        </>
+      )}
+
+      <SectionTitle>{t('focus.scoreboard')}</SectionTitle>
+      <Card>
+        <View style={styles.totals}>
+          {[
+            { label: t('focus.today'), minutes: score.todayMinutes },
+            { label: t('focus.week'), minutes: score.weekMinutes },
+            { label: t('focus.best'), minutes: score.bestWeekMinutes },
+          ].map((item) => (
+            <View key={item.label} style={styles.total} accessible accessibilityLabel={`${item.label}: ${ff.duration(item.minutes)}`}>
+              <Text style={[type.heading, { color: colors.text }]}>{ff.duration(item.minutes)}</Text>
+              <Text style={[type.caption, { color: colors.textMuted }]}>{item.label}</Text>
+            </View>
+          ))}
+        </View>
+        <View style={styles.bars}>
+          {score.weeks.map((w) => (
+            <View
+              key={w.weekStart}
+              style={styles.barColumn}
+              accessible
+              accessibilityLabel={t('focus.weekBar', { date: f.shortDate(w.weekStart), time: ff.duration(w.minutes) })}
+            >
+              <View style={[styles.barTrack, { backgroundColor: colors.surfaceMuted }]}>
+                <View style={[styles.barFill, { height: `${(w.minutes / bestShown) * 100}%`, backgroundColor: colors.accent }]} />
+              </View>
+            </View>
+          ))}
+        </View>
+      </Card>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  clock: { fontSize: 56, fontWeight: '700', textAlign: 'center', fontVariant: ['tabular-nums'] },
+  totals: { flexDirection: 'row', flexWrap: 'wrap', gap: space.lg },
+  total: { flexGrow: 1, minWidth: 90 },
+  bars: { flexDirection: 'row', gap: space.sm, height: 96, alignItems: 'flex-end', marginTop: space.md },
+  barColumn: { flex: 1, height: '100%' },
+  barTrack: { flex: 1, borderRadius: 6, overflow: 'hidden', justifyContent: 'flex-end' },
+  barFill: { width: '100%' },
+});

@@ -83,7 +83,14 @@ describe('five years of data for 20 habits', () => {
 
   it('exports every day to CSV', () => {
     const { value: csv, ms } = timed(() =>
-      exportCsv({ habits, checkIns, rests, reviews: [], settings: { habitLimit: 20, petName: '', petColor: 'moss', petHidden: false } }),
+      exportCsv({
+        habits,
+        checkIns,
+        rests,
+        reviews: [],
+        focusSessions: [],
+        settings: { habitLimit: 20, petName: '', petColor: 'moss', petHidden: false },
+      }),
     );
     expect(csv.split('\r\n').length).toBe(checkIns.length + rests.length + 2);
     expect(ms).toBeLessThan(3000);

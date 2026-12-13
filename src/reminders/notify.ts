@@ -13,6 +13,8 @@ export const ACTION_DONE = 'done';
 export const ACTION_SNOOZE = 'snooze';
 const CHANNEL = 'reminders';
 const SNOOZE_SECONDS = 10 * 60;
+/** The one notification that says a focus session has ended. Reminder changes leave it alone. */
+const FOCUS_ID = 'focus-end';
 
 export interface ReminderContent {
   title: string;
@@ -72,7 +74,12 @@ export async function requestPermission(): Promise<boolean> {
 /** Replaces every scheduled reminder with these slots. */
 export async function scheduleAll(slots: { slot: ReminderSlot; content: ReminderContent }[]): Promise<void> {
   if (!configured) return;
-  await Notifications.cancelAllScheduledNotificationsAsync();
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  await Promise.all(
+    scheduled
+      .filter((n) => n.identifier !== FOCUS_ID)
+      .map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier).catch(() => undefined)),
+  );
   if (slots.length === 0 || !(await hasPermission())) return;
   for (const { slot, content } of slots) {
     await Notifications.scheduleNotificationAsync({
@@ -128,4 +135,20 @@ export async function snooze(habitId: string, content: ReminderContent): Promise
     content: { ...content, data: { habitId }, categoryIdentifier: CATEGORY },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: SNOOZE_SECONDS, channelId: CHANNEL },
   });
+}
+
+/** Rings once when a focus session ends, even if the app is closed. Replaces any earlier one. */
+export async function scheduleFocusEnd(at: number, content: ReminderContent): Promise<void> {
+  await cancelFocusEnd();
+  if (!(await hasPermission())) return;
+  const seconds = Math.max(1, Math.round((at - Date.now()) / 1000));
+  await Notifications.scheduleNotificationAsync({
+    identifier: FOCUS_ID,
+    content: { title: content.title, body: content.body, data: { focus: true } },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds, channelId: CHANNEL },
+  });
+}
+
+export async function cancelFocusEnd(): Promise<void> {
+  await Notifications.cancelScheduledNotificationAsync(FOCUS_ID).catch(() => undefined);
 }

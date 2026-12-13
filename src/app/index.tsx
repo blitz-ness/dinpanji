@@ -26,9 +26,10 @@ import { HabitRow } from '@/ui/HabitRow';
 import { PetCard } from '@/ui/PetCard';
 import { useColors } from '@/ui/theme';
 import { minTouchTarget, radius, space, type } from '@/ui/tokens';
+import { FocusCard } from '@/ui/focus/FocusCard';
 import { UpdateBanner } from '@/ui/update/UpdateBanner';
 
-function HeaderLink({ label, href }: { label: string; href: '/stats' | '/settings' }) {
+function HeaderLink({ label, href }: { label: string; href: '/stats' | '/settings' | '/focus' }) {
   const colors = useColors();
   return (
     <Pressable accessibilityRole="link" onPress={() => router.push(href)} style={[styles.headerLink, { borderColor: colors.border }]}>
@@ -85,6 +86,7 @@ export default function TodayScreen() {
     <Screen
       right={
         <View style={styles.headerLinks}>
+          <HeaderLink label={t('focus.title')} href="/focus" />
           <HeaderLink label={t('stats.title')} href="/stats" />
           <HeaderLink label={t('settings.title')} href="/settings" />
         </View>
@@ -99,6 +101,8 @@ export default function TodayScreen() {
       </View>
 
       <UpdateBanner />
+
+      <FocusCard />
 
       {oneThing ? (
         <Card>
@@ -153,7 +157,7 @@ export default function TodayScreen() {
 }
 
 const styles = StyleSheet.create({
-  headerLinks: { flexDirection: 'row', gap: space.sm },
+  headerLinks: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: space.sm },
   headerLink: {
     minHeight: minTouchTarget,
     paddingHorizontal: space.md,

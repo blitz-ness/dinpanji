@@ -5,6 +5,7 @@
  */
 import { dayKey, isDayKey, type DayKey } from '../dates';
 import { EXPORT_FORMAT, EXPORT_VERSION } from '../export/export';
+import { normaliseSession } from '../focus/focus';
 import { MAX_ONE_THING_LENGTH, MAX_REVIEW_NOTE_LENGTH, type WeekReview } from '../habits/review';
 import { HABIT_KINDS, type HabitKind } from '../habits/types';
 import { PlanBuilder } from './builder';
@@ -63,6 +64,13 @@ function readDinpanji(data: Json): ImportRead {
     });
   }
   plan.reviews = reviews;
+  for (const raw of Array.isArray(data.focusSessions) ? data.focusSessions : []) {
+    if (!isObject(raw)) continue;
+    const session = normaliseSession(text(raw.id), raw);
+    if (!session) continue;
+    const habit = session.habitId ? (names.get(session.habitId) ?? '') : '';
+    plan.focus.push({ habit, day: session.day, start: session.start, minutes: session.minutes, device: session.device });
+  }
   return plan.habits.length > 0 ? { ok: true, plan } : { ok: false, problem: 'unknown' };
 }
 

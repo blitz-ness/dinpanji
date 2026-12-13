@@ -4,6 +4,7 @@
  * and never encrypted, so they stay readable without Dinpanji.
  */
 import type { DayKey } from '../dates';
+import type { FocusSession } from '../focus/focus';
 import { buildLogs, isDoneOn } from '../habits/log';
 import type { WeekReview } from '../habits/review';
 import type { CheckIn, Habit, RestDay } from '../habits/types';
@@ -18,6 +19,7 @@ export interface ExportData {
   checkIns: CheckIn[];
   rests: RestDay[];
   reviews: WeekReview[];
+  focusSessions: FocusSession[];
   settings: { habitLimit: number; petName: string; petColor: string; petHidden: boolean };
 }
 
@@ -45,6 +47,7 @@ export function exportJson(data: ExportData, meta: ExportMeta): string {
       checkIns: [...data.checkIns].sort(byDayThen((c) => `${c.habitId}|${c.device}`)),
       restDays: [...data.rests].sort(byDayThen((r) => r.habitId)),
       reviews: [...data.reviews].sort((a, b) => a.weekStart.localeCompare(b.weekStart)),
+      focusSessions: [...data.focusSessions].sort((a, b) => a.start - b.start || a.device.localeCompare(b.device)),
     },
     null,
     2,

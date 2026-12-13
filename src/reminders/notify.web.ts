@@ -40,3 +40,7 @@ export function onResponse(_handler: (response: ReminderResponse) => void): () =
 }
 
 export async function snooze(_habitId: string, _content: ReminderContent): Promise<void> {}
+
+export async function scheduleFocusEnd(_at: number, _content: ReminderContent): Promise<void> {}
+
+export async function cancelFocusEnd(): Promise<void> {}

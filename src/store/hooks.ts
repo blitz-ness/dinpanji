@@ -5,21 +5,15 @@ import type { MergeableStore } from 'tinybase';
 import { useStore, useTable, useValue } from 'tinybase/ui-react';
 
 import { dayKey, type DayKey } from '@/core/dates';
+import type { FocusSession } from '@/core/focus/focus';
 import { normaliseLimit } from '@/core/habits/habit';
 import { buildLogs, type HabitLog } from '@/core/habits/log';
 import type { WeekReview } from '@/core/habits/review';
 import type { CheckIn, Habit } from '@/core/habits/types';
-import {
-  activeDayKeys,
-  normalisePetColor,
-  normalisePetName,
-  petState,
-  type PetColor,
-  type PetState,
-} from '@/core/pet/pet';
+import { activeDayKeys, normalisePetColor, normalisePetName, petState, type PetColor, type PetState } from '@/core/pet/pet';
 
 import { DeviceContext } from './StoreProvider';
-import { TABLES, VALUES, tableToCheckIns, tableToHabits, tableToRests, tableToReviews } from './rows';
+import { TABLES, VALUES, tableToCheckIns, tableToHabits, tableToRests, tableToReviews, tableToSessions } from './rows';
 
 /** The app's store. Only valid inside StoreProvider. */
 export function useAppStore(): MergeableStore {
@@ -93,6 +87,11 @@ export function useReviews(): WeekReview[] {
   return useMemo(() => tableToReviews(table), [table]);
 }
 
+export function useFocusSessions(): FocusSession[] {
+  const table = useTable(TABLES.focus);
+  return useMemo(() => tableToSessions(table), [table]);
+}
+
 export function useHabitLimit(): number {
   return normaliseLimit(useValue(VALUES.habitLimit));
 }
@@ -147,8 +146,5 @@ export function usePetSettings(): PetSettings {
   const name = useValue(VALUES.petName);
   const color = useValue(VALUES.petColor);
   const hidden = useValue(VALUES.petHidden);
-  return useMemo(
-    () => ({ name: normalisePetName(name), color: normalisePetColor(color), hidden: hidden === true }),
-    [name, color, hidden],
-  );
+  return useMemo(() => ({ name: normalisePetName(name), color: normalisePetColor(color), hidden: hidden === true }), [name, color, hidden]);
 }
