@@ -18,7 +18,8 @@ const USERINFO = 'https://openidconnect.googleapis.com/v1/userinfo';
 const STATE_KEY = 'googleSignInState';
 
 function redirectUri(): string {
-  return `${window.location.origin}/settings`;
+  // EXPO_BASE_URL is the sub-path the web app is served from, such as /dinpanji on GitHub Pages.
+  return `${window.location.origin}${process.env.EXPO_BASE_URL ?? ''}/settings`;
 }
 
 async function emailFor(accessToken: string): Promise<string | undefined> {

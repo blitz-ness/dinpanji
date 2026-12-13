@@ -56,7 +56,8 @@
             }
           ]
         }
-      ]
+      ],
+      "./plugins/withReleaseSigning"
     ],
     "scheme": [
       "dinpanji",
