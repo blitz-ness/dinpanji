@@ -17,14 +17,18 @@ import {
 } from '@/core/focus/focus';
 import { setSessionFlow } from '@/store/actions';
 import { useAppStore, useFocusSessions, useHabits, useLogs, useToday, useWeekStart } from '@/store/hooks';
-import { Button, Card, Choice, ProgressBar, Screen, SectionTitle, Stepper } from '@/ui/components';
+import { Button, Card, Choice, Screen, SectionTitle, Stepper } from '@/ui/components';
 import { confirm } from '@/ui/confirm';
 import { useFocusActions, useFocusState, useNow } from '@/ui/focus/focusRun';
 import { useFocusFormat } from '@/ui/focus/format';
 import { useFormat } from '@/ui/format';
 import { tick } from '@/ui/motion';
+import { ProgressRing } from '@/ui/ProgressRing';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
+
+const RING = 240;
+const OTHER = -1;
 
 const ShortOnSleep = lazy(() => import('@/ui/SleepDebtLine').then((m) => ({ default: m.ShortOnSleep })));
 
@@ -55,6 +59,7 @@ export default function FocusScreen() {
   // A deep work block from the day planner opens the timer at its length.
   const asked = Number(params.minutes);
   const [minutes, setMinutes] = useState(() => (Number.isFinite(asked) && asked > 0 ? clampMinutes(asked) : suggest(firstHabit)));
+  const [custom, setCustom] = useState(() => !(FOCUS_PRESETS as readonly number[]).includes(minutes));
   const store = useAppStore();
   const score = useMemo(() => scoreboard(sessions, today, weekStart), [sessions, today, weekStart]);
   const flow = useMemo(() => flowStats(sessions, today), [sessions, today]);
@@ -67,24 +72,27 @@ export default function FocusScreen() {
     <Screen title={t('focus.title')}>
       {run ? (
         <Card>
-          <Text style={[type.caption, { color: colors.textMuted }]}>
-            {run.pausedAt !== null
-              ? t('focus.paused')
-              : nameOf(run.habitId)
-                ? t('focus.runningFor', { name: nameOf(run.habitId) })
-                : t('focus.running')}
-          </Text>
-          <Text
-            accessibilityRole="timer"
-            accessibilityLabel={t('focus.leftLabel', {
-              count: Math.ceil(remainingMs(run, now) / 60_000),
-              n: f.number(Math.ceil(remainingMs(run, now) / 60_000)),
-            })}
-            style={[styles.clock, { color: colors.text }]}
-          >
-            {ff.clock(remainingMs(run, now))}
-          </Text>
-          <ProgressBar value={elapsedMs(run, now) / (run.plannedMinutes * 60_000)} label={t('focus.progress')} />
+          <View style={styles.ringWrap}>
+            <ProgressRing size={RING} stroke={12} value={elapsedMs(run, now) / (run.plannedMinutes * 60_000)}>
+              <Text
+                accessibilityRole="timer"
+                accessibilityLabel={t('focus.leftLabel', {
+                  count: Math.ceil(remainingMs(run, now) / 60_000),
+                  n: f.number(Math.ceil(remainingMs(run, now) / 60_000)),
+                })}
+                style={[styles.clock, { color: colors.text }]}
+              >
+                {ff.clock(remainingMs(run, now))}
+              </Text>
+              <Text style={[type.caption, styles.ringCaption, { color: colors.textMuted }]} numberOfLines={2}>
+                {run.pausedAt !== null
+                  ? t('focus.paused')
+                  : nameOf(run.habitId)
+                    ? t('focus.runningFor', { name: nameOf(run.habitId) })
+                    : t('focus.running')}
+              </Text>
+            </ProgressRing>
+          </View>
           <Button
             kind="primary"
             label={run.pausedAt !== null ? t('focus.resume') : t('focus.pause')}
@@ -101,7 +109,7 @@ export default function FocusScreen() {
             onPress={() => actions.finishNow()}
           />
           <Button
-            kind="danger"
+            kind="quiet"
             label={t('focus.discard')}
             onPress={() => {
               void confirm(t('focus.discardTitle'), t('focus.discardBody'), t('focus.discardYes'), t('common.cancel')).then((yes) => {
@@ -141,8 +149,10 @@ export default function FocusScreen() {
               ]}
               value={habitId}
               onChange={(id) => {
+                const next = suggest(id);
                 setHabitId(id);
-                setMinutes(suggest(id));
+                setMinutes(next);
+                setCustom(!(FOCUS_PRESETS as readonly number[]).includes(next));
               }}
             />
             {minuteHabits.length === 0 ? (
@@ -150,19 +160,30 @@ export default function FocusScreen() {
             ) : null}
             <Choice
               label={t('focus.length')}
-              options={FOCUS_PRESETS.map((m) => ({ value: m as number, label: t('focus.minutes', { count: m, n: f.number(m) }) }))}
-              value={minutes}
-              onChange={setMinutes}
+              options={[
+                ...FOCUS_PRESETS.map((m) => ({ value: m as number, label: t('focus.minutes', { count: m, n: f.number(m) }) })),
+                { value: OTHER, label: t('focus.otherLength') },
+              ]}
+              value={custom ? OTHER : minutes}
+              onChange={(m) => {
+                if (m === OTHER) setCustom(true);
+                else {
+                  setCustom(false);
+                  setMinutes(m);
+                }
+              }}
             />
-            <Stepper
-              label={t('focus.length')}
-              value={minutes}
-              onChange={setMinutes}
-              min={MIN_FOCUS_MINUTES}
-              max={MAX_FOCUS_MINUTES}
-              step={5}
-              format={(m) => t('focus.minutes', { count: m, n: f.number(m) })}
-            />
+            {custom ? (
+              <Stepper
+                label={t('focus.length')}
+                value={minutes}
+                onChange={setMinutes}
+                min={MIN_FOCUS_MINUTES}
+                max={MAX_FOCUS_MINUTES}
+                step={5}
+                format={(m) => t('focus.minutes', { count: m, n: f.number(m) })}
+              />
+            ) : null}
             <Suspense fallback={null}>
               <ShortOnSleep minutes={minutes} />
             </Suspense>
@@ -215,7 +236,9 @@ export default function FocusScreen() {
 }
 
 const styles = StyleSheet.create({
-  clock: { fontSize: 56, fontWeight: '700', textAlign: 'center', fontVariant: ['tabular-nums'] },
+  clock: { fontSize: 52, fontWeight: '700', textAlign: 'center', fontVariant: ['tabular-nums'] },
+  ringWrap: { alignItems: 'center', paddingVertical: space.sm },
+  ringCaption: { textAlign: 'center', maxWidth: RING - 56 },
   totals: { flexDirection: 'row', flexWrap: 'wrap', gap: space.lg },
   total: { flexGrow: 1, minWidth: 90 },
   bars: { flexDirection: 'row', gap: space.sm, height: 96, alignItems: 'flex-end', marginTop: space.md },

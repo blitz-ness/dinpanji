@@ -13,6 +13,8 @@ import { useJournalText, usePetText } from '@/ui/pet/usePetText';
 import { useColors } from '@/ui/theme';
 import { radius, space, type } from '@/ui/tokens';
 
+const JOURNAL_SHORT = 5;
+
 export default function PetScreen() {
   const { t } = useTranslation();
   const f = useFormat();
@@ -27,6 +29,7 @@ export default function PetScreen() {
   const text = usePetText(pet, settings.name);
   const journalText = useJournalText();
   const [pats, setPats] = useState(0);
+  const [allJournal, setAllJournal] = useState(false);
 
   const traits = [pet.trait, pet.secondTrait].filter((x) => x !== null);
   const home = useMemo(() => homeItems(habits, logs, today), [habits, logs, today]);
@@ -48,14 +51,15 @@ export default function PetScreen() {
         <PetArt stage={pet.stage} mood={pet.mood} color={settings.color} traits={traits} size={220} celebrate={pats} />
         <Text style={[type.heading, { color: colors.text }]}>{text.stage}</Text>
         <Text style={[type.body, styles.center, { color: colors.textMuted }]}>{text.mood}</Text>
+        <Text style={[type.caption, styles.center, { color: colors.textMuted }]}>{t('pet.tapToPat')}</Text>
+        <View style={styles.growth}>
+          <ProgressBar value={pet.progress} label={text.next} />
+          <Text style={[type.caption, styles.center, { color: colors.text }]}>
+            {t('pet.activeDays', { days: f.number(pet.activeDays) })} · {text.next}
+          </Text>
+        </View>
       </Pressable>
-
-      <Card>
-        <Text style={[type.body, { color: colors.text }]}>{t('pet.activeDays', { days: f.number(pet.activeDays) })}</Text>
-        <ProgressBar value={pet.progress} label={text.next} />
-        <Text style={[type.caption, { color: colors.textMuted }]}>{text.next}</Text>
-        <Text style={[type.caption, { color: colors.textMuted }]}>{t('pet.howItGrows')}</Text>
-      </Card>
+      <Text style={[type.caption, { color: colors.textMuted }]}>{t('pet.howItGrows')}</Text>
 
       <SectionTitle>{t('pet.traits')}</SectionTitle>
       <Card>
@@ -97,13 +101,20 @@ export default function PetScreen() {
         {journal.length === 0 ? (
           <Text style={[type.body, { color: colors.textMuted }]}>{t('pet.journalEmpty')}</Text>
         ) : (
-          journal.map((entry, i) => (
+          (allJournal ? journal : journal.slice(0, JOURNAL_SHORT)).map((entry, i) => (
             <View key={`${entry.kind}-${entry.day}-${i}`} style={styles.entry}>
               <Text style={[type.caption, { color: colors.textMuted }]}>{f.shortDate(entry.day)}</Text>
               <Text style={[type.body, { color: colors.text }]}>{journalText(entry, habitName, settings.name)}</Text>
             </View>
           ))
         )}
+        {journal.length > JOURNAL_SHORT ? (
+          <Button
+            kind="quiet"
+            label={allJournal ? t('pet.journalLess') : t('pet.journalAll', { n: f.number(journal.length) })}
+            onPress={() => setAllJournal((v) => !v)}
+          />
+        ) : null}
       </Card>
 
       <Button kind="secondary" label={t('pet.settings')} onPress={() => router.push('/prefs/pet')} />
@@ -114,6 +125,7 @@ export default function PetScreen() {
 const styles = StyleSheet.create({
   stageCard: { alignItems: 'center', borderRadius: radius.lg, padding: space.lg, gap: space.xs },
   center: { textAlign: 'center' },
+  growth: { alignSelf: 'stretch', gap: space.xs, marginTop: space.sm },
   room: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   item: {
     width: 52,

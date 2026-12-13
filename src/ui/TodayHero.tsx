@@ -8,8 +8,8 @@ import type { PetSettings } from '@/store/hooks';
 
 import { useFormat } from './format';
 import { PetArt } from './pet/PetArt';
-import { Circle, Svg } from './pet/svg';
 import { usePetText } from './pet/usePetText';
+import { ProgressRing } from './ProgressRing';
 import { useColors } from './theme';
 import { space, type } from './tokens';
 
@@ -42,44 +42,23 @@ export function TodayHero({
   const colors = useColors();
   const text = usePetText(pet, settings.name);
   const share = due === 0 ? 0 : Math.min(1, done / due);
-  const r = (RING - STROKE) / 2;
-  const length = 2 * Math.PI * r;
   const summary = due === 0 ? null : done >= due ? t('today.allDone') : t('today.summary', { done: f.number(done), total: f.number(due) });
 
   const ring = (
-    <View style={styles.ring}>
-      <Svg width={RING} height={RING} viewBox={`0 0 ${RING} ${RING}`}>
-        <Circle cx={RING / 2} cy={RING / 2} r={r} stroke={colors.surfaceMuted} strokeWidth={STROKE} fill="none" />
-        {share > 0 ? (
-          <Circle
-            cx={RING / 2}
-            cy={RING / 2}
-            r={r}
-            stroke={colors.accent}
-            strokeWidth={STROKE}
-            strokeLinecap="round"
-            strokeDasharray={`${length * share} ${length}`}
-            rotation={-90}
-            origin={`${RING / 2}, ${RING / 2}`}
-            fill="none"
-          />
-        ) : null}
-      </Svg>
-      <View style={styles.center} pointerEvents="none">
-        {settings.hidden ? (
-          <Text style={[type.heading, { color: colors.text }]}>{f.number(Math.round(share * 100))}%</Text>
-        ) : (
-          <PetArt
-            stage={pet.stage}
-            mood={pet.mood}
-            color={settings.color}
-            traits={[pet.trait, pet.secondTrait].filter((x) => x !== null)}
-            size={78}
-            celebrate={celebrate}
-          />
-        )}
-      </View>
-    </View>
+    <ProgressRing size={RING} stroke={STROKE} value={share}>
+      {settings.hidden ? (
+        <Text style={[type.heading, { color: colors.text }]}>{f.number(Math.round(share * 100))}%</Text>
+      ) : (
+        <PetArt
+          stage={pet.stage}
+          mood={pet.mood}
+          color={settings.color}
+          traits={[pet.trait, pet.secondTrait].filter((x) => x !== null)}
+          size={78}
+          celebrate={celebrate}
+        />
+      )}
+    </ProgressRing>
   );
 
   return (
@@ -122,8 +101,6 @@ export function TodayHero({
 
 const styles = StyleSheet.create({
   hero: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
-  ring: { width: RING, height: RING },
-  center: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   words: { flex: 1, gap: 2 },
   summary: { fontWeight: '600', marginTop: space.xs },
 });
