@@ -6,6 +6,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useValue } from 'tinybase/ui-react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { needForAge } from '@/core/daylog/sleepDebt';
@@ -40,6 +41,9 @@ import {
   useToday,
 } from '@/store/hooks';
 import { setInsightIgnored, setPersona, updatePersona, usePersona } from '@/store/persona';
+import { VALUES } from '@/store/rows';
+import { useSignals } from '@/store/signals';
+import { AiSwitch } from '@/ui/predict/AiSwitch';
 import { Button, Card, Chips, Choice, Screen, SectionTitle } from '@/ui/components';
 import { useDuration, useFormat } from '@/ui/format';
 import { celebrate } from '@/ui/motion';
@@ -248,6 +252,20 @@ function InsightRow({ insight, ignored, habits }: { insight: Insight; ignored: b
         others: f.number(Math.round(insight.others * 10) / 10),
       });
       break;
+    case 'lateLow':
+      text = t('profile.notice.lateLow');
+      why = t('profile.why.lateLow', {
+        low: f.number(Math.round(insight.low * 10) / 10),
+        others: f.number(Math.round(insight.others * 10) / 10),
+      });
+      break;
+    case 'hrvLow':
+      text = t('profile.notice.hrvLow');
+      why = t('profile.why.hrvLow', {
+        low: f.number(Math.round(insight.low * 10) / 10),
+        others: f.number(Math.round(insight.others * 10) / 10),
+      });
+      break;
     case 'active':
       text = t('profile.notice.active');
       why = t('profile.why.active', { week: duration(insight.minutes), usual: duration(insight.usual) });
@@ -281,15 +299,18 @@ function ProfileView({ persona, onEdit }: { persona: Persona; onEdit: () => void
   const logs = useLogs();
   const sessions = useFocusSessions();
   const dayLogs = useDayLogs();
+  const signals = useSignals();
   const bodyMoves = useMoves();
   const today = useToday();
   const limit = useHabitLimit();
   const clock = useClock();
   const duration = useDuration();
   const learning = useLearning();
+  const predictOff = useValue(VALUES.predictOff) === true;
   const insights = useMemo(
-    () => learning?.learn({ habits, checkIns, logs, sessions, dayLogs, moves: bodyMoves, sleepNeed: persona.sleepNeed, today }) ?? [],
-    [learning, habits, checkIns, logs, sessions, dayLogs, bodyMoves, persona.sleepNeed, today],
+    () =>
+      learning?.learn({ habits, checkIns, logs, sessions, dayLogs, moves: bodyMoves, sleepNeed: persona.sleepNeed, signals, today }) ?? [],
+    [learning, habits, checkIns, logs, sessions, dayLogs, bodyMoves, persona.sleepNeed, signals, today],
   );
   const refined = useMemo(() => learning?.refine(persona, insights) ?? persona, [learning, persona, insights]);
   const packs = useMemo(() => packsFor(refined), [refined]);
@@ -340,6 +361,20 @@ function ProfileView({ persona, onEdit }: { persona: Persona; onEdit: () => void
             ))}
           </>
         )}
+      </Card>
+
+      <SectionTitle>{t('profile.predict')}</SectionTitle>
+      <Card>
+        <Choice<'on' | 'off'>
+          options={[
+            { value: 'on', label: t('profile.on') },
+            { value: 'off', label: t('profile.off') },
+          ]}
+          value={predictOff ? 'off' : 'on'}
+          onChange={(v) => (v === 'on' ? store.delValue(VALUES.predictOff) : store.setValue(VALUES.predictOff, true))}
+        />
+        <Text style={[type.caption, { color: colors.textMuted }]}>{t('profile.predictHint')}</Text>
+        {predictOff ? null : <AiSwitch />}
       </Card>
 
       <SectionTitle>{t('profile.reminders')}</SectionTitle>

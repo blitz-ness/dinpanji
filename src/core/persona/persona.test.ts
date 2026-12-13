@@ -172,3 +172,19 @@ describe('learning about sleep', () => {
     expect(learn(input({ moves })).find((i) => i.kind === 'active')).toMatchObject({ minutes: 180, usual: 90 });
   });
 });
+
+describe('learning from watch and phone signals', () => {
+  it('notices lower energy after late nights on the phone', () => {
+    const dayLogs: DayLog[] = [];
+    const signals = [];
+    for (let i = 1; i <= 20; i++) {
+      const day = addDays(TODAY, -i);
+      const late = i % 2 === 0;
+      dayLogs.push({ day, mood: 3, energy: late ? 2 : 4, sleep: 0, word: '' });
+      signals.push({ day, restingHr: 0, hrv: 0, deep: 0, rem: 0, screen: 0, unlocks: 0, late: late ? 60 : 0 });
+    }
+    const found = learn({ habits: [], checkIns: [], logs: new Map(), sessions: [], dayLogs, signals, today: TODAY });
+    expect(found.find((i) => i.kind === 'lateLow')).toMatchObject({ low: 2, others: 4 });
+    expect(found.some((i) => i.kind === 'hrvLow')).toBe(false);
+  });
+});

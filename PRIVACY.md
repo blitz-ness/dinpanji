@@ -10,7 +10,7 @@ your data.
 
 - **On your device:** your habits, check-ins, rest days, weekly reviews, focus sessions, urges and slips
   you log for habits you're breaking, your daily one things, your daily check-ins (mood, energy, sleep and a word),
-  your life areas and the aims for the year and quarter, your planned tasks and inbox, the movement and breathing you log and your planned rest days, your phone-time intentions and the notes on what pulled you away, your evening answers and the list of things you leave undone, your year of birth if you give it, your monthly money look backs (with no amounts), your books, reading days and highlights, your gentle seasons, your book notes (ikigai answers, values, a yearly challenge, wins, worries, energy notes, frictions and season look backs), your dopamine resets with the daily pull you note, the flow rating of focus sessions, your profile (the answers about your day, goals, pace and sleep need, what the app has noticed from your own logs, the insights you marked as not right and the reminder times it moved), your height and weight if you give them, the names of the people you add with how often you'd like to be in touch and the days you noted being in touch, the pet's name and colour, and your settings. On phones they are in the app's
+  your life areas and the aims for the year and quarter, your planned tasks and inbox, the movement and breathing you log and your planned rest days, your phone-time intentions and the notes on what pulled you away, your evening answers and the list of things you leave undone, your year of birth if you give it, your monthly money look backs (with no amounts), your books, reading days and highlights, your gentle seasons, your book notes (ikigai answers, values, a yearly challenge, wins, worries, energy notes, frictions and season look backs), your dopamine resets with the daily pull you note, the flow rating of focus sessions, your profile (the answers about your day, goals, pace and sleep need, what the app has noticed from your own logs, the insights you marked as not right and the reminder times it moved), your height and weight if you give them, the watch and phone readings you turn on (resting heart rate, heart rate variability, deep and REM sleep, screen time, unlocks and late-night phone use, for the last 60 days), the names of the people you add with how often you'd like to be in touch and the days you noted being in touch, the pet's name and colour, and your settings. On phones they are in the app's
   private storage; in the web app, in your browser's storage for the site.
 - **In your Google Drive, only if you turn on sync:** a folder of sync files
   and daily snapshots holding the same data, so your devices stay the same.
@@ -20,6 +20,12 @@ your data.
   and nobody without the passphrase can read them, including Google and us.
 - **Sign-in tokens** for Google Drive stay on your device, in the system's
   secure storage on phones.
+- **Predictions are worked out on your device:** the guess at which habit may
+  slip today and at your mood and energy are calculated on the phone from the
+  data above, are not stored and are never sent anywhere. You can turn them
+  off in the profile. If you turn on the experimental on-phone AI, the sentence
+  is written by your phone's own model (Gemini Nano, through Android's AICore)
+  on the device; nothing is sent to Google or to us.
 
 ## What the app does not do
 
@@ -52,6 +58,14 @@ your data.
   the app reads your exercise minutes for the last 7 days and saves one total
   per day as endurance. It never writes to Health Connect and keeps no
   individual records.
+- **Health Connect (resting heart rate, heart rate variability and sleep
+  stages), only if you turn them on in Your health:** the app reads the last
+  7 days and keeps one value per day for each, plus the minutes of deep and
+  REM sleep. It never writes to Health Connect.
+- **Usage access, only if you turn it on in the phone's settings:** the app
+  reads when the screen was on and when the phone was unlocked, and keeps only
+  each day's screen time, number of unlocks and minutes of use after 11 PM.
+  It never reads which apps you used.
 - **Vibration:** for a small tap when you check in.
 
 The app does not ask for your location, contacts, camera, microphone or files.

@@ -36,6 +36,8 @@ export const TABLES = {
   urges: 'urges',
   daily: 'daily',
   daylog: 'daylog',
+  /** Watch and phone signals per day; see core/signals. */
+  signals: 'signals',
   areas: 'areas',
   aims: 'aims',
   habitAreas: 'habitAreas',
@@ -79,6 +81,10 @@ export const VALUES = {
   persona: 'persona',
   /** Height and weight as JSON, both optional; see core/wellbeing. */
   bodySize: 'bodySize',
+  /** True when slip predictions and the check-in guess are turned off. */
+  predictOff: 'predictOff',
+  /** True when the experimental on-phone AI may reword predictions. */
+  aiOn: 'aiOn',
 } as const;
 
 function parseJson(value: unknown): unknown {

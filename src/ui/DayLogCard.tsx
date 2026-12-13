@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useValue } from 'tinybase/ui-react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { DayKey } from '@/core/dates';
@@ -17,7 +18,7 @@ import {
 import { healthSupported, healthText, readSleep, requestSleep, sleepGranted } from '@/health/healthConnect';
 import { setDayLogField } from '@/store/actions';
 import { useAppStore, useDayLogs, usePetSettings } from '@/store/hooks';
-import { TABLES } from '@/store/rows';
+import { TABLES, VALUES } from '@/store/rows';
 
 import { Button, Card, Chips, Field, Stepper } from './components';
 import { useDuration, useFormat } from './format';
@@ -25,6 +26,7 @@ import { tick } from './motion';
 import { useColors } from './theme';
 import { space, type } from './tokens';
 
+const GuessLine = lazy(() => import('./predict/Hints').then((m) => ({ default: m.GuessLine })));
 const SleepDebtLine = lazy(() => import('./SleepDebtLine').then((m) => ({ default: m.SleepDebtLine })));
 
 const MOOD_FACES = ['😞', '🙁', '😐', '🙂', '😄'] as const;
@@ -42,6 +44,7 @@ export function DayLogCard({ today }: { today: DayKey }) {
   const store = useAppStore();
   const logs = useDayLogs();
   const pet = usePetSettings();
+  const predictOn = useValue(VALUES.predictOff) !== true;
   const sleepText = useDuration();
   const log = logs.find((l) => l.day === today) ?? { day: today, mood: 0, energy: 0, sleep: 0, word: '' };
   const week = useMemo(() => weekFeel(logs, today), [logs, today]);
@@ -136,6 +139,11 @@ export function DayLogCard({ today }: { today: DayKey }) {
         {t('daylog.title')}
       </Text>
       <Text style={[type.caption, { color: colors.textMuted }]}>{t('daylog.hint')}</Text>
+      {predictOn && (log.mood === 0 || log.energy === 0) ? (
+        <Suspense fallback={null}>
+          <GuessLine today={today} log={log} />
+        </Suspense>
+      ) : null}
       <Chips
         label={t('daylog.moodLabel')}
         radio

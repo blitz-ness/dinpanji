@@ -17,6 +17,9 @@ import {
 import { addDays, type DayKey } from '@/core/dates';
 import { nightSleep, nightWindow, type SleepSpan } from '@/core/daylog/daylog';
 import type { HealthReadings, HealthSource } from '@/core/health/health';
+import { stageMinutes } from '@/core/signals/signals';
+
+import type { BodyReading } from './healthConnect';
 
 export type HealthStatus = 'ready' | 'needsUpdate' | 'unavailable';
 
@@ -172,6 +175,86 @@ export async function readSleep(days: DayKey[]): Promise<Map<DayKey, number>> {
     }
   } catch {
     // Nothing read, so nothing is filled in.
+  }
+  return out;
+}
+
+const BODY_RECORDS = ['RestingHeartRate', 'HeartRateVariabilityRmssd'] as const;
+
+function bodyGrantedIn(granted: { accessType: string; recordType: string }[]): boolean {
+  return BODY_RECORDS.some((r) => granted.some((p) => p.accessType === 'read' && p.recordType === r));
+}
+
+/** Asks for resting heart rate, HRV and sleep (for its stages); true when heart data was granted. */
+export async function requestBodySignals(): Promise<boolean> {
+  if (!(await init())) return false;
+  try {
+    return bodyGrantedIn(
+      await requestPermission([
+        ...BODY_RECORDS.map((recordType) => ({ accessType: 'read' as const, recordType })),
+        { accessType: 'read', recordType: 'SleepSession' },
+      ]),
+    );
+  } catch {
+    return false;
+  }
+}
+
+export async function bodySignalsGranted(): Promise<boolean> {
+  if (!(await init())) return false;
+  try {
+    return bodyGrantedIn(await getGrantedPermissions());
+  } catch {
+    return false;
+  }
+}
+
+function mean(values: number[]): number {
+  return values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0;
+}
+
+/**
+ * Resting heart rate and HRV measured between the evening before and the
+ * early afternoon of each day (so overnight readings count for the morning
+ * they lead into), and the night's deep and REM minutes.
+ */
+export async function readBodySignals(days: DayKey[]): Promise<Map<DayKey, Partial<BodyReading>>> {
+  const out = new Map<DayKey, Partial<BodyReading>>();
+  if (days.length === 0 || !(await init())) return out;
+  for (const day of days) {
+    const { from, to } = nightWindow(day);
+    const timeRangeFilter = { operator: 'between' as const, startTime: new Date(from).toISOString(), endTime: new Date(to).toISOString() };
+    const row: Partial<BodyReading> = {};
+    try {
+      const { records } = await readRecords('RestingHeartRate', { timeRangeFilter });
+      const v = mean(records.map((r) => r.beatsPerMinute));
+      if (v > 0) row.restingHr = v;
+    } catch {
+      // Not granted or not there.
+    }
+    try {
+      const { records } = await readRecords('HeartRateVariabilityRmssd', { timeRangeFilter });
+      const v = mean(records.map((r) => r.heartRateVariabilityMillis));
+      if (v > 0) row.hrv = v;
+    } catch {
+      // Not granted or not there.
+    }
+    try {
+      const { records } = await readRecords('SleepSession', { timeRangeFilter });
+      const stages = records.flatMap((r) =>
+        (r.stages ?? []).map((s) => ({
+          start: Date.parse(s.startTime),
+          end: Date.parse(s.endTime),
+          kind: s.stage === 5 ? ('deep' as const) : s.stage === 6 ? ('rem' as const) : ('other' as const),
+        })),
+      );
+      const { deep, rem } = stageMinutes(stages, from, to);
+      if (deep > 0) row.deep = deep;
+      if (rem > 0) row.rem = rem;
+    } catch {
+      // Not granted or not there.
+    }
+    if (Object.keys(row).length > 0) out.set(day, row);
   }
   return out;
 }

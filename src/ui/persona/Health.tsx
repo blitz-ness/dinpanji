@@ -34,6 +34,8 @@ import {
 } from '@/store/hooks';
 import { usePersona } from '@/store/persona';
 import { VALUES } from '@/store/rows';
+import { useSignals } from '@/store/signals';
+import { SignalsCard, signalsAvailable } from '@/ui/persona/Signals';
 import { Button, Card, Screen, SectionTitle, Stepper } from '@/ui/components';
 import { useDuration, useFormat } from '@/ui/format';
 import { celebrate } from '@/ui/motion';
@@ -205,6 +207,7 @@ function HealthBody() {
   const attentionOn = useAttentionOn();
   const birthYear = useBirthYear();
   const personaRaw = useValue(VALUES.persona);
+  const signals = useSignals();
 
   const checks = useMemo(
     () =>
@@ -219,9 +222,10 @@ function HealthBody() {
         attention,
         attentionOn,
         sleepNeed: personaRaw ? sleepNeedFromText(personaRaw) : needForAge(ageOf(birthYear, today)),
+        signals,
         today,
       }),
-    [birthYear, today, habits, logs, moves, bodyOn, dayLogs, dayLogOn, attention, attentionOn, personaRaw],
+    [birthYear, today, habits, logs, moves, bodyOn, dayLogs, dayLogOn, attention, attentionOn, personaRaw, signals],
   );
   // Gaps first, then what can't be told yet, then what's going well.
   const order = { gap: 0, unknown: 1, good: 2 } as const;
@@ -245,6 +249,13 @@ function HealthBody() {
           </Text>
         ))}
       </Card>
+      {signalsAvailable ? (
+        <>
+          <SectionTitle>{t('checkup.signals.title')}</SectionTitle>
+          <SignalsCard />
+        </>
+      ) : null}
+
       <SectionTitle>{t('checkup.aboutTitle')}</SectionTitle>
       <AboutYou />
       <Text style={[type.caption, { color: colors.textMuted }]}>{t('checkup.sources')}</Text>

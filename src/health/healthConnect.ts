@@ -43,3 +43,23 @@ export async function sleepGranted(): Promise<boolean> {
 export async function readSleep(_days: DayKey[]): Promise<Map<DayKey, number>> {
   return new Map();
 }
+
+/** Heart and sleep-stage readings for one day. */
+export interface BodyReading {
+  restingHr: number;
+  hrv: number;
+  deep: number;
+  rem: number;
+}
+
+export async function requestBodySignals(): Promise<boolean> {
+  return false;
+}
+
+export async function bodySignalsGranted(): Promise<boolean> {
+  return false;
+}
+
+export async function readBodySignals(_days: DayKey[]): Promise<Map<DayKey, Partial<BodyReading>>> {
+  return new Map();
+}
