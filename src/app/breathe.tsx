@@ -1,8 +1,9 @@
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { breathStep, type BreathPattern } from '@/core/body/body';
+import { BREATH_PATTERN_KEYS, breathStep, isBreathPattern, type BreathPattern } from '@/core/body/body';
 import { AreaStrings } from '@/i18n/AreaStrings';
 import { addMove } from '@/store/actions';
 import { useAppStore, useToday } from '@/store/hooks';
@@ -12,12 +13,14 @@ import { celebrate, tick, useReducedMotion } from '@/ui/motion';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
 
-const LENGTHS = [3, 5] as const;
+const LENGTHS = [1, 3, 5] as const;
+type Length = (typeof LENGTHS)[number];
 const FRAME_MS = 100;
 
 /** How big the circle is through each phase: it grows breathing in and shrinks breathing out. */
 function scaleOf(phase: string, progress: number): number {
   if (phase === 'in') return 0.6 + 0.4 * progress;
+  if (phase === 'topUp') return 1 + 0.1 * progress;
   if (phase === 'out') return 1 - 0.4 * progress;
   return phase === 'hold' ? 1 : 0.6;
 }
@@ -29,10 +32,13 @@ function BreatheBody() {
   const today = useToday();
   const duration = useDuration();
   const reduced = useReducedMotion();
-  const [pattern, setPattern] = useState<BreathPattern>('slow');
-  const [length, setLength] = useState<(typeof LENGTHS)[number]>(3);
-  const [startedAt, setStartedAt] = useState<number | null>(null);
-  const [now, setNow] = useState(0);
+  // A quick start from Today: /breathe?pattern=sigh&minutes=1 starts at once.
+  const params = useLocalSearchParams<{ pattern?: string; minutes?: string }>();
+  const quickLength = LENGTHS.find((n) => String(n) === params.minutes);
+  const [pattern, setPattern] = useState<BreathPattern>(isBreathPattern(params.pattern) ? params.pattern : 'sigh');
+  const [length, setLength] = useState<Length>(quickLength ?? 3);
+  const [startedAt, setStartedAt] = useState<number | null>(() => (quickLength ? Date.now() : null));
+  const [now, setNow] = useState(() => (quickLength ? Date.now() : 0));
   const [done, setDone] = useState<number | null>(null);
   const lastPhase = useRef('');
 
@@ -114,14 +120,12 @@ function BreatheBody() {
           )}
           <Choice<BreathPattern>
             label={t('body.breath.pattern')}
-            options={[
-              { value: 'slow', label: t('body.breath.slow') },
-              { value: 'box', label: t('body.breath.box') },
-            ]}
+            options={BREATH_PATTERN_KEYS.map((p) => ({ value: p, label: t(`body.breath.${p}`) }))}
             value={pattern}
             onChange={setPattern}
           />
-          <Choice<(typeof LENGTHS)[number]>
+          <Text style={[type.caption, { color: colors.textMuted }]}>{t(`body.breath.about.${pattern}`)}</Text>
+          <Choice<Length>
             label={t('body.breath.length')}
             options={LENGTHS.map((n) => ({ value: n, label: duration(n) }))}
             value={length}

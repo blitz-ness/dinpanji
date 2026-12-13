@@ -79,6 +79,8 @@ export const VALUES = {
   peopleOn: 'peopleOn',
   /** True when the day's energy schedule shows on Today. */
   energyOn: 'energyOn',
+  /** True when the calm card (breathing, stretch and yoga) shows on Today. */
+  calmOn: 'calmOn',
   /** The person's profile as JSON; see core/persona. */
   persona: 'persona',
   /** Height and weight as JSON, both optional; see core/wellbeing. */

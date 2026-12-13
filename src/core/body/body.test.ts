@@ -2,7 +2,17 @@ import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { addDays } from '../dates';
-import { breathStep, cleanTarget, cycleSeconds, daysSinceRest, normaliseMove, strainCheck, weekMix, type Move } from './body';
+import {
+  BREATH_PATTERN_KEYS,
+  breathStep,
+  cleanTarget,
+  cycleSeconds,
+  daysSinceRest,
+  normaliseMove,
+  strainCheck,
+  weekMix,
+  type Move,
+} from './body';
 
 const TODAY = '2026-12-13';
 let n = 0;
@@ -59,11 +69,14 @@ describe('breathStep', () => {
     expect(breathStep('box', 5000)).toMatchObject({ phase: 'hold', secondsLeft: 3, cycles: 0 });
     expect(breathStep('slow', 9000)).toMatchObject({ phase: 'out', secondsLeft: 1 });
     expect(breathStep('slow', 10_000)).toMatchObject({ phase: 'in', cycles: 1 });
+    expect(breathStep('sigh', 2500)).toMatchObject({ phase: 'topUp', secondsLeft: 1 });
+    expect(breathStep('even', 6000)).toMatchObject({ phase: 'out', secondsLeft: 5 });
+    expect(cycleSeconds('relax')).toBe(19);
   });
 
   it('always stays within a phase', () => {
     fc.assert(
-      fc.property(fc.constantFrom('box', 'slow' as const), fc.integer({ min: 0, max: 3_600_000 }), (p, t) => {
+      fc.property(fc.constantFrom(...BREATH_PATTERN_KEYS), fc.integer({ min: 0, max: 3_600_000 }), (p, t) => {
         const s = breathStep(p, t);
         expect(s.progress).toBeGreaterThanOrEqual(0);
         expect(s.progress).toBeLessThan(1);

@@ -25,6 +25,7 @@ export function BodyCard({ today }: { today: DayKey }) {
       {week.restToday ? null : <BodyLog today={today} />}
       <View style={styles.row}>
         <Button label={t('body.breathe')} onPress={() => router.push('/breathe')} />
+        <Button label={t('calm.stretch')} onPress={() => router.push('/stretch')} />
         <Button kind="quiet" label={t('body.open')} onPress={() => router.push('/body')} />
       </View>
     </Card>

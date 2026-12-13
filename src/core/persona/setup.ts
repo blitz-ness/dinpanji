@@ -57,9 +57,9 @@ export function limitFor(pace: Pace): number {
 
 /** The optional areas each goal turns on. */
 const GOAL_AREAS: Record<Goal, readonly AreaKey[]> = {
-  focus: ['plan', 'energy'],
+  focus: ['plan', 'energy', 'calm'],
   health: ['body', 'dayLog'],
-  calm: ['reflect', 'attention'],
+  calm: ['calm', 'reflect', 'attention'],
   sleep: ['dayLog', 'energy'],
   learn: ['reading'],
   money: ['money'],
@@ -67,7 +67,19 @@ const GOAL_AREAS: Record<Goal, readonly AreaKey[]> = {
   quit: ['attention'],
 };
 
-export const AREA_KEYS = ['dayLog', 'energy', 'compass', 'plan', 'body', 'attention', 'reflect', 'reading', 'money', 'people'] as const;
+export const AREA_KEYS = [
+  'dayLog',
+  'energy',
+  'calm',
+  'compass',
+  'plan',
+  'body',
+  'attention',
+  'reflect',
+  'reading',
+  'money',
+  'people',
+] as const;
 export type AreaKey = (typeof AREA_KEYS)[number];
 
 /** The areas worth turning on for these answers, in a steady order. */
