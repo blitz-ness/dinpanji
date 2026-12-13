@@ -17,6 +17,8 @@ import { attentionTraitDays, type AttentionDay, type Distraction } from '@/core/
 import { cleanBirthYear, reflectTraitDays, type Reflection, type UndoneItem } from '@/core/reflect/reflect';
 import { bodyTraitDays, cleanTarget, type Move, type Targets } from '@/core/body/body';
 import { cleanCap, type PlanItem } from '@/core/plan/plan';
+import type { MoneyMonth } from '@/core/money/money';
+import { readingDays, type Book, type Highlight, type ReadDay } from '@/core/reading/reading';
 import type { Urge } from '@/core/habits/urges';
 import { activeDayKeys, normalisePetColor, normalisePetName, petState, type PetColor, type PetState } from '@/core/pet/pet';
 import type { PetTrait } from '@/core/pet/traits';
@@ -43,6 +45,10 @@ import {
   tableToReviews,
   tableToSessions,
   tableToUrges,
+  tableToMoneyMonths,
+  tableToBooks,
+  tableToHighlights,
+  tableToReadDays,
 } from './rows';
 
 /** The app's store. Only valid inside StoreProvider. */
@@ -174,6 +180,8 @@ function useAreaTraits(today: DayKey): Map<PetTrait, number> {
   const moves = useMoves();
   const attention = useAttentionDays();
   const reflections = useReflections();
+  const readingOn = useReadingOn();
+  const readDays = useReadDays();
   return useMemo(() => {
     const out = new Map<PetTrait, number>();
     const add = (trait: PetTrait, days: number) => {
@@ -182,8 +190,9 @@ function useAreaTraits(today: DayKey): Map<PetTrait, number> {
     if (bodyOn) for (const [trait, days] of bodyTraitDays(moves, today)) add(trait, days);
     if (attentionOn) add('calm', attentionTraitDays(attention, today));
     if (reflectOn) add('learner', reflectTraitDays(reflections, today));
+    if (readingOn) add('reader', readingDays(readDays, today).size);
     return out;
-  }, [bodyOn, attentionOn, reflectOn, moves, attention, reflections, today]);
+  }, [bodyOn, attentionOn, reflectOn, readingOn, moves, attention, reflections, readDays, today]);
 }
 
 export function usePet(): PetState {
@@ -341,4 +350,35 @@ export function useBirthYear(): number {
   const year = useValue(VALUES.birthYear);
   const today = useToday();
   return cleanBirthYear(year, today);
+}
+
+/** Whether money is in use. Off until turned on. */
+export function useMoneyOn(): boolean {
+  return useValue(VALUES.moneyOn) === true;
+}
+
+/** Each month's look back at money, oldest first. */
+export function useMoneyMonths(): MoneyMonth[] {
+  const table = useTable(TABLES.moneyMonths);
+  return useMemo(() => tableToMoneyMonths(table), [table]);
+}
+
+/** Whether the reading log is in use. Off until turned on. */
+export function useReadingOn(): boolean {
+  return useValue(VALUES.readingOn) === true;
+}
+
+export function useBooks(): Book[] {
+  const table = useTable(TABLES.books);
+  return useMemo(() => tableToBooks(table), [table]);
+}
+
+export function useHighlights(): Highlight[] {
+  const table = useTable(TABLES.highlights);
+  return useMemo(() => tableToHighlights(table), [table]);
+}
+
+export function useReadDays(): ReadDay[] {
+  const table = useTable(TABLES.readDays);
+  return useMemo(() => tableToReadDays(table), [table]);
 }

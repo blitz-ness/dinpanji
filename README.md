@@ -61,7 +61,7 @@ Every push to `main` builds an installable APK. Open the latest run of the **And
 5. **Widgets, weekly review and polish:** the weekly review, the Android home-screen widget, export to JSON and CSV, and import from Loop, Habitify, Dinpanji and any CSV or JSON are done ([docs/importing.md](docs/importing.md)).
 6. **Public beta:** signed Android builds and draft releases ([releasing.md](docs/releasing.md)), then the web app and a tester guide.
 7. **Version 1.x:** a focus timer with a deep-hours scoreboard and an evening shutdown routine (done), break-a-habit mode with urges, slips and what sets them off, a daily one thing with a frog tag, and steps and exercise minutes from Health Connect on Android and Apple Health on iPhone (done).
-8. **Beyond habits:** optional areas drawn from productivity and health books, each off until you turn it on. A daily check-in for mood, energy, sleep and one word (done), patterns worked out on the phone (done), a life compass (done), a day planner (done), body and rest (done), and attention, reflection, money and reading.
+8. **Beyond habits:** optional areas drawn from productivity and health books, each off until you turn it on. A daily check-in for mood, energy, sleep and one word (done), patterns worked out on the phone (done), a life compass (done), a day planner (done), body and rest (done), attention and reflection (done), and money and reading (done).
 
 ## Beta
 

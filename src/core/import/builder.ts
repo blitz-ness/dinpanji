@@ -102,6 +102,10 @@ export class PlanBuilder {
       reflections: [],
       undone: [],
       birthYear: 0,
+      moneyMonths: [],
+      books: [],
+      highlights: [],
+      readDays: [],
       skippedRows: this.skippedRows,
     };
     for (const entry of this.entries.values()) {

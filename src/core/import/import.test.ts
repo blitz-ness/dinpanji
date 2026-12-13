@@ -108,6 +108,20 @@ function sample(): ExportData {
     reflections: [{ day: '2026-12-12', prompt: 3, text: 'A good walk' }],
     undone: [{ id: 'u1', text: 'Learn the violin', at: 2 }],
     birthYear: 1990,
+    moneyMonths: [{ month: '2026-11', well: 'A course', regret: 'Takeaway', change: 'Cook more' }],
+    books: [
+      {
+        id: 'b1',
+        title: 'Deep Work',
+        author: 'Cal Newport',
+        status: 'done',
+        startedOn: '2026-11-01',
+        finishedOn: '2026-12-01',
+        createdAt: 4,
+      },
+    ],
+    highlights: [{ id: 'k1', bookId: 'b1', day: '2026-12-01', text: 'Depth is rare', note: 'Block mornings', areaId: 'f1' }],
+    readDays: [{ bookId: 'b1', day: '2026-12-01' }],
     settings,
   };
 }
@@ -137,6 +151,12 @@ describe("Dinpanji's own files", () => {
     expect(p.planItems).toEqual(sample().planItems);
     expect(p.moves).toEqual(sample().moves);
     expect(p.bodyRests).toEqual(['2026-12-10']);
+    expect([p.moneyMonths, p.books, p.highlights, p.readDays]).toEqual([
+      sample().moneyMonths,
+      sample().books,
+      sample().highlights,
+      sample().readDays,
+    ]);
     expect([p.attention, p.distractions, p.reflections, p.undone, p.birthYear]).toEqual([
       sample().attention,
       sample().distractions,

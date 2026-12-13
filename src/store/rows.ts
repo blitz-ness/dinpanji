@@ -14,6 +14,8 @@ import { normaliseDayLog, type DayLog } from '@/core/daylog/daylog';
 import { normaliseAttentionDay, normaliseDistraction, type AttentionDay, type Distraction } from '@/core/attention/attention';
 import { normaliseMove, type Move } from '@/core/body/body';
 import { normaliseReflection, normaliseUndone, type Reflection, type UndoneItem } from '@/core/reflect/reflect';
+import { normaliseMoneyMonth, type MoneyMonth } from '@/core/money/money';
+import { normaliseBook, normaliseHighlight, normaliseReadDay, type Book, type Highlight, type ReadDay } from '@/core/reading/reading';
 import { normalisePlanItem, type PlanItem } from '@/core/plan/plan';
 import { normaliseSession, type FocusSession } from '@/core/focus/focus';
 import { normaliseHabit } from '@/core/habits/habit';
@@ -40,6 +42,10 @@ export const TABLES = {
   distractions: 'distractions',
   reflections: 'reflections',
   undone: 'undone',
+  moneyMonths: 'moneyMonths',
+  books: 'books',
+  highlights: 'highlights',
+  readDays: 'readDays',
 } as const;
 export const VALUES = {
   habitLimit: 'habitLimit',
@@ -57,6 +63,8 @@ export const VALUES = {
   attentionOn: 'attentionOn',
   reflectOn: 'reflectOn',
   birthYear: 'birthYear',
+  moneyOn: 'moneyOn',
+  readingOn: 'readingOn',
 } as const;
 
 function parseJson(value: unknown): unknown {
@@ -349,4 +357,54 @@ export function tableToUndone(table: Table): UndoneItem[] {
     if (item) out.push(item);
   }
   return out.sort((a, b) => a.at - b.at || a.id.localeCompare(b.id));
+}
+
+/** The monthly look back at money, one row per month. */
+export function moneyMonthToRow(m: MoneyMonth): Row {
+  return { well: m.well, regret: m.regret, change: m.change };
+}
+
+export function tableToMoneyMonths(table: Table): MoneyMonth[] {
+  const out: MoneyMonth[] = [];
+  for (const [id, row] of Object.entries(table)) {
+    const m = normaliseMoneyMonth(id, row);
+    if (m) out.push(m);
+  }
+  return out.sort((a, b) => a.month.localeCompare(b.month));
+}
+
+export function bookToRow(b: Book): Row {
+  return { title: b.title, author: b.author, status: b.status, startedOn: b.startedOn, finishedOn: b.finishedOn, createdAt: b.createdAt };
+}
+
+export function tableToBooks(table: Table): Book[] {
+  const out: Book[] = [];
+  for (const [id, row] of Object.entries(table)) {
+    const b = normaliseBook(id, row);
+    if (b) out.push(b);
+  }
+  return out.sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id));
+}
+
+export function highlightToRow(h: Highlight): Row {
+  return { bookId: h.bookId, day: h.day, text: h.text, note: h.note, areaId: h.areaId };
+}
+
+export function tableToHighlights(table: Table): Highlight[] {
+  const out: Highlight[] = [];
+  for (const [id, row] of Object.entries(table)) {
+    const h = normaliseHighlight(id, row);
+    if (h) out.push(h);
+  }
+  return out.sort((a, b) => a.day.localeCompare(b.day) || a.id.localeCompare(b.id));
+}
+
+/** Days you read, one row per book and day. */
+export function tableToReadDays(table: Table): ReadDay[] {
+  const out: ReadDay[] = [];
+  for (const row of Object.values(table)) {
+    const d = normaliseReadDay(row);
+    if (d) out.push(d);
+  }
+  return out.sort((a, b) => a.day.localeCompare(b.day) || a.bookId.localeCompare(b.bookId));
 }
