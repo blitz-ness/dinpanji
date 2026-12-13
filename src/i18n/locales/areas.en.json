@@ -238,15 +238,16 @@
     "restHint": "A planned rest day is part of training. Every active habit gets the day off, so no streak breaks.",
     "breath": {
       "title": "Breathe",
-      "intro": "Slow breathing for a few minutes. It works offline and needs nothing but you.",
+      "intro": "A few minutes of slow breathing, with a longer breath out to settle you. It works offline and needs nothing but you.",
       "pattern": "Pattern",
-      "box": "Box: in 4, hold 4, out 4, hold 4",
-      "slow": "Slow: in 4, out 6",
+      "box": "Box",
+      "slow": "Slow",
       "length": "Length",
       "start": "Start",
       "stop": "Stop",
       "phase": {
         "in": "Breathe in",
+        "topUp": "One more sip in",
         "hold": "Hold",
         "out": "Breathe out",
         "rest": "Hold"
@@ -254,7 +255,141 @@
       "left": "{{time}} left",
       "done": "Well done. {{time}} of slow breathing, logged.",
       "again": "Again",
-      "back": "Back"
+      "back": "Back",
+      "sigh": "Sigh",
+      "even": "Even",
+      "relax": "4-7-8",
+      "about": {
+        "sigh": "Two breaths in through the nose, the second a short top-up, then a long breath out through the mouth. The quickest way to settle.",
+        "slow": "In for 4, out for 6. An easy calm for any time.",
+        "even": "In and out for 5.5 seconds each, about five and a half breaths a minute. Steady and centring.",
+        "box": "In 4, hold 4, out 4, hold 4. Even and focusing.",
+        "relax": "In 4, hold 7, out 8. Slow and sleepy, good for winding down."
+      },
+      "quick": "Breathe 1 minute"
+    }
+  },
+  "calm": {
+    "title": "Calm and focus",
+    "body": "A minute of sighing breaths is the quickest reset. A short stretch helps when the body is tense or the mind is busy.",
+    "breathe": "Breathing",
+    "stretch": "Stretch and yoga",
+    "stretchTitle": "Stretch and yoga",
+    "stretchIntro": "Short, gentle routines. Move slowly, stop if anything hurts, and skip any pose that doesn't suit your body.",
+    "minutes": "{{time}}",
+    "routine": {
+      "desk": {
+        "name": "Desk reset",
+        "about": "In your chair, for stiff shoulders and a tired head."
+      },
+      "focus": {
+        "name": "Before focus",
+        "about": "Standing, with a balance pose to steady your attention."
+      },
+      "calm": {
+        "name": "Calm down",
+        "about": "On the floor, slow and low, for a busy or anxious mind."
+      },
+      "morning": {
+        "name": "Morning wake-up",
+        "about": "A gentle stretch for the whole body."
+      },
+      "sleep": {
+        "name": "Before sleep",
+        "about": "Everything on the floor, nothing that wakes you up."
+      }
+    },
+    "side": {
+      "left": "Left side",
+      "right": "Right side"
+    },
+    "next": "Next: {{pose}}",
+    "nextSide": "Next: {{pose}}, {{side}}",
+    "lastHold": "Last one",
+    "pause": "Pause",
+    "resume": "Go on",
+    "skip": "Next pose",
+    "stop": "Stop",
+    "done": "Done. {{time}} of stretching, logged as mobility.",
+    "again": "Choose another",
+    "start": "Start",
+    "pose": {
+      "neckStretch": {
+        "name": "Neck stretch",
+        "how": "Sit tall. Tip one ear towards the shoulder and let the head hang. Breathe slowly."
+      },
+      "shoulderRolls": {
+        "name": "Shoulder rolls",
+        "how": "Lift the shoulders to the ears, roll them back and down. Slow circles."
+      },
+      "seatedTwist": {
+        "name": "Seated twist",
+        "how": "Sit tall, turn the chest to one side with a hand on the chair back. Lengthen as you breathe in, turn a little more as you breathe out."
+      },
+      "chestOpener": {
+        "name": "Chest opener",
+        "how": "Lace the fingers behind you, draw the shoulder blades together and lift the chest."
+      },
+      "seatedFold": {
+        "name": "Seated forward fold",
+        "how": "Fold forward over the legs and let the head and arms hang heavy."
+      },
+      "eyeRest": {
+        "name": "Palming",
+        "how": "Rub the palms warm and cup them over closed eyes. Rest in the dark."
+      },
+      "childPose": {
+        "name": "Child's pose",
+        "how": "Kneel, sit back on the heels and fold forward, forehead down, arms long or by your sides."
+      },
+      "catCow": {
+        "name": "Cat and cow",
+        "how": "On hands and knees: arch the back and look up as you breathe in, round it and tuck the chin as you breathe out."
+      },
+      "supineTwist": {
+        "name": "Lying twist",
+        "how": "On your back, hug one knee in and let it fall across the body. Look the other way."
+      },
+      "legsUpWall": {
+        "name": "Legs up the wall",
+        "how": "Lie on your back with your legs resting up a wall or on a chair. Let the arms fall open."
+      },
+      "corpse": {
+        "name": "Rest",
+        "how": "Lie flat, arms by your sides, palms up. Let the body be heavy and breathe slowly."
+      },
+      "mountainReach": {
+        "name": "Mountain reach",
+        "how": "Stand with feet hip-width apart, reach both arms overhead and grow tall."
+      },
+      "sideBend": {
+        "name": "Side bend",
+        "how": "Arms overhead, lean gently to one side. Feel the side of the body open."
+      },
+      "forwardFold": {
+        "name": "Standing forward fold",
+        "how": "Bend the knees softly and fold forward. Let the head hang and sway."
+      },
+      "lowLunge": {
+        "name": "Low lunge",
+        "how": "Step one foot forward, lower the back knee to the floor and sink the hips. Lift the chest."
+      },
+      "downDog": {
+        "name": "Downward dog",
+        "how": "Hands and feet on the floor, hips high, heels reaching down. Bend the knees as much as you need."
+      },
+      "treePose": {
+        "name": "Tree",
+        "how": "Stand on one leg with the other foot on the ankle or calf, never the knee. Fix your eyes on one point."
+      },
+      "butterfly": {
+        "name": "Butterfly",
+        "how": "Sit with the soles of the feet together, knees falling out. Fold forward a little if it feels good."
+      },
+      "happyBaby": {
+        "name": "Happy baby",
+        "how": "On your back, hold the feet with the knees wide and rock gently side to side."
+      }
     }
   },
   "areaSettings": {
@@ -281,7 +416,9 @@
     "people": "People",
     "peopleHint": "The people who matter, how often you'd like to be in touch, and a gentle note when someone has gone quiet. Names stay on your devices. Shows on Today when someone is due.",
     "energy": "Energy through the day",
-    "energyHint": "Your likely peaks and dips from when you wake and go to bed: what each part of the day suits, and when to wind down. Shows on Today."
+    "energyHint": "Your likely peaks and dips from when you wake and go to bed: what each part of the day suits, and when to wind down. Shows on Today.",
+    "calm": "Calm and focus",
+    "calmHint": "Guided breathing and short yoga and stretch routines to settle your mind or get ready to focus. Shows on Today."
   },
   "attention": {
     "title": "Attention",
