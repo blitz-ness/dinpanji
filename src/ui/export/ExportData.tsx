@@ -6,6 +6,7 @@ import { Text } from 'react-native';
 import { EXPORT_MIME, exportCsv, exportFileName, exportJson, type ExportData, type ExportKind } from '@/core/export/export';
 import {
   TABLES,
+  VALUES,
   tableToCheckIns,
   tableToDailies,
   tableToAims,
@@ -13,7 +14,11 @@ import {
   tableToDayLogs,
   tableToHabitAreas,
   tableToHabits,
+  tableToAttention,
+  tableToDistractions,
   tableToMoves,
+  tableToReflections,
+  tableToUndone,
   tableToPlanItems,
   tableToRestDays,
   tableToRests,
@@ -60,6 +65,11 @@ export function ExportButtons() {
         planItems: tableToPlanItems(store.getTable(TABLES.plan)),
         moves: tableToMoves(store.getTable(TABLES.moves)),
         bodyRests: [...tableToRestDays(store.getTable(TABLES.restDays))],
+        attention: tableToAttention(store.getTable(TABLES.attention)),
+        distractions: tableToDistractions(store.getTable(TABLES.distractions)),
+        reflections: tableToReflections(store.getTable(TABLES.reflections)),
+        undone: tableToUndone(store.getTable(TABLES.undone)),
+        birthYear: typeof store.getValue(VALUES.birthYear) === 'number' ? (store.getValue(VALUES.birthYear) as number) : 0,
         habitAreas: [...tableToHabitAreas(store.getTable(TABLES.habitAreas))].map(([habitId, areaId]) => ({ habitId, areaId })),
         settings: { habitLimit, petName: pet.name, petColor: pet.color, petHidden: pet.hidden },
       };

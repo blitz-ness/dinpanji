@@ -2,8 +2,8 @@ import { router, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { setBodyOn, setCompassOn, setDayLogOn, setPlanOn } from '@/store/actions';
-import { useAppStore, useBodyOn, useCompassOn, useDayLogOn, usePlanOn } from '@/store/hooks';
+import { setAttentionOn, setBodyOn, setCompassOn, setDayLogOn, setPlanOn, setReflectOn } from '@/store/actions';
+import { useAppStore, useAttentionOn, useBodyOn, useCompassOn, useDayLogOn, usePlanOn, useReflectOn } from '@/store/hooks';
 
 import { Button, Choice } from '../components';
 import { useColors } from '../theme';
@@ -43,6 +43,8 @@ export function AreaSettings() {
   const compassOn = useCompassOn();
   const planOn = usePlanOn();
   const bodyOn = useBodyOn();
+  const attentionOn = useAttentionOn();
+  const reflectOn = useReflectOn();
   return (
     <>
       <Text style={[type.body, { color: colors.text }]}>{t('areaSettings.areasBody')}</Text>
@@ -50,6 +52,8 @@ export function AreaSettings() {
       <AreaSwitch name="compass" on={compassOn} onChange={(v) => setCompassOn(store, v)} href="/compass" />
       <AreaSwitch name="plan" on={planOn} onChange={(v) => setPlanOn(store, v)} href="/plan" />
       <AreaSwitch name="body" on={bodyOn} onChange={(v) => setBodyOn(store, v)} href="/body" />
+      <AreaSwitch name="attention" on={attentionOn} onChange={(v) => setAttentionOn(store, v)} href="/attention" />
+      <AreaSwitch name="reflect" on={reflectOn} onChange={(v) => setReflectOn(store, v)} href="/reflect" />
     </>
   );
 }

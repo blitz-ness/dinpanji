@@ -68,3 +68,9 @@ export function useDuration(): (minutes: number) => string {
     return m === 0 ? t('focus.h', { h: f.number(h) }) : t('focus.hm', { h: f.number(h), m: f.number(m) });
   };
 }
+
+/** Minutes after midnight as a time, "20:30". */
+export function useClock(): (minutes: number) => string {
+  const f = useFormat();
+  return (minutes) => f.time(Math.floor(minutes / 60) % 24, minutes % 60);
+}

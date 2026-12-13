@@ -9,6 +9,8 @@ import type { MergeableStore, Store } from 'tinybase';
 import type { DayKey } from '@/core/dates';
 import type { FocusSession } from '@/core/focus/focus';
 import { applyDelta, type CheckInChange } from '@/core/habits/checkin';
+import { cleanNote, cleanOfflineMinutes, cleanOfflineStart, cleanPhoneLimit, type Kept, type Trigger } from '@/core/attention/attention';
+import { cleanBirthYear, cleanReflection, cleanUndone, promptFor } from '@/core/reflect/reflect';
 import { cleanMoveMinutes, cleanTarget, HEALTH_MOVE_PREFIX, type MoveKind, type Targets } from '@/core/body/body';
 import { cleanAimText, cleanAreaName, cleanEmoji, MAX_AREAS } from '@/core/compass/compass';
 import { cleanDailyText } from '@/core/daily/daily';
@@ -461,4 +463,70 @@ export function setBodyRest(store: AnyStore, day: DayKey, rest: boolean, habitId
     else store.delRow(TABLES.restDays, day);
     for (const habitId of habitIds) setRestDay(store, habitId, day, rest);
   });
+}
+
+/** Shows or hides attention. */
+export function setAttentionOn(store: AnyStore, on: boolean): void {
+  store.setValue(VALUES.attentionOn, on);
+}
+
+/** Sets the day's phone-time intention in minutes; 0 takes it away. */
+export function setPhoneLimit(store: AnyStore, day: DayKey, minutes: number): void {
+  store.setCell(TABLES.attention, day, 'phoneLimit', cleanPhoneLimit(minutes));
+}
+
+/** Whether the day's intention was kept: 1 yes, 2 no, 0 not said. */
+export function setKept(store: AnyStore, day: DayKey, kept: Kept): void {
+  store.setCell(TABLES.attention, day, 'kept', kept);
+}
+
+/** Sets the day's offline block, or clears it with a start of -1. */
+export function setOffline(store: AnyStore, day: DayKey, start: number, minutes: number): void {
+  store.transaction(() => {
+    store.setCell(TABLES.attention, day, 'offlineStart', cleanOfflineStart(start));
+    store.setCell(TABLES.attention, day, 'offlineMinutes', cleanOfflineMinutes(minutes));
+  });
+}
+
+/** Notes a pull toward distraction and what was behind it. */
+export function addDistraction(store: AnyStore, day: DayKey, trigger: Trigger, text: string, now: number): string {
+  const id = getUniqueId(12);
+  store.setRow(TABLES.distractions, id, { day, at: now, trigger, text: cleanNote(text) });
+  return id;
+}
+
+export function removeDistraction(store: AnyStore, id: string): void {
+  store.delRow(TABLES.distractions, id);
+}
+
+/** Shows or hides reflection. */
+export function setReflectOn(store: AnyStore, on: boolean): void {
+  store.setValue(VALUES.reflectOn, on);
+}
+
+/** Saves the evening answer for a day, with that day's question. Empty text removes it. */
+export function setReflection(store: AnyStore, day: DayKey, text: string): void {
+  const clean = cleanReflection(text);
+  if (!clean) store.delRow(TABLES.reflections, day);
+  else store.setRow(TABLES.reflections, day, { prompt: promptFor(day), text: clean });
+}
+
+/** Adds something you choose to leave undone. Returns its id, or null for empty text. */
+export function addUndone(store: AnyStore, text: string, now: number): string | null {
+  const clean = cleanUndone(text);
+  if (!clean) return null;
+  const id = getUniqueId(12);
+  store.setRow(TABLES.undone, id, { text: clean, at: now });
+  return id;
+}
+
+export function removeUndone(store: AnyStore, id: string): void {
+  store.delRow(TABLES.undone, id);
+}
+
+/** The year of birth for the life-in-weeks picture; 0 forgets it. */
+export function setBirthYear(store: AnyStore, year: number, today: DayKey): void {
+  const clean = cleanBirthYear(year, today);
+  if (clean) store.setValue(VALUES.birthYear, clean);
+  else store.delValue(VALUES.birthYear);
 }

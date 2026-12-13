@@ -9,7 +9,9 @@ import { normaliseSession } from '../focus/focus';
 import { normaliseDaily } from '../daily/daily';
 import { normaliseAim, normaliseArea } from '../compass/compass';
 import { normaliseDayLog } from '../daylog/daylog';
+import { normaliseAttentionDay, normaliseDistraction } from '../attention/attention';
 import { normaliseMove } from '../body/body';
+import { normaliseReflection, normaliseUndone } from '../reflect/reflect';
 import { normalisePlanItem } from '../plan/plan';
 import { normaliseUrge } from '../habits/urges';
 import { MAX_ONE_THING_LENGTH, MAX_REVIEW_NOTE_LENGTH, type WeekReview } from '../habits/review';
@@ -109,6 +111,23 @@ function readDinpanji(data: Json): ImportRead {
     if (move) plan.moves.push(move);
   }
   for (const raw of Array.isArray(data.bodyRests) ? data.bodyRests : []) if (isDayKey(raw)) plan.bodyRests.push(raw);
+  for (const raw of Array.isArray(data.attention) ? data.attention : []) {
+    const day = isObject(raw) ? normaliseAttentionDay(raw.day, raw) : null;
+    if (day) plan.attention.push(day);
+  }
+  for (const raw of Array.isArray(data.distractions) ? data.distractions : []) {
+    const d = isObject(raw) ? normaliseDistraction(raw.id, raw) : null;
+    if (d) plan.distractions.push(d);
+  }
+  for (const raw of Array.isArray(data.reflections) ? data.reflections : []) {
+    const r = isObject(raw) ? normaliseReflection(raw.day, raw) : null;
+    if (r) plan.reflections.push(r);
+  }
+  for (const raw of Array.isArray(data.undone) ? data.undone : []) {
+    const u = isObject(raw) ? normaliseUndone(raw.id, raw) : null;
+    if (u) plan.undone.push(u);
+  }
+  if (typeof data.birthYear === 'number' && Number.isInteger(data.birthYear) && data.birthYear >= 1900) plan.birthYear = data.birthYear;
   for (const raw of Array.isArray(data.habitAreas) ? data.habitAreas : []) {
     const habit = isObject(raw) ? names.get(text(raw.habitId)) : undefined;
     if (habit && isObject(raw) && typeof raw.areaId === 'string' && raw.areaId) plan.habitAreas.push({ habit, areaId: raw.areaId });

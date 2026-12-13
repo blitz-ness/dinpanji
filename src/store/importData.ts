@@ -6,7 +6,7 @@
  * like any other.
  */
 import { getUniqueId } from 'tinybase/common';
-import type { MergeableStore, Store } from 'tinybase';
+import type { MergeableStore, Row, Store } from 'tinybase';
 
 import { sortAreas } from '@/core/compass/compass';
 import { minDay, type DayKey } from '@/core/dates';
@@ -14,21 +14,26 @@ import { normaliseHabit } from '@/core/habits/habit';
 import { normaliseUrge, urgeId } from '@/core/habits/urges';
 import type { ImportPlan } from '@/core/import';
 
-import { addArea, linkHabitArea } from './actions';
+import { addArea, linkHabitArea, setBirthYear } from './actions';
 import {
   TABLES,
+  VALUES,
   aimToRow,
+  attentionToRow,
   checkInId,
   dailyToRow,
   dayLogToRow,
+  distractionToRow,
   habitToRow,
   moveToRow,
   planItemToRow,
+  reflectionToRow,
   restId,
   reviewToRow,
   sessionToRow,
   tableToAreas,
   tableToHabits,
+  undoneToRow,
   urgeToRow,
 } from './rows';
 
@@ -50,6 +55,8 @@ export interface ImportResult {
   aimsAdded: number;
   planItemsAdded: number;
   movesAdded: number;
+  /** Check-in-style days, distraction notes, evening answers and undone items. */
+  mindAdded: number;
 }
 
 /** What a plan would add, for the preview: counts and the span of days. */
@@ -82,6 +89,7 @@ export function importPlan(store: AnyStore, plan: ImportPlan, device: string, no
     aimsAdded: 0,
     planItemsAdded: 0,
     movesAdded: 0,
+    mindAdded: 0,
   };
   const firstDay = new Map<string, DayKey>();
   for (const item of [...plan.days, ...plan.rests]) {
@@ -246,6 +254,18 @@ export function importPlan(store: AnyStore, plan: ImportPlan, device: string, no
       result.movesAdded += 1;
     }
     for (const day of plan.bodyRests) if (day <= today) store.setRow(TABLES.restDays, day, { day });
+
+    // A day or an answer you already have keeps yours; notes keep their ids.
+    const addRow = (table: string, id: string, row: Row) => {
+      if (store.hasRow(table, id)) return;
+      store.setRow(table, id, row);
+      result.mindAdded += 1;
+    };
+    for (const day of plan.attention) if (day.day <= today) addRow(TABLES.attention, day.day, attentionToRow(day));
+    for (const d of plan.distractions) if (d.day <= today) addRow(TABLES.distractions, d.id, distractionToRow(d));
+    for (const r of plan.reflections) if (r.day <= today) addRow(TABLES.reflections, r.day, reflectionToRow(r));
+    for (const u of plan.undone) addRow(TABLES.undone, u.id, undoneToRow(u));
+    if (plan.birthYear > 0 && !store.hasValue(VALUES.birthYear)) setBirthYear(store, plan.birthYear, today);
 
     // A habit that already serves an area keeps it.
     for (const link of plan.habitAreas) {

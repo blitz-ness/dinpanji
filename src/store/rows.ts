@@ -11,7 +11,9 @@ import { isDayKey } from '@/core/dates';
 import { MAX_AREAS, normaliseAim, normaliseArea, sortAreas, type Aim, type LifeArea } from '@/core/compass/compass';
 import { normaliseDaily, type DailyOne } from '@/core/daily/daily';
 import { normaliseDayLog, type DayLog } from '@/core/daylog/daylog';
+import { normaliseAttentionDay, normaliseDistraction, type AttentionDay, type Distraction } from '@/core/attention/attention';
 import { normaliseMove, type Move } from '@/core/body/body';
+import { normaliseReflection, normaliseUndone, type Reflection, type UndoneItem } from '@/core/reflect/reflect';
 import { normalisePlanItem, type PlanItem } from '@/core/plan/plan';
 import { normaliseSession, type FocusSession } from '@/core/focus/focus';
 import { normaliseHabit } from '@/core/habits/habit';
@@ -34,6 +36,10 @@ export const TABLES = {
   plan: 'plan',
   moves: 'moves',
   restDays: 'restDays',
+  attention: 'attention',
+  distractions: 'distractions',
+  reflections: 'reflections',
+  undone: 'undone',
 } as const;
 export const VALUES = {
   habitLimit: 'habitLimit',
@@ -48,6 +54,9 @@ export const VALUES = {
   targetEndurance: 'targetEndurance',
   targetStrength: 'targetStrength',
   targetMobility: 'targetMobility',
+  attentionOn: 'attentionOn',
+  reflectOn: 'reflectOn',
+  birthYear: 'birthYear',
 } as const;
 
 function parseJson(value: unknown): unknown {
@@ -286,4 +295,58 @@ export function tableToRestDays(table: Table): Set<DayKey> {
   const out = new Set<DayKey>();
   for (const [id, row] of Object.entries(table)) if (isDayKey(id) && row.day === id) out.add(id);
   return out;
+}
+
+/** The phone-time intention, how it went and the offline block, one row per day. */
+export function attentionToRow(day: AttentionDay): Row {
+  return { phoneLimit: day.phoneLimit, kept: day.kept, offlineStart: day.offlineStart, offlineMinutes: day.offlineMinutes };
+}
+
+export function tableToAttention(table: Table): AttentionDay[] {
+  const out: AttentionDay[] = [];
+  for (const [id, row] of Object.entries(table)) {
+    const day = normaliseAttentionDay(id, row);
+    if (day) out.push(day);
+  }
+  return out.sort((a, b) => a.day.localeCompare(b.day));
+}
+
+export function distractionToRow(d: Distraction): Row {
+  return { day: d.day, at: d.at, trigger: d.trigger, text: d.text };
+}
+
+export function tableToDistractions(table: Table): Distraction[] {
+  const out: Distraction[] = [];
+  for (const [id, row] of Object.entries(table)) {
+    const d = normaliseDistraction(id, row);
+    if (d) out.push(d);
+  }
+  return out.sort((a, b) => a.at - b.at || a.id.localeCompare(b.id));
+}
+
+/** The evening answers, one row per day. */
+export function reflectionToRow(r: Reflection): Row {
+  return { prompt: r.prompt, text: r.text };
+}
+
+export function tableToReflections(table: Table): Reflection[] {
+  const out: Reflection[] = [];
+  for (const [id, row] of Object.entries(table)) {
+    const r = normaliseReflection(id, row);
+    if (r) out.push(r);
+  }
+  return out.sort((a, b) => a.day.localeCompare(b.day));
+}
+
+export function undoneToRow(item: UndoneItem): Row {
+  return { text: item.text, at: item.at };
+}
+
+export function tableToUndone(table: Table): UndoneItem[] {
+  const out: UndoneItem[] = [];
+  for (const [id, row] of Object.entries(table)) {
+    const item = normaliseUndone(id, row);
+    if (item) out.push(item);
+  }
+  return out.sort((a, b) => a.at - b.at || a.id.localeCompare(b.id));
 }

@@ -99,7 +99,7 @@ describe('weekly review', () => {
     expect(reviewDue([], [], TODAY, MONDAY)).toBeNull();
   });
 
-  it("shows the one thing picked for the week now running", () => {
+  it('shows the one thing picked for the week now running', () => {
     expect(currentOneThing([review(START, '  Finish the chapter ')], TODAY, MONDAY)).toBe('Finish the chapter');
     expect(currentOneThing([review(START, ' ')], TODAY, MONDAY)).toBeNull();
     expect(currentOneThing([review('2026-11-23', 'Old')], TODAY, MONDAY)).toBeNull();

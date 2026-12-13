@@ -73,12 +73,7 @@ function byOrder(a: TodayItem, b: TodayItem): number {
  * that are not planned today, or already met for the week or month, kept in a
  * separate "later" list so the main list stays short.
  */
-export function buildToday(
-  habits: Habit[],
-  logs: Map<string, HabitLog>,
-  today: DayKey,
-  weekStart: number,
-): TodayView {
+export function buildToday(habits: Habit[], logs: Map<string, HabitLog>, today: DayKey, weekStart: number): TodayView {
   const grouped = new Map<TimeOfDay, TodayItem[]>(TIMES_OF_DAY.map((t) => [t, []]));
   const later: TodayItem[] = [];
   let doneCount = 0;

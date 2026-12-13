@@ -5,10 +5,7 @@ import { activeDays, buildLogs, completionOn, logFor } from './log';
 
 describe('check-in log', () => {
   it('adds up devices for the same day', () => {
-    const logs = buildLogs(
-      [checkIn(TODAY, 3, { device: 'a', at: 10 }), checkIn(TODAY, 2, { device: 'b', at: 20 })],
-      [],
-    );
+    const logs = buildLogs([checkIn(TODAY, 3, { device: 'a', at: 10 }), checkIn(TODAY, 2, { device: 'b', at: 20 })], []);
     expect(logFor(logs, 'h1').totals.get(TODAY)).toEqual({ amount: 5, tiny: false, at: 20 });
   });
 

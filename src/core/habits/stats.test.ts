@@ -8,10 +8,7 @@ import { bestDayPart, checkInTimes, completionRate, dailySummary, dayPartOf, hea
 describe('stats', () => {
   it('measures completion over planned days, skipping rest and an unfinished today', () => {
     const h = habit({ startDay: addDays(TODAY, -9) });
-    const log = logFor(
-      buildLogs(everyDay(addDays(TODAY, -9), addDays(TODAY, -5)), [rest(addDays(TODAY, -4))]),
-      'h1',
-    );
+    const log = logFor(buildLogs(everyDay(addDays(TODAY, -9), addDays(TODAY, -5)), [rest(addDays(TODAY, -4))]), 'h1');
     // 10 days: 5 done, 1 rest, today unfinished -> 5 of 8
     expect(completionRate(h, log, addDays(TODAY, -9), TODAY, TODAY)).toBeCloseTo(5 / 8);
   });
@@ -45,7 +42,10 @@ describe('stats', () => {
     expect(dayPartOf(20)).toBe('evening');
     expect(dayPartOf(2)).toBe('night');
     const at = (h: number) => new Date(2026, 11, 12, h).getTime();
-    const counts = checkInTimes([checkIn(TODAY, 1, { at: at(7) }), checkIn(TODAY, 1, { at: at(8) }), checkIn(TODAY, 1, { at: at(21) })], 'h1');
+    const counts = checkInTimes(
+      [checkIn(TODAY, 1, { at: at(7) }), checkIn(TODAY, 1, { at: at(8) }), checkIn(TODAY, 1, { at: at(21) })],
+      'h1',
+    );
     expect(bestDayPart(counts)).toBe('morning');
     expect(bestDayPart({ morning: 0, afternoon: 0, evening: 0, night: 0 })).toBeNull();
   });

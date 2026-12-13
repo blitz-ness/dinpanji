@@ -2,7 +2,9 @@ import type { DayKey } from '../dates';
 import type { DailyOne } from '../daily/daily';
 import type { Aim, LifeArea } from '../compass/compass';
 import type { DayLog } from '../daylog/daylog';
+import type { AttentionDay, Distraction } from '../attention/attention';
 import type { Move } from '../body/body';
+import type { Reflection, UndoneItem } from '../reflect/reflect';
 import type { PlanItem } from '../plan/plan';
 import type { WeekReview } from '../habits/review';
 import type { HabitKind } from '../habits/types';
@@ -76,6 +78,12 @@ export interface ImportPlan {
   moves: Move[];
   /** Planned rest days for the whole of you. */
   bodyRests: DayKey[];
+  attention: AttentionDay[];
+  distractions: Distraction[];
+  reflections: Reflection[];
+  undone: UndoneItem[];
+  /** 0 when the file has none. */
+  birthYear: number;
   /** Rows that had no readable date or habit. */
   skippedRows: number;
 }

@@ -21,15 +21,12 @@ import { movePlanItems, removePlanItem, setPlanDone, updatePlanItem } from '@/st
 import { useAppStore } from '@/store/hooks';
 
 import { Button, Chips, Field, Stepper } from '../components';
-import { useDuration, useFormat } from '../format';
+import { useClock, useDuration } from '../format';
 import { celebrate, tick } from '../motion';
 import { useColors } from '../theme';
 import { minTouchTarget, radius, space, type } from '../tokens';
 
-export function useClock(): (minutes: number) => string {
-  const f = useFormat();
-  return (minutes) => f.time(Math.floor(minutes / 60) % 24, minutes % 60);
-}
+export { useClock } from '../format';
 
 /**
  * One task: a box to tick, its time and length, and a way to change it. A

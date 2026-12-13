@@ -103,6 +103,11 @@ function sample(): ExportData {
     planItems: [{ id: 'p1', text: 'Book the hall', day: '', start: -1, minutes: 30, deep: false, doneAt: 0, areaId: 'ar1', createdAt: 7 }],
     moves: [{ id: 'health|2026-12-12', day: '2026-12-12', kind: 'endurance', minutes: 40, at: 5 }],
     bodyRests: ['2026-12-10'],
+    attention: [{ day: '2026-12-12', phoneLimit: 60, kept: 1, offlineStart: 1200, offlineMinutes: 60 }],
+    distractions: [{ id: 'd1', day: '2026-12-12', at: 9, trigger: 'stuck', text: 'the report' }],
+    reflections: [{ day: '2026-12-12', prompt: 3, text: 'A good walk' }],
+    undone: [{ id: 'u1', text: 'Learn the violin', at: 2 }],
+    birthYear: 1990,
     settings,
   };
 }
@@ -132,6 +137,13 @@ describe("Dinpanji's own files", () => {
     expect(p.planItems).toEqual(sample().planItems);
     expect(p.moves).toEqual(sample().moves);
     expect(p.bodyRests).toEqual(['2026-12-10']);
+    expect([p.attention, p.distractions, p.reflections, p.undone, p.birthYear]).toEqual([
+      sample().attention,
+      sample().distractions,
+      sample().reflections,
+      sample().undone,
+      1990,
+    ]);
     expect(p.urges).toEqual([{ habit: 'Water', day: '2026-12-11', at: 3000, device: 'a', slipped: true, trigger: 'stress' }]);
   });
 
