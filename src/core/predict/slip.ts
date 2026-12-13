@@ -22,6 +22,7 @@ import { isDoneOn, logFor, type HabitLog } from '../habits/log';
 import { hasFixedDays, isPlannedOn } from '../habits/schedule';
 import type { Habit } from '../habits/types';
 import { bodyState, LATE_MINUTES, strained, type DaySignals } from '../signals/signals';
+import { SHARED } from './shared';
 import { solve } from './solve';
 
 /** Days of history the model learns from. */
@@ -91,7 +92,9 @@ export const SLIP_PRIOR: Readonly<Record<Feature, number>> = {
   sat: 0.15,
 };
 export const SLIP_PRIOR_BIAS = 0.8;
-const PRIOR = FEATURES.map((f) => SLIP_PRIOR[f]);
+/** Where training starts and pulls toward: the shared weights where they exist (ADR 0036), else research. */
+const PRIOR = FEATURES.map((f) => SHARED?.slip?.[f] ?? SLIP_PRIOR[f]);
+const PRIOR_BIAS = SHARED?.slip ? (SHARED.slipBias ?? SLIP_PRIOR_BIAS) : SLIP_PRIOR_BIAS;
 
 export interface SlipInput {
   habits: readonly Habit[];
@@ -216,7 +219,7 @@ function samplesFor(input: SlipInput): Sample[] {
 function fit(samples: Sample[]): { weights: number[]; bias: number } {
   const n = FEATURES.length;
   const k = n + 1;
-  let theta = [...PRIOR, SLIP_PRIOR_BIAS];
+  let theta = [...PRIOR, PRIOR_BIAS];
   for (let iter = 0; iter < 25; iter++) {
     const h = Array.from({ length: k }, () => new Array<number>(k).fill(0));
     const g = new Array<number>(k).fill(0);
@@ -271,9 +274,9 @@ export function auc(scores: number[], labels: number[]): number {
   return pos && neg ? wins / (pos * neg) : 0.5;
 }
 
-/** The research model alone, before your history can be checked. */
+/** The starting model alone (the shared weights where shipped, else research), before your history can be checked. */
 export function researchModel(): SlipModel {
-  return { weights: [...PRIOR], bias: SLIP_PRIOR_BIAS, auc: Number.NaN, samples: 0, source: 'research' };
+  return { weights: [...PRIOR], bias: PRIOR_BIAS, auc: Number.NaN, samples: 0, source: 'research' };
 }
 
 /** Trains on the history and checks itself on the last two weeks; null until there is enough to trust. */

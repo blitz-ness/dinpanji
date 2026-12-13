@@ -1155,6 +1155,7 @@
     "right": "That's right",
     "change": "Not quite? Pick your own below, and I'll learn from it.",
     "byAi": "Written on your phone by its own AI, from the reasons above.",
-    "fromResearch": "Based on research about habits for now. It tunes itself to you as your history grows."
+    "fromResearch": "Based on research about habits for now. It tunes itself to you as your history grows.",
+    "fromShared": "Based on research and a public study of {{people}} people for now. It tunes itself to you as your history grows."
   }
 }
