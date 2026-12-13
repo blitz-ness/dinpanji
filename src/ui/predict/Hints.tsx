@@ -15,6 +15,7 @@ import { SCALE_MAX, type DayLog } from '@/core/daylog/daylog';
 import { sleepNeedFromText } from '@/core/persona/sleepNeed';
 import { cleanAiText, slipPrompt, type SlipFacts } from '@/core/predict/aiWording';
 import { guessToday, type DayGuess } from '@/core/predict/dayGuess';
+import { SHARED } from '@/core/predict/shared';
 import { atRiskToday, slipModelFor, type SlipInput, type SlipModel } from '@/core/predict/slip';
 import { checkInTiny, setDayLogField } from '@/store/actions';
 import { useAppStore, useDayLogs, useDeviceId, useHabits, useLogs, usePausedDays } from '@/store/hooks';
@@ -102,7 +103,11 @@ export function SlipCard({ today }: { today: DayKey }) {
           </Text>
         </>
       )}
-      {risk.research ? <Text style={[type.caption, { color: colors.textMuted }]}>{t('predict.fromResearch')}</Text> : null}
+      {risk.research ? (
+        <Text style={[type.caption, { color: colors.textMuted }]}>
+          {SHARED?.slip ? t('predict.fromShared', { people: SHARED.people }) : t('predict.fromResearch')}
+        </Text>
+      ) : null}
       <View style={styles.row}>
         {habit.tiny ? (
           <Button

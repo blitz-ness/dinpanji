@@ -17,6 +17,7 @@ import { isDoneOn, logFor, type HabitLog } from '../habits/log';
 import { isPlannedOn } from '../habits/schedule';
 import type { Habit } from '../habits/types';
 import { bodyState, type DaySignals } from '../signals/signals';
+import { SHARED } from './shared';
 import { solve } from './solve';
 
 /** Check-ins needed before guessing. */
@@ -159,7 +160,7 @@ export function guessToday(input: DayGuessInput, field: GuessField): DayGuess | 
   const train = rows.slice(0, -GUESS_CHECK_DAYS);
   const check = rows.slice(-GUESS_CHECK_DAYS);
   const usual = train.reduce((a, r) => a + r.y, 0) / train.length;
-  const prior = GUESS_PRIOR[field];
+  const prior = SHARED?.[field] ?? GUESS_PRIOR[field];
   const tried = fit(train, prior);
   const err = (f: (r: Row) => number) => check.reduce((a, r) => a + Math.abs(clampScale(f(r)) - r.y), 0);
   // It must beat simply guessing your usual on the days it hasn't seen.
