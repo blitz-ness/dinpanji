@@ -26,8 +26,8 @@ need Google's verification review.
 ## 3. Web client id (for the web app)
 
 1. Create an OAuth client of type **Web application**.
-2. Authorised JavaScript origins: every address the web app runs at, for example `http://localhost:8081`.
-3. Authorised redirect URIs: the same addresses followed by `/settings`, for example `http://localhost:8081/settings`.
+2. Authorised JavaScript origins: every address the web app runs at, for example `http://localhost:8081`, and `https://blitz-ness.github.io` for the published web app ([web-app.md](web-app.md)).
+3. Authorised redirect URIs: the web app's address followed by `/settings`, for example `http://localhost:8081/settings` and `https://blitz-ness.github.io/dinpanji/settings`.
 
 ## 4. Give the ids to the build
 
