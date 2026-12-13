@@ -17,5 +17,5 @@ Habits are one part of a good day. Sleep, mood and energy shape the rest, as Why
 ## Trade-offs
 
 - One check-in a day, not morning and evening. Energy changes during the day, but a second prompt doubles the effort, and the patterns only need one point a day.
-- Sleep is typed in for now. Reading it from Health Connect and Apple Health comes next.
+- Sleep can be filled in from Health Connect or Apple Health. After a first tap on **Fill in from**, last night's sleep fills in each time Today opens, but only while the day's sleep is empty, so a number typed by hand always wins. "Last night" is sleep between 18:00 the evening before and 14:00 on the day, counted once where a phone and a watch overlap, and only time asleep when the store says which time that was. Apple Health never says whether reading was allowed, so a refusal just leaves sleep empty.
 - No chart yet; the patterns screen will add one.

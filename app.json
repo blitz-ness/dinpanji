@@ -26,7 +26,8 @@
       ],
       "permissions": [
         "android.permission.health.READ_STEPS",
-        "android.permission.health.READ_EXERCISE"
+        "android.permission.health.READ_EXERCISE",
+        "android.permission.health.READ_SLEEP"
       ]
     },
     "web": {
@@ -66,7 +67,7 @@
       [
         "@kingstinct/react-native-healthkit",
         {
-          "NSHealthShareUsageDescription": "Dinpanji reads your steps, exercise minutes and workouts to fill in the habits you link to them. It never writes to Apple Health.",
+          "NSHealthShareUsageDescription": "Dinpanji reads your steps, exercise minutes, workouts and sleep to fill in the habits you link to them and your daily check-in. It never writes to Apple Health.",
           "NSHealthUpdateUsageDescription": false,
           "background": false
         }

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -14,8 +14,10 @@ import {
   weekFeel,
   type DayLogField,
 } from '@/core/daylog/daylog';
+import { healthSupported, healthText, readSleep, requestSleep, sleepGranted } from '@/health/healthConnect';
 import { setDayLogField } from '@/store/actions';
 import { useAppStore, useDayLogs, usePetSettings } from '@/store/hooks';
+import { TABLES } from '@/store/rows';
 
 import { Button, Card, Chips, Field, Stepper } from './components';
 import { useFormat } from './format';
@@ -26,13 +28,14 @@ import { space, type } from './tokens';
 const MOOD_FACES = ['😞', '🙁', '😐', '🙂', '😄'] as const;
 const LEVELS = Array.from({ length: SCALE_MAX }, (_, i) => i + 1);
 
-/** "7 h 30 min" in the person's language. */
+/** "7 h 30 min", "7 h" or "45 min" in the person's language. */
 export function useSleepText(): (minutes: number) => string {
   const { t } = useTranslation();
   const f = useFormat();
   return (minutes) => {
     const h = Math.floor(minutes / 60);
     const m = Math.round(minutes % 60);
+    if (h === 0) return t('focus.m', { m: f.number(m) });
     return m === 0 ? t('daylog.hours', { h: f.number(h) }) : t('focus.hm', { h: f.number(h), m: f.number(m) });
   };
 }
@@ -57,6 +60,33 @@ export function DayLogCard({ today }: { today: DayKey }) {
   // Open until you press Done, so finishing mood and energy doesn't hide sleep and the word.
   const [open, setOpen] = useState(!complete);
   const [word, setWord] = useState(log.word);
+  const [sleepNote, setSleepNote] = useState<'none' | 'denied' | null>(null);
+
+  // Once sleep may be read, last night's fills in by itself, but never over a number you typed.
+  useEffect(() => {
+    const typed = () => (store.getCell(TABLES.daylog, today, 'sleep') ?? 0) !== 0;
+    if (!healthSupported) return;
+    let live = true;
+    void (async () => {
+      if (typed() || !(await sleepGranted())) return;
+      const minutes = (await readSleep([today])).get(today) ?? 0;
+      if (live && minutes > 0 && !typed()) setDayLogField(store, today, 'sleep', minutes);
+    })();
+    return () => {
+      live = false;
+    };
+  }, [store, today]);
+
+  const fillSleep = async () => {
+    setSleepNote(null);
+    if (!(await requestSleep())) {
+      setSleepNote('denied');
+      return;
+    }
+    const minutes = (await readSleep([today])).get(today) ?? 0;
+    if (minutes > 0) set('sleep', minutes);
+    else setSleepNote('none');
+  };
 
   const set = (field: DayLogField, value: number | string) => {
     setDayLogField(store, today, field, value);
@@ -150,8 +180,22 @@ export function DayLogCard({ today }: { today: DayKey }) {
           <Button kind="quiet" label={t('daylog.sleepClear')} onPress={() => set('sleep', 0)} />
         </View>
       ) : (
-        <Button label={t('daylog.sleepAdd')} onPress={() => set('sleep', DEFAULT_SLEEP_MINUTES)} />
+        <View style={styles.buttons}>
+          <Button label={t('daylog.sleepAdd')} onPress={() => set('sleep', DEFAULT_SLEEP_MINUTES)} />
+          {healthSupported ? (
+            <Button
+              kind="quiet"
+              label={t('daylog.sleepFromHealth', { store: t(`${healthText}.title`) })}
+              onPress={() => void fillSleep()}
+            />
+          ) : null}
+        </View>
       )}
+      {sleepNote && log.sleep === 0 ? (
+        <Text accessibilityLiveRegion="polite" style={[type.caption, { color: colors.textMuted }]}>
+          {sleepNote === 'none' ? t('daylog.sleepNone', { store: t(`${healthText}.title`) }) : t(`${healthText}.denied`)}
+        </Text>
+      ) : null}
       <Field
         label={t('daylog.wordLabel')}
         hint={t('daylog.wordHint')}

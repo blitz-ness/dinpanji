@@ -6,9 +6,10 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { logFor } from '@/core/habits/log';
 import { dailySummary } from '@/core/habits/stats';
 import { strength } from '@/core/habits/strength';
-import { useHabits, useLogs, useToday } from '@/store/hooks';
+import { useDayLogOn, useDayLogs, useHabits, useLogs, useToday } from '@/store/hooks';
 import { Card, ProgressBar, Screen, SectionTitle } from '@/ui/components';
 import { useFormat } from '@/ui/format';
+import { PatternsCard } from '@/ui/PatternsCard';
 import { useColors } from '@/ui/theme';
 import { minTouchTarget, space, type } from '@/ui/tokens';
 
@@ -19,6 +20,8 @@ export default function StatsScreen() {
   const habits = useHabits();
   const logs = useLogs();
   const today = useToday();
+  const dayLogOn = useDayLogOn();
+  const hasDayLogs = useDayLogs().length > 0;
 
   const active = habits.filter((h) => !h.archived);
   const archived = habits.filter((h) => h.archived);
@@ -55,11 +58,16 @@ export default function StatsScreen() {
         </View>
       </Card>
 
+      {dayLogOn || hasDayLogs ? (
+        <>
+          <SectionTitle>{t('patterns.title')}</SectionTitle>
+          <PatternsCard today={today} />
+        </>
+      ) : null}
+
       <SectionTitle>{t('stats.month')}</SectionTitle>
       <Card>
-        <Text style={[type.title, { color: colors.text }]}>
-          {monthPlanned === 0 ? '–' : f.percent(monthDone / monthPlanned)}
-        </Text>
+        <Text style={[type.title, { color: colors.text }]}>{monthPlanned === 0 ? '–' : f.percent(monthDone / monthPlanned)}</Text>
         <Text style={[type.caption, { color: colors.textMuted }]}>
           {t('stats.monthDetail', { done: f.number(monthDone), planned: f.number(monthPlanned) })}
         </Text>

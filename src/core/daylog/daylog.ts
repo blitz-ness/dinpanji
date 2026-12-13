@@ -6,6 +6,7 @@
  * Every field is optional, and 0 (or an empty word) means "not logged".
  */
 import { addDays, isDayKey, type DayKey } from '../dates';
+import { coveredMinutes, type TimeSpan } from '../health/health';
 
 export const SCALE_MAX = 5;
 export const MAX_WORD_LENGTH = 32;
@@ -115,4 +116,34 @@ export function needsCompany(list: Iterable<DayLog>, today: DayKey): boolean {
     .slice(0, 3);
   const avg = average(recent.map((log) => log.mood));
   return avg !== null && avg <= LOW_MOOD;
+}
+
+/** A stretch of sleep data from a health store. `asleep` is false for time in bed awake. */
+export interface SleepSpan extends TimeSpan {
+  asleep: boolean;
+}
+
+/** Hours, local time, that bound "last night" for a day: 18:00 the evening before to 14:00 on the day. */
+export const NIGHT_FROM_HOUR = 18;
+export const NIGHT_TO_HOUR = 14;
+
+/** The local times, in milliseconds, between which sleep counts for `day`. */
+export function nightWindow(day: DayKey): { from: number; to: number } {
+  const local = (d: DayKey, hour: number) => {
+    const [y, m, n] = d.split('-').map(Number);
+    return new Date(y ?? 1970, (m ?? 1) - 1, n ?? 1, hour).getTime();
+  };
+  return { from: local(addDays(day, -1), NIGHT_FROM_HOUR), to: local(day, NIGHT_TO_HOUR) };
+}
+
+/**
+ * Minutes slept the night before `day`. Overlapping data from a phone and a
+ * watch counts once. When the store says which time was spent asleep, only
+ * that counts; otherwise the whole time in bed does.
+ */
+export function nightSleep(spans: readonly SleepSpan[], day: DayKey): number {
+  const { from, to } = nightWindow(day);
+  const asleep = spans.filter((s) => s.asleep);
+  const minutes = coveredMinutes(asleep.length > 0 ? asleep : spans, from, to);
+  return minutes > 0 ? cleanSleep(minutes) : 0;
 }

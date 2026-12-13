@@ -9,11 +9,13 @@ import {
   getSdkStatus,
   initialize,
   openHealthConnectSettings,
+  readRecords,
   requestPermission,
   SdkAvailabilityStatus,
 } from 'react-native-health-connect';
 
 import { addDays, type DayKey } from '@/core/dates';
+import { nightSleep, nightWindow, type SleepSpan } from '@/core/daylog/daylog';
 import type { HealthReadings, HealthSource } from '@/core/health/health';
 
 export type HealthStatus = 'ready' | 'needsUpdate' | 'unavailable';
@@ -116,4 +118,60 @@ export function openHealthSettings(): void {
   } catch {
     // Nothing to open.
   }
+}
+
+/** Health Connect sleep stages that mean awake or out of bed. */
+const AWAKE_STAGES = new Set([1, 3, 7]);
+
+function sleepGrantedIn(granted: { accessType: string; recordType: string }[]): boolean {
+  return granted.some((p) => p.accessType === 'read' && p.recordType === 'SleepSession');
+}
+
+/** Asks for read access to sleep and says whether it was granted. */
+export async function requestSleep(): Promise<boolean> {
+  if (!(await init())) return false;
+  try {
+    return sleepGrantedIn(await requestPermission([{ accessType: 'read', recordType: 'SleepSession' }]));
+  } catch {
+    return false;
+  }
+}
+
+export async function sleepGranted(): Promise<boolean> {
+  if (!(await init())) return false;
+  try {
+    return sleepGrantedIn(await getGrantedPermissions());
+  } catch {
+    return false;
+  }
+}
+
+/** Minutes slept the night before each day, or nothing for a day with no data. */
+export async function readSleep(days: DayKey[]): Promise<Map<DayKey, number>> {
+  const out = new Map<DayKey, number>();
+  if (days.length === 0 || !(await init())) return out;
+  try {
+    for (const day of days) {
+      const { from, to } = nightWindow(day);
+      const { records } = await readRecords('SleepSession', {
+        timeRangeFilter: { operator: 'between', startTime: new Date(from).toISOString(), endTime: new Date(to).toISOString() },
+      });
+      const spans: SleepSpan[] = [];
+      for (const r of records) {
+        const stages = r.stages ?? [];
+        if (stages.length === 0) {
+          spans.push({ start: Date.parse(r.startTime), end: Date.parse(r.endTime), asleep: true });
+          continue;
+        }
+        for (const s of stages) {
+          spans.push({ start: Date.parse(s.startTime), end: Date.parse(s.endTime), asleep: !AWAKE_STAGES.has(s.stage) });
+        }
+      }
+      const minutes = nightSleep(spans, day);
+      if (minutes > 0) out.set(day, minutes);
+    }
+  } catch {
+    // Nothing read, so nothing is filled in.
+  }
+  return out;
 }

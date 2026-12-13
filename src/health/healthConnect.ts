@@ -31,3 +31,15 @@ export async function readHealth(_sources: HealthSource[], _days: DayKey[]): Pro
 }
 
 export function openHealthSettings(): void {}
+
+export async function requestSleep(): Promise<boolean> {
+  return false;
+}
+
+export async function sleepGranted(): Promise<boolean> {
+  return false;
+}
+
+export async function readSleep(_days: DayKey[]): Promise<Map<DayKey, number>> {
+  return new Map();
+}
