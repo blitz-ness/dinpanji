@@ -4,6 +4,8 @@ import type { Aim, LifeArea } from '../compass/compass';
 import type { DayLog } from '../daylog/daylog';
 import type { MoneyMonth } from '../money/money';
 import type { Book, Highlight, ReadDay } from '../reading/reading';
+import type { Pause } from '../pause/pause';
+import type { Contact, Person } from '../people/people';
 import type { AttentionDay, Distraction } from '../attention/attention';
 import type { Move } from '../body/body';
 import type { Reflection, UndoneItem } from '../reflect/reflect';
@@ -91,6 +93,10 @@ export interface ImportPlan {
   books: Book[];
   highlights: Highlight[];
   readDays: ReadDay[];
+  /** Gentle seasons, people and times in touch keep their ids. */
+  pauses: Pause[];
+  people: Person[];
+  contacts: Contact[];
   /** Rows that had no readable date or habit. */
   skippedRows: number;
 }

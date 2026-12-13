@@ -5,7 +5,7 @@ import { tapChange } from '@/core/habits/checkin';
 import { isDoneOn, logFor } from '@/core/habits/log';
 import { reminderSlots, slotKey } from '@/core/habits/reminders';
 import { applyCheckIn } from '@/store/actions';
-import { useAppStore, useDeviceId, useHabits, useLogs, useToday } from '@/store/hooks';
+import { useAppStore, useDeviceId, useHabits, useLogs, usePausedDays, useToday } from '@/store/hooks';
 
 import { configure, onResponse, scheduleAll, snooze } from './notify';
 
@@ -34,8 +34,11 @@ export function ReminderSync() {
     }).catch(() => undefined);
   }, [t, i18n.language]);
 
+  // During a gentle season every reminder stays quiet; they come back once it ends.
+  const paused = usePausedDays().has(today);
+
   // Reschedule only when what would be scheduled actually changes.
-  const plan = habits.flatMap((habit) =>
+  const plan = (paused ? [] : habits).flatMap((habit) =>
     reminderSlots(habit).map((slot) => ({
       slot,
       content: {

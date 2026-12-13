@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text } from 'react-native';
 
@@ -10,9 +10,12 @@ import { createHabit } from '@/store/actions';
 import { useAppStore, useHabitLimit, useHabits, useToday } from '@/store/hooks';
 import { Button, Card, Screen, SectionTitle } from '@/ui/components';
 import { useFormat } from '@/ui/format';
-import { HabitForm, type HabitFormValue } from '@/ui/HabitForm';
+import type { HabitFormValue } from '@/ui/HabitForm';
 import { useColors } from '@/ui/theme';
 import { type } from '@/ui/tokens';
+
+// The form is shared by the new and edit screens; loading it on demand keeps it out of every page's first load.
+const HabitForm = lazy(() => import('@/ui/HabitForm').then((m) => ({ default: m.HabitForm })));
 
 export default function NewHabitScreen() {
   const { t } = useTranslation();
@@ -96,7 +99,9 @@ export default function NewHabitScreen() {
               <SectionTitle>{t('templates.own')}</SectionTitle>
             </>
           )}
-          <HabitForm key={template?.id ?? 'blank'} focusName={false} initial={initial} onSave={save} saveLabel={t('builder.create')} />
+          <Suspense fallback={null}>
+            <HabitForm key={template?.id ?? 'blank'} focusName={false} initial={initial} onSave={save} saveLabel={t('builder.create')} />
+          </Suspense>
         </>
       )}
     </Screen>

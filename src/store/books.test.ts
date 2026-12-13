@@ -49,7 +49,12 @@ describe('money and reading', () => {
     setReadDay(store, other, '2026-12-12', false);
     const days = tableToReadDays(store.getTable(TABLES.readDays));
     expect(days).toHaveLength(2);
-    expect(days).toEqual(expect.arrayContaining([{ bookId: id, day: DAY }, { bookId: other, day: DAY }]));
+    expect(days).toEqual(
+      expect.arrayContaining([
+        { bookId: id, day: DAY },
+        { bookId: other, day: DAY },
+      ]),
+    );
     removeBook(store, id);
     expect(tableToHighlights(store.getTable(TABLES.highlights))).toEqual([]);
     expect(tableToReadDays(store.getTable(TABLES.readDays))).toEqual([{ bookId: other, day: DAY }]);

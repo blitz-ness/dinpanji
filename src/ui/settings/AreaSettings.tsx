@@ -2,7 +2,17 @@ import { router, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { setAttentionOn, setBodyOn, setCompassOn, setDayLogOn, setMoneyOn, setPlanOn, setReadingOn, setReflectOn } from '@/store/actions';
+import {
+  setAttentionOn,
+  setBodyOn,
+  setCompassOn,
+  setDayLogOn,
+  setMoneyOn,
+  setPeopleOn,
+  setPlanOn,
+  setReadingOn,
+  setReflectOn,
+} from '@/store/actions';
 import {
   useAppStore,
   useAttentionOn,
@@ -10,6 +20,7 @@ import {
   useCompassOn,
   useDayLogOn,
   useMoneyOn,
+  usePeopleOn,
   usePlanOn,
   useReadingOn,
   useReflectOn,
@@ -57,6 +68,7 @@ export function AreaSettings() {
   const reflectOn = useReflectOn();
   const readingOn = useReadingOn();
   const moneyOn = useMoneyOn();
+  const peopleOn = usePeopleOn();
   return (
     <>
       <Text style={[type.body, { color: colors.text }]}>{t('areaSettings.areasBody')}</Text>
@@ -66,6 +78,7 @@ export function AreaSettings() {
       <AreaSwitch name="body" on={bodyOn} onChange={(v) => setBodyOn(store, v)} href="/body" />
       <AreaSwitch name="attention" on={attentionOn} onChange={(v) => setAttentionOn(store, v)} href="/attention" />
       <AreaSwitch name="reflect" on={reflectOn} onChange={(v) => setReflectOn(store, v)} href="/reflect" />
+      <AreaSwitch name="people" on={peopleOn} onChange={(v) => setPeopleOn(store, v)} href="/people" />
       <AreaSwitch name="reading" on={readingOn} onChange={(v) => setReadingOn(store, v)} href="/reading" />
       <AreaSwitch name="money" on={moneyOn} onChange={(v) => setMoneyOn(store, v)} href="/money" />
     </>

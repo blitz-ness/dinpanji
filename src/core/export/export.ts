@@ -16,6 +16,8 @@ import type { Move } from '../body/body';
 import type { Reflection, UndoneItem } from '../reflect/reflect';
 import type { MoneyMonth } from '../money/money';
 import type { Book, Highlight, ReadDay } from '../reading/reading';
+import type { Pause } from '../pause/pause';
+import type { Contact, Person } from '../people/people';
 import type { PlanItem } from '../plan/plan';
 import type { Urge } from '../habits/urges';
 
@@ -52,6 +54,10 @@ export interface ExportData {
   books: Book[];
   highlights: Highlight[];
   readDays: ReadDay[];
+  /** Gentle seasons, when every habit rested. */
+  pauses: Pause[];
+  people: Person[];
+  contacts: Contact[];
   settings: { habitLimit: number; petName: string; petColor: string; petHidden: boolean };
 }
 
@@ -98,6 +104,9 @@ export function exportJson(data: ExportData, meta: ExportMeta): string {
       books: [...data.books].sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id)),
       highlights: [...data.highlights].sort((a, b) => a.day.localeCompare(b.day) || a.id.localeCompare(b.id)),
       readDays: [...data.readDays].sort((a, b) => a.day.localeCompare(b.day) || a.bookId.localeCompare(b.bookId)),
+      pauses: [...data.pauses].sort((a, b) => a.from.localeCompare(b.from) || a.id.localeCompare(b.id)),
+      people: [...data.people].sort((a, b) => a.since.localeCompare(b.since) || a.id.localeCompare(b.id)),
+      contacts: [...data.contacts].sort((a, b) => a.day.localeCompare(b.day) || a.id.localeCompare(b.id)),
     },
     null,
     2,

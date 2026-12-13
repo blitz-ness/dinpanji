@@ -13,6 +13,8 @@ import { cleanNote, cleanOfflineMinutes, cleanOfflineStart, cleanPhoneLimit, typ
 import { cleanBirthYear, cleanReflection, cleanUndone, promptFor } from '@/core/reflect/reflect';
 import { cleanMoneyText, isMonthKey, type MonthKey } from '@/core/money/money';
 import { cleanAuthor, cleanHighlight, cleanHighlightNote, cleanTitle, readDayId, type BookStatus } from '@/core/reading/reading';
+import { cleanPauseNote, endingFor, normalisePause, overlaps, type PauseReason } from '@/core/pause/pause';
+import { cleanPersonName, cleanPersonNote, MAX_PEOPLE, type ContactKind, type TouchEvery } from '@/core/people/people';
 import { cleanMoveMinutes, cleanTarget, HEALTH_MOVE_PREFIX, type MoveKind, type Targets } from '@/core/body/body';
 import { cleanAimText, cleanAreaName, cleanEmoji, MAX_AREAS } from '@/core/compass/compass';
 import { cleanDailyText } from '@/core/daily/daily';
@@ -35,6 +37,7 @@ import {
   reviewToRow,
   sessionToRow,
   tableToAreas,
+  tableToPauses,
   urgeToRow,
 } from './rows';
 
@@ -608,4 +611,82 @@ export function addHighlight(store: AnyStore, bookId: string, day: DayKey, text:
 
 export function removeHighlight(store: AnyStore, id: string): void {
   store.delRow(TABLES.highlights, id);
+}
+
+/**
+ * Starts a gentle season from `from` to `to` ('' to keep it open until you end
+ * it). Returns its id, or null when it would overlap a season already kept.
+ */
+export function startPause(store: AnyStore, from: DayKey, to: DayKey | '', reason: PauseReason, note: string): string | null {
+  const row = { from, to: to && to >= from ? to : '', reason, note: cleanPauseNote(note) };
+  if (!normalisePause('x', row)) return null;
+  if (overlaps(tableToPauses(store.getTable(TABLES.pauses)), row.from, row.to)) return null;
+  const id = getUniqueId(12);
+  store.setRow(TABLES.pauses, id, row);
+  return id;
+}
+
+/** Ends a season: it stops at yesterday so today counts again, or goes if it hadn't started. */
+export function endPause(store: AnyStore, id: string, today: DayKey): void {
+  const pause = normalisePause(id, store.getRow(TABLES.pauses, id));
+  if (!pause) return;
+  const end = endingFor(pause, today);
+  if (end.remove) store.delRow(TABLES.pauses, id);
+  else store.setCell(TABLES.pauses, id, 'to', end.to);
+}
+
+export function removePause(store: AnyStore, id: string): void {
+  store.delRow(TABLES.pauses, id);
+}
+
+/** Shows or hides People. */
+export function setPeopleOn(store: AnyStore, on: boolean): void {
+  store.setValue(VALUES.peopleOn, on);
+}
+
+/** Adds someone. Returns their id, or null without a name or past the limit. */
+export function addPerson(store: AnyStore, name: string, every: TouchEvery, close: boolean, today: DayKey): string | null {
+  const clean = cleanPersonName(name);
+  if (!clean || store.getRowIds(TABLES.people).length >= MAX_PEOPLE) return null;
+  const id = getUniqueId(12);
+  store.setRow(TABLES.people, id, { name: clean, every, close, note: '', since: today });
+  return id;
+}
+
+export function updatePerson(
+  store: AnyStore,
+  id: string,
+  change: { name?: string; every?: TouchEvery; close?: boolean; note?: string },
+): void {
+  if (!store.hasRow(TABLES.people, id)) return;
+  store.transaction(() => {
+    if (change.name !== undefined) {
+      const name = cleanPersonName(change.name);
+      if (name) store.setCell(TABLES.people, id, 'name', name);
+    }
+    if (change.every !== undefined) store.setCell(TABLES.people, id, 'every', change.every);
+    if (change.close !== undefined) store.setCell(TABLES.people, id, 'close', change.close);
+    if (change.note !== undefined) store.setCell(TABLES.people, id, 'note', cleanPersonNote(change.note));
+  });
+}
+
+/** Removes someone and the record of being in touch with them. */
+export function removePerson(store: AnyStore, id: string): void {
+  store.transaction(() => {
+    store.delRow(TABLES.people, id);
+    for (const [rowId, row] of Object.entries(store.getTable(TABLES.contacts)))
+      if (row.personId === id) store.delRow(TABLES.contacts, rowId);
+  });
+}
+
+/** Notes that you were in touch with someone. Returns the note's id. */
+export function logContact(store: AnyStore, personId: string, day: DayKey, kind: ContactKind): string | null {
+  if (!store.hasRow(TABLES.people, personId)) return null;
+  const id = getUniqueId(12);
+  store.setRow(TABLES.contacts, id, { personId, day, kind });
+  return id;
+}
+
+export function removeContact(store: AnyStore, id: string): void {
+  store.delRow(TABLES.contacts, id);
 }
