@@ -106,7 +106,7 @@ export default function PetScreen() {
         )}
       </Card>
 
-      <Button kind="secondary" label={t('pet.settings')} onPress={() => router.push('/settings')} />
+      <Button kind="secondary" label={t('pet.settings')} onPress={() => router.push('/prefs/pet')} />
     </Screen>
   );
 }
