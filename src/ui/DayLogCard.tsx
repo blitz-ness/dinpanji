@@ -28,13 +28,14 @@ import { space, type } from './tokens';
 const MOOD_FACES = ['😞', '🙁', '😐', '🙂', '😄'] as const;
 const LEVELS = Array.from({ length: SCALE_MAX }, (_, i) => i + 1);
 
-/** "7 h 30 min" in the person's language. */
+/** "7 h 30 min", "7 h" or "45 min" in the person's language. */
 export function useSleepText(): (minutes: number) => string {
   const { t } = useTranslation();
   const f = useFormat();
   return (minutes) => {
     const h = Math.floor(minutes / 60);
     const m = Math.round(minutes % 60);
+    if (h === 0) return t('focus.m', { m: f.number(m) });
     return m === 0 ? t('daylog.hours', { h: f.number(h) }) : t('focus.hm', { h: f.number(h), m: f.number(m) });
   };
 }

@@ -615,5 +615,30 @@
     "weekMood": "mood {{n}}",
     "weekEnergy": "energy {{n}}",
     "weekSleep": "sleep {{time}}"
+  },
+  "patterns": {
+    "title": "How your days go",
+    "twoWeeks": "Mood and energy, last 14 days",
+    "dayBar": "{{date}}: {{label}} {{n}} of 5",
+    "dayEmpty": "{{date}}: no check-in",
+    "waiting": "Patterns show up after {{needed}} days of check-ins. You have {{n}} so far.",
+    "none": "No clear patterns yet. That's normal; they show up as more days come in.",
+    "caveat": "These show what tends to go together, not what causes what. Worked out on this device.",
+    "factor": {
+      "sleep": "slept 7 hours or more",
+      "focus": "focused for an hour or more",
+      "oneThing": "finished your one thing",
+      "habit": "did {{name}}"
+    },
+    "mood": {
+      "higher": "Your mood is higher on days you {{factor}}: {{with}} against {{without}}.",
+      "lower": "Your mood is lower on days you {{factor}}: {{with}} against {{without}}."
+    },
+    "energy": {
+      "higher": "Your energy is higher on days you {{factor}}: {{with}} against {{without}}.",
+      "lower": "Your energy is lower on days you {{factor}}: {{with}} against {{without}}."
+    },
+    "focusMore": "You focus longer after 7 hours of sleep or more: {{with}} a day against {{without}}.",
+    "focusLess": "You focus less after 7 hours of sleep or more: {{with}} a day against {{without}}."
   }
 }
