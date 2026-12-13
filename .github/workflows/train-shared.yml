@@ -43,19 +43,18 @@ jobs:
             curl -fsSL --retry 3 -o "$name" "$url"
             case "$name" in
               *.zip)
-                unzip -l "$name" | tail -n +4 | head -60
                 # Only the CSV exports are needed, not the MongoDB dumps.
-                unzip -q -o "$name" '*.csv' '*csv*.zip' -d "$RUNNER_TEMP/lifesnaps" || true
+                unzip -q -o "$name" '*.csv' -d "$RUNNER_TEMP/lifesnaps"
                 rm -f "$name" ;;
               *.tar.gz|*.tgz) tar -xzf "$name" -C "$RUNNER_TEMP/lifesnaps" ;;
             esac
           done < "$RUNNER_TEMP/files.txt"
-          find "$RUNNER_TEMP/lifesnaps" -name '*.zip' -print0 | while IFS= read -r -d '' inner; do
-            unzip -q -o "$inner" -d "$(dirname "$inner")"
-          done
           find "$RUNNER_TEMP/lifesnaps" -name '*.csv' | head -40
       - name: Train and check on people the model never saw
-        run: python3 scripts/train-shared.py "$RUNNER_TEMP/lifesnaps" --write | tee "$RUNNER_TEMP/report.txt"
+        run: |
+          python3 scripts/train-shared.py "$RUNNER_TEMP/lifesnaps" --write | tee "$RUNNER_TEMP/report.txt"
+          # The weights are a few dozen numbers; show them in the log so the run can be reviewed without the artifact.
+          cat src/core/predict/sharedWeights.ts
       - uses: actions/upload-artifact@v5
         with:
           name: shared-weights
