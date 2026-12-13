@@ -56,6 +56,11 @@ export function HabitForm({
   const colors = useColors();
   const [value, setValue] = useState<HabitFormValue>(initial);
   const [showErrors, setShowErrors] = useState(false);
+  // The habit-building details (identity, cue, tiny version, steps, reason) start folded away for a new blank habit,
+  // so the form is a few taps; they start open whenever any of them already has words.
+  const [showDetails, setShowDetails] = useState(
+    () => !!(initial.identity || initial.cue || initial.place || initial.tiny || initial.reason || initial.steps.length > 0),
+  );
   const set = <K extends keyof HabitFormValue>(key: K, v: HabitFormValue[K]) => setValue((prev) => ({ ...prev, [key]: v }));
 
   const problems = validateDraft(value);
@@ -142,49 +147,7 @@ export function HabitForm({
         />
       </Card>
 
-      <SectionTitle>{t('builder.obvious')}</SectionTitle>
       <Card>
-        <Field
-          label={t('builder.identity')}
-          placeholder={t('builder.identityPlaceholder')}
-          value={value.identity}
-          onChangeText={(v) => set('identity', v)}
-          maxLength={MAX_TEXT_LENGTH}
-          hint={t('builder.identityHint')}
-        />
-        <Field
-          label={t('builder.cue')}
-          placeholder={t('builder.cuePlaceholder')}
-          value={value.cue}
-          onChangeText={(v) => set('cue', v)}
-          maxLength={MAX_TEXT_LENGTH}
-          hint={t('builder.cueHint')}
-        />
-        <Field
-          label={t('builder.place')}
-          placeholder={t('builder.placePlaceholder')}
-          value={value.place}
-          onChangeText={(v) => set('place', v)}
-          maxLength={MAX_TEXT_LENGTH}
-        />
-        <Choice
-          label={t('builder.timeOfDay')}
-          options={TIMES_OF_DAY.map((tod) => ({ value: tod, label: t(`time.${tod}`) }))}
-          value={value.timeOfDay}
-          onChange={(v) => set('timeOfDay', v)}
-        />
-      </Card>
-
-      <SectionTitle>{t('builder.easy')}</SectionTitle>
-      <Card>
-        <Field
-          label={t('builder.tiny')}
-          placeholder={t('builder.tinyPlaceholder')}
-          value={value.tiny}
-          onChangeText={(v) => set('tiny', v)}
-          maxLength={MAX_TEXT_LENGTH}
-          hint={t('builder.tinyHint')}
-        />
         <Choice
           label={t('builder.kind')}
           options={HABIT_KINDS.map((k) => ({ value: k, label: t(`kind.${k}`) }))}
@@ -238,42 +201,8 @@ export function HabitForm({
         {value.kind === 'avoid' ? <Text style={[type.caption, { color: colors.textMuted }]}>{t('builder.avoidHint')}</Text> : null}
       </Card>
 
-      <SectionTitle>{t('builder.steps')}</SectionTitle>
       <Card>
-        <Text style={[type.caption, { color: colors.textMuted }]}>{t('builder.stepsHint')}</Text>
-        {value.steps.map((step, i) => (
-          <View key={i} style={styles.step}>
-            <Field
-              label={t('builder.stepLabel', { n: f.number(i + 1) })}
-              value={step}
-              onChangeText={(v) =>
-                set(
-                  'steps',
-                  value.steps.map((x, j) => (j === i ? v : x)),
-                )
-              }
-              maxLength={MAX_TEXT_LENGTH}
-            />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('builder.removeStep', { n: f.number(i + 1) })}
-              onPress={() =>
-                set(
-                  'steps',
-                  value.steps.filter((_, j) => j !== i),
-                )
-              }
-              style={styles.remove}
-            >
-              <Text style={[type.body, { color: colors.danger }]}>{t('common.remove')}</Text>
-            </Pressable>
-          </View>
-        ))}
-        {value.steps.length < MAX_STEPS ? <Button label={t('builder.addStep')} onPress={() => set('steps', [...value.steps, ''])} /> : null}
-      </Card>
-
-      <SectionTitle>{t('builder.when')}</SectionTitle>
-      <Card>
+        <Text style={[type.caption, { color: colors.textMuted }]}>{t('builder.when')}</Text>
         <Choice
           options={SCHEDULE_TYPES.map((type) => ({ value: type, label: t(`schedule.${type}`) }))}
           value={s.type}
@@ -320,6 +249,12 @@ export function HabitForm({
             format={f.number}
           />
         ) : null}
+        <Choice
+          label={t('builder.timeOfDay')}
+          options={TIMES_OF_DAY.map((tod) => ({ value: tod, label: t(`time.${tod}`) }))}
+          value={value.timeOfDay}
+          onChange={(v) => set('timeOfDay', v)}
+        />
       </Card>
 
       <SectionTitle>{t('builder.reminders')}</SectionTitle>
@@ -377,17 +312,102 @@ export function HabitForm({
         ) : null}
       </Card>
 
-      <SectionTitle>{t('builder.attractive')}</SectionTitle>
-      <Card>
-        <Field
-          label={t('builder.reason')}
-          placeholder={t('builder.reasonPlaceholder')}
-          value={value.reason}
-          onChangeText={(v) => set('reason', v)}
-          maxLength={MAX_TEXT_LENGTH}
-          multiline
-        />
-      </Card>
+      <Button
+        kind="quiet"
+        label={showDetails ? t('builder.detailsHide') : t('builder.detailsShow')}
+        accessibilityHint={t('builder.detailsHint')}
+        onPress={() => setShowDetails((v) => !v)}
+      />
+      {showDetails ? (
+        <>
+          <SectionTitle>{t('builder.obvious')}</SectionTitle>
+          <Card>
+            <Field
+              label={t('builder.identity')}
+              placeholder={t('builder.identityPlaceholder')}
+              value={value.identity}
+              onChangeText={(v) => set('identity', v)}
+              maxLength={MAX_TEXT_LENGTH}
+              hint={t('builder.identityHint')}
+            />
+            <Field
+              label={t('builder.cue')}
+              placeholder={t('builder.cuePlaceholder')}
+              value={value.cue}
+              onChangeText={(v) => set('cue', v)}
+              maxLength={MAX_TEXT_LENGTH}
+              hint={t('builder.cueHint')}
+            />
+            <Field
+              label={t('builder.place')}
+              placeholder={t('builder.placePlaceholder')}
+              value={value.place}
+              onChangeText={(v) => set('place', v)}
+              maxLength={MAX_TEXT_LENGTH}
+            />
+          </Card>
+
+          <SectionTitle>{t('builder.easy')}</SectionTitle>
+          <Card>
+            <Field
+              label={t('builder.tiny')}
+              placeholder={t('builder.tinyPlaceholder')}
+              value={value.tiny}
+              onChangeText={(v) => set('tiny', v)}
+              maxLength={MAX_TEXT_LENGTH}
+              hint={t('builder.tinyHint')}
+            />
+          </Card>
+
+          <SectionTitle>{t('builder.steps')}</SectionTitle>
+          <Card>
+            <Text style={[type.caption, { color: colors.textMuted }]}>{t('builder.stepsHint')}</Text>
+            {value.steps.map((step, i) => (
+              <View key={i} style={styles.step}>
+                <Field
+                  label={t('builder.stepLabel', { n: f.number(i + 1) })}
+                  value={step}
+                  onChangeText={(v) =>
+                    set(
+                      'steps',
+                      value.steps.map((x, j) => (j === i ? v : x)),
+                    )
+                  }
+                  maxLength={MAX_TEXT_LENGTH}
+                />
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('builder.removeStep', { n: f.number(i + 1) })}
+                  onPress={() =>
+                    set(
+                      'steps',
+                      value.steps.filter((_, j) => j !== i),
+                    )
+                  }
+                  style={styles.remove}
+                >
+                  <Text style={[type.body, { color: colors.danger }]}>{t('common.remove')}</Text>
+                </Pressable>
+              </View>
+            ))}
+            {value.steps.length < MAX_STEPS ? (
+              <Button label={t('builder.addStep')} onPress={() => set('steps', [...value.steps, ''])} />
+            ) : null}
+          </Card>
+
+          <SectionTitle>{t('builder.attractive')}</SectionTitle>
+          <Card>
+            <Field
+              label={t('builder.reason')}
+              placeholder={t('builder.reasonPlaceholder')}
+              value={value.reason}
+              onChangeText={(v) => set('reason', v)}
+              maxLength={MAX_TEXT_LENGTH}
+              multiline
+            />
+          </Card>
+        </>
+      ) : null}
 
       <Button kind="primary" label={saveLabel} onPress={save} />
     </View>
