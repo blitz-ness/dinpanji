@@ -52,3 +52,13 @@ export function ShortOnSleep({ minutes }: { minutes: number }) {
   if ((debt ?? 0) < DEBT_HEAVY_MINUTES || minutes <= 25) return null;
   return <Text style={[type.caption, { color: colors.textMuted }]}>{t('focus.shortOnSleep')}</Text>;
 }
+
+/** On the energy card: the peaks may feel lower while the debt is heavy. */
+export function EnergyDebtNote() {
+  const { t } = useTranslation();
+  const colors = useColors();
+  const duration = useDuration();
+  const debt = useSleepDebt();
+  if (debt === null || debt < DEBT_HEAVY_MINUTES) return null;
+  return <Text style={[type.caption, { color: colors.textMuted }]}>{t('energy.debt', { time: duration(debt) })}</Text>;
+}

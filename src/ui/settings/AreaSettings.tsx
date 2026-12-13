@@ -7,6 +7,7 @@ import {
   setBodyOn,
   setCompassOn,
   setDayLogOn,
+  setEnergyOn,
   setMoneyOn,
   setPeopleOn,
   setPlanOn,
@@ -19,6 +20,7 @@ import {
   useBodyOn,
   useCompassOn,
   useDayLogOn,
+  useEnergyOn,
   useMoneyOn,
   usePeopleOn,
   usePlanOn,
@@ -51,6 +53,7 @@ export function AreaSettings() {
   const colors = useColors();
   const store = useAppStore();
   const dayLogOn = useDayLogOn();
+  const energyOn = useEnergyOn();
   const compassOn = useCompassOn();
   const planOn = usePlanOn();
   const bodyOn = useBodyOn();
@@ -63,6 +66,7 @@ export function AreaSettings() {
     <>
       <Text style={[type.body, { color: colors.text }]}>{t('areaSettings.areasBody')}</Text>
       <AreaSwitch name="dayLog" on={dayLogOn} onChange={(v) => setDayLogOn(store, v)} />
+      <AreaSwitch name="energy" on={energyOn} onChange={(v) => setEnergyOn(store, v)} />
       <AreaSwitch name="compass" on={compassOn} onChange={(v) => setCompassOn(store, v)} href="/compass" />
       <AreaSwitch name="plan" on={planOn} onChange={(v) => setPlanOn(store, v)} href="/plan" />
       <AreaSwitch name="body" on={bodyOn} onChange={(v) => setBodyOn(store, v)} href="/body" />
