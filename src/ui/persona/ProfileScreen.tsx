@@ -44,7 +44,7 @@ import { setInsightIgnored, setPersona, updatePersona, usePersona } from '@/stor
 import { VALUES } from '@/store/rows';
 import { useSignals } from '@/store/signals';
 import { AiSwitch } from '@/ui/predict/AiSwitch';
-import { Button, Card, Chips, Choice, Screen, SectionTitle } from '@/ui/components';
+import { Button, Card, Chips, Screen, SectionTitle, Toggle } from '@/ui/components';
 import { useDuration, useFormat } from '@/ui/format';
 import { celebrate } from '@/ui/motion';
 import { applyPacks, AREA_SETTERS, missingHabits, PackCard, useClock } from '@/ui/persona/packUi';
@@ -365,30 +365,23 @@ function ProfileView({ persona, onEdit }: { persona: Persona; onEdit: () => void
 
       <SectionTitle>{t('profile.predict')}</SectionTitle>
       <Card>
-        <Choice<'on' | 'off'>
-          options={[
-            { value: 'on', label: t('profile.on') },
-            { value: 'off', label: t('profile.off') },
-          ]}
-          value={predictOff ? 'off' : 'on'}
-          onChange={(v) => (v === 'on' ? store.delValue(VALUES.predictOff) : store.setValue(VALUES.predictOff, true))}
+        <Toggle
+          label={t('profile.predict')}
+          hint={t('profile.predictHint')}
+          value={!predictOff}
+          onChange={(on) => (on ? store.delValue(VALUES.predictOff) : store.setValue(VALUES.predictOff, true))}
         />
-        <Text style={[type.caption, { color: colors.textMuted }]}>{t('profile.predictHint')}</Text>
         {predictOff ? null : <AiSwitch />}
       </Card>
 
       <SectionTitle>{t('profile.reminders')}</SectionTitle>
       <Card>
-        <Choice<'on' | 'off'>
+        <Toggle
           label={t('profile.autoTimes')}
-          options={[
-            { value: 'on', label: t('profile.on') },
-            { value: 'off', label: t('profile.off') },
-          ]}
-          value={persona.autoTimes ? 'on' : 'off'}
-          onChange={(v) => updatePersona(store, () => ({ autoTimes: v === 'on' }))}
+          hint={t('profile.autoTimesHint')}
+          value={persona.autoTimes}
+          onChange={(on) => updatePersona(store, () => ({ autoTimes: on }))}
         />
-        <Text style={[type.caption, { color: colors.textMuted }]}>{t('profile.autoTimesHint')}</Text>
         {persona.moves.map((m) => {
           const habit = habits.find((h) => h.id === m.habitId);
           if (!habit) return null;
