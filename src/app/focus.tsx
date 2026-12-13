@@ -9,12 +9,14 @@ import {
   MIN_FOCUS_MINUTES,
   clampMinutes,
   elapsedMs,
+  flowStats,
   focusedMinutes,
   remainingMs,
   scoreboard,
   suggestedMinutes,
 } from '@/core/focus/focus';
-import { useFocusSessions, useHabits, useLogs, useToday, useWeekStart } from '@/store/hooks';
+import { setSessionFlow } from '@/store/actions';
+import { useAppStore, useFocusSessions, useHabits, useLogs, useToday, useWeekStart } from '@/store/hooks';
 import { Button, Card, Choice, ProgressBar, Screen, SectionTitle, Stepper } from '@/ui/components';
 import { confirm } from '@/ui/confirm';
 import { useFocusActions, useFocusState, useNow } from '@/ui/focus/focusRun';
@@ -51,7 +53,10 @@ export default function FocusScreen() {
   // A deep work block from the day planner opens the timer at its length.
   const asked = Number(params.minutes);
   const [minutes, setMinutes] = useState(() => (Number.isFinite(asked) && asked > 0 ? clampMinutes(asked) : suggest(firstHabit)));
+  const store = useAppStore();
   const score = useMemo(() => scoreboard(sessions, today, weekStart), [sessions, today, weekStart]);
+  const flow = useMemo(() => flowStats(sessions, today), [sessions, today]);
+  const lastFlow = last ? (sessions.find((s) => s.id === last.id)?.flow ?? 0) : 0;
   const bestShown = Math.max(1, ...score.weeks.map((w) => w.minutes));
 
   const nameOf = (id: string) => habits.find((h) => h.id === id)?.name;
@@ -115,6 +120,13 @@ export default function FocusScreen() {
                   ? t('focus.savedHabit', { time: ff.duration(last.minutes), name: nameOf(last.habitId) })
                   : t('focus.saved', { time: ff.duration(last.minutes) })}
               </Text>
+              {/* Flow: how absorbed you were. A rating a tap away, so the best hours show over time. */}
+              <Choice
+                label={t('focus.flowAsk')}
+                options={[1, 2, 3, 4, 5].map((n) => ({ value: n, label: f.number(n) }))}
+                value={lastFlow}
+                onChange={(n) => setSessionFlow(store, last.id, n)}
+              />
             </Card>
           ) : null}
           <Text style={[type.body, { color: colors.textMuted }]}>{t('focus.intro')}</Text>
@@ -182,6 +194,16 @@ export default function FocusScreen() {
             </View>
           ))}
         </View>
+        {flow.rated > 0 ? (
+          <Text style={[type.caption, { color: colors.textMuted }]}>
+            {flow.bestPart
+              ? t('focus.flowBest', {
+                  avg: f.number(Math.round(flow.average * 10) / 10),
+                  part: t(`dayPart.${flow.bestPart}`).toLowerCase(),
+                })
+              : t('focus.flowAvg', { avg: f.number(Math.round(flow.average * 10) / 10), count: flow.rated, n: f.number(flow.rated) })}
+          </Text>
+        ) : null}
       </Card>
     </Screen>
   );

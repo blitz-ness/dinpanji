@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -6,7 +7,7 @@ import { lifeWeeks, LIFE_YEARS, MAX_UNDONE_LENGTH } from '@/core/reflect/reflect
 import { AreaStrings } from '@/i18n/AreaStrings';
 import { addUndone, removeUndone, setBirthYear } from '@/store/actions';
 import { useAppStore, useBirthYear, useReflections, useToday, useUndone } from '@/store/hooks';
-import { Button, Card, Field, Screen, SectionTitle } from '@/ui/components';
+import { Button, Card, Chips, Field, Screen, SectionTitle } from '@/ui/components';
 import { useFormat } from '@/ui/format';
 import { Question } from '@/ui/reflect/Question';
 import { useColors } from '@/ui/theme';
@@ -67,15 +68,23 @@ function LifeInWeeks() {
   );
 }
 
-function ReflectScreenBody() {
+// Loaded on demand with the other book notes; see ui/books.
+const Wins = lazy(() => import('@/ui/books').then((m) => ({ default: m.Wins })));
+const Worries = lazy(() => import('@/ui/books').then((m) => ({ default: m.Worries })));
+const Energy = lazy(() => import('@/ui/books').then((m) => ({ default: m.Energy })));
+const Frictions = lazy(() => import('@/ui/books').then((m) => ({ default: m.Frictions })));
+const Seasons = lazy(() => import('@/ui/books').then((m) => ({ default: m.Seasons })));
+
+const SECTIONS = ['tonight', 'wins', 'worries', 'energy', 'frictions', 'seasons', 'life'] as const;
+type Section = (typeof SECTIONS)[number];
+const isSection = (v: unknown): v is Section => (SECTIONS as readonly unknown[]).includes(v);
+
+function Tonight() {
   const { t } = useTranslation();
   const f = useFormat();
   const colors = useColors();
-  const store = useAppStore();
   const today = useToday();
   const reflections = useReflections();
-  const undone = useUndone();
-  const [draft, setDraft] = useState('');
   const past = useMemo(
     () =>
       reflections
@@ -84,20 +93,36 @@ function ReflectScreenBody() {
         .slice(0, 14),
     [reflections, today],
   );
-
-  const add = () => {
-    if (addUndone(store, draft, Date.now())) setDraft('');
-  };
-
   return (
-    <Screen back title={t('reflect.title')}>
-      <Text style={[type.body, { color: colors.textMuted }]}>{t('reflect.intro')}</Text>
-
+    <>
       <Card>
         <Question today={today} />
       </Card>
+      <SectionTitle>{t('reflect.past')}</SectionTitle>
+      <Card>
+        {past.length === 0 ? <Text style={[type.body, { color: colors.textMuted }]}>{t('reflect.nonePast')}</Text> : null}
+        {past.map((r) => (
+          <View key={r.day} style={styles.past}>
+            <Text style={[type.caption, { color: colors.textMuted }]}>{`${f.longDate(r.day)} · ${t(`reflect.prompt.${r.prompt}`)}`}</Text>
+            <Text style={[type.body, { color: colors.text }]}>{r.text}</Text>
+          </View>
+        ))}
+      </Card>
+    </>
+  );
+}
 
-      <SectionTitle>{t('reflect.undone')}</SectionTitle>
+function Life() {
+  const { t } = useTranslation();
+  const colors = useColors();
+  const store = useAppStore();
+  const undone = useUndone();
+  const [draft, setDraft] = useState('');
+  const add = () => {
+    if (addUndone(store, draft, Date.now())) setDraft('');
+  };
+  return (
+    <>
       <Card>
         <Text style={[type.caption, { color: colors.textMuted }]}>{t('reflect.undoneHint')}</Text>
         {undone.map((u) => (
@@ -116,25 +141,42 @@ function ReflectScreenBody() {
           blurOnSubmit={false}
           onSubmitEditing={add}
         />
-        <Button label={t('reflect.undoneButton')} disabled={!draft.trim()} onPress={add} />
+        {draft.trim() ? <Button kind="primary" label={t('reflect.undoneButton')} onPress={add} /> : null}
       </Card>
-
       <SectionTitle>{t('reflect.weeks')}</SectionTitle>
       <Card>
         <Text style={[type.caption, { color: colors.textMuted }]}>{t('reflect.weeksHint')}</Text>
         <LifeInWeeks />
       </Card>
+    </>
+  );
+}
 
-      <SectionTitle>{t('reflect.past')}</SectionTitle>
-      <Card>
-        {past.length === 0 ? <Text style={[type.body, { color: colors.textMuted }]}>{t('reflect.nonePast')}</Text> : null}
-        {past.map((r) => (
-          <View key={r.day} style={styles.past}>
-            <Text style={[type.caption, { color: colors.textMuted }]}>{`${f.longDate(r.day)} · ${t(`reflect.prompt.${r.prompt}`)}`}</Text>
-            <Text style={[type.body, { color: colors.text }]}>{r.text}</Text>
-          </View>
-        ))}
-      </Card>
+function ReflectScreenBody() {
+  const { t } = useTranslation();
+  const colors = useColors();
+  const params = useLocalSearchParams<{ section?: string }>();
+  const [section, setSection] = useState<Section>(() => (isSection(params.section) ? params.section : 'tonight'));
+
+  return (
+    <Screen back title={t('reflect.title')}>
+      <Text style={[type.body, { color: colors.textMuted }]}>{t('reflect.intro')}</Text>
+      {/* One part at a time keeps the screen short; each part is one tap away. */}
+      <Chips
+        radio
+        options={SECTIONS.map((s) => ({ value: s, label: t(`notebook.section.${s}`) }))}
+        selected={[section]}
+        onToggle={setSection}
+      />
+      {section === 'tonight' ? <Tonight /> : null}
+      <Suspense fallback={null}>
+        {section === 'wins' ? <Wins /> : null}
+        {section === 'worries' ? <Worries /> : null}
+        {section === 'energy' ? <Energy /> : null}
+        {section === 'frictions' ? <Frictions /> : null}
+        {section === 'seasons' ? <Seasons /> : null}
+      </Suspense>
+      {section === 'life' ? <Life /> : null}
     </Screen>
   );
 }

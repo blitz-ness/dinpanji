@@ -184,7 +184,9 @@
     "calendar": "Calendar",
     "steps": "Steps",
     "stepsDone": "All steps done for today.",
-    "inSeason": "Today is part of your gentle season, so it rests."
+    "inSeason": "Today is part of your gentle season, so it rests.",
+    "fiveStart": "Count me in: 5, 4, 3, 2, 1",
+    "go": "Go. Start with: {{first}}"
   },
   "stats": {
     "title": "Progress",
@@ -358,7 +360,7 @@
     "winsTitle": "Wins",
     "noWins": "No full wins this time. Showing up at all still counts.",
     "growTitle": "Ready to grow",
-    "growHint": "You hit these every time. Make them a little bigger if it feels easy.",
+    "growHint": "You hit these every time. Grow one at a time, by a small step, and only if it feels easy.",
     "makeBigger": "Make it bigger",
     "missesTitle": "Hard this week",
     "noMisses": "Nothing slipped. Nice week.",
@@ -384,7 +386,12 @@
     "readyBalanced": "Every area with habits got some time this week.",
     "readyInbox": "{{inbox}} in the inbox and {{left}} unfinished from this week.",
     "readyClear": "The inbox is clear and nothing is left over.",
-    "readySort": "Sort them now"
+    "readySort": "Sort them now",
+    "share": "Share this week",
+    "shareTitle": "My week, {{from}} to {{to}}",
+    "shareNext": "Next week's one thing: {{text}}",
+    "growMore_one": "Show {{n}} more ready to grow",
+    "growMore_other": "Show {{n}} more ready to grow"
   },
   "widget": {
     "title": "Today",
@@ -486,7 +493,11 @@
     "todayCardPaused": "Focus session paused",
     "open": "Open timer",
     "startForHabit": "Start a focus session",
-    "h": "{{h}} h"
+    "h": "{{h}} h",
+    "flowAsk": "How absorbed were you? (1 to 5)",
+    "flowAvg_one": "Flow {{avg}} of 5 from {{n}} rated session in 30 days.",
+    "flowAvg_other": "Flow {{avg}} of 5 from {{n}} rated sessions in 30 days.",
+    "flowBest": "Flow {{avg}} of 5 in 30 days. Your best focus comes in the {{part}}."
   },
   "quit": {
     "title": "Breaking the habit",

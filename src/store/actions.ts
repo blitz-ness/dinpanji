@@ -162,6 +162,13 @@ export function setPetHidden(store: AnyStore, hidden: boolean): void {
   store.setValue(VALUES.petHidden, hidden);
 }
 
+/** How absorbed a finished focus session felt, 1 to 5; the same number again clears it. */
+export function setSessionFlow(store: AnyStore, id: string, flow: number): void {
+  if (!store.hasRow(TABLES.focus, id) || !Number.isInteger(flow) || flow < 1 || flow > 5) return;
+  if (store.getCell(TABLES.focus, id, 'flow') === flow) store.delCell(TABLES.focus, id, 'flow');
+  else store.setCell(TABLES.focus, id, 'flow', flow);
+}
+
 /** Saves a finished weekly review. Doing the review again for the same week replaces it. */
 export function saveReview(store: AnyStore, review: WeekReview): void {
   store.setRow(TABLES.reviews, review.weekStart, reviewToRow(review));

@@ -1,7 +1,7 @@
 import * as Application from 'expo-application';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { lazy, useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Platform, Text } from 'react-native';
 
@@ -14,14 +14,16 @@ import { supported as remindersSupported } from '@/reminders/notify';
 import { setHabitLimit, setPetColor, setPetHidden, setPetName } from '@/store/actions';
 import { useAppStore, useHabitLimit, usePetSettings } from '@/store/hooks';
 import { Button, Card, Choice, Field, Screen, SectionTitle, Stepper } from '@/ui/components';
-import { ExportButtons } from '@/ui/export/ExportData';
-import { ImportButtons } from '@/ui/import/ImportData';
 import { useFormat } from '@/ui/format';
 import { SyncSettings } from '@/ui/sync/SyncSettings';
 import { useColors } from '@/ui/theme';
 import { type } from '@/ui/tokens';
 import { isCheckOn, setCheckOn } from '@/ui/update/updateCheck';
 
+// Export and import load when the screen shows them, so their code stays out of
+// every page's first load on the web.
+const ExportButtons = lazy(() => import('@/ui/export/ExportData').then((m) => ({ default: m.ExportButtons })));
+const ImportButtons = lazy(() => import('@/ui/import/ImportData').then((m) => ({ default: m.ImportButtons })));
 const AreaSettings = lazy(() => import('@/ui/settings/AreaSettings').then((m) => ({ default: m.AreaSettings })));
 
 export default function SettingsScreen() {
@@ -122,12 +124,14 @@ export default function SettingsScreen() {
         <Text style={[type.body, { color: colors.text }]}>{t('settings.dataBody')}</Text>
         <Button label={t('backups.open')} onPress={() => router.push('/backups')} />
       </Card>
-      <Card>
-        <ExportButtons />
-      </Card>
-      <Card>
-        <ImportButtons />
-      </Card>
+      <Suspense fallback={null}>
+        <Card>
+          <ExportButtons />
+        </Card>
+        <Card>
+          <ImportButtons />
+        </Card>
+      </Suspense>
 
       <SectionTitle>{t('settings.sync')}</SectionTitle>
       <SyncSettings />

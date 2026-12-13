@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { lazy, Suspense, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -12,6 +12,9 @@ import { Button, Card, Screen, SectionTitle, Stepper } from '@/ui/components';
 import { useClock, useDuration, useFormat } from '@/ui/format';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
+
+// Loaded on demand with the other book notes; see ui/books.
+const ResetSection = lazy(() => import('@/ui/books').then((m) => ({ default: m.ResetSection })));
 
 function AttentionScreenBody() {
   const { t } = useTranslation();
@@ -69,6 +72,11 @@ function AttentionScreenBody() {
           />
         )}
       </Card>
+
+      <SectionTitle>{t('reset.title')}</SectionTitle>
+      <Suspense fallback={null}>
+        <ResetSection />
+      </Suspense>
 
       <SectionTitle>{t('attention.pulledTitle')}</SectionTitle>
       <Card>
