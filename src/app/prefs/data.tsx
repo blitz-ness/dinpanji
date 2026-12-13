@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Text } from 'react-native';
 
+import { AreaStrings } from '@/i18n/AreaStrings';
 import { Card, MenuRow, Screen, SectionTitle } from '@/ui/components';
 import { ExportButtons } from '@/ui/export/ExportData';
 import { ImportButtons } from '@/ui/import/ImportData';
@@ -9,11 +10,12 @@ import { SyncSettings } from '@/ui/sync/SyncSettings';
 import { useColors } from '@/ui/theme';
 import { type } from '@/ui/tokens';
 
-export default function DataPrefs() {
+/** Rendered inside AreaStrings, so its text is read after the strings are in. */
+function DataBody() {
   const { t } = useTranslation();
   const colors = useColors();
   return (
-    <Screen back title={t('settings.dataRow')}>
+    <>
       <Card>
         <Text style={[type.body, { color: colors.text }]}>{t('settings.dataBody')}</Text>
         <MenuRow title={t('backups.open')} onPress={() => router.push('/backups')} />
@@ -27,6 +29,18 @@ export default function DataPrefs() {
       <Card>
         <ImportButtons />
       </Card>
+    </>
+  );
+}
+
+export default function DataPrefs() {
+  const { t } = useTranslation();
+  return (
+    <Screen back title={t('settings.dataRow')}>
+      {/* Backups, sync, export and import text loads with this screen (see i18n/areas.web.ts). */}
+      <AreaStrings>
+        <DataBody />
+      </AreaStrings>
     </Screen>
   );
 }

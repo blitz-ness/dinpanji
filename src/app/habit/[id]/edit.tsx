@@ -3,6 +3,7 @@ import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { AreaStrings } from '@/i18n/AreaStrings';
 import { requestPermission } from '@/reminders/notify';
 import { deleteHabit, setArchived, updateHabit } from '@/store/actions';
 import { useAppStore, useHabit } from '@/store/hooks';
@@ -15,7 +16,7 @@ import { space, type } from '@/ui/tokens';
 // The form is shared by the new and edit screens; loading it on demand keeps it out of every page's first load.
 const HabitForm = lazy(() => import('@/ui/HabitForm').then((m) => ({ default: m.HabitForm })));
 
-export default function EditHabitScreen() {
+function EditHabitScreen() {
   const { t } = useTranslation();
   const colors = useColors();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -68,3 +69,12 @@ export default function EditHabitScreen() {
 const styles = StyleSheet.create({
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
 });
+
+/** This screen's text loads with it on the web (see i18n/areas.web.ts). */
+export default function EditHabitScreenWithStrings() {
+  return (
+    <AreaStrings>
+      <EditHabitScreen />
+    </AreaStrings>
+  );
+}
