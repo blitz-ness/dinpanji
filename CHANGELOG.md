@@ -15,6 +15,7 @@ The first public beta. Everything below is new.
 - **Routines:** a habit can have a few steps to tick off each day, and the evening shutdown routine from Deep Work is ready to add from the new-habit screen.
 - **Break-a-habit mode:** log an urge you let pass or a slip, note what set it off, and see days since the last slip, your longest run and when urges come most.
 - **Daily one thing:** pick the one task that would make today good, tag it as your frog to do first, mark it done and carry over one that wasn't.
+- **Health Connect on Android:** a count habit can fill in from your steps and a minutes habit from your exercise minutes. The Android app now needs Android 8 or newer.
 - **Weekly review:** wins and misses, suggestions to make a habit bigger or smaller, and one thing to focus on next week.
 - **Sync without a server:** your own Google Drive, with optional passphrase encryption and 14 days of daily snapshots.
 - **Android home-screen widget:** today's habits, checked off with a tap.

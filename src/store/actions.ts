@@ -10,6 +10,7 @@ import type { DayKey } from '@/core/dates';
 import type { FocusSession } from '@/core/focus/focus';
 import { applyDelta, type CheckInChange } from '@/core/habits/checkin';
 import { cleanDailyText } from '@/core/daily/daily';
+import { HEALTH_DEVICE, type HealthWrite } from '@/core/health/health';
 import type { WeekReview } from '@/core/habits/review';
 import type { Habit } from '@/core/habits/types';
 import type { Urge, UrgeTrigger } from '@/core/habits/urges';
@@ -203,4 +204,28 @@ export function setDailyDone(store: AnyStore, day: DayKey, at: number): void {
 /** Tags the day's one thing as the frog, or takes the tag off. */
 export function setDailyFrog(store: AnyStore, day: DayKey, frog: boolean): void {
   if (store.hasRow(TABLES.daily, day)) store.setCell(TABLES.daily, day, 'frog', frog);
+}
+
+/**
+ * Writes what Health Connect reported. Each habit and day has one Health
+ * Connect check-in, shared by every phone, so two phones reading the same
+ * account don't count twice. Check-ins made by hand stay as they are.
+ */
+export function applyHealthWrites(store: AnyStore, writes: HealthWrite[], now: number): void {
+  if (writes.length === 0) return;
+  store.transaction(() => {
+    for (const w of writes) {
+      const id = checkInId(w.habitId, w.day, HEALTH_DEVICE);
+      if (w.amount <= 0) store.delRow(TABLES.checkIns, id);
+      else
+        store.setRow(TABLES.checkIns, id, {
+          habitId: w.habitId,
+          day: w.day,
+          device: HEALTH_DEVICE,
+          amount: w.amount,
+          tiny: false,
+          at: now,
+        });
+    }
+  });
 }

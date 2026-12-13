@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { LanguageGate } from '@/i18n/LanguageGate';
+import { HealthSync } from '@/health/HealthSync';
 import { ReminderSync } from '@/reminders/ReminderSync';
 import { SnapshotKeeper } from '@/store/SnapshotKeeper';
 import { StoreProvider } from '@/store/StoreProvider';
@@ -24,6 +25,7 @@ export default function RootLayout() {
           <SyncProvider>
             <ReminderSync />
             <FocusKeeper />
+            <HealthSync />
             <SnapshotKeeper />
             <WidgetSync />
             <Stack

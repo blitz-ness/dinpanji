@@ -1,4 +1,5 @@
 import type { DayKey } from '../dates';
+import type { HealthSource } from '../health/health';
 
 /** When in the day a habit belongs on the Today screen. */
 export const TIMES_OF_DAY = ['morning', 'afternoon', 'evening', 'anytime'] as const;
@@ -52,6 +53,8 @@ export interface Habit {
    * shutdown ritual. Empty for an ordinary habit.
    */
   steps: string[];
+  /** Filled in from Health Connect on Android: steps for a count habit, exercise minutes for a minutes habit. */
+  health: HealthSource | '';
   timeOfDay: TimeOfDay;
   kind: HabitKind;
   /** Amount to reach in a day for `count` and `minutes`; 1 for `check` and `avoid`. */

@@ -35,6 +35,7 @@ export default function NewHabitScreen() {
     tiny: '',
     reason: '',
     steps: [],
+    health: '',
     timeOfDay: 'anytime',
     kind: 'check',
     target: 1,

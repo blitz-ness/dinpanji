@@ -4,6 +4,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { MAX_NAME_LENGTH, MAX_REMINDERS, MAX_STEPS, MAX_TEXT_LENGTH, parseReminderTime, validateDraft } from '@/core/habits/habit';
 import { cleanSteps } from '@/core/habits/routine';
+import { HEALTH_KIND, healthFor, type HealthSource } from '@/core/health/health';
+import { healthStatus, healthSupported, requestHealth } from '@/health/healthConnect';
 import { HABIT_KINDS, TIMES_OF_DAY, type Habit, type HabitKind, type Schedule } from '@/core/habits/types';
 
 import { Button, Card, Chips, Choice, Field, SectionTitle, Stepper } from './components';
@@ -59,10 +61,38 @@ export function HabitForm({
   const problems = validateDraft(value);
   const nameError = showErrors && problems.some((p) => p.field === 'name') ? t('builder.nameRequired') : undefined;
 
+  const [healthNote, setHealthNote] = useState('');
+  const linkable = (Object.keys(HEALTH_KIND) as HealthSource[]).find((s) => HEALTH_KIND[s] === value.kind);
+
+  const toggleHealth = async (source: HealthSource) => {
+    setHealthNote('');
+    if (value.health === source) {
+      set('health', '');
+      return;
+    }
+    const status = await healthStatus();
+    if (status !== 'ready') {
+      setHealthNote(t(status === 'needsUpdate' ? 'health.needsUpdate' : 'health.unavailable'));
+      return;
+    }
+    const granted = await requestHealth([source]);
+    if (!granted.includes(source)) {
+      setHealthNote(t('health.denied'));
+      return;
+    }
+    setValue((prev) => ({
+      ...prev,
+      health: source,
+      target: source === 'steps' && prev.target < 500 ? 8000 : prev.target,
+      unit: source === 'steps' && !prev.unit ? t('health.stepsUnit') : prev.unit,
+    }));
+  };
+
   const setKind = (kind: HabitKind) =>
     setValue((prev) => ({
       ...prev,
       kind,
+      health: healthFor(kind, prev.health),
       target:
         kind === 'count'
           ? prev.kind === 'count'
@@ -166,8 +196,9 @@ export function HabitForm({
             <Stepper
               label={t('builder.target')}
               value={value.target}
-              min={1}
-              max={100}
+              min={value.health === 'steps' ? 500 : 1}
+              max={value.health === 'steps' ? 10_000 : 100}
+              step={value.health === 'steps' ? 500 : 1}
               onChange={(v) => set('target', v)}
               format={f.number}
             />
@@ -190,6 +221,19 @@ export function HabitForm({
             onChange={(v) => set('target', v)}
             format={f.number}
           />
+        ) : null}
+        {healthSupported && linkable ? (
+          <>
+            <Chips
+              label={t('health.title')}
+              options={[{ value: linkable, label: t(`health.link.${linkable}`) }]}
+              selected={value.health ? [value.health] : []}
+              onToggle={(s) => void toggleHealth(s)}
+            />
+            <Text accessibilityLiveRegion="polite" style={[type.caption, { color: colors.textMuted }]}>
+              {healthNote || t(value.health ? 'health.linkedHint' : 'health.hint')}
+            </Text>
+          </>
         ) : null}
         {value.kind === 'avoid' ? <Text style={[type.caption, { color: colors.textMuted }]}>{t('builder.avoidHint')}</Text> : null}
       </Card>
