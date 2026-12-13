@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { dayKey } from '../dates';
+import { dayKey, type DayKey } from '../dates';
 import {
   clampMinutes,
+  flowStats,
   elapsedMs,
   endsAt,
   focusedMinutes,
@@ -116,5 +117,35 @@ describe('scoreboard', () => {
   it('splits minutes into hours', () => {
     expect(hoursAndMinutes(85)).toEqual({ hours: 1, minutes: 25 });
     expect(hoursAndMinutes(-3)).toEqual({ hours: 0, minutes: 0 });
+  });
+});
+
+describe('flow ratings', () => {
+  const at = (day: string, hour: number, flow?: number) => {
+    const start = new Date(`${day}T${String(hour).padStart(2, '0')}:00:00`).getTime();
+    return { id: `a|${start}`, habitId: '', day: day as DayKey, start, minutes: 25, device: 'a', ...(flow ? { flow } : {}) };
+  };
+
+  it('keeps a rating from 1 to 5 and drops anything else', () => {
+    expect(normaliseSession('a|1', { day: '2026-12-10', start: 1, minutes: 25, device: 'a', flow: 4 })?.flow).toBe(4);
+    expect(normaliseSession('a|1', { day: '2026-12-10', start: 1, minutes: 25, device: 'a', flow: 9 })).not.toHaveProperty('flow');
+  });
+
+  it('averages the last month and finds the best part of the day', () => {
+    const sessions = [
+      at('2026-12-01', 9, 5),
+      at('2026-12-02', 9, 4),
+      at('2026-12-03', 9, 5),
+      at('2026-12-04', 15, 2),
+      at('2026-12-05', 15, 3),
+      at('2026-12-06', 15, 2),
+      at('2026-12-07', 20),
+      at('2026-10-01', 20, 5),
+    ];
+    const stats = flowStats(sessions, '2026-12-10');
+    expect(stats.rated).toBe(6);
+    expect(stats.average).toBeCloseTo(21 / 6);
+    expect(stats.bestPart).toBe('morning');
+    expect(flowStats(sessions.slice(0, 2), '2026-12-10').bestPart).toBeNull();
   });
 });

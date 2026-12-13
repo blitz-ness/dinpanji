@@ -6,7 +6,7 @@
  */
 import { daysBetween, isDayKey, type DayKey } from '../dates';
 
-export const PROMPT_COUNT = 14;
+export const PROMPT_COUNT = 18;
 export const MAX_REFLECTION_LENGTH = 600;
 export const MAX_UNDONE_LENGTH = 120;
 /** Four thousand weeks is about 77 years; the picture shows 80 years of 52 weeks. */

@@ -33,6 +33,8 @@ function data(overrides: Partial<ExportData> = {}): ExportData {
     pauses: [],
     people: [],
     contacts: [],
+    notes: [],
+    resets: [],
     settings,
     ...overrides,
   };

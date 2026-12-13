@@ -6,6 +6,7 @@
  * minutes to that habit for the day.
  */
 import { addDays, dayKey, isDayKey, startOfWeek, type DayKey } from '../dates';
+import { DAY_PARTS, dayPartOf, type DayPart } from '../habits/stats';
 
 export const FOCUS_PRESETS = [15, 25, 50, 90] as const;
 export const MIN_FOCUS_MINUTES = 5;
@@ -34,6 +35,15 @@ export interface FocusSession {
   start: number;
   minutes: number;
   device: string;
+  /** How absorbed you were, 1 to 5 (Flow: challenge meets skill), or 0 / missing when not rated. */
+  flow?: number;
+}
+
+export const FLOW_MAX = 5;
+
+/** A flow rating, or 0 for anything that isn't a whole number from 1 to 5. */
+export function cleanFlow(value: unknown): number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= FLOW_MAX ? value : 0;
 }
 
 export function clampMinutes(minutes: number): number {
@@ -122,7 +132,7 @@ export function normaliseSession(id: string, value: Record<string, unknown>): Fo
   const { habitId, day, start, minutes, device } = value;
   if (!isDayKey(day) || typeof start !== 'number' || !Number.isFinite(start) || typeof device !== 'string') return null;
   if (typeof minutes !== 'number' || !Number.isFinite(minutes) || minutes <= 0) return null;
-  return {
+  const session: FocusSession = {
     id,
     habitId: typeof habitId === 'string' ? habitId : '',
     day,
@@ -130,6 +140,9 @@ export function normaliseSession(id: string, value: Record<string, unknown>): Fo
     minutes: Math.min(MAX_FOCUS_MINUTES, Math.round(minutes)),
     device,
   };
+  const flow = cleanFlow(value.flow);
+  if (flow > 0) session.flow = flow;
+  return session;
 }
 
 export interface Scoreboard {
@@ -174,4 +187,45 @@ export function scoreboard(sessions: FocusSession[], today: DayKey, weekStart: n
 export function hoursAndMinutes(minutes: number): { hours: number; minutes: number } {
   const total = Math.max(0, Math.round(minutes));
   return { hours: Math.floor(total / 60), minutes: total % 60 };
+}
+
+export interface FlowStats {
+  /** Sessions with a rating in the window. */
+  rated: number;
+  /** The average rating, or 0 with none. */
+  average: number;
+  /** The part of the day with the best average, from at least three rated sessions there; null until then. */
+  bestPart: DayPart | null;
+}
+
+/**
+ * How absorbed your focus sessions felt over the last `days` days, and when in
+ * the day they go best (Flow, Deep Work: protect the hours that work for you).
+ */
+export function flowStats(sessions: FocusSession[], today: DayKey, days = 30): FlowStats {
+  const from = addDays(today, -(days - 1));
+  const parts = new Map<DayPart, { sum: number; n: number }>();
+  let sum = 0;
+  let rated = 0;
+  for (const s of sessions) {
+    if (!s.flow || s.day < from || s.day > today) continue;
+    sum += s.flow;
+    rated += 1;
+    const part = dayPartOf(new Date(s.start).getHours());
+    const p = parts.get(part) ?? { sum: 0, n: 0 };
+    p.sum += s.flow;
+    p.n += 1;
+    parts.set(part, p);
+  }
+  let bestPart: DayPart | null = null;
+  let bestAvg = 0;
+  for (const part of DAY_PARTS) {
+    const p = parts.get(part);
+    if (!p || p.n < 3) continue;
+    if (p.sum / p.n > bestAvg) {
+      bestAvg = p.sum / p.n;
+      bestPart = part;
+    }
+  }
+  return { rated, average: rated > 0 ? sum / rated : 0, bestPart };
 }

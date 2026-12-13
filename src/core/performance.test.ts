@@ -110,6 +110,8 @@ describe('five years of data for 20 habits', () => {
         pauses: [],
         people: [],
         contacts: [],
+        notes: [],
+        resets: [],
         settings: { habitLimit: 20, petName: '', petColor: 'moss', petHidden: false },
       }),
     );
