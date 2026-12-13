@@ -528,5 +528,21 @@
       "people": "Plan what you'll say or do before you see the people who bring the urge on.",
       "place": "Change your route, or move the cue out of sight, so the place loses its pull."
     }
+  },
+  "daily": {
+    "title": "Today's one thing",
+    "prompt": "What one task would make today a good day?",
+    "frogTag": "🐸 It's my frog",
+    "frogTitle": "🐸 Today's frog",
+    "frogHint": "Your hardest task. Do it first, before anything else.",
+    "save": "Set for today",
+    "carryOver": "Not done on {{day}}: {{text}}",
+    "carryOverButton": "Carry it over to today",
+    "markDone": "Mark done",
+    "doneTitle": "Done for today",
+    "undo": "Not done yet",
+    "change": "Change",
+    "run_one": "{{n}} day in a row",
+    "run_other": "{{n}} days in a row"
   }
 }

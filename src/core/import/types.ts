@@ -1,4 +1,5 @@
 import type { DayKey } from '../dates';
+import type { DailyOne } from '../daily/daily';
 import type { WeekReview } from '../habits/review';
 import type { HabitKind } from '../habits/types';
 
@@ -58,6 +59,7 @@ export interface ImportPlan {
   reviews: WeekReview[];
   focus: ImportedFocus[];
   urges: ImportedUrge[];
+  dailies: DailyOne[];
   /** Rows that had no readable date or habit. */
   skippedRows: number;
 }

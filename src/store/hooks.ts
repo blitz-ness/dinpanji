@@ -10,11 +10,22 @@ import { normaliseLimit } from '@/core/habits/habit';
 import { buildLogs, type HabitLog } from '@/core/habits/log';
 import type { WeekReview } from '@/core/habits/review';
 import type { CheckIn, Habit } from '@/core/habits/types';
+import type { DailyOne } from '@/core/daily/daily';
 import type { Urge } from '@/core/habits/urges';
 import { activeDayKeys, normalisePetColor, normalisePetName, petState, type PetColor, type PetState } from '@/core/pet/pet';
 
 import { DeviceContext } from './StoreProvider';
-import { TABLES, VALUES, tableToCheckIns, tableToHabits, tableToRests, tableToReviews, tableToSessions, tableToUrges } from './rows';
+import {
+  TABLES,
+  VALUES,
+  tableToCheckIns,
+  tableToDailies,
+  tableToHabits,
+  tableToRests,
+  tableToReviews,
+  tableToSessions,
+  tableToUrges,
+} from './rows';
 
 /** The app's store. Only valid inside StoreProvider. */
 export function useAppStore(): MergeableStore {
@@ -157,4 +168,10 @@ export function usePetSettings(): PetSettings {
   const color = useValue(VALUES.petColor);
   const hidden = useValue(VALUES.petHidden);
   return useMemo(() => ({ name: normalisePetName(name), color: normalisePetColor(color), hidden: hidden === true }), [name, color, hidden]);
+}
+
+/** Every day's one thing, oldest first. */
+export function useDailies(): DailyOne[] {
+  const table = useTable(TABLES.daily);
+  return useMemo(() => tableToDailies(table), [table]);
 }

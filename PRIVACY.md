@@ -9,7 +9,7 @@ your data.
 ## What the app stores, and where
 
 - **On your device:** your habits, check-ins, rest days, weekly reviews, focus sessions, urges and slips
-  you log for habits you're breaking, the
+  you log for habits you're breaking, your daily one things, the
   pet's name and colour, and your settings. On phones they are in the app's
   private storage; in the web app, in your browser's storage for the site.
 - **In your Google Drive, only if you turn on sync:** a folder of sync files

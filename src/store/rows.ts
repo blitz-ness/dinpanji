@@ -8,6 +8,7 @@ import type { Row, Table } from 'tinybase';
 
 import type { DayKey } from '@/core/dates';
 import { isDayKey } from '@/core/dates';
+import { normaliseDaily, type DailyOne } from '@/core/daily/daily';
 import { normaliseSession, type FocusSession } from '@/core/focus/focus';
 import { normaliseHabit } from '@/core/habits/habit';
 import { MAX_ONE_THING_LENGTH, MAX_REVIEW_NOTE_LENGTH, type WeekReview } from '@/core/habits/review';
@@ -21,6 +22,7 @@ export const TABLES = {
   reviews: 'reviews',
   focus: 'focus',
   urges: 'urges',
+  daily: 'daily',
 } as const;
 export const VALUES = { habitLimit: 'habitLimit', petName: 'petName', petColor: 'petColor', petHidden: 'petHidden' } as const;
 
@@ -150,4 +152,18 @@ export function tableToUrges(table: Table): Urge[] {
     if (urge) out.push(urge);
   }
   return out.sort((a, b) => a.at - b.at);
+}
+
+/** The daily one thing, one row per day, keyed by the day. */
+export function dailyToRow(item: DailyOne): Row {
+  return { text: item.text, frog: item.frog, doneAt: item.doneAt };
+}
+
+export function tableToDailies(table: Table): DailyOne[] {
+  const out: DailyOne[] = [];
+  for (const [day, row] of Object.entries(table)) {
+    const item = normaliseDaily(day, row);
+    if (item) out.push(item);
+  }
+  return out.sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0));
 }

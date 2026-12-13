@@ -34,6 +34,10 @@ function planOf(overrides: Partial<ImportPlan> = {}): ImportPlan {
       { habit: 'read', day: '2026-12-14', at: 4000, device: 'old', slipped: false, trigger: '' },
       { habit: 'nobody', day: '2026-12-11', at: 5000, device: 'old', slipped: false, trigger: '' },
     ],
+    dailies: [
+      { day: '2026-12-12', text: 'Call the bank', frog: true, doneAt: 9000 },
+      { day: '2026-12-14', text: 'Too early', frog: false, doneAt: 0 },
+    ],
     skippedRows: 0,
     ...overrides,
   };
@@ -63,6 +67,7 @@ describe('saving an import', () => {
       reviewsAdded: 1,
       focusAdded: 1,
       urgesAdded: 1,
+      dailiesAdded: 1,
     });
 
     const habits = tableToHabits(store.getTable(TABLES.habits), TODAY);
@@ -96,6 +101,7 @@ describe('saving an import', () => {
       reviewsAdded: 0,
       focusAdded: 0,
       urgesAdded: 0,
+      dailiesAdded: 0,
     });
     expect(store.getContent()).toEqual(before);
   });

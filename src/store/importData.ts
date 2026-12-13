@@ -13,7 +13,7 @@ import { normaliseHabit } from '@/core/habits/habit';
 import { normaliseUrge, urgeId } from '@/core/habits/urges';
 import type { ImportPlan } from '@/core/import';
 
-import { TABLES, checkInId, habitToRow, restId, reviewToRow, sessionToRow, tableToHabits, urgeToRow } from './rows';
+import { TABLES, checkInId, dailyToRow, habitToRow, restId, reviewToRow, sessionToRow, tableToHabits, urgeToRow } from './rows';
 
 type AnyStore = Store | MergeableStore;
 
@@ -27,6 +27,7 @@ export interface ImportResult {
   reviewsAdded: number;
   focusAdded: number;
   urgesAdded: number;
+  dailiesAdded: number;
 }
 
 /** What a plan would add, for the preview: counts and the span of days. */
@@ -53,6 +54,7 @@ export function importPlan(store: AnyStore, plan: ImportPlan, device: string, no
     reviewsAdded: 0,
     focusAdded: 0,
     urgesAdded: 0,
+    dailiesAdded: 0,
   };
   const firstDay = new Map<string, DayKey>();
   for (const item of [...plan.days, ...plan.rests]) {
@@ -164,6 +166,13 @@ export function importPlan(store: AnyStore, plan: ImportPlan, device: string, no
       if (!urge) continue;
       store.setRow(TABLES.urges, id, urgeToRow(urge));
       result.urgesAdded += 1;
+    }
+
+    // A day that already has a one thing keeps it.
+    for (const item of plan.dailies) {
+      if (item.day > today || store.hasRow(TABLES.daily, item.day)) continue;
+      store.setRow(TABLES.daily, item.day, dailyToRow(item));
+      result.dailiesAdded += 1;
     }
   });
 

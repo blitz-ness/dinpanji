@@ -23,6 +23,7 @@ import {
 import { Button, Card, Screen, SectionTitle } from '@/ui/components';
 import { useFormat } from '@/ui/format';
 import { HabitRow } from '@/ui/HabitRow';
+import { OneThingCard } from '@/ui/OneThingCard';
 import { PetCard } from '@/ui/PetCard';
 import { useColors } from '@/ui/theme';
 import { minTouchTarget, radius, space, type } from '@/ui/tokens';
@@ -101,6 +102,8 @@ export default function TodayScreen() {
       </View>
 
       <UpdateBanner />
+
+      <OneThingCard key={today} today={today} onDone={() => setCelebrate((n) => n + 1)} />
 
       <FocusCard />
 
