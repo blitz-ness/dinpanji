@@ -16,6 +16,11 @@ import {
   useCompassOn,
   usePlanOn,
   useBodyOn,
+  useAttentionOn,
+  useReflectOn,
+  useMoneyOn,
+  useReadingOn,
+  useHour,
   useDayLogOn,
   useDeviceId,
   useHabitLimit,
@@ -39,6 +44,10 @@ import { UpdateBanner } from '@/ui/update/UpdateBanner';
 
 // Optional areas load only once they are turned on, so the app stays quick for everyone else.
 const DayLogCard = lazy(() => import('@/ui/DayLogCard').then((m) => ({ default: m.DayLogCard })));
+const AttentionCard = lazy(() => import('@/ui/attention/AttentionCard').then((m) => ({ default: m.AttentionCard })));
+const ReadingCard = lazy(() => import('@/ui/reading/ReadingCard').then((m) => ({ default: m.ReadingCard })));
+const MoneyCard = lazy(() => import('@/ui/money/MoneyCard').then((m) => ({ default: m.MoneyCard })));
+const ReflectCard = lazy(() => import('@/ui/reflect/ReflectCard').then((m) => ({ default: m.ReflectCard })));
 const BodyCard = lazy(() => import('@/ui/body/BodyCard').then((m) => ({ default: m.BodyCard })));
 const PlanCard = lazy(() => import('@/ui/plan/PlanCard').then((m) => ({ default: m.PlanCard })));
 
@@ -68,6 +77,11 @@ export default function TodayScreen() {
   const compassOn = useCompassOn();
   const planOn = usePlanOn();
   const bodyOn = useBodyOn();
+  const attentionOn = useAttentionOn();
+  const reflectOn = useReflectOn();
+  const moneyOn = useMoneyOn();
+  const readingOn = useReadingOn();
+  const hour = useHour();
   const aims = useAims();
   const quarterAim = compassOn ? aimFor(aims, quarterKey(today)) : null;
   const reviews = useReviews();
@@ -147,7 +161,31 @@ export default function TodayScreen() {
         </AreaStrings>
       ) : null}
 
+      {attentionOn ? (
+        <AreaStrings>
+          <AttentionCard today={today} />
+        </AreaStrings>
+      ) : null}
+
       <FocusCard />
+
+      {readingOn ? (
+        <AreaStrings>
+          <ReadingCard today={today} />
+        </AreaStrings>
+      ) : null}
+
+      {reflectOn && hour >= 18 ? (
+        <AreaStrings>
+          <ReflectCard today={today} />
+        </AreaStrings>
+      ) : null}
+
+      {moneyOn ? (
+        <AreaStrings>
+          <MoneyCard today={today} />
+        </AreaStrings>
+      ) : null}
 
       {oneThing ? (
         <Card>

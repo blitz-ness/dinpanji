@@ -6,7 +6,7 @@
  * like any other.
  */
 import { getUniqueId } from 'tinybase/common';
-import type { MergeableStore, Store } from 'tinybase';
+import type { MergeableStore, Row, Store } from 'tinybase';
 
 import { sortAreas } from '@/core/compass/compass';
 import { minDay, type DayKey } from '@/core/dates';
@@ -14,21 +14,29 @@ import { normaliseHabit } from '@/core/habits/habit';
 import { normaliseUrge, urgeId } from '@/core/habits/urges';
 import type { ImportPlan } from '@/core/import';
 
-import { addArea, linkHabitArea } from './actions';
+import { addArea, linkHabitArea, setBirthYear } from './actions';
 import {
   TABLES,
+  VALUES,
   aimToRow,
+  attentionToRow,
   checkInId,
   dailyToRow,
   dayLogToRow,
+  distractionToRow,
   habitToRow,
   moveToRow,
   planItemToRow,
+  reflectionToRow,
   restId,
   reviewToRow,
   sessionToRow,
   tableToAreas,
   tableToHabits,
+  undoneToRow,
+  moneyMonthToRow,
+  bookToRow,
+  highlightToRow,
   urgeToRow,
 } from './rows';
 
@@ -50,6 +58,10 @@ export interface ImportResult {
   aimsAdded: number;
   planItemsAdded: number;
   movesAdded: number;
+  /** Check-in-style days, distraction notes, evening answers and undone items. */
+  mindAdded: number;
+  /** Money look-backs, books, highlights and reading days. */
+  booksAdded: number;
 }
 
 /** What a plan would add, for the preview: counts and the span of days. */
@@ -82,6 +94,8 @@ export function importPlan(store: AnyStore, plan: ImportPlan, device: string, no
     aimsAdded: 0,
     planItemsAdded: 0,
     movesAdded: 0,
+    mindAdded: 0,
+    booksAdded: 0,
   };
   const firstDay = new Map<string, DayKey>();
   for (const item of [...plan.days, ...plan.rests]) {
@@ -246,6 +260,37 @@ export function importPlan(store: AnyStore, plan: ImportPlan, device: string, no
       result.movesAdded += 1;
     }
     for (const day of plan.bodyRests) if (day <= today) store.setRow(TABLES.restDays, day, { day });
+
+    // A day or an answer you already have keeps yours; notes keep their ids.
+    const addRow = (table: string, id: string, row: Row) => {
+      if (store.hasRow(table, id)) return;
+      store.setRow(table, id, row);
+      result.mindAdded += 1;
+    };
+    for (const day of plan.attention) if (day.day <= today) addRow(TABLES.attention, day.day, attentionToRow(day));
+    for (const d of plan.distractions) if (d.day <= today) addRow(TABLES.distractions, d.id, distractionToRow(d));
+    for (const r of plan.reflections) if (r.day <= today) addRow(TABLES.reflections, r.day, reflectionToRow(r));
+    for (const u of plan.undone) addRow(TABLES.undone, u.id, undoneToRow(u));
+    if (plan.birthYear > 0 && !store.hasValue(VALUES.birthYear)) setBirthYear(store, plan.birthYear, today);
+
+    // Money look-backs and books are the same: yours stay, the file's fill the gaps.
+    const addBookRow = (table: string, id: string, row: Row) => {
+      if (store.hasRow(table, id)) return;
+      store.setRow(table, id, row);
+      result.booksAdded += 1;
+    };
+    for (const m of plan.moneyMonths) addBookRow(TABLES.moneyMonths, m.month, moneyMonthToRow(m));
+    const bookIds = new Set(plan.books.map((b) => b.id));
+    for (const b of plan.books) addBookRow(TABLES.books, b.id, bookToRow(b));
+    for (const h of plan.highlights) {
+      if (!bookIds.has(h.bookId) && !store.hasRow(TABLES.books, h.bookId)) continue;
+      addBookRow(TABLES.highlights, h.id, highlightToRow({ ...h, areaId: areaIds.get(h.areaId) ?? '' }));
+    }
+    for (const d of plan.readDays) {
+      if (d.day > today || (!bookIds.has(d.bookId) && !store.hasRow(TABLES.books, d.bookId))) continue;
+      const id = `${d.bookId}|${d.day}`;
+      if (!store.hasRow(TABLES.readDays, id)) store.setRow(TABLES.readDays, id, { bookId: d.bookId, day: d.day });
+    }
 
     // A habit that already serves an area keeps it.
     for (const link of plan.habitAreas) {

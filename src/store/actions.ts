@@ -9,6 +9,10 @@ import type { MergeableStore, Store } from 'tinybase';
 import type { DayKey } from '@/core/dates';
 import type { FocusSession } from '@/core/focus/focus';
 import { applyDelta, type CheckInChange } from '@/core/habits/checkin';
+import { cleanNote, cleanOfflineMinutes, cleanOfflineStart, cleanPhoneLimit, type Kept, type Trigger } from '@/core/attention/attention';
+import { cleanBirthYear, cleanReflection, cleanUndone, promptFor } from '@/core/reflect/reflect';
+import { cleanMoneyText, isMonthKey, type MonthKey } from '@/core/money/money';
+import { cleanAuthor, cleanHighlight, cleanHighlightNote, cleanTitle, readDayId, type BookStatus } from '@/core/reading/reading';
 import { cleanMoveMinutes, cleanTarget, HEALTH_MOVE_PREFIX, type MoveKind, type Targets } from '@/core/body/body';
 import { cleanAimText, cleanAreaName, cleanEmoji, MAX_AREAS } from '@/core/compass/compass';
 import { cleanDailyText } from '@/core/daily/daily';
@@ -461,4 +465,147 @@ export function setBodyRest(store: AnyStore, day: DayKey, rest: boolean, habitId
     else store.delRow(TABLES.restDays, day);
     for (const habitId of habitIds) setRestDay(store, habitId, day, rest);
   });
+}
+
+/** Shows or hides attention. */
+export function setAttentionOn(store: AnyStore, on: boolean): void {
+  store.setValue(VALUES.attentionOn, on);
+}
+
+/** Sets the day's phone-time intention in minutes; 0 takes it away. */
+export function setPhoneLimit(store: AnyStore, day: DayKey, minutes: number): void {
+  store.setCell(TABLES.attention, day, 'phoneLimit', cleanPhoneLimit(minutes));
+}
+
+/** Whether the day's intention was kept: 1 yes, 2 no, 0 not said. */
+export function setKept(store: AnyStore, day: DayKey, kept: Kept): void {
+  store.setCell(TABLES.attention, day, 'kept', kept);
+}
+
+/** Sets the day's offline block, or clears it with a start of -1. */
+export function setOffline(store: AnyStore, day: DayKey, start: number, minutes: number): void {
+  store.transaction(() => {
+    store.setCell(TABLES.attention, day, 'offlineStart', cleanOfflineStart(start));
+    store.setCell(TABLES.attention, day, 'offlineMinutes', cleanOfflineMinutes(minutes));
+  });
+}
+
+/** Notes a pull toward distraction and what was behind it. */
+export function addDistraction(store: AnyStore, day: DayKey, trigger: Trigger, text: string, now: number): string {
+  const id = getUniqueId(12);
+  store.setRow(TABLES.distractions, id, { day, at: now, trigger, text: cleanNote(text) });
+  return id;
+}
+
+export function removeDistraction(store: AnyStore, id: string): void {
+  store.delRow(TABLES.distractions, id);
+}
+
+/** Shows or hides reflection. */
+export function setReflectOn(store: AnyStore, on: boolean): void {
+  store.setValue(VALUES.reflectOn, on);
+}
+
+/** Saves the evening answer for a day, with that day's question. Empty text removes it. */
+export function setReflection(store: AnyStore, day: DayKey, text: string): void {
+  const clean = cleanReflection(text);
+  if (!clean) store.delRow(TABLES.reflections, day);
+  else store.setRow(TABLES.reflections, day, { prompt: promptFor(day), text: clean });
+}
+
+/** Adds something you choose to leave undone. Returns its id, or null for empty text. */
+export function addUndone(store: AnyStore, text: string, now: number): string | null {
+  const clean = cleanUndone(text);
+  if (!clean) return null;
+  const id = getUniqueId(12);
+  store.setRow(TABLES.undone, id, { text: clean, at: now });
+  return id;
+}
+
+export function removeUndone(store: AnyStore, id: string): void {
+  store.delRow(TABLES.undone, id);
+}
+
+/** The year of birth for the life-in-weeks picture; 0 forgets it. */
+export function setBirthYear(store: AnyStore, year: number, today: DayKey): void {
+  const clean = cleanBirthYear(year, today);
+  if (clean) store.setValue(VALUES.birthYear, clean);
+  else store.delValue(VALUES.birthYear);
+}
+
+/** Shows or hides money. */
+export function setMoneyOn(store: AnyStore, on: boolean): void {
+  store.setValue(VALUES.moneyOn, on);
+}
+
+/** Saves the look back at a month. All three empty removes it. */
+export function setMoneyMonth(store: AnyStore, month: MonthKey, well: string, regret: string, change: string): void {
+  if (!isMonthKey(month)) return;
+  const row = { well: cleanMoneyText(well), regret: cleanMoneyText(regret), change: cleanMoneyText(change) };
+  if (!row.well && !row.regret && !row.change) store.delRow(TABLES.moneyMonths, month);
+  else store.setRow(TABLES.moneyMonths, month, row);
+}
+
+/** Shows or hides the reading log. */
+export function setReadingOn(store: AnyStore, on: boolean): void {
+  store.setValue(VALUES.readingOn, on);
+}
+
+/** Adds a book. Returns its id, or null without a title. */
+export function addBook(store: AnyStore, title: string, author: string, status: BookStatus, today: DayKey, now: number): string | null {
+  const clean = cleanTitle(title);
+  if (!clean) return null;
+  const id = getUniqueId(12);
+  store.setRow(TABLES.books, id, {
+    title: clean,
+    author: cleanAuthor(author),
+    status,
+    startedOn: status === 'later' ? '' : today,
+    finishedOn: status === 'done' ? today : '',
+    createdAt: now,
+  });
+  return id;
+}
+
+/** Moves a book to another shelf, dating the start or the finish. */
+export function setBookStatus(store: AnyStore, id: string, status: BookStatus, today: DayKey): void {
+  if (!store.hasRow(TABLES.books, id)) return;
+  store.transaction(() => {
+    store.setCell(TABLES.books, id, 'status', status);
+    if (status !== 'later' && !store.getCell(TABLES.books, id, 'startedOn')) store.setCell(TABLES.books, id, 'startedOn', today);
+    store.setCell(TABLES.books, id, 'finishedOn', status === 'done' ? today : '');
+  });
+}
+
+/** Removes a book with its highlights and reading days. */
+export function removeBook(store: AnyStore, id: string): void {
+  store.transaction(() => {
+    store.delRow(TABLES.books, id);
+    for (const [rowId, row] of Object.entries(store.getTable(TABLES.highlights)))
+      if (row.bookId === id) store.delRow(TABLES.highlights, rowId);
+    for (const [rowId, row] of Object.entries(store.getTable(TABLES.readDays))) if (row.bookId === id) store.delRow(TABLES.readDays, rowId);
+  });
+}
+
+/** Marks or clears a day of reading a book. */
+export function setReadDay(store: AnyStore, bookId: string, day: DayKey, read: boolean): void {
+  const id = readDayId(bookId, day);
+  if (read) store.setRow(TABLES.readDays, id, { bookId, day });
+  else store.delRow(TABLES.readDays, id);
+}
+
+/** Keeps a highlight or a note from a book. Returns its id, or null when both are empty. */
+export function addHighlight(store: AnyStore, bookId: string, day: DayKey, text: string, note: string, areaId: string): string | null {
+  const row = { bookId, day, text: cleanHighlight(text), note: cleanHighlightNote(note), areaId };
+  if (!row.text && !row.note) return null;
+  const id = getUniqueId(12);
+  store.transaction(() => {
+    store.setRow(TABLES.highlights, id, row);
+    store.setRow(TABLES.readDays, readDayId(bookId, day), { bookId, day });
+  });
+  return id;
+}
+
+export function removeHighlight(store: AnyStore, id: string): void {
+  store.delRow(TABLES.highlights, id);
 }

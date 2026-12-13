@@ -1,0 +1,57 @@
+import { createMergeableStore } from 'tinybase';
+import { describe, expect, it } from 'vitest';
+
+import { addBook, addHighlight, removeBook, setBookStatus, setMoneyMonth, setReadDay } from './actions';
+import { TABLES, tableToBooks, tableToHighlights, tableToMoneyMonths, tableToReadDays } from './rows';
+
+const DAY = '2026-12-13';
+
+describe('money and reading', () => {
+  it('keeps a month look back, merges answers from two devices and forgets an empty one', () => {
+    const a = createMergeableStore('a');
+    const b = createMergeableStore('b');
+    setMoneyMonth(a, '2026-11', 'A course', '', '');
+    b.merge(a);
+    setMoneyMonth(b, '2026-11', 'A course', 'Takeaway', 'Cook more');
+    a.merge(b);
+    expect(tableToMoneyMonths(a.getTable(TABLES.moneyMonths))).toEqual([
+      { month: '2026-11', well: 'A course', regret: 'Takeaway', change: 'Cook more' },
+    ]);
+    setMoneyMonth(a, '2026-11', ' ', '', '');
+    setMoneyMonth(a, 'nope', 'x', '', '');
+    expect(a.getTable(TABLES.moneyMonths)).toEqual({});
+  });
+
+  it('moves books between shelves, dating the start and the finish', () => {
+    const store = createMergeableStore('a');
+    expect(addBook(store, '  ', '', 'reading', DAY, 1)).toBeNull();
+    const id = addBook(store, 'Atomic Habits', 'James Clear', 'later', DAY, 1) ?? '';
+    expect(tableToBooks(store.getTable(TABLES.books))[0]).toMatchObject({ status: 'later', startedOn: '', finishedOn: '' });
+    setBookStatus(store, id, 'reading', '2026-12-14');
+    setBookStatus(store, id, 'done', '2026-12-20');
+    expect(tableToBooks(store.getTable(TABLES.books))[0]).toMatchObject({
+      status: 'done',
+      startedOn: '2026-12-14',
+      finishedOn: '2026-12-20',
+    });
+    setBookStatus(store, id, 'reading', '2026-12-21');
+    expect(tableToBooks(store.getTable(TABLES.books))[0]).toMatchObject({ startedOn: '2026-12-14', finishedOn: '' });
+  });
+
+  it('marks a reading day with a highlight and removes a book with what belongs to it', () => {
+    const store = createMergeableStore('a');
+    const id = addBook(store, 'Deep Work', '', 'reading', DAY, 1) ?? '';
+    const other = addBook(store, 'Essentialism', '', 'reading', DAY, 2) ?? '';
+    expect(addHighlight(store, id, DAY, ' ', ' ', '')).toBeNull();
+    addHighlight(store, id, DAY, 'Depth is rare', 'Block mornings', 'f1');
+    setReadDay(store, other, DAY, true);
+    setReadDay(store, other, '2026-12-12', true);
+    setReadDay(store, other, '2026-12-12', false);
+    const days = tableToReadDays(store.getTable(TABLES.readDays));
+    expect(days).toHaveLength(2);
+    expect(days).toEqual(expect.arrayContaining([{ bookId: id, day: DAY }, { bookId: other, day: DAY }]));
+    removeBook(store, id);
+    expect(tableToHighlights(store.getTable(TABLES.highlights))).toEqual([]);
+    expect(tableToReadDays(store.getTable(TABLES.readDays))).toEqual([{ bookId: other, day: DAY }]);
+  });
+});

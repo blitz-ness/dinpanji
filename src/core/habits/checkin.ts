@@ -6,10 +6,7 @@ import type { Habit } from './types';
  * its own row, so two phones checking in at once both count; clearing a day
  * removes every device's row for it.
  */
-export type CheckInChange =
-  | { type: 'clear' }
-  | { type: 'add'; amount: number }
-  | { type: 'tiny' };
+export type CheckInChange = { type: 'clear' } | { type: 'add'; amount: number } | { type: 'tiny' };
 
 /** How much one step adds on the habit's detail screen. */
 export function stepFor(habit: Habit): number {
@@ -41,11 +38,7 @@ export function tapChange(habit: Habit, total: DayTotal | null): CheckInChange {
  * negative). The day's total never goes below zero: a decrease larger than
  * this device's own share takes the rest from the other devices' rows.
  */
-export function applyDelta(
-  ownAmount: number,
-  othersAmount: number,
-  delta: number,
-): { own: number; takeFromOthers: number } {
+export function applyDelta(ownAmount: number, othersAmount: number, delta: number): { own: number; takeFromOthers: number } {
   const own = ownAmount + delta;
   if (own >= 0) return { own, takeFromOthers: 0 };
   return { own: 0, takeFromOthers: Math.min(othersAmount, -own) };

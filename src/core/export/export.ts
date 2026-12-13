@@ -11,7 +11,11 @@ import type { CheckIn, Habit, RestDay } from '../habits/types';
 import type { DailyOne } from '../daily/daily';
 import type { Aim, LifeArea } from '../compass/compass';
 import type { DayLog } from '../daylog/daylog';
+import type { AttentionDay, Distraction } from '../attention/attention';
 import type { Move } from '../body/body';
+import type { Reflection, UndoneItem } from '../reflect/reflect';
+import type { MoneyMonth } from '../money/money';
+import type { Book, Highlight, ReadDay } from '../reading/reading';
 import type { PlanItem } from '../plan/plan';
 import type { Urge } from '../habits/urges';
 
@@ -37,6 +41,17 @@ export interface ExportData {
   moves: Move[];
   /** Planned rest days for the whole of you. */
   bodyRests: DayKey[];
+  attention: AttentionDay[];
+  distractions: Distraction[];
+  reflections: Reflection[];
+  undone: UndoneItem[];
+  /** For the life-in-weeks picture, or 0. */
+  birthYear: number;
+  /** The monthly look back at money: no amounts. */
+  moneyMonths: MoneyMonth[];
+  books: Book[];
+  highlights: Highlight[];
+  readDays: ReadDay[];
   settings: { habitLimit: number; petName: string; petColor: string; petHidden: boolean };
 }
 
@@ -74,6 +89,15 @@ export function exportJson(data: ExportData, meta: ExportMeta): string {
       planItems: [...data.planItems].sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id)),
       moves: [...data.moves].sort((a, b) => a.day.localeCompare(b.day) || a.at - b.at || a.id.localeCompare(b.id)),
       bodyRests: [...data.bodyRests].sort(),
+      attention: [...data.attention].sort((a, b) => a.day.localeCompare(b.day)),
+      distractions: [...data.distractions].sort((a, b) => a.at - b.at || a.id.localeCompare(b.id)),
+      reflections: [...data.reflections].sort((a, b) => a.day.localeCompare(b.day)),
+      undone: [...data.undone].sort((a, b) => a.at - b.at || a.id.localeCompare(b.id)),
+      birthYear: data.birthYear,
+      moneyMonths: [...data.moneyMonths].sort((a, b) => a.month.localeCompare(b.month)),
+      books: [...data.books].sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id)),
+      highlights: [...data.highlights].sort((a, b) => a.day.localeCompare(b.day) || a.id.localeCompare(b.id)),
+      readDays: [...data.readDays].sort((a, b) => a.day.localeCompare(b.day) || a.bookId.localeCompare(b.bookId)),
     },
     null,
     2,

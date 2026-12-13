@@ -128,7 +128,12 @@ export function summariseWeek(habits: Habit[], logs: Map<string, HabitLog>, star
  * day of a new week until it is done, and only when some habit was being
  * tracked in the week before.
  */
-export function reviewDue(habits: Habit[], reviews: Iterable<Pick<WeekReview, 'weekStart'>>, today: DayKey, weekStart: number): DayKey | null {
+export function reviewDue(
+  habits: Habit[],
+  reviews: Iterable<Pick<WeekReview, 'weekStart'>>,
+  today: DayKey,
+  weekStart: number,
+): DayKey | null {
   const { start, end } = reviewWeek(today, weekStart);
   for (const review of reviews) if (review.weekStart === start) return null;
   return habits.some((h) => !h.archived && h.startDay <= end) ? start : null;

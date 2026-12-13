@@ -13,6 +13,7 @@ import {
   tableToCheckIns,
   tableToHabitAreas,
   tableToHabits,
+  tableToHighlights,
   tableToRests,
   tableToReviews,
   tableToSessions,
@@ -65,6 +66,23 @@ function planOf(overrides: Partial<ImportPlan> = {}): ImportPlan {
     planItems: [{ id: 'p1', text: 'Book the hall', day: '', start: -1, minutes: 30, deep: false, doneAt: 0, areaId: 'f2', createdAt: 7 }],
     moves: [{ id: 'm1', day: '2026-12-11', kind: 'strength', minutes: 20, at: 3 }],
     bodyRests: ['2026-12-10'],
+    attention: [{ day: '2026-12-11', phoneLimit: 60, kept: 1, offlineStart: -1, offlineMinutes: 60 }],
+    distractions: [],
+    reflections: [{ day: '2026-12-11', prompt: 2, text: 'Calm' }],
+    undone: [{ id: 'u1', text: 'Learn the violin', at: 2 }],
+    birthYear: 1990,
+    moneyMonths: [{ month: '2026-11', well: 'A course', regret: '', change: 'Cook more' }],
+    books: [
+      { id: 'b1', title: 'Deep Work', author: 'Cal Newport', status: 'reading', startedOn: '2026-12-01', finishedOn: '', createdAt: 4 },
+    ],
+    highlights: [
+      { id: 'k1', bookId: 'b1', day: '2026-12-11', text: 'Depth is rare', note: '', areaId: 'f2' },
+      { id: 'k2', bookId: 'nobook', day: '2026-12-11', text: 'Lost', note: '', areaId: '' },
+    ],
+    readDays: [
+      { bookId: 'b1', day: '2026-12-11' },
+      { bookId: 'b1', day: '2026-12-14' },
+    ],
     skippedRows: 0,
     ...overrides,
   };
@@ -100,6 +118,8 @@ describe('saving an import', () => {
       aimsAdded: 1,
       planItemsAdded: 1,
       movesAdded: 1,
+      mindAdded: 3,
+      booksAdded: 3,
     });
 
     const habits = tableToHabits(store.getTable(TABLES.habits), TODAY);
@@ -124,6 +144,10 @@ describe('saving an import', () => {
     expect(links.get(readId)).toBe(areas[1]?.id);
     expect(links.get(habits[1]?.id ?? '')).toBe(areas[0]?.id);
     expect(tableToAims(store.getTable(TABLES.aims))[0]).toMatchObject({ period: '2026-Q4', areaId: areas[1]?.id });
+    expect(tableToHighlights(store.getTable(TABLES.highlights))).toEqual([
+      { id: 'k1', bookId: 'b1', day: '2026-12-11', text: 'Depth is rare', note: '', areaId: areas[1]?.id },
+    ]);
+    expect(Object.keys(store.getTable(TABLES.readDays))).toEqual(['b1|2026-12-11']);
   });
 
   it('changes nothing the second time the same file is imported', () => {
@@ -145,6 +169,8 @@ describe('saving an import', () => {
       aimsAdded: 0,
       planItemsAdded: 0,
       movesAdded: 0,
+      mindAdded: 0,
+      booksAdded: 0,
     });
     expect(store.getContent()).toEqual(before);
   });

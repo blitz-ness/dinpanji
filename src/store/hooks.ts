@@ -13,10 +13,15 @@ import type { CheckIn, Habit } from '@/core/habits/types';
 import type { Aim, LifeArea } from '@/core/compass/compass';
 import type { DailyOne } from '@/core/daily/daily';
 import type { DayLog } from '@/core/daylog/daylog';
+import { attentionTraitDays, type AttentionDay, type Distraction } from '@/core/attention/attention';
+import { cleanBirthYear, reflectTraitDays, type Reflection, type UndoneItem } from '@/core/reflect/reflect';
 import { bodyTraitDays, cleanTarget, type Move, type Targets } from '@/core/body/body';
 import { cleanCap, type PlanItem } from '@/core/plan/plan';
+import type { MoneyMonth } from '@/core/money/money';
+import { readingDays, type Book, type Highlight, type ReadDay } from '@/core/reading/reading';
 import type { Urge } from '@/core/habits/urges';
 import { activeDayKeys, normalisePetColor, normalisePetName, petState, type PetColor, type PetState } from '@/core/pet/pet';
+import type { PetTrait } from '@/core/pet/traits';
 
 import { DeviceContext } from './StoreProvider';
 import {
@@ -29,13 +34,21 @@ import {
   tableToDayLogs,
   tableToHabitAreas,
   tableToHabits,
+  tableToAttention,
+  tableToDistractions,
   tableToMoves,
+  tableToReflections,
+  tableToUndone,
   tableToPlanItems,
   tableToRestDays,
   tableToRests,
   tableToReviews,
   tableToSessions,
   tableToUrges,
+  tableToMoneyMonths,
+  tableToBooks,
+  tableToHighlights,
+  tableToReadDays,
 } from './rows';
 
 /** The app's store. Only valid inside StoreProvider. */
@@ -159,18 +172,41 @@ export function useActiveDays(): Set<DayKey> {
   return useMemo(() => activeDayKeys(checkIns), [checkIns]);
 }
 
+/** Trait days the pet gets from the areas that are on, added to those from habits. */
+function useAreaTraits(today: DayKey): Map<PetTrait, number> {
+  const bodyOn = useBodyOn();
+  const attentionOn = useAttentionOn();
+  const reflectOn = useReflectOn();
+  const moves = useMoves();
+  const attention = useAttentionDays();
+  const reflections = useReflections();
+  const readingOn = useReadingOn();
+  const readDays = useReadDays();
+  return useMemo(() => {
+    const out = new Map<PetTrait, number>();
+    const add = (trait: PetTrait, days: number) => {
+      if (days > 0) out.set(trait, (out.get(trait) ?? 0) + days);
+    };
+    if (bodyOn) for (const [trait, days] of bodyTraitDays(moves, today)) add(trait, days);
+    if (attentionOn) add('calm', attentionTraitDays(attention, today));
+    if (reflectOn) add('learner', reflectTraitDays(reflections, today));
+    if (readingOn) add('reader', readingDays(readDays, today).size);
+    return out;
+  }, [bodyOn, attentionOn, reflectOn, readingOn, moves, attention, reflections, readDays, today]);
+}
+
 export function usePet(): PetState {
   const habits = useHabits();
   const logs = useLogs();
   const days = useActiveDays();
   const today = useToday();
   const hour = useHour();
-  const moves = useMoves();
   const restDays = useRestDays();
   const bodyOn = useBodyOn();
+  const extra = useAreaTraits(today);
   return useMemo(
-    () => petState(habits, logs, days, today, hour, bodyOn ? bodyTraitDays(moves, today) : undefined, bodyOn ? restDays : undefined),
-    [habits, logs, days, today, hour, moves, restDays, bodyOn],
+    () => petState(habits, logs, days, today, hour, extra, bodyOn ? restDays : undefined),
+    [habits, logs, days, today, hour, extra, restDays, bodyOn],
   );
 }
 
@@ -273,4 +309,76 @@ export function useMoves(): Move[] {
 export function useRestDays(): Set<DayKey> {
   const table = useTable(TABLES.restDays);
   return useMemo(() => tableToRestDays(table), [table]);
+}
+
+/** Whether attention is in use. Off until turned on. */
+export function useAttentionOn(): boolean {
+  return useValue(VALUES.attentionOn) === true;
+}
+
+/** Every day with a phone intention or an offline block, oldest first. */
+export function useAttentionDays(): AttentionDay[] {
+  const table = useTable(TABLES.attention);
+  return useMemo(() => tableToAttention(table), [table]);
+}
+
+/** Notes of what was behind a pull toward distraction, oldest first. */
+export function useDistractions(): Distraction[] {
+  const table = useTable(TABLES.distractions);
+  return useMemo(() => tableToDistractions(table), [table]);
+}
+
+/** Whether reflection is in use. Off until turned on. */
+export function useReflectOn(): boolean {
+  return useValue(VALUES.reflectOn) === true;
+}
+
+/** Every evening answer, oldest first. */
+export function useReflections(): Reflection[] {
+  const table = useTable(TABLES.reflections);
+  return useMemo(() => tableToReflections(table), [table]);
+}
+
+/** Things left undone on purpose, oldest first. */
+export function useUndone(): UndoneItem[] {
+  const table = useTable(TABLES.undone);
+  return useMemo(() => tableToUndone(table), [table]);
+}
+
+/** The year of birth for the life-in-weeks picture, or 0. */
+export function useBirthYear(): number {
+  const year = useValue(VALUES.birthYear);
+  const today = useToday();
+  return cleanBirthYear(year, today);
+}
+
+/** Whether money is in use. Off until turned on. */
+export function useMoneyOn(): boolean {
+  return useValue(VALUES.moneyOn) === true;
+}
+
+/** Each month's look back at money, oldest first. */
+export function useMoneyMonths(): MoneyMonth[] {
+  const table = useTable(TABLES.moneyMonths);
+  return useMemo(() => tableToMoneyMonths(table), [table]);
+}
+
+/** Whether the reading log is in use. Off until turned on. */
+export function useReadingOn(): boolean {
+  return useValue(VALUES.readingOn) === true;
+}
+
+export function useBooks(): Book[] {
+  const table = useTable(TABLES.books);
+  return useMemo(() => tableToBooks(table), [table]);
+}
+
+export function useHighlights(): Highlight[] {
+  const table = useTable(TABLES.highlights);
+  return useMemo(() => tableToHighlights(table), [table]);
+}
+
+export function useReadDays(): ReadDay[] {
+  const table = useTable(TABLES.readDays);
+  return useMemo(() => tableToReadDays(table), [table]);
 }
