@@ -62,6 +62,10 @@ Every push to `main` builds an installable APK. Open the latest run of the **And
 6. **Public beta:** signed Android builds and draft releases ([releasing.md](docs/releasing.md)), then the web app and a tester guide.
 7. **Version 1.x:** focus timer, break-a-habit mode, Health Connect and HealthKit.
 
+## Beta
+
+The [beta testing guide](docs/beta-testing.md) covers installing, updating and reporting problems. The [privacy policy](PRIVACY.md) says what the app stores and where.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Please read the [code of conduct](CODE_OF_CONDUCT.md) first.
