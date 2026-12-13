@@ -27,6 +27,7 @@ import {
   usePeopleOn,
   useHour,
   useDayLogOn,
+  useEnergyOn,
   useDeviceId,
   useHabitLimit,
   useHabits,
@@ -53,6 +54,7 @@ const AttentionCard = lazy(() => import('@/ui/attention/area').then((m) => ({ de
 const ReadingCard = lazy(() => import('@/ui/reading/area').then((m) => ({ default: m.ReadingCard })));
 const MoneyCard = lazy(() => import('@/ui/money/area').then((m) => ({ default: m.MoneyCard })));
 const ReflectCard = lazy(() => import('@/ui/reflect/area').then((m) => ({ default: m.ReflectCard })));
+const EnergyCard = lazy(() => import('@/ui/energy/area').then((m) => ({ default: m.EnergyCard })));
 const BodyCard = lazy(() => import('@/ui/body/area').then((m) => ({ default: m.BodyCard })));
 const PauseCard = lazy(() => import('@/ui/pause/area').then((m) => ({ default: m.PauseCard })));
 const PeopleCard = lazy(() => import('@/ui/people/PeopleCard').then((m) => ({ default: m.PeopleCard })));
@@ -84,6 +86,7 @@ export default function TodayScreen() {
   const pet = usePet();
   const petSettings = usePetSettings();
   const dayLogOn = useDayLogOn();
+  const energyOn = useEnergyOn();
   const compassOn = useCompassOn();
   const planOn = usePlanOn();
   const predictOn = useValue(VALUES.predictOff) !== true;
@@ -122,7 +125,8 @@ export default function TodayScreen() {
     [store, today, device],
   );
 
-  const hasMore = dayLogOn || reflectOn || planOn || bodyOn || attentionOn || peopleOn || readingOn || moneyOn || oneThing !== null;
+  const hasMore =
+    dayLogOn || energyOn || reflectOn || planOn || bodyOn || attentionOn || peopleOn || readingOn || moneyOn || oneThing !== null;
 
   return (
     <Screen right={compassOn ? <HeaderLink label={t('today.compass')} href="/compass" /> : undefined}>
@@ -206,6 +210,12 @@ export default function TodayScreen() {
       {dayLogOn ? (
         <AreaStrings>
           <DayLogCard key={today} today={today} />
+        </AreaStrings>
+      ) : null}
+
+      {energyOn ? (
+        <AreaStrings>
+          <EnergyCard />
         </AreaStrings>
       ) : null}
 

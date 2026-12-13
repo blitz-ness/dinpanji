@@ -36,6 +36,30 @@
     "napTip": "A nap of up to 90 minutes in the early afternoon also counts.",
     "debtOk": "Sleep debt is in a good range, under 5 hours."
   },
+  "energy": {
+    "title": "Your energy today",
+    "now": "{{phase}} until {{until}}",
+    "asleep": "Rest now. Your day starts again around {{wake}}.",
+    "next": "Next: {{phase}} from {{at}}.",
+    "debt": "With {{time}} of sleep debt, the peaks may feel lower today.",
+    "setDay": "Set when your day starts and ends",
+    "phase": {
+      "groggy": "Waking up",
+      "peak": "Morning peak",
+      "dip": "Afternoon dip",
+      "second": "Second lift",
+      "steady": "Easing off",
+      "windDown": "Wind down"
+    },
+    "tip": {
+      "groggy": "Daylight and water help. Save hard thinking for a little later.",
+      "peak": "Your sharpest hours. Do the hardest or most important work now.",
+      "dip": "Energy dips for a while. A walk, a short nap before 4 or easy tasks fit well.",
+      "second": "A second lift. Good for meetings, exercise and creative work.",
+      "steady": "Energy eases off. Wrap up the day and keep tasks light.",
+      "windDown": "Dim the lights and put screens away so sleep comes easily."
+    }
+  },
   "patterns": {
     "twoWeeks": "Mood and energy, last 14 days",
     "dayBar": "{{date}}: {{label}} {{n}} of 5",
@@ -255,7 +279,9 @@
     "money": "Money",
     "moneyHint": "A few money habits to tick off and a short look back each month: what was worth it, what wasn't, and one change. No amounts and no bank linking. Shows on Today at the turn of the month.",
     "people": "People",
-    "peopleHint": "The people who matter, how often you'd like to be in touch, and a gentle note when someone has gone quiet. Names stay on your devices. Shows on Today when someone is due."
+    "peopleHint": "The people who matter, how often you'd like to be in touch, and a gentle note when someone has gone quiet. Names stay on your devices. Shows on Today when someone is due.",
+    "energy": "Energy through the day",
+    "energyHint": "Your likely peaks and dips from when you wake and go to bed: what each part of the day suits, and when to wind down. Shows on Today."
   },
   "attention": {
     "title": "Attention",
