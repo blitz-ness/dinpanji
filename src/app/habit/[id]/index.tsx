@@ -12,7 +12,7 @@ import { applyCheckIn, setRestDay } from '@/store/actions';
 import { useAppStore, useCheckIns, useDeviceId, useHabit, useLogs, useToday, useWeekStart } from '@/store/hooks';
 import { Button, Card, ProgressBar, Screen, SectionTitle } from '@/ui/components';
 import { useFormat } from '@/ui/format';
-import { healthSupported, openHealthSettings } from '@/health/healthConnect';
+import { healthSupported, healthText, openHealthSettings } from '@/health/healthConnect';
 import { Heatmap } from '@/ui/Heatmap';
 import { QuitCard } from '@/ui/QuitCard';
 import { RoutineSteps } from '@/ui/RoutineSteps';
@@ -128,8 +128,12 @@ export default function HabitDetailScreen() {
 
       <SectionTitle>{t('detail.today')}</SectionTitle>
       <Card>
-        {habit.health ? <Text style={[type.caption, { color: colors.textMuted }]}>{t(`health.linkedNote.${habit.health}`)}</Text> : null}
-        {habit.health && healthSupported ? <Button kind="quiet" label={t('health.openSettings')} onPress={openHealthSettings} /> : null}
+        {habit.health ? (
+          <Text style={[type.caption, { color: colors.textMuted }]}>{t(`${healthText}.linkedNote.${habit.health}`)}</Text>
+        ) : null}
+        {habit.health && healthSupported ? (
+          <Button kind="quiet" label={t(`${healthText}.openSettings`)} onPress={openHealthSettings} />
+        ) : null}
         {counted ? (
           <View style={styles.counter}>
             <Pressable

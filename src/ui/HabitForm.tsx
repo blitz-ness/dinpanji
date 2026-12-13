@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MAX_NAME_LENGTH, MAX_REMINDERS, MAX_STEPS, MAX_TEXT_LENGTH, parseReminderTime, validateDraft } from '@/core/habits/habit';
 import { cleanSteps } from '@/core/habits/routine';
 import { HEALTH_KIND, healthFor, type HealthSource } from '@/core/health/health';
-import { healthStatus, healthSupported, requestHealth } from '@/health/healthConnect';
+import { healthStatus, healthSupported, healthText, requestHealth } from '@/health/healthConnect';
 import { HABIT_KINDS, TIMES_OF_DAY, type Habit, type HabitKind, type Schedule } from '@/core/habits/types';
 
 import { Button, Card, Chips, Choice, Field, SectionTitle, Stepper } from './components';
@@ -72,12 +72,12 @@ export function HabitForm({
     }
     const status = await healthStatus();
     if (status !== 'ready') {
-      setHealthNote(t(status === 'needsUpdate' ? 'health.needsUpdate' : 'health.unavailable'));
+      setHealthNote(t(status === 'needsUpdate' ? `${healthText}.needsUpdate` : `${healthText}.unavailable`));
       return;
     }
     const granted = await requestHealth([source]);
     if (!granted.includes(source)) {
-      setHealthNote(t('health.denied'));
+      setHealthNote(t(`${healthText}.denied`));
       return;
     }
     setValue((prev) => ({
@@ -225,13 +225,13 @@ export function HabitForm({
         {healthSupported && linkable ? (
           <>
             <Chips
-              label={t('health.title')}
+              label={t(`${healthText}.title`)}
               options={[{ value: linkable, label: t(`health.link.${linkable}`) }]}
               selected={value.health ? [value.health] : []}
               onToggle={(s) => void toggleHealth(s)}
             />
             <Text accessibilityLiveRegion="polite" style={[type.caption, { color: colors.textMuted }]}>
-              {healthNote || t(value.health ? 'health.linkedHint' : 'health.hint')}
+              {healthNote || t(value.health ? `${healthText}.linkedHint` : `${healthText}.hint`)}
             </Text>
           </>
         ) : null}

@@ -48,6 +48,15 @@ your data.
 
 The app does not ask for your location, contacts, camera, microphone or files.
 
+## Permissions on iPhone
+
+- **Apple Health (steps, exercise minutes and workouts), only if you link a
+  habit:** the app reads each day's step count, exercise minutes and the
+  times of your workouts for the last 7 days, and saves one total per day as
+  a check-in for that habit. It reads nothing else, never writes to Apple
+  Health, and keeps no individual records. Change what it may read at any
+  time in the Health app.
+
 ## Your control
 
 - **Export:** Settings > Your data saves everything as a JSON file, or your

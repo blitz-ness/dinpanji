@@ -5,10 +5,10 @@ import { HEALTH_SOURCES, healthDays, healthWrites, neededSources } from '@/core/
 import { applyHealthWrites } from '@/store/actions';
 import { useAppStore, useCheckIns, useHabits, useToday } from '@/store/hooks';
 
-import { grantedHealth, healthSupported, readHealth } from './healthConnect';
+import { grantedHealth, healthKeepOnZero, healthSupported, readHealth } from './healthConnect';
 
 /**
- * Fills in habits linked to Health Connect: when the app starts, each time
+ * Fills in habits linked to the phone's health store (Health Connect or Apple Health): when the app starts, each time
  * it comes back to the front, and when a habit is linked. Renders nothing.
  */
 export function HealthSync() {
@@ -37,7 +37,7 @@ export function HealthSync() {
         if (wanted.length === 0 || cancelled) return;
         const readings = await readHealth(wanted, healthDays(today));
         if (cancelled) return;
-        const writes = healthWrites(latest.current.habits, readings, latest.current.checkIns, today);
+        const writes = healthWrites(latest.current.habits, readings, latest.current.checkIns, today, { keepOnZero: healthKeepOnZero });
         applyHealthWrites(store, writes, Date.now());
       } finally {
         running = false;
