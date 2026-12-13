@@ -1,0 +1,63 @@
+import type { DayKey } from '../dates';
+import type { WeekReview } from '../habits/review';
+import type { HabitKind } from '../habits/types';
+
+/** Where a file came from, as far as the reader can tell. */
+export type ImportSource = 'dinpanji' | 'loop' | 'habitify' | 'json' | 'csv';
+
+/** A habit found in a file. Habits are matched to yours by name. */
+export interface ImportedHabit {
+  name: string;
+  kind: HabitKind;
+  target: number;
+  unit: string;
+  archived: boolean;
+  /** Everything else Dinpanji's own JSON keeps about a habit, read again through the normaliser. */
+  details?: Record<string, unknown>;
+}
+
+/** The total for one habit on one day. */
+export interface ImportedDay {
+  /** The habit's name, as in `ImportedHabit.name`. */
+  habit: string;
+  day: DayKey;
+  amount: number;
+  tiny: boolean;
+}
+
+export interface ImportedRest {
+  habit: string;
+  day: DayKey;
+}
+
+/** Everything read from the chosen files, before anything is saved. */
+export interface ImportPlan {
+  source: ImportSource;
+  habits: ImportedHabit[];
+  days: ImportedDay[];
+  rests: ImportedRest[];
+  reviews: WeekReview[];
+  /** Rows that had no readable date or habit. */
+  skippedRows: number;
+}
+
+export type ImportProblem =
+  /** Not a file this reader knows, or no habit data in it. */
+  | 'unknown'
+  /** A Dinpanji file from a newer version of the app. */
+  | 'newer'
+  /** Loop's Scores.csv holds scores, not check-ins. */
+  | 'scores'
+  /** Over the size limits. */
+  | 'tooBig';
+
+export type ImportRead = { ok: true; plan: ImportPlan } | { ok: false; problem: ImportProblem };
+
+/** A file as text, with the name it had (a path inside a zip file keeps its folders). */
+export interface ImportFile {
+  name: string;
+  text: string;
+}
+
+export const MAX_IMPORT_ROWS = 500_000;
+export const MAX_IMPORT_HABITS = 200;

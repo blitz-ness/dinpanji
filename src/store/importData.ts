@@ -1,0 +1,133 @@
+/**
+ * Saves an import plan into your data. It only ever adds: a habit with the
+ * same name as one of yours takes the imported days, a day you already have
+ * keeps yours, and importing the same file twice changes nothing the second
+ * time. Imported days are written as this device's check-ins, so they sync
+ * like any other.
+ */
+import { getUniqueId } from 'tinybase/common';
+import type { MergeableStore, Store } from 'tinybase';
+
+import { minDay, type DayKey } from '@/core/dates';
+import { normaliseHabit } from '@/core/habits/habit';
+import type { ImportPlan } from '@/core/import';
+
+import { TABLES, checkInId, habitToRow, restId, reviewToRow, tableToHabits } from './rows';
+
+type AnyStore = Store | MergeableStore;
+
+export interface ImportResult {
+  habitsAdded: number;
+  habitsMatched: number;
+  daysAdded: number;
+  /** Days you already had, or days after today. */
+  daysSkipped: number;
+  restsAdded: number;
+  reviewsAdded: number;
+}
+
+/** What a plan would add, for the preview: counts and the span of days. */
+export function previewPlan(plan: ImportPlan, today: DayKey): { habits: number; days: number; first: DayKey | null; last: DayKey | null } {
+  let first: DayKey | null = null;
+  let last: DayKey | null = null;
+  let days = 0;
+  for (const { day } of plan.days) {
+    if (day > today) continue;
+    days += 1;
+    if (first === null || day < first) first = day;
+    if (last === null || day > last) last = day;
+  }
+  return { habits: plan.habits.length, days, first, last };
+}
+
+export function importPlan(store: AnyStore, plan: ImportPlan, device: string, now: number, today: DayKey): ImportResult {
+  const result: ImportResult = { habitsAdded: 0, habitsMatched: 0, daysAdded: 0, daysSkipped: 0, restsAdded: 0, reviewsAdded: 0 };
+  const firstDay = new Map<string, DayKey>();
+  for (const item of [...plan.days, ...plan.rests]) {
+    if (item.day > today) continue;
+    const key = item.habit.toLowerCase();
+    firstDay.set(key, minDay(firstDay.get(key) ?? item.day, item.day));
+  }
+
+  store.transaction(() => {
+    const existing = new Map(tableToHabits(store.getTable(TABLES.habits), today).map((h) => [h.name.toLowerCase(), h]));
+    const orders = Object.values(store.getTable(TABLES.habits))
+      .map((row) => row.order)
+      .filter((o): o is number => typeof o === 'number');
+    let order = orders.length > 0 ? Math.max(...orders) + 1 : 0;
+    const ids = new Map<string, string>();
+
+    for (const habit of plan.habits) {
+      const key = habit.name.toLowerCase();
+      const first = firstDay.get(key);
+      const found = existing.get(key);
+      if (found) {
+        ids.set(key, found.id);
+        result.habitsMatched += 1;
+        if (first && first < found.startDay) store.setCell(TABLES.habits, found.id, 'startDay', first);
+        continue;
+      }
+      const id = getUniqueId(12);
+      const fromFile = typeof habit.details?.startDay === 'string' ? (habit.details.startDay as DayKey) : undefined;
+      const startDay = minDay(minDay(first ?? today, fromFile ?? today), today);
+      const { id: _id, ...fields } = normaliseHabit(
+        id,
+        {
+          ...habit.details,
+          name: habit.name,
+          kind: habit.kind,
+          target: habit.target,
+          unit: habit.unit,
+          archived: habit.archived,
+          startDay,
+          order,
+        },
+        today,
+      );
+      store.setRow(TABLES.habits, id, habitToRow(fields));
+      existing.set(key, { ...fields, id });
+      ids.set(key, id);
+      order += 1;
+      result.habitsAdded += 1;
+    }
+
+    const had = new Set<string>();
+    for (const row of Object.values(store.getTable(TABLES.checkIns))) had.add(`${String(row.habitId)}|${String(row.day)}`);
+
+    for (const day of plan.days) {
+      const habitId = ids.get(day.habit.toLowerCase());
+      if (!habitId || day.day > today || had.has(`${habitId}|${day.day}`)) {
+        result.daysSkipped += 1;
+        continue;
+      }
+      if (day.amount <= 0 && !day.tiny) continue;
+      store.setRow(TABLES.checkIns, checkInId(habitId, day.day, device), {
+        habitId,
+        day: day.day,
+        device,
+        amount: day.amount,
+        tiny: day.tiny,
+        at: now,
+      });
+      had.add(`${habitId}|${day.day}`);
+      result.daysAdded += 1;
+    }
+
+    for (const rest of plan.rests) {
+      const habitId = ids.get(rest.habit.toLowerCase());
+      if (!habitId || rest.day > today) continue;
+      const id = restId(habitId, rest.day);
+      if (store.hasRow(TABLES.rests, id)) continue;
+      store.setRow(TABLES.rests, id, { habitId, day: rest.day });
+      result.restsAdded += 1;
+    }
+
+    for (const review of plan.reviews) {
+      if (store.hasRow(TABLES.reviews, review.weekStart)) continue;
+      store.setRow(TABLES.reviews, review.weekStart, reviewToRow(review));
+      result.reviewsAdded += 1;
+    }
+  });
+
+  return result;
+}

@@ -7,7 +7,7 @@ export default defineConfig({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   test: {
-    include: ['src/core/**/*.test.ts', 'src/store/**/*.test.ts', 'src/sync/**/*.test.ts'],
+    include: ['src/core/**/*.test.ts', 'src/store/**/*.test.ts', 'src/sync/**/*.test.ts', 'plugins/**/*.test.ts'],
     environment: 'node',
     coverage: {
       provider: 'v8',

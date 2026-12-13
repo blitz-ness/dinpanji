@@ -17,6 +17,12 @@ confuses you and what you miss.
 The APK works on phones with a 64-bit ARM processor, which covers phones from
 the last several years.
 
+## Use it in a browser
+
+Open https://blitz-ness.github.io/dinpanji/ on a computer or any phone. It
+works without installing anything; reminders and the home-screen widget need
+the Android app. To use both, turn on sync in Settings on each.
+
 ## Update
 
 When a newer version is out, the app shows a card on the Today screen with a

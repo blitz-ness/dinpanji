@@ -20,14 +20,14 @@ need Google's verification review.
 2. Package name: `app.dinpanji`.
 3. SHA-1 certificate fingerprint of the key that signs the APK. The test APKs from GitHub Actions use React Native's shared debug key:
    `5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25`
-   A store release signed with your own key needs that key's SHA-1 as a second Android client.
+   APKs signed with Dinpanji's own key ([releasing.md](releasing.md)) need that key's SHA-1 as a second Android client. Each Android build prints it in its "Show the signing certificate" step.
 4. Under **Advanced settings**, turn on **Enable custom URI scheme**. The app returns from sign-in through `app.dinpanji:/oauthredirect`.
 
 ## 3. Web client id (for the web app)
 
 1. Create an OAuth client of type **Web application**.
-2. Authorised JavaScript origins: every address the web app runs at, for example `http://localhost:8081`.
-3. Authorised redirect URIs: the same addresses followed by `/settings`, for example `http://localhost:8081/settings`.
+2. Authorised JavaScript origins: every address the web app runs at, for example `http://localhost:8081`, and `https://blitz-ness.github.io` for the published web app ([web-app.md](web-app.md)).
+3. Authorised redirect URIs: the web app's address followed by `/settings`, for example `http://localhost:8081/settings` and `https://blitz-ness.github.io/dinpanji/settings`.
 
 ## 4. Give the ids to the build
 
