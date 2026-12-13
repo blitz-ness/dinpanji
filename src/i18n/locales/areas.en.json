@@ -1010,7 +1010,11 @@
     "undo": "Undo",
     "packs": "Starter packs",
     "predict": "Predictions",
-    "predictHint": "Learned on your phone from your own history. It points out the habit most likely to slip today and guesses your check-in, and stays quiet until it has been right on your past weeks."
+    "predictHint": "Learned on your phone from your own history. It points out the habit most likely to slip today and guesses your check-in, and stays quiet until it has been right on your past weeks.",
+    "ai": "On-phone AI (experimental)",
+    "aiHint": "Lets your phone's own AI model (Gemini Nano) put the prediction into a friendlier sentence, in English for now. It runs only on the phone and only rewords what the app already knows. Off by default.",
+    "ai_downloading": "Your phone is downloading its AI model. This can take a few minutes on Wi-Fi.",
+    "ai_failed": "The model couldn't be downloaded just now. The app keeps using its own words."
   },
   "checkup": {
     "title": "Your health",
@@ -1121,6 +1125,7 @@
       "habitsKept": "You kept yesterday's habits."
     },
     "right": "That's right",
-    "change": "Not quite? Pick your own below, and I'll learn from it."
+    "change": "Not quite? Pick your own below, and I'll learn from it.",
+    "byAi": "Written on your phone by its own AI, from the reasons above."
   }
 }

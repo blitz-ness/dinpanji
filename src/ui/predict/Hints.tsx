@@ -4,14 +4,16 @@
  * Both stay silent until their model has proved itself on your own history,
  * and both can be turned off in the profile.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 import { useValue } from 'tinybase/ui-react';
 
+import { generate } from '@/ai/onDeviceAi';
 import type { DayKey } from '@/core/dates';
 import { SCALE_MAX, type DayLog } from '@/core/daylog/daylog';
 import { sleepNeedFromText } from '@/core/persona/sleepNeed';
+import { cleanAiText, slipPrompt, type SlipFacts } from '@/core/predict/aiWording';
 import { guessToday, type DayGuess } from '@/core/predict/dayGuess';
 import { atRiskToday, trainSlipModel, type SlipInput, type SlipModel } from '@/core/predict/slip';
 import { checkInTiny, setDayLogField } from '@/store/actions';
@@ -32,8 +34,35 @@ function slipModel(input: SlipInput): SlipModel | null {
   return cached.model;
 }
 
+const aiCache = new Map<string, string | null>();
+
+/** One line from the phone's own model, or null to use the app's words. Asked once per set of facts. */
+function useAiWording(facts: SlipFacts | null): string | null {
+  const key = facts ? JSON.stringify(facts) : '';
+  const [answer, setAnswer] = useState<{ key: string; line: string | null } | null>(null);
+  useEffect(() => {
+    if (!facts || aiCache.has(key)) return;
+    let live = true;
+    void generate(slipPrompt(facts))
+      .then(cleanAiText)
+      .catch(() => null)
+      .then((line) => {
+        aiCache.set(key, line);
+        if (live) setAnswer({ key, line });
+      });
+    return () => {
+      live = false;
+    };
+    // The key stands for the facts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  if (!facts) return null;
+  return answer?.key === key ? answer.line : (aiCache.get(key) ?? null);
+}
+
 export function SlipCard({ today }: { today: DayKey }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const aiOn = useValue(VALUES.aiOn) === true;
   const f = useFormat();
   const colors = useColors();
   const store = useAppStore();
@@ -50,15 +79,27 @@ export function SlipCard({ today }: { today: DayKey }) {
   );
   const risk = useMemo(() => atRiskToday(input, slipModel(input)), [input]);
   const habit = risk ? habits.find((h) => h.id === risk.habitId) : undefined;
+  const why = risk ? risk.reasons.map((r) => t(`predict.reason.${r}`, { day: f.weekdayName(risk.weekday) })).join(' ') : '';
+  const aiText = useAiWording(
+    aiOn && i18n.language.startsWith('en') && habit ? { name: habit.name, reasons: why ? [why] : [], tiny: habit.tiny } : null,
+  );
   if (hidden || !risk || !habit) return null;
-  const why = risk.reasons.map((r) => t(`predict.reason.${r}`, { day: f.weekdayName(risk.weekday) })).join(' ');
   return (
     <Card muted>
       <Text style={[type.body, { color: colors.text }]}>{t('predict.slip', { name: `${habit.emoji} ${habit.name}` })}</Text>
-      {why ? <Text style={[type.caption, { color: colors.textMuted }]}>{why}</Text> : null}
-      <Text style={[type.caption, { color: colors.textMuted }]}>
-        {habit.tiny ? t('predict.tiny', { tiny: habit.tiny }) : t('predict.small')}
-      </Text>
+      {aiText ? (
+        <>
+          <Text style={[type.body, { color: colors.text }]}>{aiText}</Text>
+          <Text style={[type.caption, { color: colors.textMuted }]}>{t('predict.byAi')}</Text>
+        </>
+      ) : (
+        <>
+          {why ? <Text style={[type.caption, { color: colors.textMuted }]}>{why}</Text> : null}
+          <Text style={[type.caption, { color: colors.textMuted }]}>
+            {habit.tiny ? t('predict.tiny', { tiny: habit.tiny }) : t('predict.small')}
+          </Text>
+        </>
+      )}
       <View style={styles.row}>
         {habit.tiny ? (
           <Button

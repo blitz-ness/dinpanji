@@ -42,6 +42,7 @@ import {
 } from '@/store/hooks';
 import { setInsightIgnored, setPersona, updatePersona, usePersona } from '@/store/persona';
 import { VALUES } from '@/store/rows';
+import { AiSwitch } from '@/ui/predict/AiSwitch';
 import { Button, Card, Chips, Choice, Screen, SectionTitle } from '@/ui/components';
 import { useDuration, useFormat } from '@/ui/format';
 import { celebrate } from '@/ui/motion';
@@ -356,6 +357,7 @@ function ProfileView({ persona, onEdit }: { persona: Persona; onEdit: () => void
           onChange={(v) => (v === 'on' ? store.delValue(VALUES.predictOff) : store.setValue(VALUES.predictOff, true))}
         />
         <Text style={[type.caption, { color: colors.textMuted }]}>{t('profile.predictHint')}</Text>
+        {predictOff ? null : <AiSwitch />}
       </Card>
 
       <SectionTitle>{t('profile.reminders')}</SectionTitle>

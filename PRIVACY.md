@@ -23,7 +23,9 @@ your data.
 - **Predictions are worked out on your device:** the guess at which habit may
   slip today and at your mood and energy are calculated on the phone from the
   data above, are not stored and are never sent anywhere. You can turn them
-  off in the profile.
+  off in the profile. If you turn on the experimental on-phone AI, the sentence
+  is written by your phone's own model (Gemini Nano, through Android's AICore)
+  on the device; nothing is sent to Google or to us.
 
 ## What the app does not do
 

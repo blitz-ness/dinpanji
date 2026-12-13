@@ -81,6 +81,8 @@ export const VALUES = {
   bodySize: 'bodySize',
   /** True when slip predictions and the check-in guess are turned off. */
   predictOff: 'predictOff',
+  /** True when the experimental on-phone AI may reword predictions. */
+  aiOn: 'aiOn',
 } as const;
 
 function parseJson(value: unknown): unknown {
