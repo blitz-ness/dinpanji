@@ -5,6 +5,7 @@ import { HABIT_KINDS, TIMES_OF_DAY, type Habit, type HabitKind, type ReminderTim
 export const MAX_NAME_LENGTH = 60;
 export const MAX_TEXT_LENGTH = 120;
 export const MAX_REMINDERS = 4;
+export const MAX_STEPS = 8;
 /** Gentle default limit on active habits (Essentialism). It can be raised in settings. */
 export const DEFAULT_HABIT_LIMIT = 5;
 export const MAX_HABIT_LIMIT = 50;
@@ -49,10 +50,14 @@ export function normaliseHabit(id: string, raw: Record<string, unknown>, today: 
   const kind = oneOf<HabitKind>(raw.kind, HABIT_KINDS, 'check');
   const usesTarget = kind === 'count' || kind === 'minutes';
   const rawTarget = typeof raw.target === 'number' && Number.isFinite(raw.target) ? Math.round(raw.target) : 0;
-  const reminders = Array.isArray(raw.reminders)
-    ? [...new Set(raw.reminders.filter(isReminderTime))].sort().slice(0, MAX_REMINDERS)
-    : [];
+  const reminders = Array.isArray(raw.reminders) ? [...new Set(raw.reminders.filter(isReminderTime))].sort().slice(0, MAX_REMINDERS) : [];
   const emoji = text(raw.emoji, 16);
+  const steps = Array.isArray(raw.steps)
+    ? raw.steps
+        .map((step) => text(step, MAX_TEXT_LENGTH))
+        .filter((step) => step.length > 0)
+        .slice(0, MAX_STEPS)
+    : [];
 
   return {
     id,
@@ -63,6 +68,7 @@ export function normaliseHabit(id: string, raw: Record<string, unknown>, today: 
     place: text(raw.place, MAX_TEXT_LENGTH),
     tiny: text(raw.tiny, MAX_TEXT_LENGTH),
     reason: text(raw.reason, MAX_TEXT_LENGTH),
+    steps,
     timeOfDay: oneOf<TimeOfDay>(raw.timeOfDay, TIMES_OF_DAY, 'anytime'),
     kind,
     target: usesTarget ? (rawTarget >= 1 ? Math.min(rawTarget, 10_000) : defaultTarget(kind)) : 1,

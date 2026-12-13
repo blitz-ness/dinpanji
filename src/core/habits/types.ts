@@ -47,6 +47,11 @@ export interface Habit {
   tiny: string;
   /** Why it matters to you. */
   reason: string;
+  /**
+   * The steps of a routine, ticked off in order each day, such as Deep Work's
+   * shutdown ritual. Empty for an ordinary habit.
+   */
+  steps: string[];
   timeOfDay: TimeOfDay;
   kind: HabitKind;
   /** Amount to reach in a day for `count` and `minutes`; 1 for `check` and `avoid`. */

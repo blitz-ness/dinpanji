@@ -13,6 +13,7 @@ import { useAppStore, useCheckIns, useDeviceId, useHabit, useLogs, useToday, use
 import { Button, Card, ProgressBar, Screen, SectionTitle } from '@/ui/components';
 import { useFormat } from '@/ui/format';
 import { Heatmap } from '@/ui/Heatmap';
+import { RoutineSteps } from '@/ui/RoutineSteps';
 import { celebrate, tick } from '@/ui/motion';
 import { useColors } from '@/ui/theme';
 import { minTouchTarget, radius, space, type } from '@/ui/tokens';
@@ -105,6 +106,15 @@ export default function HabitDetailScreen() {
             </Text>
           ))}
         </Card>
+      ) : null}
+
+      {habit.steps.length > 0 ? (
+        <>
+          <SectionTitle>{t('detail.steps')}</SectionTitle>
+          <Card>
+            <RoutineSteps key={`${habit.id}|${today}`} habit={habit} day={today} done={doneToday} />
+          </Card>
+        </>
       ) : null}
 
       <SectionTitle>{t('detail.today')}</SectionTitle>

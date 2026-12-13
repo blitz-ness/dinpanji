@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { MAX_NAME_LENGTH, MAX_REMINDERS, MAX_TEXT_LENGTH, parseReminderTime, validateDraft } from '@/core/habits/habit';
+import { MAX_NAME_LENGTH, MAX_REMINDERS, MAX_STEPS, MAX_TEXT_LENGTH, parseReminderTime, validateDraft } from '@/core/habits/habit';
+import { cleanSteps } from '@/core/habits/routine';
 import { HABIT_KINDS, TIMES_OF_DAY, type Habit, type HabitKind, type Schedule } from '@/core/habits/types';
 
 import { Button, Card, Chips, Choice, Field, SectionTitle, Stepper } from './components';
@@ -40,10 +41,13 @@ export function HabitForm({
   initial,
   onSave,
   saveLabel,
+  focusName = true,
 }: {
   initial: HabitFormValue;
   onSave: (value: HabitFormValue) => void;
   saveLabel: string;
+  /** Put the cursor in the name field when it is empty. */
+  focusName?: boolean;
 }) {
   const { t } = useTranslation();
   const f = useFormat();
@@ -59,18 +63,30 @@ export function HabitForm({
     setValue((prev) => ({
       ...prev,
       kind,
-      target: kind === 'count' ? (prev.kind === 'count' ? prev.target : 8) : kind === 'minutes' ? (prev.kind === 'minutes' ? prev.target : 20) : 1,
+      target:
+        kind === 'count'
+          ? prev.kind === 'count'
+            ? prev.target
+            : 8
+          : kind === 'minutes'
+            ? prev.kind === 'minutes'
+              ? prev.target
+              : 20
+            : 1,
     }));
 
   const setReminder = (index: number, hour: number, minute: number) =>
-    set('reminders', value.reminders.map((r, i) => (i === index ? `${pad(hour)}:${pad(minute)}` : r)));
+    set(
+      'reminders',
+      value.reminders.map((r, i) => (i === index ? `${pad(hour)}:${pad(minute)}` : r)),
+    );
 
   const save = () => {
     if (problems.length > 0) {
       setShowErrors(true);
       return;
     }
-    onSave({ ...value, name: value.name.trim(), reminders: [...new Set(value.reminders)].sort() });
+    onSave({ ...value, name: value.name.trim(), reminders: [...new Set(value.reminders)].sort(), steps: cleanSteps(value.steps) });
   };
 
   const s = value.schedule;
@@ -85,7 +101,7 @@ export function HabitForm({
           onChangeText={(v) => set('name', v)}
           maxLength={MAX_NAME_LENGTH}
           error={nameError}
-          autoFocus={!initial.name}
+          autoFocus={focusName && !initial.name}
         />
         <Chips
           label={t('builder.emoji')}
@@ -147,7 +163,14 @@ export function HabitForm({
         />
         {value.kind === 'count' ? (
           <>
-            <Stepper label={t('builder.target')} value={value.target} min={1} max={100} onChange={(v) => set('target', v)} format={f.number} />
+            <Stepper
+              label={t('builder.target')}
+              value={value.target}
+              min={1}
+              max={100}
+              onChange={(v) => set('target', v)}
+              format={f.number}
+            />
             <Field
               label={t('builder.unit')}
               placeholder={t('builder.unitPlaceholder')}
@@ -168,9 +191,41 @@ export function HabitForm({
             format={f.number}
           />
         ) : null}
-        {value.kind === 'avoid' ? (
-          <Text style={[type.caption, { color: colors.textMuted }]}>{t('builder.avoidHint')}</Text>
-        ) : null}
+        {value.kind === 'avoid' ? <Text style={[type.caption, { color: colors.textMuted }]}>{t('builder.avoidHint')}</Text> : null}
+      </Card>
+
+      <SectionTitle>{t('builder.steps')}</SectionTitle>
+      <Card>
+        <Text style={[type.caption, { color: colors.textMuted }]}>{t('builder.stepsHint')}</Text>
+        {value.steps.map((step, i) => (
+          <View key={i} style={styles.step}>
+            <Field
+              label={t('builder.stepLabel', { n: f.number(i + 1) })}
+              value={step}
+              onChangeText={(v) =>
+                set(
+                  'steps',
+                  value.steps.map((x, j) => (j === i ? v : x)),
+                )
+              }
+              maxLength={MAX_TEXT_LENGTH}
+            />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('builder.removeStep', { n: f.number(i + 1) })}
+              onPress={() =>
+                set(
+                  'steps',
+                  value.steps.filter((_, j) => j !== i),
+                )
+              }
+              style={styles.remove}
+            >
+              <Text style={[type.body, { color: colors.danger }]}>{t('common.remove')}</Text>
+            </Pressable>
+          </View>
+        ))}
+        {value.steps.length < MAX_STEPS ? <Button label={t('builder.addStep')} onPress={() => set('steps', [...value.steps, ''])} /> : null}
       </Card>
 
       <SectionTitle>{t('builder.when')}</SectionTitle>
@@ -192,33 +247,72 @@ export function HabitForm({
           />
         ) : null}
         {s.type === 'perWeek' ? (
-          <Stepper label={t('builder.timesPerWeek')} value={s.times} min={1} max={7} onChange={(times) => set('schedule', { type: 'perWeek', times })} format={f.number} />
+          <Stepper
+            label={t('builder.timesPerWeek')}
+            value={s.times}
+            min={1}
+            max={7}
+            onChange={(times) => set('schedule', { type: 'perWeek', times })}
+            format={f.number}
+          />
         ) : null}
         {s.type === 'perMonth' ? (
-          <Stepper label={t('builder.timesPerMonth')} value={s.times} min={1} max={30} onChange={(times) => set('schedule', { type: 'perMonth', times })} format={f.number} />
+          <Stepper
+            label={t('builder.timesPerMonth')}
+            value={s.times}
+            min={1}
+            max={30}
+            onChange={(times) => set('schedule', { type: 'perMonth', times })}
+            format={f.number}
+          />
         ) : null}
         {s.type === 'everyNDays' ? (
-          <Stepper label={t('builder.everyNDays')} value={s.days} min={2} max={30} onChange={(days) => set('schedule', { type: 'everyNDays', days })} format={f.number} />
+          <Stepper
+            label={t('builder.everyNDays')}
+            value={s.days}
+            min={2}
+            max={30}
+            onChange={(days) => set('schedule', { type: 'everyNDays', days })}
+            format={f.number}
+          />
         ) : null}
       </Card>
 
       <SectionTitle>{t('builder.reminders')}</SectionTitle>
       <Card>
-        {value.reminders.length === 0 ? (
-          <Text style={[type.caption, { color: colors.textMuted }]}>{t('builder.noReminders')}</Text>
-        ) : null}
+        {value.reminders.length === 0 ? <Text style={[type.caption, { color: colors.textMuted }]}>{t('builder.noReminders')}</Text> : null}
         {value.reminders.map((r, i) => {
           const { hour, minute } = parseReminderTime(r);
           return (
             <View key={i} style={styles.reminder}>
               <View style={styles.reminderSteppers}>
-                <Stepper label={t('builder.hour')} value={hour} min={0} max={23} onChange={(h) => setReminder(i, h, minute)} format={(n) => f.number(n)} />
-                <Stepper label={t('builder.minute')} value={minute} min={0} max={55} step={5} onChange={(m) => setReminder(i, hour, m)} format={(n) => f.time(0, n).slice(-2)} />
+                <Stepper
+                  label={t('builder.hour')}
+                  value={hour}
+                  min={0}
+                  max={23}
+                  onChange={(h) => setReminder(i, h, minute)}
+                  format={(n) => f.number(n)}
+                />
+                <Stepper
+                  label={t('builder.minute')}
+                  value={minute}
+                  min={0}
+                  max={55}
+                  step={5}
+                  onChange={(m) => setReminder(i, hour, m)}
+                  format={(n) => f.time(0, n).slice(-2)}
+                />
               </View>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={t('builder.removeReminder', { time: f.time(hour, minute) })}
-                onPress={() => set('reminders', value.reminders.filter((_, j) => j !== i))}
+                onPress={() =>
+                  set(
+                    'reminders',
+                    value.reminders.filter((_, j) => j !== i),
+                  )
+                }
                 style={styles.remove}
               >
                 <Text style={[type.body, { color: colors.danger }]}>{t('common.remove')}</Text>
@@ -229,7 +323,12 @@ export function HabitForm({
         {value.reminders.length < MAX_REMINDERS ? (
           <Button
             label={t('builder.addReminder')}
-            onPress={() => set('reminders', [...value.reminders, value.timeOfDay === 'evening' ? '20:00' : value.timeOfDay === 'afternoon' ? '14:00' : '08:00'])}
+            onPress={() =>
+              set('reminders', [
+                ...value.reminders,
+                value.timeOfDay === 'evening' ? '20:00' : value.timeOfDay === 'afternoon' ? '14:00' : '08:00',
+              ])
+            }
           />
         ) : null}
       </Card>
@@ -254,6 +353,7 @@ export function HabitForm({
 const styles = StyleSheet.create({
   form: { gap: space.lg },
   reminder: { gap: space.sm },
+  step: { gap: space.xs },
   reminderSteppers: { flexDirection: 'row', flexWrap: 'wrap', gap: space.lg },
   remove: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
 });
