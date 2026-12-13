@@ -227,7 +227,13 @@
     "updates": "Check for new versions",
     "updatesHint": "Once a day, the app asks the project's GitHub page whether a newer version is out.",
     "updatesOn": "On",
-    "updatesOff": "Off"
+    "updatesOff": "Off",
+    "areas": "Areas",
+    "areasBody": "Habits are always on. Turn on more areas when you want them; each adds one card to Today.",
+    "dayLog": "Daily check-in",
+    "dayLogHint": "Ten seconds a day: mood, energy, last night's sleep and one word. It stays on your devices.",
+    "areaOn": "On",
+    "areaOff": "Off"
   },
   "reminders": {
     "channel": "Habit reminders",
@@ -575,5 +581,37 @@
       "exercise": "Filled in from your exercise minutes and workouts in Apple Health."
     },
     "openSettings": "Open the Health app"
+  },
+  "daylog": {
+    "title": "How are you today?",
+    "hint": "Ten seconds. Only you see this.",
+    "moodLabel": "Mood",
+    "mood": {
+      "1": "Very low",
+      "2": "Low",
+      "3": "Okay",
+      "4": "Good",
+      "5": "Very good"
+    },
+    "energyLabel": "Energy",
+    "energyScale": "1 is drained, 5 is full of energy.",
+    "energyA11y": "Energy {{n}} of {{max}}",
+    "energyShort": "energy {{n}}",
+    "sleepLabel": "Sleep last night",
+    "sleepAdd": "Add last night's sleep",
+    "sleepClear": "Clear sleep",
+    "sleepShort": "{{time}} sleep",
+    "hours": "{{h}} h",
+    "wordLabel": "One word for today",
+    "wordHint": "Optional, like \"busy\" or \"calm\".",
+    "done": "Done",
+    "doneTitle": "Today's check-in",
+    "change": "Change",
+    "company": "Thanks for telling me. {{name}} is staying close today.",
+    "companyCalm": "Thanks for checking in. Go gently today.",
+    "week": "Last 7 days: {{values}}",
+    "weekMood": "mood {{n}}",
+    "weekEnergy": "energy {{n}}",
+    "weekSleep": "sleep {{time}}"
   }
 }

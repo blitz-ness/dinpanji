@@ -1,0 +1,87 @@
+import * as fc from 'fast-check';
+import { describe, expect, it } from 'vitest';
+
+import {
+  MAX_SLEEP_MINUTES,
+  MAX_WORD_LENGTH,
+  MIN_SLEEP_MINUTES,
+  cleanField,
+  cleanSleep,
+  cleanWord,
+  needsCompany,
+  normaliseDayLog,
+  weekFeel,
+  type DayLog,
+} from './daylog';
+
+const TODAY = '2026-12-13';
+
+function log(day: string, mood = 0, energy = 0, sleep = 0, word = ''): DayLog {
+  return { day, mood, energy, sleep, word };
+}
+
+describe('reading a stored check-in', () => {
+  it('keeps what is valid and drops the rest', () => {
+    expect(normaliseDayLog(TODAY, { mood: 4, energy: 9, sleep: 445, word: '  calm   day ' })).toEqual(log(TODAY, 4, 0, 450, 'calm day'));
+    expect(normaliseDayLog(TODAY, { mood: 2.5, energy: '3' })).toBeNull();
+    expect(normaliseDayLog('13/12/2026', { mood: 3 })).toBeNull();
+    expect(normaliseDayLog(TODAY, {})).toBeNull();
+  });
+
+  it('keeps sleep inside its range', () => {
+    expect(cleanSleep(0)).toBe(0);
+    expect(cleanSleep(-5)).toBe(0);
+    expect(cleanSleep(Number.NaN)).toBe(0);
+    expect(cleanSleep(10)).toBe(MIN_SLEEP_MINUTES);
+    expect(cleanSleep(99_999)).toBe(MAX_SLEEP_MINUTES);
+  });
+
+  it('never stores anything out of range', () => {
+    fc.assert(
+      fc.property(fc.anything(), fc.anything(), fc.anything(), fc.anything(), (mood, energy, sleep, word) => {
+        const read = normaliseDayLog(TODAY, { mood, energy, sleep, word });
+        if (!read) return;
+        expect(read.mood).toBeGreaterThanOrEqual(0);
+        expect(read.mood).toBeLessThanOrEqual(5);
+        expect(read.energy).toBeGreaterThanOrEqual(0);
+        expect(read.energy).toBeLessThanOrEqual(5);
+        expect(read.sleep === 0 || (read.sleep >= MIN_SLEEP_MINUTES && read.sleep <= MAX_SLEEP_MINUTES)).toBe(true);
+        expect(read.word.length).toBeLessThanOrEqual(MAX_WORD_LENGTH);
+      }),
+    );
+  });
+
+  it('cleans each field the same way as a stored row', () => {
+    expect(cleanField('mood', 6)).toBe(0);
+    expect(cleanField('energy', 5)).toBe(5);
+    expect(cleanField('sleep', 421)).toBe(420);
+    expect(cleanField('word', 'x'.repeat(50))).toBe(cleanWord('x'.repeat(50)));
+  });
+});
+
+describe('the week in averages', () => {
+  it('averages only the days that have each value', () => {
+    const week = weekFeel(
+      [log('2026-12-13', 4, 3, 420), log('2026-12-12', 2, 0, 480), log('2026-12-10', 0, 5, 0, 'busy'), log('2026-12-06', 1, 1, 300)],
+      TODAY,
+    );
+    expect(week).toEqual({ days: 3, mood: 3, energy: 4, sleep: 450 });
+  });
+
+  it('is empty with nothing logged', () => {
+    expect(weekFeel([], TODAY)).toEqual({ days: 0, mood: null, energy: null, sleep: null });
+  });
+});
+
+describe('when the pet stays close', () => {
+  it('follows the average of the last three moods, not one hard day', () => {
+    expect(needsCompany([log('2026-12-13', 1), log('2026-12-12', 4), log('2026-12-11', 5)], TODAY)).toBe(false);
+    expect(needsCompany([log('2026-12-13', 2), log('2026-12-12', 2), log('2026-12-11', 3)], TODAY)).toBe(false);
+    expect(needsCompany([log('2026-12-13', 1), log('2026-12-12', 2), log('2026-12-10', 3)], TODAY)).toBe(true);
+    expect(needsCompany([log('2026-12-13', 1)], TODAY)).toBe(true);
+  });
+
+  it('forgets moods older than a week', () => {
+    expect(needsCompany([log('2026-12-01', 1), log('2026-12-02', 1)], TODAY)).toBe(false);
+  });
+});

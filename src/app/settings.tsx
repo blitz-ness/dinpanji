@@ -10,8 +10,8 @@ import { MAX_HABIT_LIMIT } from '@/core/habits/habit';
 import { MAX_PET_NAME_LENGTH, PET_COLORS, type PetColor } from '@/core/pet';
 import { setLanguage, type Language } from '@/i18n';
 import { supported as remindersSupported } from '@/reminders/notify';
-import { setHabitLimit, setPetColor, setPetHidden, setPetName } from '@/store/actions';
-import { useAppStore, useHabitLimit, usePetSettings } from '@/store/hooks';
+import { setDayLogOn, setHabitLimit, setPetColor, setPetHidden, setPetName } from '@/store/actions';
+import { useAppStore, useDayLogOn, useHabitLimit, usePetSettings } from '@/store/hooks';
 import { Button, Card, Choice, Field, Screen, SectionTitle, Stepper } from '@/ui/components';
 import { ExportButtons } from '@/ui/export/ExportData';
 import { ImportButtons } from '@/ui/import/ImportData';
@@ -28,6 +28,7 @@ export default function SettingsScreen() {
   const store = useAppStore();
   const limit = useHabitLimit();
   const pet = usePetSettings();
+  const dayLogOn = useDayLogOn();
   const [petName, setPetNameText] = useState(pet.name);
   const [updatesOn, setUpdatesOn] = useState(isCheckOn);
   const app = {
@@ -61,6 +62,21 @@ export default function SettingsScreen() {
           format={f.number}
         />
         <Text style={[type.caption, { color: colors.textMuted }]}>{t('settings.limitHint')}</Text>
+      </Card>
+
+      <SectionTitle>{t('settings.areas')}</SectionTitle>
+      <Card>
+        <Text style={[type.body, { color: colors.text }]}>{t('settings.areasBody')}</Text>
+        <Choice<'on' | 'off'>
+          label={t('settings.dayLog')}
+          options={[
+            { value: 'on', label: t('settings.areaOn') },
+            { value: 'off', label: t('settings.areaOff') },
+          ]}
+          value={dayLogOn ? 'on' : 'off'}
+          onChange={(v) => setDayLogOn(store, v === 'on')}
+        />
+        <Text style={[type.caption, { color: colors.textMuted }]}>{t('settings.dayLogHint')}</Text>
       </Card>
 
       <SectionTitle>{t('settings.pet')}</SectionTitle>

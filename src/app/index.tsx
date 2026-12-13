@@ -10,6 +10,7 @@ import { buildToday, type TodayItem } from '@/core/habits/today';
 import { applyCheckIn } from '@/store/actions';
 import {
   useAppStore,
+  useDayLogOn,
   useDeviceId,
   useHabitLimit,
   useHabits,
@@ -22,6 +23,7 @@ import {
 } from '@/store/hooks';
 import { Button, Card, Screen, SectionTitle } from '@/ui/components';
 import { useFormat } from '@/ui/format';
+import { DayLogCard } from '@/ui/DayLogCard';
 import { HabitRow } from '@/ui/HabitRow';
 import { OneThingCard } from '@/ui/OneThingCard';
 import { PetCard } from '@/ui/PetCard';
@@ -52,6 +54,7 @@ export default function TodayScreen() {
   const limit = useHabitLimit();
   const pet = usePet();
   const petSettings = usePetSettings();
+  const dayLogOn = useDayLogOn();
   const reviews = useReviews();
   const due = useMemo(() => reviewDue(habits, reviews, today, weekStart), [habits, reviews, today, weekStart]);
   const oneThing = useMemo(() => currentOneThing(reviews, today, weekStart), [reviews, today, weekStart]);
@@ -102,6 +105,8 @@ export default function TodayScreen() {
       </View>
 
       <UpdateBanner />
+
+      {dayLogOn ? <DayLogCard key={today} today={today} /> : null}
 
       <OneThingCard key={today} today={today} onDone={() => setCelebrate((n) => n + 1)} />
 

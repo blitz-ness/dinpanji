@@ -8,6 +8,7 @@ import {
   TABLES,
   tableToCheckIns,
   tableToDailies,
+  tableToDayLogs,
   tableToHabits,
   tableToRests,
   tableToReviews,
@@ -47,6 +48,7 @@ export function ExportButtons() {
         focusSessions: tableToSessions(store.getTable(TABLES.focus)),
         urges: tableToUrges(store.getTable(TABLES.urges)),
         dailies: tableToDailies(store.getTable(TABLES.daily)),
+        dayLogs: tableToDayLogs(store.getTable(TABLES.daylog)),
         settings: { habitLimit, petName: pet.name, petColor: pet.color, petHidden: pet.hidden },
       };
       const text =

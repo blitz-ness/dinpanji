@@ -90,6 +90,7 @@ export class PlanBuilder {
       focus: [],
       urges: [],
       dailies: [],
+      dayLogs: [],
       skippedRows: this.skippedRows,
     };
     for (const entry of this.entries.values()) {

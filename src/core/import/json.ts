@@ -7,6 +7,7 @@ import { dayKey, isDayKey, type DayKey } from '../dates';
 import { EXPORT_FORMAT, EXPORT_VERSION } from '../export/export';
 import { normaliseSession } from '../focus/focus';
 import { normaliseDaily } from '../daily/daily';
+import { normaliseDayLog } from '../daylog/daylog';
 import { normaliseUrge } from '../habits/urges';
 import { MAX_ONE_THING_LENGTH, MAX_REVIEW_NOTE_LENGTH, type WeekReview } from '../habits/review';
 import { HABIT_KINDS, type HabitKind } from '../habits/types';
@@ -83,6 +84,10 @@ function readDinpanji(data: Json): ImportRead {
   for (const raw of Array.isArray(data.dailies) ? data.dailies : []) {
     const item = isObject(raw) ? normaliseDaily(raw.day, raw) : null;
     if (item) plan.dailies.push(item);
+  }
+  for (const raw of Array.isArray(data.dayLogs) ? data.dayLogs : []) {
+    const log = isObject(raw) ? normaliseDayLog(raw.day, raw) : null;
+    if (log) plan.dayLogs.push(log);
   }
   return plan.habits.length > 0 ? { ok: true, plan } : { ok: false, problem: 'unknown' };
 }
