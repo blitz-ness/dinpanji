@@ -45,6 +45,7 @@ export function habitToRow(habit: Omit<Habit, 'id'>): Row {
     tiny: habit.tiny,
     reason: habit.reason,
     steps: JSON.stringify(habit.steps),
+    health: habit.health,
     timeOfDay: habit.timeOfDay,
     kind: habit.kind,
     target: habit.target,

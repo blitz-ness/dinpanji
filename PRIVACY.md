@@ -38,6 +38,12 @@ your data.
   the phone itself.
 - **Run at startup:** so reminders are set again after the phone restarts.
 - **Internet:** for Google Drive sync and the daily check for new versions.
+- **Health Connect (steps and exercise), only if you link a habit:** the app
+  reads your daily step count or exercise minutes for the last 7 days and
+  saves each day's total as a check-in for that habit. It reads nothing else,
+  never writes to Health Connect, and keeps no individual records. Those daily
+  totals are stored and synced like any other check-in. Turn access off at any
+  time in Health Connect's settings.
 - **Vibration:** for a small tap when you check in.
 
 The app does not ask for your location, contacts, camera, microphone or files.

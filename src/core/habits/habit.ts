@@ -1,4 +1,5 @@
 import { isDayKey, type DayKey } from '../dates';
+import { healthFor } from '../health/health';
 import { normaliseSchedule } from './schedule';
 import { HABIT_KINDS, TIMES_OF_DAY, type Habit, type HabitKind, type ReminderTime, type TimeOfDay } from './types';
 
@@ -69,6 +70,7 @@ export function normaliseHabit(id: string, raw: Record<string, unknown>, today: 
     tiny: text(raw.tiny, MAX_TEXT_LENGTH),
     reason: text(raw.reason, MAX_TEXT_LENGTH),
     steps,
+    health: healthFor(kind, raw.health),
     timeOfDay: oneOf<TimeOfDay>(raw.timeOfDay, TIMES_OF_DAY, 'anytime'),
     kind,
     target: usesTarget ? (rawTarget >= 1 ? Math.min(rawTarget, 10_000) : defaultTarget(kind)) : 1,

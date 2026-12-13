@@ -544,5 +544,23 @@
     "change": "Change",
     "run_one": "{{n}} day in a row",
     "run_other": "{{n}} days in a row"
+  },
+  "health": {
+    "title": "Health Connect",
+    "link": {
+      "steps": "Fill in from my steps",
+      "exercise": "Fill in from my exercise minutes"
+    },
+    "hint": "Dinpanji can read this from Health Connect on your phone. It only reads, and the numbers stay on your devices.",
+    "linkedHint": "Filled in each time you open the app, for the last 7 days. Anything you add by hand counts on top.",
+    "unavailable": "Health Connect isn't on this phone. On Android 13 and older you can install it from the Play Store.",
+    "needsUpdate": "Health Connect needs an update from the Play Store first.",
+    "denied": "Dinpanji didn't get access. You can allow it later in Health Connect's settings.",
+    "stepsUnit": "steps",
+    "linkedNote": {
+      "steps": "Filled in from your steps in Health Connect.",
+      "exercise": "Filled in from your exercise minutes in Health Connect."
+    },
+    "openSettings": "Open Health Connect settings"
   }
 }
