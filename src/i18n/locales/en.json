@@ -65,7 +65,12 @@
       "night": "Good night"
     },
     "petHint": "Opens your companion",
-    "more": "More for today"
+    "more": "More for today",
+    "showList_one": "Show all habits ({{n}})",
+    "showList_other": "Show all habits ({{n}})",
+    "hideList": "Hide the full list",
+    "showMore": "Show more for today",
+    "hideMore": "Hide the extras"
   },
   "pet": {
     "seed": "seed",
@@ -267,6 +272,9 @@
     "areasOn_one": "{{n}} turned on",
     "areasOn_other": "{{n}} turned on",
     "petSub": "Name, colour, and shown on Today",
+    "adhd": "Focus support",
+    "adhdSub": "One thing at a time, for ADHD and busy minds",
+    "adhdOn": "On: one thing at a time",
     "petSubHidden": "Name, colour, and hidden from Today",
     "habits": "Habits and reminders",
     "habitsSub": "Up to {{limit}} habits at a time, gentle seasons, reminders",
@@ -513,6 +521,7 @@
     "intro": "Deep work grows in blocks of undistracted time. Pick what the time is for, set a length, and put your phone face down.",
     "forLabel": "What is this time for?",
     "justFocus": "Just focus",
+    "justFive": "Just 5 minutes",
     "noMinutesHabits": "A habit measured in minutes, like reading for 20 minutes, collects this time on its own.",
     "length": "Length",
     "minutes_one": "{{n}} min",

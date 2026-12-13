@@ -313,6 +313,10 @@ export function useEnergyOn(): boolean {
   return useValue(VALUES.energyOn) === true;
 }
 
+export function useAdhdOn(): boolean {
+  return useValue(VALUES.adhdOn) === true;
+}
+
 /** Whether the calm card shows on Today. Off until turned on. */
 export function useCalmOn(): boolean {
   return useValue(VALUES.calmOn) === true;

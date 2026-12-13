@@ -188,6 +188,7 @@ export default function FocusScreen() {
               <ShortOnSleep minutes={minutes} />
             </Suspense>
             <Button kind="primary" label={t('focus.start')} onPress={() => actions.start(habitId, minutes)} />
+            <Button kind="quiet" label={t('focus.justFive')} onPress={() => actions.start(habitId, MIN_FOCUS_MINUTES)} />
           </Card>
         </>
       )}

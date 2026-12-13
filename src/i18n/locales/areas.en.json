@@ -60,6 +60,39 @@
       "windDown": "Dim the lights and put screens away so sleep comes easily."
     }
   },
+  "adhd": {
+    "title": "Right now",
+    "reward": "When it’s done: {{reward}}",
+    "quickStart_one": "Just {{n}} minute",
+    "quickStart_other": "Just {{n}} minutes",
+    "notNow": "Not now",
+    "notNowHint": "Shows the next habit and brings this one back later",
+    "after_one": "{{n}} more after this",
+    "after_other": "{{n}} more after this",
+    "last": "The last one for today.",
+    "clear": "Nothing left for now. Enjoy the break.",
+    "left": "About {{time}} left before bed",
+    "intro": "Focus support is built around what helps many people with ADHD: one thing at a time, time you can see, an easy way to start and rewards you choose. It helps anyone who finds starting hard.",
+    "switch": "Turn on focus support",
+    "switchHint": "Changes how Today looks on all your devices",
+    "change": {
+      "one": "Today shows one habit to do now. Not now moves it to the back of the line.",
+      "start": "Just 5 minutes starts a short focus timer, because starting is the hard part.",
+      "reward": "Each habit comes with a reward from your own menu.",
+      "time": "A bar shows how much of the day is left before bed.",
+      "quiet": "The full list and the extra cards wait behind a tap."
+    },
+    "rewardsTitle": "Your reward menu",
+    "rewardsHint": "Small things you enjoy, like a cup of tea, a song or five minutes outside. Keep them quick and healthy.",
+    "remove": "Remove",
+    "removeHint": "Removes {{reward}} from your menu",
+    "full_one": "Your menu is full at {{n}} reward. Remove one to add another.",
+    "full_other": "Your menu is full at {{n}} rewards. Remove one to add another.",
+    "addLabel": "Add a reward",
+    "addPlaceholder": "A cup of tea",
+    "add": "Add",
+    "note": "This isn’t a diagnosis or treatment. If ADHD makes daily life hard, a doctor or counsellor can help."
+  },
   "patterns": {
     "twoWeeks": "Mood and energy, last 14 days",
     "dayBar": "{{date}}: {{label}} {{n}} of 5",
