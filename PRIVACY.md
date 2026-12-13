@@ -26,13 +26,17 @@ your data.
   tracking of any kind.
 - The app talks to the internet only to sign in to Google and to read and
   write its own sync files, and only after you turn sync on.
+- The one exception is the Android app's check for new versions: once a day
+  it asks GitHub's public API for the project's list of releases. The request
+  holds nothing about you or your data, though GitHub sees your IP address,
+  as any website does. Turn it off in Settings > Help and feedback.
 
 ## Permissions on Android
 
 - **Notifications:** for the habit reminders you set. They are scheduled on
   the phone itself.
 - **Run at startup:** so reminders are set again after the phone restarts.
-- **Internet:** for Google Drive sync.
+- **Internet:** for Google Drive sync and the daily check for new versions.
 - **Vibration:** for a small tap when you check in.
 
 The app does not ask for your location, contacts, camera, microphone or files.

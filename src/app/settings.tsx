@@ -3,7 +3,7 @@ import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, Text } from 'react-native';
+import { Linking, Platform, Text } from 'react-native';
 
 import { PRIVACY_URL, bugReportUrl, versionLabel } from '@/core/feedback';
 import { MAX_HABIT_LIMIT } from '@/core/habits/habit';
@@ -19,6 +19,7 @@ import { useFormat } from '@/ui/format';
 import { SyncSettings } from '@/ui/sync/SyncSettings';
 import { useColors } from '@/ui/theme';
 import { type } from '@/ui/tokens';
+import { isCheckOn, setCheckOn } from '@/ui/update/updateCheck';
 
 export default function SettingsScreen() {
   const { t, i18n } = useTranslation();
@@ -28,6 +29,7 @@ export default function SettingsScreen() {
   const limit = useHabitLimit();
   const pet = usePetSettings();
   const [petName, setPetNameText] = useState(pet.name);
+  const [updatesOn, setUpdatesOn] = useState(isCheckOn);
   const app = {
     version: Constants.expoConfig?.version ?? '',
     build: Application.nativeBuildVersion,
@@ -122,6 +124,23 @@ export default function SettingsScreen() {
           onPress={() => void Linking.openURL(bugReportUrl(app))}
         />
         <Button label={t('settings.privacy')} onPress={() => void Linking.openURL(PRIVACY_URL)} />
+        {Platform.OS === 'android' ? (
+          <>
+            <Choice<'on' | 'off'>
+              label={t('settings.updates')}
+              options={[
+                { value: 'on', label: t('settings.updatesOn') },
+                { value: 'off', label: t('settings.updatesOff') },
+              ]}
+              value={updatesOn ? 'on' : 'off'}
+              onChange={(value) => {
+                setCheckOn(value === 'on');
+                setUpdatesOn(value === 'on');
+              }}
+            />
+            <Text style={[type.caption, { color: colors.textMuted }]}>{t('settings.updatesHint')}</Text>
+          </>
+        ) : null}
       </Card>
 
       <Text style={[type.caption, { color: colors.textMuted, textAlign: 'center' }]}>

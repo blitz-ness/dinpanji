@@ -14,5 +14,6 @@ The first public beta. Everything below is new.
 - **Weekly review:** wins and misses, suggestions to make a habit bigger or smaller, and one thing to focus on next week.
 - **Sync without a server:** your own Google Drive, with optional passphrase encryption and 14 days of daily snapshots.
 - **Android home-screen widget:** today's habits, checked off with a tap.
+- **Update check:** the Android app looks at the releases page once a day and shows a card when a newer build is out. It can be turned off in Settings.
 - **Your data:** export everything as JSON, or daily totals as CSV, and import history from Loop Habit Tracker, Habitify, a Dinpanji export or any CSV or JSON with a date and a habit.
 - English and Bangla throughout.

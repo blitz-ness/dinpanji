@@ -216,7 +216,11 @@
     "helpBody": "Something wrong or confusing? Reports go to the project's public page on GitHub, so don't include anything private.",
     "report": "Report a problem",
     "reportHint": "Opens a bug report form on GitHub in your browser",
-    "privacy": "Privacy policy"
+    "privacy": "Privacy policy",
+    "updates": "Check for new versions",
+    "updatesHint": "Once a day, the app asks the project's GitHub page whether a newer version is out.",
+    "updatesOn": "On",
+    "updatesOff": "Off"
   },
   "reminders": {
     "channel": "Habit reminders",
@@ -410,5 +414,11 @@
       "tooBig": "This file is too big to import.",
       "unreadable": "The file couldn't be opened. Please try again."
     }
+  },
+  "update": {
+    "title": "Dinpanji {{version}} is ready",
+    "body": "Download it from the releases page and install it over this version. Your data stays.",
+    "download": "Download",
+    "later": "Not now"
   }
 }
