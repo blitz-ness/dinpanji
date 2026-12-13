@@ -28,6 +28,7 @@ import {
   usePeopleOn,
   useHour,
   useDayLogOn,
+  useCalmOn,
   useEnergyOn,
   useDeviceId,
   useHabitLimit,
@@ -56,6 +57,7 @@ const ReadingCard = lazy(() => import('@/ui/reading/area').then((m) => ({ defaul
 const MoneyCard = lazy(() => import('@/ui/money/area').then((m) => ({ default: m.MoneyCard })));
 const ReflectCard = lazy(() => import('@/ui/reflect/area').then((m) => ({ default: m.ReflectCard })));
 const EnergyCard = lazy(() => import('@/ui/energy/area').then((m) => ({ default: m.EnergyCard })));
+const CalmCard = lazy(() => import('@/ui/calm/area').then((m) => ({ default: m.CalmCard })));
 const BodyCard = lazy(() => import('@/ui/body/area').then((m) => ({ default: m.BodyCard })));
 const PauseCard = lazy(() => import('@/ui/pause/area').then((m) => ({ default: m.PauseCard })));
 const PeopleCard = lazy(() => import('@/ui/people/PeopleCard').then((m) => ({ default: m.PeopleCard })));
@@ -89,6 +91,7 @@ export default function TodayScreen() {
   const petSettings = usePetSettings();
   const dayLogOn = useDayLogOn();
   const energyOn = useEnergyOn();
+  const calmOn = useCalmOn();
   const compassOn = useCompassOn();
   const planOn = usePlanOn();
   const predictOn = useValue(VALUES.predictOff) !== true;
@@ -132,7 +135,7 @@ export default function TodayScreen() {
   );
 
   const hasMore =
-    dayLogOn || energyOn || reflectOn || planOn || bodyOn || attentionOn || peopleOn || readingOn || moneyOn || oneThing !== null;
+    dayLogOn || energyOn || calmOn || reflectOn || planOn || bodyOn || attentionOn || peopleOn || readingOn || moneyOn || oneThing !== null;
   const listShown = !adhdOn || showList;
   const moreShown = !adhdOn || showMore;
 
@@ -247,6 +250,12 @@ export default function TodayScreen() {
       {moreShown && energyOn ? (
         <AreaStrings>
           <EnergyCard />
+        </AreaStrings>
+      ) : null}
+
+      {moreShown && calmOn ? (
+        <AreaStrings>
+          <CalmCard />
         </AreaStrings>
       ) : null}
 

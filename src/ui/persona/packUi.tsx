@@ -17,6 +17,7 @@ import {
   setBodyOn,
   setCompassOn,
   setDayLogOn,
+  setCalmOn,
   setEnergyOn,
   setHabitLimit,
   setMoneyOn,
@@ -36,6 +37,7 @@ type AnyStore = ReturnType<typeof useAppStore>;
 export const AREA_SETTERS: Record<AreaKey, (store: AnyStore, on: boolean) => void> = {
   dayLog: setDayLogOn,
   energy: setEnergyOn,
+  calm: setCalmOn,
   compass: setCompassOn,
   plan: setPlanOn,
   body: setBodyOn,

@@ -281,14 +281,35 @@
     "dataRow": "Your data and sync",
     "dataSub": "Saved on this device. Earlier copies, sync, export and import",
     "helpSub": "Report a problem, privacy, new versions",
-    "moveData": "Export and import"
+    "moveData": "Export and import",
+    "learn": "Reminders that learn",
+    "learnHint": "Tries times up to 30 minutes either side of the one you set, and a few ways of wording the reminder, then keeps what gets you started. It learns on this phone only.",
+    "learned": "Learned so far",
+    "learnedLine": "{{habit}}: {{when}}, “{{wording}}” wording ({{days}} days)",
+    "learnEarlier": "{{minutes}} minutes earlier",
+    "learnSame": "at the time you set",
+    "learnLater": "{{minutes}} minutes later",
+    "learnReset": "Start learning again",
+    "learnResetDone": "Cleared. Reminders go back to your times and learn again from tomorrow.",
+    "word": {
+      "tiny": "Tiny version",
+      "cue": "Your cue",
+      "identity": "Who you're becoming",
+      "why": "Your reason",
+      "neverTwice": "Don't miss twice",
+      "start": "Just start"
+    }
   },
   "reminders": {
     "channel": "Habit reminders",
     "done": "Done",
     "snooze": "Snooze 10 min",
     "body": "Even the tiny version counts: {{tiny}}",
-    "bodyCue": "After you {{cue}}: {{tiny}}"
+    "bodyCue": "After you {{cue}}: {{tiny}}",
+    "bodyIdentity": "Another vote for being {{identity}}: {{tiny}}",
+    "bodyWhy": "Remember why: {{reason}}. Start with {{tiny}}",
+    "bodyNeverTwice": "Missed last time? That's fine. Just don't miss twice: {{tiny}}",
+    "bodyStart": "Just start. Two minutes is enough: {{tiny}}"
   },
   "trait": {
     "reader": "a reader",

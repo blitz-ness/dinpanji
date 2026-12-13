@@ -79,6 +79,8 @@ export const VALUES = {
   peopleOn: 'peopleOn',
   /** True when the day's energy schedule shows on Today. */
   energyOn: 'energyOn',
+  /** True when the calm card (breathing, stretch and yoga) shows on Today. */
+  calmOn: 'calmOn',
   /** The person's profile as JSON; see core/persona. */
   persona: 'persona',
   /** Height and weight as JSON, both optional; see core/wellbeing. */
@@ -87,6 +89,8 @@ export const VALUES = {
   predictOff: 'predictOff',
   /** True when the experimental on-phone AI may reword predictions. */
   aiOn: 'aiOn',
+  /** True when reminders keep to the set time and wording instead of learning. */
+  learnRemindersOff: 'learnRemindersOff',
   /** True when focus support shows one habit at a time on Today; see core/adhd. */
   adhdOn: 'adhdOn',
   /** The person's reward menu for focus support, as a JSON array of text. */

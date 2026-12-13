@@ -125,9 +125,34 @@ export function daysSinceRest(restDays: Iterable<DayKey>, today: DayKey): number
   return last === null ? null : daysBetween(last, today);
 }
 
-export type BreathPhase = 'in' | 'hold' | 'out' | 'rest';
+export type BreathPhase = 'in' | 'topUp' | 'hold' | 'out' | 'rest';
 
+/**
+ * Breathing patterns, as phases and seconds. Each is slow, with the breath
+ * out at least as long as the breath in.
+ */
 export const BREATH_PATTERNS = {
+  /**
+   * Cyclic sighing: a breath in through the nose, a short second breath in to
+   * fill the lungs, then a long breath out through the mouth. In a month-long
+   * trial five minutes a day lifted mood and lowered breathing rate more than
+   * mindfulness meditation did (Balban et al., Cell Reports Medicine, 2023).
+   */
+  sigh: [
+    ['in', 2],
+    ['topUp', 1],
+    ['out', 6],
+  ],
+  /** Slow breathing with a longer breath out: in 4, out 6. */
+  slow: [
+    ['in', 4],
+    ['out', 6],
+  ],
+  /** Even breathing at about five and a half breaths a minute, the pace used in heart-rate-variability training. */
+  even: [
+    ['in', 5.5],
+    ['out', 5.5],
+  ],
   /** Even box breathing: in 4, hold 4, out 4, hold 4. */
   box: [
     ['in', 4],
@@ -135,12 +160,20 @@ export const BREATH_PATTERNS = {
     ['out', 4],
     ['rest', 4],
   ],
-  /** Slow breathing with a longer breath out: in 4, out 6. */
-  slow: [
+  /** 4-7-8, a slow pattern often used to wind down before sleep: in 4, hold 7, out 8. */
+  relax: [
     ['in', 4],
-    ['out', 6],
+    ['hold', 7],
+    ['out', 8],
   ],
 } as const satisfies Record<string, readonly (readonly [BreathPhase, number])[]>;
+
+export const BREATH_PATTERN_KEYS = Object.keys(BREATH_PATTERNS) as BreathPattern[];
+
+export function isBreathPattern(value: unknown): value is BreathPattern {
+  return typeof value === 'string' && Object.hasOwn(BREATH_PATTERNS, value);
+}
+
 export type BreathPattern = keyof typeof BREATH_PATTERNS;
 
 export interface BreathStep {

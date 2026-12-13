@@ -14,7 +14,7 @@ import { useColors } from '@/ui/theme';
 import { WidgetSync } from '@/widgets/WidgetSync';
 
 // Background keepers with no screen of their own load after the first paint, so their code stays out of every page's first load.
-const ReminderSync = lazy(() => import('@/reminders/ReminderSync').then((m) => ({ default: m.ReminderSync })));
+const ReminderSync = lazy(() => import('@/reminders/chunk').then((m) => ({ default: m.ReminderSync })));
 const HealthSync = lazy(() => import('@/health/HealthSync').then((m) => ({ default: m.HealthSync })));
 const PersonaKeeper = lazy(() => import('@/ui/persona/PersonaKeeper').then((m) => ({ default: m.PersonaKeeper })));
 const SnapshotKeeper = lazy(() => import('@/store/SnapshotKeeper').then((m) => ({ default: m.SnapshotKeeper })));

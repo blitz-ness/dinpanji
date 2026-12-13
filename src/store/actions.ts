@@ -425,6 +425,11 @@ export function setAdhdRewards(store: AnyStore, rewards: readonly string[]): voi
   store.setValue(VALUES.adhdRewards, JSON.stringify(rewards));
 }
 
+/** Shows or hides the calm card: breathing, stretch and yoga. */
+export function setCalmOn(store: AnyStore, on: boolean): void {
+  store.setValue(VALUES.calmOn, on);
+}
+
 /** Shows or hides body and rest. */
 export function setBodyOn(store: AnyStore, on: boolean): void {
   store.setValue(VALUES.bodyOn, on);
