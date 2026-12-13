@@ -44,6 +44,10 @@ your data.
   never writes to Health Connect, and keeps no individual records. Those daily
   totals are stored and synced like any other check-in. Turn access off at any
   time in Health Connect's settings.
+- **Health Connect (sleep), only if you ask the daily check-in to fill it
+  in:** the app reads last night's sleep sessions and saves only the total
+  minutes as that day's sleep. It never writes to Health Connect and keeps no
+  individual records.
 - **Vibration:** for a small tap when you check in.
 
 The app does not ask for your location, contacts, camera, microphone or files.
@@ -56,6 +60,10 @@ The app does not ask for your location, contacts, camera, microphone or files.
   a check-in for that habit. It reads nothing else, never writes to Apple
   Health, and keeps no individual records. Change what it may read at any
   time in the Health app.
+- **Apple Health (sleep), only if you ask the daily check-in to fill it in:**
+  the app reads last night's sleep and saves only the total minutes as that
+  day's sleep. It never writes to Apple Health and keeps no individual
+  records.
 
 ## Your control
 

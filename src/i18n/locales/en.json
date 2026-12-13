@@ -600,6 +600,8 @@
     "sleepLabel": "Sleep last night",
     "sleepAdd": "Add last night's sleep",
     "sleepClear": "Clear sleep",
+    "sleepFromHealth": "Fill in from {{store}}",
+    "sleepNone": "{{store}} has no sleep for last night yet. You can add it by hand.",
     "sleepShort": "{{time}} sleep",
     "hours": "{{h}} h",
     "wordLabel": "One word for today",

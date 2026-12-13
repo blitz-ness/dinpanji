@@ -12,6 +12,7 @@ import {
   AuthorizationRequestStatus,
   getRequestStatusForAuthorization,
   isHealthDataAvailable,
+  queryCategorySamples,
   queryStatisticsForQuantity,
   queryWorkoutSamples,
   requestAuthorization,
@@ -19,6 +20,7 @@ import {
 import { Linking } from 'react-native';
 
 import { addDays, type DayKey } from '@/core/dates';
+import { nightSleep, nightWindow, type SleepSpan } from '@/core/daylog/daylog';
 import { coveredMinutes, type HealthReadings, type HealthSource, type TimeSpan } from '@/core/health/health';
 
 export type HealthStatus = 'ready' | 'needsUpdate' | 'unavailable';
@@ -137,4 +139,52 @@ export function openHealthSettings(): void {
   Linking.openURL('x-apple-health://').catch(() => {
     Linking.openSettings().catch(() => {});
   });
+}
+
+const SLEEP = 'HKCategoryTypeIdentifierSleepAnalysis';
+/** Apple Health sleep values: 0 is in bed and 2 is awake; the rest are asleep. */
+const NOT_ASLEEP = new Set([0, 2]);
+
+/** Shows Apple Health's sheet for sleep. Apple Health never says whether it was allowed. */
+export async function requestSleep(): Promise<boolean> {
+  if (!available()) return false;
+  try {
+    await requestAuthorization({ toRead: [SLEEP] });
+  } catch {
+    return false;
+  }
+  return sleepGranted();
+}
+
+/** Whether the sheet for sleep was shown; a refusal reads as nights with no data. */
+export async function sleepGranted(): Promise<boolean> {
+  if (!available()) return false;
+  try {
+    return (await getRequestStatusForAuthorization({ toRead: [SLEEP] })) === AuthorizationRequestStatus.unnecessary;
+  } catch {
+    return false;
+  }
+}
+
+/** Minutes slept the night before each day, or nothing for a day with no data. */
+export async function readSleep(days: DayKey[]): Promise<Map<DayKey, number>> {
+  const out = new Map<DayKey, number>();
+  if (days.length === 0 || !available()) return out;
+  try {
+    for (const day of days) {
+      const { from, to } = nightWindow(day);
+      const samples = await queryCategorySamples(SLEEP, {
+        filter: { date: { startDate: new Date(from), endDate: new Date(to) } },
+        limit: 0,
+      });
+      const spans: SleepSpan[] = samples
+        .filter((s) => s.value !== 2)
+        .map((s) => ({ start: s.startDate.getTime(), end: s.endDate.getTime(), asleep: !NOT_ASLEEP.has(Number(s.value)) }));
+      const minutes = nightSleep(spans, day);
+      if (minutes > 0) out.set(day, minutes);
+    }
+  } catch {
+    // Nothing read, so nothing is filled in.
+  }
+  return out;
 }

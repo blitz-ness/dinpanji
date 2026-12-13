@@ -600,6 +600,8 @@
     "sleepLabel": "গত রাতের ঘুম",
     "sleepAdd": "গত রাতের ঘুম যোগ করুন",
     "sleepClear": "ঘুম মুছুন",
+    "sleepFromHealth": "{{store}} থেকে পূরণ করুন",
+    "sleepNone": "{{store}}-এ গত রাতের ঘুমের তথ্য এখনো নেই। আপনি নিজে যোগ করতে পারেন।",
     "sleepShort": "ঘুম {{time}}",
     "hours": "{{h}} ঘণ্টা",
     "wordLabel": "আজকের জন্য একটি শব্দ",

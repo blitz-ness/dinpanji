@@ -9,6 +9,8 @@ import {
   cleanSleep,
   cleanWord,
   needsCompany,
+  nightSleep,
+  nightWindow,
   normaliseDayLog,
   weekFeel,
   type DayLog,
@@ -83,5 +85,41 @@ describe('when the pet stays close', () => {
 
   it('forgets moods older than a week', () => {
     expect(needsCompany([log('2026-12-01', 1), log('2026-12-02', 1)], TODAY)).toBe(false);
+  });
+});
+
+describe('sleep from a health store', () => {
+  const at = (day: string, hour: number, minute = 0) => {
+    const [y, m, d] = day.split('-').map(Number);
+    return new Date(y ?? 0, (m ?? 1) - 1, d ?? 1, hour, minute).getTime();
+  };
+
+  it('counts last night between 18:00 and 14:00', () => {
+    const { from, to } = nightWindow(TODAY);
+    expect(from).toBe(at('2026-12-12', 18));
+    expect(to).toBe(at(TODAY, 14));
+  });
+
+  it('counts overlapping phone and watch data once', () => {
+    const spans = [
+      { start: at('2026-12-12', 23), end: at(TODAY, 6, 30), asleep: true },
+      { start: at(TODAY, 0), end: at(TODAY, 7), asleep: true },
+    ];
+    expect(nightSleep(spans, TODAY)).toBe(480);
+  });
+
+  it('prefers time asleep over time in bed, and leaves out naps after 14:00', () => {
+    const spans = [
+      { start: at('2026-12-12', 22), end: at(TODAY, 7), asleep: false },
+      { start: at('2026-12-12', 23), end: at(TODAY, 5), asleep: true },
+      { start: at(TODAY, 15), end: at(TODAY, 16), asleep: true },
+    ];
+    expect(nightSleep(spans, TODAY)).toBe(360);
+    expect(nightSleep([spans[0]!], TODAY)).toBe(540);
+  });
+
+  it('is 0 with nothing that night', () => {
+    expect(nightSleep([], TODAY)).toBe(0);
+    expect(nightSleep([{ start: at('2026-12-11', 23), end: at('2026-12-12', 7), asleep: true }], TODAY)).toBe(0);
   });
 });
