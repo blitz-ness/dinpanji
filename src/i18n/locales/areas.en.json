@@ -518,5 +518,58 @@
     "removeTitle": "Remove {{name}}?",
     "removeBody": "Their name and every time you noted being in touch go from all your devices.",
     "note": "A note for yourself"
+  },
+  "templates": {
+    "title": "Ready-made",
+    "own": "Or make your own",
+    "blank": "Start blank instead",
+    "shutdown": {
+      "name": "Evening shutdown",
+      "about": "From Deep Work: close the workday with the same short checklist, so work stays at work and your evening is yours.",
+      "identity": "someone who ends the workday on purpose",
+      "cue": "when I finish my last task of the workday",
+      "tiny": "write down tomorrow's first task",
+      "reason": "So my mind can rest tonight, knowing nothing is forgotten.",
+      "step1": "Check messages and email for anything that can't wait",
+      "step2": "Write every open task into my task list",
+      "step3": "Look at tomorrow's calendar and pick its main tasks",
+      "step4": "Say \"shutdown complete\" and stop working"
+    },
+    "morning": {
+      "name": "Slow morning",
+      "about": "From Ikigai and The Miracle Morning: start the day without hurry, with the same few small steps before the phone.",
+      "identity": "someone who starts the day calmly",
+      "cue": "when I get out of bed",
+      "tiny": "drink a glass of water",
+      "reason": "So the day starts on my terms, not my phone's.",
+      "step1": "Drink a glass of water",
+      "step2": "Stretch for two minutes",
+      "step3": "Sit quietly for a few breaths",
+      "step4": "Pick today's one thing"
+    },
+    "hara": {
+      "name": "Stop at 80% full",
+      "about": "From Ikigai: Okinawans say hara hachi bu and stop eating before they are full. Put the spoon down while you could still eat a little more.",
+      "identity": "someone who eats with care",
+      "cue": "when I sit down to my main meal",
+      "tiny": "pause once halfway through the meal",
+      "reason": "To feel light and awake after eating."
+    },
+    "outdoors": {
+      "name": "Time outdoors",
+      "about": "From Ikigai and the research on forest bathing: a few minutes among trees or open sky, every day, without the phone.",
+      "identity": "someone who stays close to nature",
+      "cue": "after lunch",
+      "tiny": "step outside and look at the sky for a minute",
+      "reason": "Fresh air and daylight lift my mood and help me sleep."
+    },
+    "declutter": {
+      "name": "Let go of one thing",
+      "about": "From Goodbye, Things and the kaizen idea of tiny steps: each day, give away, recycle or throw out one thing you don't need.",
+      "identity": "someone who keeps only what matters",
+      "cue": "before I go to bed",
+      "tiny": "put one thing where it belongs",
+      "reason": "A lighter home makes a lighter mind."
+    }
   }
 }

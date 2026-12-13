@@ -488,25 +488,6 @@
     "startForHabit": "Start a focus session",
     "h": "{{h}} h"
   },
-  "templates": {
-    "title": "Ready-made",
-    "own": "Or make your own",
-    "use": "Use this",
-    "filled": "Filled in from {{name}}. Change anything before you save it.",
-    "blank": "Start blank instead",
-    "shutdown": {
-      "name": "Evening shutdown",
-      "about": "From Deep Work: close the workday with the same short checklist, so work stays at work and your evening is yours.",
-      "identity": "someone who ends the workday on purpose",
-      "cue": "when I finish my last task of the workday",
-      "tiny": "write down tomorrow's first task",
-      "reason": "So my mind can rest tonight, knowing nothing is forgotten.",
-      "step1": "Check messages and email for anything that can't wait",
-      "step2": "Write every open task into my task list",
-      "step3": "Look at tomorrow's calendar and pick its main tasks",
-      "step4": "Say \"shutdown complete\" and stop working"
-    }
-  },
   "quit": {
     "title": "Breaking the habit",
     "daysClean_one": "{{n}} day without a slip",

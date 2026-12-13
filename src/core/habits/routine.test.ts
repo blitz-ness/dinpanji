@@ -43,7 +43,9 @@ describe('routine steps', () => {
   it('has a shutdown routine template with steps', () => {
     const shutdown = templateById('shutdown');
     expect(shutdown).toMatchObject({ timeOfDay: 'evening', kind: 'check' });
-    expect(HABIT_TEMPLATES.every((t) => t.stepCount > 0 && t.stepCount <= MAX_STEPS)).toBe(true);
+    expect(HABIT_TEMPLATES.every((t) => t.stepCount >= 0 && t.stepCount <= MAX_STEPS)).toBe(true);
+    expect(shutdown?.stepCount).toBeGreaterThan(0);
+    expect(new Set(HABIT_TEMPLATES.map((t) => t.id)).size).toBe(HABIT_TEMPLATES.length);
     expect(templateById('nope')).toBeUndefined();
   });
 });
