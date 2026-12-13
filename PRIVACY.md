@@ -20,6 +20,10 @@ your data.
   and nobody without the passphrase can read them, including Google and us.
 - **Sign-in tokens** for Google Drive stay on your device, in the system's
   secure storage on phones.
+- **Predictions are worked out on your device:** the guess at which habit may
+  slip today and at your mood and energy are calculated on the phone from the
+  data above, are not stored and are never sent anywhere. You can turn them
+  off in the profile.
 
 ## What the app does not do
 

@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useValue } from 'tinybase/ui-react';
 
 import { aimFor, quarterKey } from '@/core/compass/compass';
 import { tapChange } from '@/core/habits/checkin';
@@ -11,6 +12,7 @@ import { buildToday, type TodayItem } from '@/core/habits/today';
 import { currentOrNext } from '@/core/pause/pause';
 import { AreaStrings } from '@/i18n/AreaStrings';
 import { applyCheckIn } from '@/store/actions';
+import { VALUES } from '@/store/rows';
 import {
   useAppStore,
   useAims,
@@ -56,6 +58,7 @@ const PauseCard = lazy(() => import('@/ui/pause/PauseCard').then((m) => ({ defau
 const PeopleCard = lazy(() => import('@/ui/people/PeopleCard').then((m) => ({ default: m.PeopleCard })));
 const NotebookCard = lazy(() => import('@/ui/books').then((m) => ({ default: m.NotebookCard })));
 const ResetCard = lazy(() => import('@/ui/books').then((m) => ({ default: m.ResetCard })));
+const SlipCard = lazy(() => import('@/ui/predict/Hints').then((m) => ({ default: m.SlipCard })));
 const PlanCard = lazy(() => import('@/ui/plan/PlanCard').then((m) => ({ default: m.PlanCard })));
 
 function HeaderLink({ label, href }: { label: string; href: '/stats' | '/settings' | '/focus' | '/compass' }) {
@@ -83,6 +86,7 @@ export default function TodayScreen() {
   const dayLogOn = useDayLogOn();
   const compassOn = useCompassOn();
   const planOn = usePlanOn();
+  const predictOn = useValue(VALUES.predictOff) !== true;
   const bodyOn = useBodyOn();
   const attentionOn = useAttentionOn();
   const reflectOn = useReflectOn();
@@ -170,6 +174,12 @@ export default function TodayScreen() {
         quarterAim={quarterAim && quarterAim.doneAt === 0 ? quarterAim.text : null}
         onDone={() => setCelebrate((n) => n + 1)}
       />
+
+      {predictOn && activeCount > 0 ? (
+        <AreaStrings>
+          <SlipCard today={today} />
+        </AreaStrings>
+      ) : null}
 
       {planOn ? (
         <AreaStrings>

@@ -79,6 +79,8 @@ export const VALUES = {
   persona: 'persona',
   /** Height and weight as JSON, both optional; see core/wellbeing. */
   bodySize: 'bodySize',
+  /** True when slip predictions and the check-in guess are turned off. */
+  predictOff: 'predictOff',
 } as const;
 
 function parseJson(value: unknown): unknown {
