@@ -88,6 +88,10 @@ function sample(): ExportData {
       { id: 'a|1000', habitId: 'h3', day: '2026-12-12', start: 1000, minutes: 25, device: 'a' },
       { id: 'a|2000', habitId: '', day: '2026-12-12', start: 2000, minutes: 50, device: 'a' },
     ],
+    urges: [
+      { id: 'a|3000', habitId: 'h2', day: '2026-12-11', at: 3000, device: 'a', slipped: true, trigger: 'stress' },
+      { id: 'a|4000', habitId: 'gone', day: '2026-12-11', at: 4000, device: 'a', slipped: false, trigger: '' },
+    ],
     settings,
   };
 }
@@ -109,6 +113,7 @@ describe("Dinpanji's own files", () => {
       { habit: 'Walk', day: '2026-12-12', start: 1000, minutes: 25, device: 'a' },
       { habit: '', day: '2026-12-12', start: 2000, minutes: 50, device: 'a' },
     ]);
+    expect(p.urges).toEqual([{ habit: 'Water', day: '2026-12-11', at: 3000, device: 'a', slipped: true, trigger: 'stress' }]);
   });
 
   it('refuses a JSON file from a newer version', () => {

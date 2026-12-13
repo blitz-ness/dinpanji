@@ -8,6 +8,7 @@ import type { FocusSession } from '../focus/focus';
 import { buildLogs, isDoneOn } from '../habits/log';
 import type { WeekReview } from '../habits/review';
 import type { CheckIn, Habit, RestDay } from '../habits/types';
+import type { Urge } from '../habits/urges';
 
 export const EXPORT_FORMAT = 'dinpanji-export';
 export const EXPORT_VERSION = 1;
@@ -20,6 +21,7 @@ export interface ExportData {
   rests: RestDay[];
   reviews: WeekReview[];
   focusSessions: FocusSession[];
+  urges: Urge[];
   settings: { habitLimit: number; petName: string; petColor: string; petHidden: boolean };
 }
 
@@ -48,6 +50,7 @@ export function exportJson(data: ExportData, meta: ExportMeta): string {
       restDays: [...data.rests].sort(byDayThen((r) => r.habitId)),
       reviews: [...data.reviews].sort((a, b) => a.weekStart.localeCompare(b.weekStart)),
       focusSessions: [...data.focusSessions].sort((a, b) => a.start - b.start || a.device.localeCompare(b.device)),
+      urges: [...data.urges].sort((a, b) => a.at - b.at || a.device.localeCompare(b.device)),
     },
     null,
     2,

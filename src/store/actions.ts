@@ -11,9 +11,10 @@ import type { FocusSession } from '@/core/focus/focus';
 import { applyDelta, type CheckInChange } from '@/core/habits/checkin';
 import type { WeekReview } from '@/core/habits/review';
 import type { Habit } from '@/core/habits/types';
+import type { Urge, UrgeTrigger } from '@/core/habits/urges';
 import { normalisePetColor, normalisePetName, type PetColor } from '@/core/pet/pet';
 
-import { TABLES, VALUES, checkInId, habitToRow, restId, reviewToRow, sessionToRow } from './rows';
+import { TABLES, VALUES, checkInId, habitToRow, restId, reviewToRow, sessionToRow, urgeToRow } from './rows';
 
 type AnyStore = Store | MergeableStore;
 
@@ -40,7 +41,7 @@ export function setArchived(store: AnyStore, habitId: string, archived: boolean)
 export function deleteHabit(store: AnyStore, habitId: string): void {
   store.transaction(() => {
     store.delRow(TABLES.habits, habitId);
-    for (const table of [TABLES.checkIns, TABLES.rests]) {
+    for (const table of [TABLES.checkIns, TABLES.rests, TABLES.urges]) {
       for (const [rowId, row] of Object.entries(store.getTable(table))) {
         if (row.habitId === habitId) store.delRow(table, rowId);
       }
@@ -154,4 +155,27 @@ export function logFocusSession(store: AnyStore, session: FocusSession, now: num
       changeAmount(store, session.habitId, session.day, session.device, session.minutes, now);
     }
   });
+}
+
+/**
+ * Logs an urge for a habit being quit. A slip also takes back the day's
+ * "held back" check-in, from every device. Logging the same urge twice
+ * changes nothing.
+ */
+export function logUrge(store: AnyStore, urge: Urge): void {
+  if (store.hasRow(TABLES.urges, urge.id)) return;
+  store.transaction(() => {
+    store.setRow(TABLES.urges, urge.id, urgeToRow(urge));
+    if (urge.slipped) clearDay(store, urge.habitId, urge.day);
+  });
+}
+
+/** Takes back an urge logged by mistake. A day cleared by a slip stays cleared. */
+export function removeUrge(store: AnyStore, id: string): void {
+  store.delRow(TABLES.urges, id);
+}
+
+/** Notes what set an urge off, after it was logged. */
+export function setUrgeTrigger(store: AnyStore, id: string, trigger: UrgeTrigger | ''): void {
+  if (store.hasRow(TABLES.urges, id)) store.setCell(TABLES.urges, id, 'trigger', trigger);
 }

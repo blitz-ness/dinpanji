@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Text } from 'react-native';
 
 import { EXPORT_MIME, exportCsv, exportFileName, exportJson, type ExportData, type ExportKind } from '@/core/export/export';
-import { TABLES, tableToCheckIns, tableToHabits, tableToRests, tableToReviews, tableToSessions } from '@/store/rows';
+import { TABLES, tableToCheckIns, tableToHabits, tableToRests, tableToReviews, tableToSessions, tableToUrges } from '@/store/rows';
 import { useAppStore, useHabitLimit, usePetSettings, useToday } from '@/store/hooks';
 import { Button } from '@/ui/components';
 import { useColors } from '@/ui/theme';
@@ -36,6 +36,7 @@ export function ExportButtons() {
         rests: tableToRests(store.getTable(TABLES.rests)),
         reviews: tableToReviews(store.getTable(TABLES.reviews)),
         focusSessions: tableToSessions(store.getTable(TABLES.focus)),
+        urges: tableToUrges(store.getTable(TABLES.urges)),
         settings: { habitLimit, petName: pet.name, petColor: pet.color, petHidden: pet.hidden },
       };
       const text =

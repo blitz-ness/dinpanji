@@ -13,6 +13,7 @@ import { useAppStore, useCheckIns, useDeviceId, useHabit, useLogs, useToday, use
 import { Button, Card, ProgressBar, Screen, SectionTitle } from '@/ui/components';
 import { useFormat } from '@/ui/format';
 import { Heatmap } from '@/ui/Heatmap';
+import { QuitCard } from '@/ui/QuitCard';
 import { RoutineSteps } from '@/ui/RoutineSteps';
 import { celebrate, tick } from '@/ui/motion';
 import { useColors } from '@/ui/theme';
@@ -106,6 +107,13 @@ export default function HabitDetailScreen() {
             </Text>
           ))}
         </Card>
+      ) : null}
+
+      {habit.kind === 'avoid' && !habit.archived ? (
+        <>
+          <SectionTitle>{t('quit.title')}</SectionTitle>
+          <QuitCard habit={habit} today={today} />
+        </>
       ) : null}
 
       {habit.steps.length > 0 ? (
