@@ -11,6 +11,7 @@ import {
   useBodyOn,
   useCompassOn,
   useDayLogOn,
+  useEnergyOn,
   useHabitLimit,
   useMoneyOn,
   usePeopleOn,
@@ -33,6 +34,7 @@ export default function SettingsScreen() {
   const pet = usePetSettings();
   const areasOn = [
     useDayLogOn(),
+    useEnergyOn(),
     useCompassOn(),
     usePlanOn(),
     useBodyOn(),

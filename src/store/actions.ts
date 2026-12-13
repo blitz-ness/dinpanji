@@ -412,6 +412,11 @@ export function removePlanItem(store: AnyStore, id: string): void {
   store.delRow(TABLES.plan, id);
 }
 
+/** Shows or hides the day's energy schedule. */
+export function setEnergyOn(store: AnyStore, on: boolean): void {
+  store.setValue(VALUES.energyOn, on);
+}
+
 /** Shows or hides body and rest. */
 export function setBodyOn(store: AnyStore, on: boolean): void {
   store.setValue(VALUES.bodyOn, on);

@@ -77,6 +77,8 @@ export const VALUES = {
   moneyOn: 'moneyOn',
   readingOn: 'readingOn',
   peopleOn: 'peopleOn',
+  /** True when the day's energy schedule shows on Today. */
+  energyOn: 'energyOn',
   /** The person's profile as JSON; see core/persona. */
   persona: 'persona',
   /** Height and weight as JSON, both optional; see core/wellbeing. */
