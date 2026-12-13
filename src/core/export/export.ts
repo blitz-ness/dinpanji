@@ -1,0 +1,115 @@
+/**
+ * Turns your data into files you can keep: a JSON file with everything, and a
+ * CSV file of daily totals that opens in any spreadsheet. Both are plain text
+ * and never encrypted, so they stay readable without Dinpanji.
+ */
+import type { DayKey } from '../dates';
+import { buildLogs, isDoneOn } from '../habits/log';
+import type { WeekReview } from '../habits/review';
+import type { CheckIn, Habit, RestDay } from '../habits/types';
+
+export const EXPORT_FORMAT = 'dinpanji-export';
+export const EXPORT_VERSION = 1;
+
+export type ExportKind = 'json' | 'csv';
+
+export interface ExportData {
+  habits: Habit[];
+  checkIns: CheckIn[];
+  rests: RestDay[];
+  reviews: WeekReview[];
+  settings: { habitLimit: number; petName: string; petColor: string; petHidden: boolean };
+}
+
+export interface ExportMeta {
+  /** When the file was made, as an ISO 8601 time. */
+  exportedAt: string;
+  appVersion: string;
+}
+
+const byDayThen =
+  <T extends { day: DayKey }>(key: (item: T) => string) =>
+  (a: T, b: T) =>
+    a.day < b.day ? -1 : a.day > b.day ? 1 : key(a).localeCompare(key(b));
+
+/** Everything, in a documented shape that a later version can import. */
+export function exportJson(data: ExportData, meta: ExportMeta): string {
+  return `${JSON.stringify(
+    {
+      format: EXPORT_FORMAT,
+      version: EXPORT_VERSION,
+      exportedAt: meta.exportedAt,
+      appVersion: meta.appVersion,
+      settings: data.settings,
+      habits: data.habits,
+      checkIns: [...data.checkIns].sort(byDayThen((c) => `${c.habitId}|${c.device}`)),
+      restDays: [...data.rests].sort(byDayThen((r) => r.habitId)),
+      reviews: [...data.reviews].sort((a, b) => a.weekStart.localeCompare(b.weekStart)),
+    },
+    null,
+    2,
+  )}\n`;
+}
+
+export const CSV_COLUMNS = ['date', 'habit', 'kind', 'amount', 'target', 'unit', 'tiny', 'done', 'rest_day'] as const;
+
+/**
+ * Quotes a text cell when it needs it. A cell that starts like a formula gets
+ * a leading apostrophe, so a spreadsheet shows it as text and never runs it.
+ */
+export function csvCell(value: string | number): string {
+  if (typeof value === 'number') return Number.isFinite(value) ? String(value) : '';
+  let text = value;
+  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+/**
+ * One row for each habit on each day that has a check-in or a rest day, with
+ * the total from all devices. Sorted by date, then by the habit's place in
+ * the list. Habits without a name are left out, as they are in the app.
+ */
+export function exportCsv(data: ExportData): string {
+  const logs = buildLogs(data.checkIns, data.rests);
+  const habits = data.habits.filter((h) => h.name.length > 0);
+  const rank = new Map(habits.map((h, i) => [h.id, i]));
+  const rows: { day: DayKey; rank: number; cells: (string | number)[] }[] = [];
+
+  for (const habit of habits) {
+    const log = logs.get(habit.id);
+    if (!log) continue;
+    const days = new Set<DayKey>([...log.totals.keys(), ...log.rests]);
+    for (const day of days) {
+      const total = log.totals.get(day);
+      rows.push({
+        day,
+        rank: rank.get(habit.id) ?? 0,
+        cells: [
+          day,
+          habit.name,
+          habit.kind,
+          total?.amount ?? 0,
+          habit.target,
+          habit.unit,
+          total?.tiny ? 'yes' : 'no',
+          isDoneOn(habit, log, day) ? 'yes' : 'no',
+          log.rests.has(day) ? 'yes' : 'no',
+        ],
+      });
+    }
+  }
+
+  rows.sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : a.rank - b.rank));
+  const lines = [CSV_COLUMNS.join(','), ...rows.map((r) => r.cells.map(csvCell).join(','))];
+  return `${lines.join('\r\n')}\r\n`;
+}
+
+/** A file name such as dinpanji-2026-12-13.csv, from the local day. */
+export function exportFileName(kind: ExportKind, day: DayKey): string {
+  return `dinpanji-${day}.${kind}`;
+}
+
+export const EXPORT_MIME: Record<ExportKind, string> = {
+  json: 'application/json',
+  csv: 'text/csv',
+};

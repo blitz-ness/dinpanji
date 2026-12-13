@@ -11,6 +11,7 @@ import { supported as remindersSupported } from '@/reminders/notify';
 import { setHabitLimit, setPetColor, setPetHidden, setPetName } from '@/store/actions';
 import { useAppStore, useHabitLimit, usePetSettings } from '@/store/hooks';
 import { Button, Card, Choice, Field, Screen, SectionTitle, Stepper } from '@/ui/components';
+import { ExportButtons } from '@/ui/export/ExportData';
 import { useFormat } from '@/ui/format';
 import { SyncSettings } from '@/ui/sync/SyncSettings';
 import { useColors } from '@/ui/theme';
@@ -93,6 +94,9 @@ export default function SettingsScreen() {
       <Card>
         <Text style={[type.body, { color: colors.text }]}>{t('settings.dataBody')}</Text>
         <Button label={t('backups.open')} onPress={() => router.push('/backups')} />
+      </Card>
+      <Card>
+        <ExportButtons />
       </Card>
 
       <SectionTitle>{t('settings.sync')}</SectionTitle>
