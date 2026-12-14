@@ -22,7 +22,8 @@
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE"
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.WRITE_CALENDAR"
       ],
       "permissions": [
         "android.permission.health.READ_STEPS",
@@ -63,6 +64,13 @@
               }
             }
           ]
+        }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Dinpanji reads when your meetings start and end, to see how full your work days are and warn you before a heavy week. It never reads titles, notes or guests, and never changes your calendar.",
+          "remindersPermission": false
         }
       ],
       "react-native-health-connect",

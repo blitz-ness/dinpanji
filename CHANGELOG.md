@@ -45,5 +45,6 @@ The first public beta. Everything below is new.
 - **Android home-screen widget:** today's habits, checked off with a tap.
 - **Update check:** the Android app looks at the releases page once a day and shows a card when a newer build is out. It can be turned off in Settings.
 - **Dinpanji on your computer:** a small tray app for Windows, Mac and Linux that notes when the computer is in use (never what is on it) and shares daily minutes, late-night minutes and the longest stretch without a break with the phone through Drive sync. The check-up shows them under Watch, phone and computer, and late nights at the laptop count toward predictions. Installers come from the Desktop workflow; see docs/desktop.md.
+- **Work load, read for you:** turn on Work-life balance in Settings to read meeting times from the calendars you pick (Android and iPhone), minutes in the apps you mark as work (Android usage access, and the computer companion), and set your working hours. Only daily totals are kept: never titles, guests or messages. This feeds the burnout model that follows.
 - **Your data:** export everything as JSON, or daily totals as CSV, and import history from Loop Habit Tracker, Habitify, a Dinpanji export or any CSV or JSON with a date and a habit.
 - English and Bangla throughout.

@@ -4,6 +4,7 @@ import { disable, enable, isEnabled } from '@tauri-apps/plugin-autostart';
 import { fetch as tauriFetch } from '@tauri-apps/plugin-http';
 import { createMergeableStore } from 'tinybase/mergeable-store';
 
+import { appKind, computerAppId, normaliseWorkHours, workUseByDay, type AppKind, type AppSpan } from '@/core/balance/work';
 import { computerUseByDay } from '@/core/computer/computer';
 import { dayKey } from '@/core/dates';
 import type { TimeSpan } from '@/core/health/health';
@@ -11,7 +12,7 @@ import { unlock, WrongPassphraseError, type Keyring } from '@/sync/crypto';
 import { createDriveTransport } from '@/sync/drive';
 import { createSyncEngine } from '@/sync/engine';
 
-import { createCompanion, type RoundResult } from './companion';
+import { APPS_TABLE, appKinds, createCompanion, watchedApps, type RoundResult } from './companion';
 import { minutesText, t } from './strings';
 
 /** How often minutes are shared with the phone. */
@@ -23,6 +24,15 @@ interface Tracking {
   spans: TimeSpan[];
   pausedUntil: number;
   idleKnown: boolean;
+  appsOn: boolean;
+  apps: AppSpan[];
+  /** False on a desktop that hides which app is in front. */
+  appsKnown: boolean;
+}
+
+interface SeenApp {
+  name: string;
+  minutes: number;
 }
 
 interface Device {
@@ -42,7 +52,10 @@ type SyncState =
 const random = (length: number) => crypto.getRandomValues(new Uint8Array(length));
 const app = document.getElementById('app')!;
 
-let tracking: Tracking = { measuredFrom: Date.now(), spans: [], pausedUntil: 0, idleKnown: true };
+let tracking: Tracking = { measuredFrom: Date.now(), spans: [], pausedUntil: 0, idleKnown: true, appsOn: false, apps: [], appsKnown: true };
+let seen: SeenApp[] = [];
+/** The synced store: the phone's settings arrive in it, and this computer's minutes leave in it. */
+const store = createMergeableStore();
 let device: Device = { id: '', name: '' };
 let sync: SyncState = { kind: 'off' };
 let autostart = false;
@@ -110,7 +123,53 @@ function render() {
   );
   if (paused) controls.prepend(el('p', { className: 'muted small full' }, t('paused', { time: timeText(tracking.pausedUntil) })));
 
-  app.replaceChildren(header, stats, controls, renderSync());
+  app.replaceChildren(header, stats, controls, renderWork(), renderSync());
+}
+
+const KINDS: AppKind[] = ['work', 'both', 'personal'];
+
+function renderWork(): HTMLElement {
+  const card = el('section', { className: 'card' }, el('h2', {}, t('workTitle')));
+  const box = el('input', { type: 'checkbox', checked: tracking.appsOn, id: 'apps' });
+  box.addEventListener('change', async () => {
+    await invoke('set_apps_on', { on: box.checked });
+    if (box.checked) await invoke('set_watched_apps', { names: watchedApps(store) });
+    await refresh();
+    void syncRound();
+  });
+  card.append(
+    el('label', { className: 'check', htmlFor: 'apps' }, box, t('workSwitch')),
+    el('p', { className: 'muted small' }, t('workPrivacy')),
+  );
+  if (!tracking.appsKnown) card.append(el('p', { className: 'warn' }, t('workUnknown')));
+  if (!tracking.appsOn) return card;
+
+  const kinds = appKinds(store);
+  const today = dayKey(new Date());
+  const spans = tracking.apps.map((s) => ({ ...s, app: computerAppId(s.app) }));
+  const use = workUseByDay(spans, kinds, normaliseWorkHours(store.getValue('workHours')), [today]).get(today)!;
+  card.append(stat(t('workToday'), minutesText(use.work + use.mixed)));
+  if (seen.length === 0) {
+    card.append(el('p', { className: 'muted small' }, t('workNoneSeen')));
+    return card;
+  }
+  card.append(el('p', { className: 'muted small' }, t('workChoose')));
+  const list = el('div', { className: 'apps' });
+  for (const a of seen) {
+    const id = computerAppId(a.name);
+    const select = el('select', { id: `app-${id}` });
+    const current = appKind(id, kinds) ?? 'personal';
+    for (const k of KINDS) select.append(el('option', { value: k, selected: k === current }, t(`kind_${k}`)));
+    select.addEventListener('change', async () => {
+      store.setRow(APPS_TABLE, id, { kind: select.value, label: a.name });
+      await invoke('set_watched_apps', { names: watchedApps(store) });
+      render();
+      void syncRound();
+    });
+    list.append(el('label', { className: 'app', htmlFor: `app-${id}` }, el('span', {}, `${a.name} · ${minutesText(a.minutes)}`), select));
+  }
+  card.append(list);
+  return card;
 }
 
 function renderSync(): HTMLElement {
@@ -166,6 +225,7 @@ function renderSync(): HTMLElement {
 
 async function refresh() {
   tracking = await invoke<Tracking>('tracking');
+  seen = tracking.appsOn ? await invoke<SeenApp[]>('seen_apps') : [];
   render();
 }
 
@@ -186,13 +246,14 @@ async function readKeyring(): Promise<Keyring | null> {
 async function startCompanion() {
   const email = (await invoke<string | null>('google_account')) ?? '';
   companion = createCompanion({
-    store: createMergeableStore(),
+    store,
     device: device.id,
     name: device.name,
     transport: transport(),
     keyring: await readKeyring(),
     random,
     readTracking: () => invoke<Tracking>('tracking'),
+    setWatched: (names) => invoke('set_watched_apps', { names }),
   });
   sync = { kind: 'ready', email };
   clearInterval(timer);

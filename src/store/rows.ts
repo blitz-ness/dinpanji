@@ -59,6 +59,12 @@ export const TABLES = {
   contacts: 'contacts',
   notes: 'notes',
   resets: 'resets',
+  /** Minutes in work apps per device and day; see core/balance/work. */
+  workUse: 'workUse',
+  /** Meeting minutes per device and day, read from the phone's calendar. */
+  meetings: 'meetings',
+  /** Apps the person marked as work, personal or both, keyed by package or app name. */
+  workApps: 'workApps',
 } as const;
 export const VALUES = {
   habitLimit: 'habitLimit',
@@ -97,6 +103,10 @@ export const VALUES = {
   adhdOn: 'adhdOn',
   /** The person's reward menu for focus support, as a JSON array of text. */
   adhdRewards: 'adhdRewards',
+  /** True when the work-life balance part reads work load; see core/balance. */
+  balanceOn: 'balanceOn',
+  /** Working hours and days as JSON; see core/balance/work. */
+  workHours: 'workHours',
 } as const;
 
 function parseJson(value: unknown): unknown {
