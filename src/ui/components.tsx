@@ -1,7 +1,9 @@
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  Animated,
+  Easing,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -12,24 +14,48 @@ import {
   type TextInputProps,
   type ViewStyle,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useColors } from './theme';
+import { usePressKey, useReducedMotion } from './motion';
+import { Path, Svg } from './pet/svg';
+import { useColors, useElevation } from './theme';
 import { minTouchTarget, radius, space, type } from './tokens';
 
-/** A scrolling screen with an optional back button and title. */
+/** A small drawn chevron, pointing right unless `back`. */
+export function Chevron({ color, back = false, size = 20 }: { color: string; back?: boolean; size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        d={back ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}
+        stroke={color}
+        strokeWidth={2.4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      />
+    </Svg>
+  );
+}
+
+/**
+ * A scrolling screen with an optional back button and title. `large` marks the four tab pages:
+ * a big title, and room at the bottom for the floating tab bar.
+ */
 export function Screen({
   title,
   back = false,
+  large = false,
   right,
   children,
 }: {
   title?: string;
   back?: boolean;
+  large?: boolean;
   right?: ReactNode;
   children: ReactNode;
 }) {
   const colors = useColors();
+  const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]} edges={['top', 'left', 'right']}>
@@ -40,14 +66,18 @@ export function Screen({
               accessibilityRole="button"
               accessibilityLabel={t('common.back')}
               onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-              hitSlop={8}
-              style={styles.iconButton}
+              hitSlop={4}
+              style={[styles.iconButton, { backgroundColor: colors.surfaceMuted }]}
             >
-              <Text style={[type.heading, { color: colors.text }]}>‹</Text>
+              <Chevron color={colors.text} back />
             </Pressable>
           )}
           {title ? (
-            <Text accessibilityRole="header" numberOfLines={1} style={[type.heading, styles.title, { color: colors.text }]}>
+            <Text
+              accessibilityRole="header"
+              numberOfLines={1}
+              style={[large ? type.title : type.heading, styles.title, { color: colors.text }]}
+            >
               {title}
             </Text>
           ) : (
@@ -56,7 +86,10 @@ export function Screen({
           {right}
         </View>
       )}
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={[styles.content, large && { paddingBottom: 100 + insets.bottom }]}
+        keyboardShouldPersistTaps="handled"
+      >
         {children}
       </ScrollView>
     </SafeAreaView>
@@ -65,6 +98,10 @@ export function Screen({
 
 type ButtonKind = 'primary' | 'secondary' | 'quiet' | 'danger';
 
+/**
+ * Primary and secondary buttons are keys: a face on a darker edge that sinks when pressed.
+ * Quiet and danger buttons are plain text.
+ */
 export function Button({
   label,
   onPress,
@@ -81,8 +118,10 @@ export function Button({
   style?: StyleProp<ViewStyle>;
 }) {
   const colors = useColors();
-  const background = kind === 'primary' ? colors.accent : kind === 'secondary' ? colors.surface : 'transparent';
-  const text = kind === 'primary' ? colors.accentText : kind === 'danger' ? colors.danger : colors.text;
+  const key = usePressKey();
+  const primary = kind === 'primary';
+  const keyed = primary || kind === 'secondary';
+  const text = primary ? colors.accentText : kind === 'danger' ? colors.danger : colors.text;
   return (
     <Pressable
       accessibilityRole="button"
@@ -90,41 +129,67 @@ export function Button({
       accessibilityHint={accessibilityHint}
       disabled={disabled}
       onPress={onPress}
+      onPressIn={keyed ? key.onPressIn : undefined}
+      onPressOut={keyed ? key.onPressOut : undefined}
       style={({ pressed }) => [
-        styles.button,
-        {
-          backgroundColor: background,
-          borderColor: kind === 'secondary' ? colors.border : 'transparent',
-          opacity: disabled ? 0.5 : pressed ? 0.8 : 1,
-        },
+        styles.key,
+        keyed && { paddingBottom: 4, backgroundColor: primary ? colors.accentEdge : colors.key },
+        { opacity: disabled ? 0.5 : pressed && (!keyed || key.reduced) ? 0.85 : 1 },
         style,
       ]}
     >
-      <Text style={[type.body, styles.buttonText, { color: text }]}>{label}</Text>
+      <Animated.View
+        style={[
+          styles.face,
+          keyed && {
+            minHeight: primary ? 48 : 44,
+            backgroundColor: primary ? colors.accent : colors.surface,
+            borderWidth: primary ? 0 : 2,
+            borderColor: colors.control,
+          },
+          keyed && key.face,
+        ]}
+      >
+        <Text style={[type.bodyStrong, styles.buttonText, { color: text }]}>{label}</Text>
+      </Animated.View>
     </Pressable>
   );
 }
 
-export function Card({ children, style, muted = false }: { children: ReactNode; style?: StyleProp<ViewStyle>; muted?: boolean }) {
+/** A rounded card that sits on the page. `muted` is flat; `tone` tints it green or warm. */
+export function Card({
+  children,
+  style,
+  muted = false,
+  tone,
+}: {
+  children: ReactNode;
+  style?: StyleProp<ViewStyle>;
+  muted?: boolean;
+  tone?: 'soft' | 'warm';
+}) {
   const colors = useColors();
-  return (
-    <View style={[styles.card, { backgroundColor: muted ? colors.surfaceMuted : colors.surface, borderColor: colors.border }, style]}>
-      {children}
-    </View>
-  );
+  const raised = useElevation();
+  const background = tone === 'soft' ? colors.accentSoft : tone === 'warm' ? colors.warmSoft : muted ? colors.surfaceMuted : colors.surface;
+  return <View style={[styles.card, !muted && !tone && raised, { backgroundColor: background }, style]}>{children}</View>;
 }
 
-export function SectionTitle({ children }: { children: ReactNode }) {
+/** A small heading over a group, with an optional icon before it. */
+export function SectionTitle({ children, icon }: { children: ReactNode; icon?: ReactNode }) {
   const colors = useColors();
   return (
-    <Text accessibilityRole="header" style={[type.caption, styles.sectionTitle, { color: colors.textMuted }]}>
-      {children}
-    </Text>
+    <View style={styles.sectionRow}>
+      {icon}
+      <Text accessibilityRole="header" style={[type.label, { color: colors.textMuted }]}>
+        {children}
+      </Text>
+    </View>
   );
 }
 
 export function Field({ label, hint, error, ...input }: TextInputProps & { label: string; hint?: string; error?: string }) {
   const colors = useColors();
+  const [focused, setFocused] = useState(false);
   return (
     <View style={styles.field}>
       <Text style={[type.caption, { color: colors.textMuted }]}>{label}</Text>
@@ -135,9 +200,22 @@ export function Field({ label, hint, error, ...input }: TextInputProps & { label
         style={[
           type.body,
           styles.input,
-          { color: colors.text, backgroundColor: colors.surface, borderColor: error ? colors.danger : colors.border },
+          {
+            color: colors.text,
+            backgroundColor: colors.surface,
+            borderColor: error ? colors.danger : focused ? colors.accent : colors.control,
+            borderWidth: focused ? 2 : 1.5,
+          },
         ]}
         {...input}
+        onFocus={(e) => {
+          setFocused(true);
+          input.onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          input.onBlur?.(e);
+        }}
       />
       {error ? (
         <Text accessibilityLiveRegion="polite" style={[type.caption, { color: colors.danger }]}>
@@ -150,8 +228,8 @@ export function Field({ label, hint, error, ...input }: TextInputProps & { label
   );
 }
 
-/** A tappable row that opens another page: a title, an optional line under it, and a chevron. */
-export function MenuRow({ title, detail, onPress }: { title: string; detail?: string; onPress: () => void }) {
+/** A tappable row that opens another page: an optional emoji, a title, an optional line under it, and a chevron. */
+export function MenuRow({ title, detail, icon, onPress }: { title: string; detail?: string; icon?: string; onPress: () => void }) {
   const colors = useColors();
   return (
     <Pressable
@@ -160,17 +238,20 @@ export function MenuRow({ title, detail, onPress }: { title: string; detail?: st
       onPress={onPress}
       style={({ pressed }) => [styles.menuRow, { backgroundColor: pressed ? colors.surfaceMuted : 'transparent' }]}
     >
+      {icon ? (
+        <View style={[styles.blob, { backgroundColor: colors.surfaceMuted }]} importantForAccessibility="no-hide-descendants">
+          <Text style={styles.blobEmoji}>{icon}</Text>
+        </View>
+      ) : null}
       <View style={styles.menuText}>
-        <Text style={[type.body, styles.menuTitle, { color: colors.text }]}>{title}</Text>
+        <Text style={[type.bodyStrong, { color: colors.text }]}>{title}</Text>
         {detail ? (
           <Text style={[type.caption, { color: colors.textMuted }]} numberOfLines={2}>
             {detail}
           </Text>
         ) : null}
       </View>
-      <Text style={[type.heading, { color: colors.textMuted }]} importantForAccessibility="no">
-        ›
-      </Text>
+      <Chevron color={colors.textMuted} />
     </Pressable>
   );
 }
@@ -188,6 +269,12 @@ export function Toggle({
   onChange: (on: boolean) => void;
 }) {
   const colors = useColors();
+  const reduced = useReducedMotion();
+  const [x] = useState(() => new Animated.Value(value ? 20 : 0));
+  useEffect(() => {
+    if (reduced) x.setValue(value ? 20 : 0);
+    else Animated.timing(x, { toValue: value ? 20 : 0, duration: 140, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [value, reduced, x]);
   return (
     <Pressable
       accessibilityRole="switch"
@@ -198,20 +285,17 @@ export function Toggle({
       style={styles.toggleRow}
     >
       <View style={styles.menuText}>
-        <Text style={[type.body, styles.menuTitle, { color: colors.text }]}>{label}</Text>
+        <Text style={[type.bodyStrong, { color: colors.text }]}>{label}</Text>
         {hint ? <Text style={[type.caption, { color: colors.textMuted }]}>{hint}</Text> : null}
       </View>
       <View
         style={[
           styles.track2,
-          { backgroundColor: value ? colors.accent : colors.surfaceMuted, borderColor: value ? colors.accent : colors.border },
+          { backgroundColor: value ? colors.accent : colors.surfaceMuted, borderColor: value ? colors.accent : colors.control },
         ]}
       >
-        <View
-          style={[
-            styles.knob,
-            { backgroundColor: value ? colors.accentText : colors.surface, alignSelf: value ? 'flex-end' : 'flex-start' },
-          ]}
+        <Animated.View
+          style={[styles.knob, { backgroundColor: value ? colors.accentText : colors.surface, transform: [{ translateX: x }] }]}
         />
       </View>
     </Pressable>
@@ -224,53 +308,73 @@ export function Choice<T extends string | number>({
   options,
   value,
   onChange,
+  scroll,
 }: {
   label?: string;
   options: { value: T; label: string }[];
   value: T;
   onChange: (value: T) => void;
+  scroll?: boolean;
 }) {
-  return <Chips label={label} options={options} selected={[value]} onToggle={onChange} radio />;
+  return <Chips label={label} options={options} selected={[value]} onToggle={onChange} radio scroll={scroll} />;
 }
 
-/** A wrapping row of chips; several can be on unless `radio`. */
+/** A wrapping row of chips, or one sideways-scrolling row with `scroll`; several can be on unless `radio`. */
 export function Chips<T extends string | number>({
   label,
   options,
   selected,
   onToggle,
   radio = false,
+  scroll = false,
 }: {
   label?: string;
   options: { value: T; label: string; accessibilityLabel?: string }[];
   selected: T[];
   onToggle: (value: T) => void;
   radio?: boolean;
+  scroll?: boolean;
 }) {
   const colors = useColors();
+  const chips = options.map((o) => {
+    const on = selected.includes(o.value);
+    return (
+      <Pressable
+        key={String(o.value)}
+        accessibilityRole={radio ? 'radio' : 'checkbox'}
+        accessibilityState={radio ? { selected: on } : { checked: on }}
+        accessibilityLabel={o.accessibilityLabel ?? o.label}
+        onPress={() => onToggle(o.value)}
+        style={[
+          styles.chip,
+          {
+            backgroundColor: on ? colors.accentSoft : colors.surface,
+            borderColor: on ? colors.accent : colors.control,
+            borderWidth: on ? 2 : 1.5,
+          },
+        ]}
+      >
+        <Text style={[on ? type.bodyStrong : type.body, { color: on ? colors.accent : colors.text }]}>{o.label}</Text>
+      </Pressable>
+    );
+  });
   return (
     <View style={styles.field}>
       {label ? <Text style={[type.caption, { color: colors.textMuted }]}>{label}</Text> : null}
-      <View accessibilityRole={radio ? 'radiogroup' : undefined} style={styles.chips}>
-        {options.map((o) => {
-          const on = selected.includes(o.value);
-          return (
-            <Pressable
-              key={String(o.value)}
-              accessibilityRole={radio ? 'radio' : 'checkbox'}
-              accessibilityState={radio ? { selected: on } : { checked: on }}
-              accessibilityLabel={o.accessibilityLabel ?? o.label}
-              onPress={() => onToggle(o.value)}
-              style={[
-                styles.chip,
-                { backgroundColor: on ? colors.accent : colors.surface, borderColor: on ? colors.accent : colors.border },
-              ]}
-            >
-              <Text style={[type.body, { color: on ? colors.accentText : colors.text }]}>{o.label}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      {scroll ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          accessibilityRole={radio ? 'radiogroup' : undefined}
+          contentContainerStyle={styles.chipRow}
+        >
+          {chips}
+        </ScrollView>
+      ) : (
+        <View accessibilityRole={radio ? 'radiogroup' : undefined} style={styles.chips}>
+          {chips}
+        </View>
+      )}
     </View>
   );
 }
@@ -311,7 +415,7 @@ export function Stepper({
           accessibilityLabel={t('common.decrease')}
           disabled={value <= min}
           onPress={() => set(value - step)}
-          style={[styles.stepButton, { borderColor: colors.border, opacity: value <= min ? 0.4 : 1 }]}
+          style={[styles.stepButton, { borderColor: colors.control, backgroundColor: colors.surface, opacity: value <= min ? 0.4 : 1 }]}
         >
           <Text style={[type.heading, { color: colors.text }]}>−</Text>
         </Pressable>
@@ -320,7 +424,7 @@ export function Stepper({
           accessibilityLabel={t('common.increase')}
           disabled={value >= max}
           onPress={() => set(value + step)}
-          style={[styles.stepButton, { borderColor: colors.border, opacity: value >= max ? 0.4 : 1 }]}
+          style={[styles.stepButton, { borderColor: colors.control, backgroundColor: colors.surface, opacity: value >= max ? 0.4 : 1 }]}
         >
           <Text style={[type.heading, { color: colors.text }]}>+</Text>
         </Pressable>
@@ -356,19 +460,13 @@ const styles = StyleSheet.create({
     minHeight: minTouchTarget + space.sm,
   },
   title: { flex: 1 },
-  iconButton: { minWidth: minTouchTarget, minHeight: minTouchTarget, alignItems: 'center', justifyContent: 'center' },
+  iconButton: { width: minTouchTarget, height: minTouchTarget, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
   content: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl * 2 },
-  button: {
-    minHeight: minTouchTarget,
-    paddingHorizontal: space.lg,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  buttonText: { fontWeight: '600' },
-  card: { padding: space.lg, borderRadius: radius.md, borderWidth: 1, gap: space.sm },
-  sectionTitle: { textTransform: 'uppercase', letterSpacing: 0.6, fontWeight: '600' },
+  key: { borderRadius: radius.md },
+  face: { minHeight: minTouchTarget, paddingHorizontal: space.lg, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  buttonText: { textAlign: 'center' },
+  card: { padding: space.lg, borderRadius: radius.xl, gap: space.sm },
+  sectionRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2, marginTop: space.xs },
   menuRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -379,19 +477,20 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
   },
   menuText: { flex: 1, gap: 2 },
-  menuTitle: { fontWeight: '600' },
+  blob: { width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  blobEmoji: { fontSize: 20 },
   toggleRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: minTouchTarget, paddingVertical: space.xs },
-  track2: { width: 52, height: 32, borderRadius: radius.full, borderWidth: 1, padding: 3, justifyContent: 'center' },
+  track2: { width: 52, height: 32, borderRadius: radius.full, borderWidth: 1.5, padding: 2.5, justifyContent: 'center' },
   knob: { width: 24, height: 24, borderRadius: radius.full },
   field: { gap: space.xs },
-  input: { minHeight: minTouchTarget, borderWidth: 1, borderRadius: radius.sm, paddingHorizontal: space.md },
+  input: { minHeight: minTouchTarget + 4, borderRadius: radius.md, paddingHorizontal: space.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  chipRow: { gap: space.sm, paddingRight: space.lg },
   chip: {
     minHeight: minTouchTarget,
     minWidth: minTouchTarget,
-    paddingHorizontal: space.md,
+    paddingHorizontal: space.lg,
     borderRadius: radius.full,
-    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -400,11 +499,11 @@ const styles = StyleSheet.create({
     width: minTouchTarget,
     height: minTouchTarget,
     borderRadius: radius.full,
-    borderWidth: 1,
+    borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
   stepValue: { minWidth: 64, textAlign: 'center' },
-  track: { height: 8, borderRadius: radius.full, overflow: 'hidden' },
+  track: { height: 12, borderRadius: radius.full, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: radius.full },
 });

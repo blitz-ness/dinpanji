@@ -16,18 +16,19 @@ import {
   suggestedMinutes,
 } from '@/core/focus/focus';
 import { setSessionFlow } from '@/store/actions';
-import { useAppStore, useFocusSessions, useHabits, useLogs, useToday, useWeekStart } from '@/store/hooks';
+import { useAppStore, useFocusSessions, useHabits, useLogs, usePet, usePetSettings, useToday, useWeekStart } from '@/store/hooks';
 import { Button, Card, Choice, Screen, SectionTitle, Stepper } from '@/ui/components';
 import { confirm } from '@/ui/confirm';
 import { useFocusActions, useFocusState, useNow } from '@/ui/focus/focusRun';
 import { useFocusFormat } from '@/ui/focus/format';
 import { useFormat } from '@/ui/format';
 import { tick } from '@/ui/motion';
+import { PetArt } from '@/ui/pet/PetArt';
 import { ProgressRing } from '@/ui/ProgressRing';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
 
-const RING = 240;
+const RING = 264;
 const OTHER = -1;
 
 const ShortOnSleep = lazy(() => import('@/ui/SleepDebtLine').then((m) => ({ default: m.ShortOnSleep })));
@@ -46,6 +47,8 @@ export default function FocusScreen() {
   const { run, last } = useFocusState();
   const actions = useFocusActions();
   const now = useNow(run !== null && run.pausedAt === null);
+  const pet = usePet();
+  const petSettings = usePetSettings();
 
   const minuteHabits = habits.filter((h) => !h.archived && h.kind === 'minutes');
   const doneToday = (id: string) => logs.get(id)?.totals.get(today)?.amount ?? 0;
@@ -69,18 +72,18 @@ export default function FocusScreen() {
   const nameOf = (id: string) => habits.find((h) => h.id === id)?.name;
 
   return (
-    <Screen title={t('focus.title')}>
+    <Screen large title={t('focus.title')}>
       {run ? (
-        <Card>
+        <>
           <View style={styles.ringWrap}>
-            <ProgressRing size={RING} stroke={12} value={elapsedMs(run, now) / (run.plannedMinutes * 60_000)}>
+            <ProgressRing size={RING} stroke={18} value={elapsedMs(run, now) / (run.plannedMinutes * 60_000)}>
               <Text
                 accessibilityRole="timer"
                 accessibilityLabel={t('focus.leftLabel', {
                   count: Math.ceil(remainingMs(run, now) / 60_000),
                   n: f.number(Math.ceil(remainingMs(run, now) / 60_000)),
                 })}
-                style={[styles.clock, { color: colors.text }]}
+                style={[type.clock, { color: colors.text }]}
               >
                 {ff.clock(remainingMs(run, now))}
               </Text>
@@ -91,6 +94,17 @@ export default function FocusScreen() {
                     ? t('focus.runningFor', { name: nameOf(run.habitId) })
                     : t('focus.running')}
               </Text>
+              {petSettings.hidden ? null : (
+                <View style={styles.pet} importantForAccessibility="no-hide-descendants">
+                  <PetArt
+                    stage={pet.stage}
+                    mood={run.pausedAt !== null ? pet.mood : 'napping'}
+                    color={petSettings.color}
+                    traits={[pet.trait, pet.secondTrait].filter((x) => x !== null)}
+                    size={88}
+                  />
+                </View>
+              )}
             </ProgressRing>
           </View>
           <Button
@@ -102,25 +116,29 @@ export default function FocusScreen() {
               else actions.pause();
             }}
           />
-          <Button
-            label={t('focus.finish')}
-            accessibilityHint={t('focus.finishHint')}
-            disabled={focusedMinutes(run, now) < 1}
-            onPress={() => actions.finishNow()}
-          />
-          <Button
-            kind="quiet"
-            label={t('focus.discard')}
-            onPress={() => {
-              void confirm(t('focus.discardTitle'), t('focus.discardBody'), t('focus.discardYes'), t('common.cancel')).then((yes) => {
-                if (yes) actions.discard();
-              });
-            }}
-          />
+          <View style={styles.row}>
+            <Button
+              style={styles.grow}
+              label={t('focus.finish')}
+              accessibilityHint={t('focus.finishHint')}
+              disabled={focusedMinutes(run, now) < 1}
+              onPress={() => actions.finishNow()}
+            />
+            <Button
+              style={styles.grow}
+              kind="danger"
+              label={t('focus.discard')}
+              onPress={() => {
+                void confirm(t('focus.discardTitle'), t('focus.discardBody'), t('focus.discardYes'), t('common.cancel')).then((yes) => {
+                  if (yes) actions.discard();
+                });
+              }}
+            />
+          </View>
           <Text style={[type.caption, { color: colors.textMuted }]}>
             {Platform.OS === 'web' ? t('focus.alarmNoteWeb') : t('focus.alarmNote')}
           </Text>
-        </Card>
+        </>
       ) : (
         <>
           {last ? (
@@ -142,6 +160,7 @@ export default function FocusScreen() {
           <Text style={[type.body, { color: colors.textMuted }]}>{t('focus.intro')}</Text>
           <Card>
             <Choice
+              scroll
               label={t('focus.forLabel')}
               options={[
                 { value: '', label: t('focus.justFocus') },
@@ -202,7 +221,7 @@ export default function FocusScreen() {
             { label: t('focus.best'), minutes: score.bestWeekMinutes },
           ].map((item) => (
             <View key={item.label} style={styles.total} accessible accessibilityLabel={`${item.label}: ${ff.duration(item.minutes)}`}>
-              <Text style={[type.heading, { color: colors.text }]}>{ff.duration(item.minutes)}</Text>
+              <Text style={[type.heading, styles.strong, { color: colors.text }]}>{ff.duration(item.minutes)}</Text>
               <Text style={[type.caption, { color: colors.textMuted }]}>{item.label}</Text>
             </View>
           ))}
@@ -237,13 +256,16 @@ export default function FocusScreen() {
 }
 
 const styles = StyleSheet.create({
-  clock: { fontSize: 52, fontWeight: '700', textAlign: 'center', fontVariant: ['tabular-nums'] },
   ringWrap: { alignItems: 'center', paddingVertical: space.sm },
+  pet: { position: 'absolute', bottom: 2 },
+  row: { flexDirection: 'row', gap: space.md },
+  grow: { flex: 1 },
+  strong: { fontWeight: '800' },
   ringCaption: { textAlign: 'center', maxWidth: RING - 56 },
   totals: { flexDirection: 'row', flexWrap: 'wrap', gap: space.lg },
   total: { flexGrow: 1, minWidth: 90 },
   bars: { flexDirection: 'row', gap: space.sm, height: 96, alignItems: 'flex-end', marginTop: space.md },
   barColumn: { flex: 1, height: '100%' },
-  barTrack: { flex: 1, borderRadius: 6, overflow: 'hidden', justifyContent: 'flex-end' },
+  barTrack: { flex: 1, borderRadius: 8, overflow: 'hidden', justifyContent: 'flex-end' },
   barFill: { width: '100%' },
 });

@@ -46,7 +46,7 @@ export default function PetScreen() {
           tick();
           setPats((n) => n + 1);
         }}
-        style={[styles.stageCard, { backgroundColor: colors.surfaceMuted }]}
+        style={[styles.stageCard, { backgroundColor: colors.sky2 }]}
       >
         <PetArt stage={pet.stage} mood={pet.mood} color={settings.color} traits={traits} size={220} celebrate={pats} />
         <Text style={[type.heading, { color: colors.text }]}>{text.stage}</Text>
@@ -123,7 +123,7 @@ export default function PetScreen() {
 }
 
 const styles = StyleSheet.create({
-  stageCard: { alignItems: 'center', borderRadius: radius.lg, padding: space.lg, gap: space.xs },
+  stageCard: { alignItems: 'center', borderRadius: radius.xxl, padding: space.lg, gap: space.xs, minHeight: 300 },
   center: { textAlign: 'center' },
   growth: { alignSelf: 'stretch', gap: space.xs, marginTop: space.sm },
   room: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
