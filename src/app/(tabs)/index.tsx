@@ -65,6 +65,7 @@ const NotebookCard = lazy(() => import('@/ui/books').then((m) => ({ default: m.N
 const ResetCard = lazy(() => import('@/ui/books').then((m) => ({ default: m.ResetCard })));
 const SlipCard = lazy(() => import('@/ui/predict/Hints').then((m) => ({ default: m.SlipCard })));
 const PlanCard = lazy(() => import('@/ui/plan/area').then((m) => ({ default: m.PlanCard })));
+const BalanceCard = lazy(() => import('@/ui/balance/area').then((m) => ({ default: m.BalanceCard })));
 const NowCard = lazy(() => import('@/ui/adhd/area').then((m) => ({ default: m.NowCard })));
 
 function HeaderLink({ label, href }: { label: string; href: '/compass' }) {
@@ -102,6 +103,7 @@ export default function TodayScreen() {
   const readingOn = useReadingOn();
   const peopleOn = usePeopleOn();
   const adhdOn = useAdhdOn();
+  const balanceOn = useValue(VALUES.balanceOn) === true;
   // With focus support on, the full list and the extra cards wait behind a tap.
   const [showList, setShowList] = useState(false);
   const [showMore, setShowMore] = useState(false);
@@ -135,7 +137,18 @@ export default function TodayScreen() {
   );
 
   const hasMore =
-    dayLogOn || energyOn || calmOn || reflectOn || planOn || bodyOn || attentionOn || peopleOn || readingOn || moneyOn || oneThing !== null;
+    dayLogOn ||
+    energyOn ||
+    calmOn ||
+    reflectOn ||
+    planOn ||
+    bodyOn ||
+    attentionOn ||
+    peopleOn ||
+    readingOn ||
+    moneyOn ||
+    balanceOn ||
+    oneThing !== null;
   const listShown = !adhdOn || showList;
   const moreShown = !adhdOn || showMore;
 
@@ -281,6 +294,12 @@ export default function TodayScreen() {
         <AreaStrings>
           <ResetCard today={today} />
           <AttentionCard today={today} />
+        </AreaStrings>
+      ) : null}
+
+      {moreShown && balanceOn ? (
+        <AreaStrings>
+          <BalanceCard today={today} />
         </AreaStrings>
       ) : null}
 

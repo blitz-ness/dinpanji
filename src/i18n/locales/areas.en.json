@@ -1581,6 +1581,75 @@
       "work": "Work",
       "both": "Both",
       "personal": "Not work"
+    },
+    "screenTitle": "Work-life balance",
+    "screenIntro": "A short weekly check of how work is wearing on you, next to how full your work days are. Over a few weeks Dinpanji learns your own pattern.",
+    "openCheck": "Open the weekly check",
+    "open": "Open",
+    "checkTitle": "Weekly check",
+    "checkDue": "Seven quick questions about how work feels lately. It takes about a minute.",
+    "checkStart": "Take the check",
+    "checkSave": "Save",
+    "checkCancel": "Not now",
+    "checkNeed": "Answer at least {{count}} to save.",
+    "checkSource": "The questions are the work burnout scale of the Copenhagen Burnout Inventory (Kristensen and others, 2005), from Denmark's National Research Centre for the Working Environment.",
+    "lastScore": "Work burnout: {{score}} out of 100, {{level}}",
+    "changeUp": "Up {{points}} since the check before.",
+    "changeDown": "Down {{points}} since the check before.",
+    "changeSame": "About the same as the check before.",
+    "nextCheck": "Next check: {{date}}",
+    "retake": "Take it again today",
+    "notDiagnosis": "This is a check-in, not a diagnosis.",
+    "level": {
+      "low": "low",
+      "moderate": "moderate",
+      "high": "high",
+      "severe": "severe"
+    },
+    "levelNote": {
+      "low": "Work isn't wearing you down much. Keep what's working.",
+      "moderate": "Work is starting to wear on you. Short breaks and evenings fully off help most.",
+      "high": "Work is wearing you down. If it has felt like this for a few weeks, talking to a doctor or counsellor can help.",
+      "severe": "Work is wearing you down a lot. Please talk to a doctor or counsellor, and to someone you trust."
+    },
+    "drainedTitle": "How drained do you feel today?",
+    "drained": {
+      "0": "Not at all",
+      "1": "A little",
+      "2": "Somewhat",
+      "3": "Very",
+      "4": "Completely"
+    },
+    "historyTitle": "Past checks",
+    "historyNone": "Your checks will show here.",
+    "historyRow": "{{date}}: {{score}} ({{level}})",
+    "settings": "Work hours and sources",
+    "cardDue": "Your weekly check is ready.",
+    "cardLast": "Work burnout {{score}} out of 100 ({{level}}) on {{date}}",
+    "cbi": {
+      "exhausting": "Is your work emotionally exhausting?",
+      "burntOut": "Do you feel burnt out because of your work?",
+      "frustrating": "Does your work frustrate you?",
+      "wornOut": "Do you feel worn out at the end of the working day?",
+      "morning": "Are you exhausted in the morning at the thought of another day at work?",
+      "everyHour": "Do you feel that every working hour is tiring for you?",
+      "energy": "Do you have enough energy for family and friends during leisure time?"
+    },
+    "answer": {
+      "degree": {
+        "0": "To a very high degree",
+        "1": "To a high degree",
+        "2": "Somewhat",
+        "3": "To a low degree",
+        "4": "To a very low degree"
+      },
+      "often": {
+        "0": "Always",
+        "1": "Often",
+        "2": "Sometimes",
+        "3": "Seldom",
+        "4": "Never or almost never"
+      }
     }
   }
 }

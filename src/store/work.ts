@@ -25,6 +25,15 @@ import {
   type WorkUse,
   type WorkUseRow,
 } from '@/core/balance/work';
+import {
+  checksToPrune,
+  DRAINED_KEEP_DAYS,
+  normaliseCheck,
+  normaliseDrained,
+  type BurnoutCheck,
+  type CbiAnswers,
+  type DrainedDay,
+} from '@/core/balance/cbi';
 import { addDays, type DayKey } from '@/core/dates';
 
 import { TABLES, VALUES } from './rows';
@@ -44,6 +53,50 @@ export function tableToAppKinds(table: Table): Map<string, AppKind> {
   const out = new Map<string, AppKind>();
   for (const [app, row] of Object.entries(table)) if (isAppKind(row.kind)) out.set(app, row.kind);
   return out;
+}
+
+export function tableToChecks(table: Table): BurnoutCheck[] {
+  return Object.entries(table)
+    .flatMap(([id, row]) => normaliseCheck(id, row) ?? [])
+    .sort((a, b) => (a.day < b.day ? -1 : 1));
+}
+
+export function tableToDrained(table: Table): DrainedDay[] {
+  return Object.entries(table)
+    .flatMap(([id, row]) => normaliseDrained(id, row) ?? [])
+    .sort((a, b) => (a.day < b.day ? -1 : 1));
+}
+
+export function useBurnoutChecks(): BurnoutCheck[] {
+  const table = useTable(TABLES.burnoutChecks);
+  return useMemo(() => tableToChecks(table), [table]);
+}
+
+export function useDrained(): DrainedDay[] {
+  const table = useTable(TABLES.drained);
+  return useMemo(() => tableToDrained(table), [table]);
+}
+
+/** Saves the day's burnout check; a second check the same day replaces the first. */
+export function saveCheck(store: AnyStore, day: DayKey, answers: CbiAnswers, now = Date.now()): void {
+  store.transaction(() => {
+    store.setRow(TABLES.burnoutChecks, day, { answers: JSON.stringify(answers), at: now });
+    for (const old of checksToPrune(tableToChecks(store.getTable(TABLES.burnoutChecks)))) store.delRow(TABLES.burnoutChecks, old);
+  });
+}
+
+export function removeCheck(store: AnyStore, day: DayKey): void {
+  store.delRow(TABLES.burnoutChecks, day);
+}
+
+/** Sets or clears the day's drained tap, and drops taps older than a year or so. */
+export function setDrained(store: AnyStore, day: DayKey, level: number | null): void {
+  store.transaction(() => {
+    if (level === null) store.delRow(TABLES.drained, day);
+    else store.setRow(TABLES.drained, day, { level });
+    const oldest = addDays(day, -DRAINED_KEEP_DAYS);
+    for (const id of store.getRowIds(TABLES.drained)) if (id < oldest) store.delRow(TABLES.drained, id);
+  });
 }
 
 export function useBalanceOn(): boolean {
