@@ -65,6 +65,10 @@ export const TABLES = {
   meetings: 'meetings',
   /** Apps the person marked as work, personal or both, keyed by package or app name. */
   workApps: 'workApps',
+  /** The weekly burnout check, one row per day it was taken; see core/balance/cbi. */
+  burnoutChecks: 'burnoutChecks',
+  /** The optional daily "how drained?" tap, one row per day. */
+  drained: 'drained',
 } as const;
 export const VALUES = {
   habitLimit: 'habitLimit',
