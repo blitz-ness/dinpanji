@@ -1650,6 +1650,48 @@
         "3": "Seldom",
         "4": "Never or almost never"
       }
-    }
+    },
+    "forecastTitle": "How you're heading",
+    "forecastNone": "The forecast starts after a week of data: {{days}} of {{need}} days so far.",
+    "forecastEarly": "An early guess. It gets sharper after {{days}} days and {{checks}} weekly checks.",
+    "forecastQuiet": "Your weekly checks are steadier than the forecast can predict yet, so it stays quiet for now. Your checks above are the best guide.",
+    "forecastAhead": "In 2 weeks, with the meetings already booked: about {{score}} out of 100, a {{chance}} chance of high burnout.",
+    "forecastReasons": "What pushed it up this week: {{list}}.",
+    "forecastMissing": "Not read yet: {{list}}. Adding them makes the forecast sharper.",
+    "forecastHow": "Worked out on this phone from daily totals and your own usual, not from anyone else's data.",
+    "state": {
+      "steady": "Steady. Work and rest are in balance.",
+      "stretched": "Stretched. Work is taking more than rest gives back.",
+      "strained": "Strained. This pace is wearing you down.",
+      "atRisk": "At risk. Please ease off, and think about talking to a doctor or counsellor."
+    },
+    "feature": {
+      "meetings": "meetings",
+      "workApps": "time in work apps",
+      "span": "long work days",
+      "chain": "back-to-back meetings",
+      "after": "work after hours",
+      "late": "late nights on screens",
+      "sleep": "short sleep",
+      "restingHr": "a higher resting heart rate",
+      "hrv": "lower heart rate variability",
+      "move": "less movement",
+      "stretch": "long stretches without a break",
+      "mood": "low mood",
+      "energy": "low energy"
+    },
+    "group": {
+      "load": "work load",
+      "outside": "work after hours",
+      "recovery": "sleep, movement or a watch",
+      "support": "mood and energy from the daily check-in"
+    },
+    "whatIfTitle": "What if, over the next 2 weeks",
+    "whatIf": {
+      "fewerMeetings": "Fewer meetings",
+      "eveningsOff": "Evenings off",
+      "dayOff": "A day off"
+    },
+    "whatIfResult": "Then: about {{score}} out of 100, a {{chance}} chance of high burnout."
   }
 }
