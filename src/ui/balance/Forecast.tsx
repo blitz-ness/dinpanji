@@ -4,7 +4,8 @@
  * would change it. It says plainly when it is only an early guess, and stays
  * quiet when it can't beat the person's own average.
  */
-import { useMemo, useState } from 'react';
+import { router } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -20,16 +21,18 @@ import {
   type FeatureGroup,
   type WhatIf,
 } from '@/core/balance/model';
-import { useBodyOn, useDayLogs, useMoves, useToday } from '@/store/hooks';
+import { petRests, SUGGESTION_ROUTE, suggestionsFor } from '@/core/balance/suggest';
+import { useAppStore, useBodyOn, useDayLogs, useMoves, useToday } from '@/store/hooks';
+import { VALUES } from '@/store/rows';
 import { useSignals } from '@/store/signals';
 import { useBurnoutChecks, useDrained, useWorkDays, useWorkHours } from '@/store/work';
 
-import { Card, Chips } from '../components';
+import { Button, Card, Chips } from '../components';
 import { useFormat } from '../format';
 import { useColors } from '../theme';
 import { space, type } from '../tokens';
 
-function useForecast(whatIf: WhatIf): BalanceForecast {
+export function useForecast(whatIf: WhatIf = 'none'): BalanceForecast {
   const today = useToday();
   const work = useWorkDays();
   const signals = useSignals();
@@ -50,6 +53,40 @@ function useForecast(whatIf: WhatIf): BalanceForecast {
   );
 }
 
+/** Lets the pet rest with you on a strained or at-risk day; the forecast is the one place that knows. */
+export function usePetRest(forecast: BalanceForecast): void {
+  const store = useAppStore();
+  const today = useToday();
+  const shown = forecast.readiness === 'early' || forecast.readiness === 'ready';
+  const rests = shown && petRests(forecast.state);
+  useEffect(() => {
+    const current = store.getValue(VALUES.petRestsOn);
+    if (rests && current !== today) store.setValue(VALUES.petRestsOn, today);
+    if (!rests && current === today) store.delValue(VALUES.petRestsOn);
+  }, [store, today, rests]);
+}
+
+function Suggestions({ forecast }: { forecast: BalanceForecast }) {
+  const { t } = useTranslation();
+  const colors = useColors();
+  if (!forecast.state) return null;
+  const list = suggestionsFor(forecast.state, forecast.reasons);
+  return (
+    <View style={styles.list}>
+      <Text style={[type.caption, { color: colors.textMuted }]}>{t('balance.tryTitle')}</Text>
+      {list.map((s) => {
+        const route = SUGGESTION_ROUTE[s];
+        return (
+          <View key={s} style={styles.row}>
+            <Text style={[type.body, styles.grow, { color: colors.text }]}>{t(`balance.try.${s}`)}</Text>
+            {route ? <Button kind="quiet" label={t(`balance.tryOpen.${s}`)} onPress={() => router.push(route)} /> : null}
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
 const MISSING_GROUPS: FeatureGroup[] = ['load', 'recovery', 'support'];
 
 export function ForecastCard() {
@@ -59,6 +96,7 @@ export function ForecastCard() {
   const [whatIf, setWhatIf] = useState<WhatIf>('none');
   const base = useForecast('none');
   const changed = useForecast(whatIf);
+  usePetRest(base);
 
   const missing = MISSING_GROUPS.filter((g) =>
     Object.entries(FEATURE_GROUP).every(([feature, group]) => group !== g || base.missing.includes(feature as never)),
@@ -98,6 +136,7 @@ export function ForecastCard() {
               })}
             </Text>
           ) : null}
+          <Suggestions forecast={base} />
           <Chips
             label={t('balance.whatIfTitle')}
             options={WHAT_IFS.map((w) => ({ value: w, label: t(`balance.whatIf.${w}`) }))}
@@ -127,4 +166,6 @@ export function ForecastCard() {
 
 const styles = StyleSheet.create({
   list: { gap: space.sm },
+  row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.sm },
+  grow: { flex: 1, minWidth: 160 },
 });
