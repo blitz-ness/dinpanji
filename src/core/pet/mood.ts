@@ -5,7 +5,7 @@
  */
 import { daysBetween, type DayKey } from '../dates';
 
-export const PET_MOODS = ['waiting', 'happy', 'sleeping', 'napping', 'welcomeBack'] as const;
+export const PET_MOODS = ['waiting', 'happy', 'sleeping', 'napping', 'welcomeBack', 'resting'] as const;
 export type PetMood = (typeof PET_MOODS)[number];
 
 /** Quiet days in a row after which the pet naps instead of waiting. */
@@ -36,4 +36,13 @@ export function petMood(activeDays: Iterable<DayKey>, today: DayKey, hour: numbe
   if (last !== null && daysBetween(last, today) - 1 >= NAP_AFTER_DAYS) return 'napping';
   if (isNight(hour)) return 'sleeping';
   return 'waiting';
+}
+
+/**
+ * On a day the burnout forecast reads strained or at risk, the pet rests with
+ * you instead of waiting: a quiet day is what's wanted. A day you showed up
+ * still makes it happy.
+ */
+export function restingMood(mood: PetMood, rests: boolean): PetMood {
+  return rests && (mood === 'waiting' || mood === 'napping') ? 'resting' : mood;
 }

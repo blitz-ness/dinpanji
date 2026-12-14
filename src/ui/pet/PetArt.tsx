@@ -37,7 +37,7 @@ export const PetArt = memo(function PetArt({ stage, mood, color, traits, size, c
   const reduced = useReducedMotion();
   const [breath] = useState(() => new Animated.Value(0));
   const [hop] = useState(() => new Animated.Value(0));
-  const resting = mood === 'sleeping' || mood === 'napping';
+  const resting = mood === 'sleeping' || mood === 'napping' || mood === 'resting';
 
   useEffect(() => {
     if (reduced) {
@@ -93,7 +93,7 @@ export const PetArt = memo(function PetArt({ stage, mood, color, traits, size, c
 
 function Seed({ mood, color }: { mood: PetMood; color: PetColor }) {
   const c = P[color];
-  const asleep = mood === 'sleeping' || mood === 'napping';
+  const asleep = mood === 'sleeping' || mood === 'napping' || mood === 'resting';
   return (
     <G>
       <Path d="M48 182 Q100 136 152 182 Z" fill={P.soil} />
@@ -113,7 +113,7 @@ function Creature({ stage, mood, color, traits }: { stage: PetStageId; mood: Pet
   const ry = r * 0.92;
   const cy = GROUND - ry;
   const top = cy - ry;
-  const asleep = mood === 'sleeping' || mood === 'napping';
+  const asleep = mood === 'sleeping' || mood === 'napping' || mood === 'resting';
   const big = stage === 'young' || stage === 'adult' || stage === 'sage';
   const has = (t: PetTrait) => traits.includes(t);
 

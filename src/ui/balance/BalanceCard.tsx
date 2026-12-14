@@ -12,6 +12,7 @@ import { useFormat } from '../format';
 import { useColors } from '../theme';
 import { type } from '../tokens';
 import { DrainedPicker } from './BalanceScreen';
+import { useForecast, usePetRest } from './Forecast';
 
 /** Balance on Today: the weekly check when it's due, the last score otherwise, and today's drained tap. */
 export function BalanceCard({ today }: { today: DayKey }) {
@@ -20,6 +21,9 @@ export function BalanceCard({ today }: { today: DayKey }) {
   const f = useFormat();
   const checks = useBurnoutChecks();
   const state = useMemo(() => checkState(checks, today), [checks, today]);
+  const forecast = useForecast();
+  usePetRest(forecast);
+  const shown = (forecast.readiness === 'early' || forecast.readiness === 'ready') && forecast.state !== null;
   return (
     <Card>
       <Text style={[type.caption, { color: colors.textMuted }]}>{t('balance.screenTitle')}</Text>
@@ -33,6 +37,9 @@ export function BalanceCard({ today }: { today: DayKey }) {
             date: f.shortDate(state.last.day),
           })}
         </Text>
+      ) : null}
+      {shown && forecast.state !== 'steady' ? (
+        <Text style={[type.body, { color: colors.text }]}>{t(`balance.state.${forecast.state}`)}</Text>
       ) : null}
       <DrainedPicker />
       <Button

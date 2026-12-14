@@ -1692,6 +1692,32 @@
       "eveningsOff": "Evenings off",
       "dayOff": "A day off"
     },
-    "whatIfResult": "Then: about {{score}} out of 100, a {{chance}} chance of high burnout."
+    "whatIfResult": "Then: about {{score}} out of 100, a {{chance}} chance of high burnout.",
+    "tryTitle": "Try this week",
+    "try": {
+      "shutdown": "End the work day with a short shutdown: note tomorrow's first task, then close work apps.",
+      "dayOff": "Keep one day this week fully off work, with no mail or work chat.",
+      "microBreaks": "Take a few minutes' break every 60 to 90 minutes.",
+      "detach": "Do something in the evening that takes your mind off work: a walk, a hobby or a few minutes of breathing.",
+      "eveningsOff": "Pick a time after which work apps stay closed, and keep to it most evenings.",
+      "gapsBetween": "Leave 10 minutes between meetings, so they don't run back to back.",
+      "screensOff": "Put screens away an hour before bed.",
+      "walk": "Take a short walk on work days, even 10 minutes.",
+      "lighter": "Make this week's habit targets lighter, or set one habit aside for a while.",
+      "meetingFree": "Block a meeting-free morning or afternoon in your calendar.",
+      "sleepFirst": "Put sleep first this week: an earlier, regular bedtime.",
+      "people": "Spend some time with someone you like, away from work.",
+      "yoga": "Try a few minutes of gentle stretching or yoga.",
+      "gentleSeason": "Start a gentle season so your habits rest without breaking anything.",
+      "talk": "Talk to a doctor or counsellor about how work is feeling. You don't have to wait until it's worse."
+    },
+    "tryOpen": {
+      "detach": "Breathe",
+      "walk": "Movement",
+      "lighter": "Weekly review",
+      "people": "People",
+      "yoga": "Stretch",
+      "gentleSeason": "Gentle season"
+    }
   }
 }
