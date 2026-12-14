@@ -132,3 +132,33 @@ input[type='password'] {
   overflow: hidden;
   clip: rect(0 0 0 0);
 }
+
+.apps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.app {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.app span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+select {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+}

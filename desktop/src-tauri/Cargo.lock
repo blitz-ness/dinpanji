@@ -876,6 +876,7 @@ dependencies = [
  "base64 0.22.1",
  "gethostname",
  "keyring",
+ "objc2-app-kit",
  "rand 0.8.8",
  "reqwest 0.12.28",
  "serde",
@@ -889,6 +890,8 @@ dependencies = [
  "tokio",
  "url",
  "user-idle",
+ "windows-sys 0.59.0",
+ "x11-dl",
  "zbus 5.19.0",
 ]
 

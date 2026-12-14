@@ -29,6 +29,25 @@ under **Artifacts** and unzip it. Version tags also add them to the release.
 
 The phone shows the minutes in the check-up under **Watch, phone and computer** after the next sync. Two or more computers add up.
 
+## Work apps
+
+For the work-life balance part, the companion can also count minutes in the
+apps you use for work. It is off until you tick **Count minutes in work apps**.
+
+- It notes the name of the app in front: the program's file name on Windows
+  (`slack`, `outlook`), the app's name on a Mac (`zoom.us`, `microsoft teams`)
+  and the window class on Linux. Window titles and what is inside an app are
+  never read.
+- Common work apps (Slack, Teams, Outlook, Zoom, Office, VS Code) count as
+  work from the start. Apps you use show in the window so you can mark each as
+  **Work**, **Both** or **Not work**; your choices sync with the phone.
+- Only daily totals for work and "both" apps leave the computer: minutes,
+  minutes outside your working hours (set on the phone), and the first and
+  last time you used one. The list of other apps stays on the computer for 14
+  days, and turning the switch off forgets it.
+- On Linux this works on X11. Wayland doesn't let one app see another's
+  windows, so there only overall time is counted.
+
 ## How it knows the computer is in use
 
 Every 30 seconds it asks the system how long ago the last key press or mouse
@@ -42,7 +61,7 @@ counted.
 
 ## Where data lives
 
-- The spans of time in use stay in the app's data folder on the computer for 14 days (`activity.json`).
+- The spans of time in use, and work-app times when that is on, stay in the app's data folder on the computer for 14 days (`activity.json`).
 - Only daily totals go to Drive, in the computer's own sync file, sealed with your passphrase if you use one.
 - The Google sign-in and the sync passphrase stay in the system keychain (Keychain, Credential Manager or the Secret Service). On Linux without a Secret Service, they go in a file only your user can read.
 

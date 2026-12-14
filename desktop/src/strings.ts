@@ -29,6 +29,17 @@ const en = {
   unlock: 'Unlock',
   wrongPassphrase: "That passphrase doesn't open your files.",
   signInAgain: 'Google asked to sign in again.',
+  workTitle: 'Work apps',
+  workSwitch: 'Count minutes in work apps',
+  workPrivacy:
+    'Notes which app is in front, by its name only, never window titles or what is inside. Only minutes in apps marked as work are shared with your phone.',
+  workUnknown: "This desktop doesn't let apps see which window is in front, so only overall time is counted.",
+  workToday: 'In work apps today',
+  workNoneSeen: 'Apps you use will show here so you can mark which ones are for work.',
+  workChoose: 'Mark the apps you use for work. Your choices sync with your phone.',
+  kind_work: 'Work',
+  kind_both: 'Both',
+  kind_personal: 'Not work',
 };
 
 type Key = keyof typeof en;
@@ -63,6 +74,17 @@ const bn: Record<Key, string> = {
   unlock: 'খোলো',
   wrongPassphrase: 'এই পাসফ্রেজে তোমার ফাইল খোলে না।',
   signInAgain: 'Google আবার সাইন-ইন করতে বলেছে।',
+  workTitle: 'কাজের অ্যাপ',
+  workSwitch: 'কাজের অ্যাপে কাটানো মিনিট গুনো',
+  workPrivacy:
+    'সামনে কোন অ্যাপ খোলা, শুধু তার নাম দেখা হয়; জানালার শিরোনাম বা ভেতরের কিছু কখনো না। শুধু কাজের অ্যাপে কাটানো মিনিট ফোনের সাথে ভাগ হয়।',
+  workUnknown: 'এই ডেস্কটপ অ্যাপগুলোকে দেখতে দেয় না কোন জানালা সামনে, তাই শুধু মোট সময় গোনা হয়।',
+  workToday: 'আজ কাজের অ্যাপে',
+  workNoneSeen: 'তুমি যে অ্যাপগুলো ব্যবহার করো সেগুলো এখানে আসবে, যাতে কোনগুলো কাজের তা চিহ্নিত করতে পারো।',
+  workChoose: 'কাজের জন্য যে অ্যাপ ব্যবহার করো, সেগুলো চিহ্নিত করো। তোমার পছন্দ ফোনের সাথে সিঙ্ক হয়।',
+  kind_work: 'কাজ',
+  kind_both: 'দুটোই',
+  kind_personal: 'কাজ নয়',
 };
 
 export const lang: 'en' | 'bn' = navigator.language.toLowerCase().startsWith('bn') ? 'bn' : 'en';

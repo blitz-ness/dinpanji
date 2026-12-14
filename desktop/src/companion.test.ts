@@ -6,7 +6,7 @@ import { createKeyringCodec, unlock } from '@/sync/crypto';
 import { createSyncEngine } from '@/sync/engine';
 import { MemoryFolder } from '@/sync/memoryTransport';
 
-import { createCompanion, recentDays, TABLE, writeComputerRows, type Tracking } from './companion';
+import { createCompanion, recentDays, TABLE, watchedApps, WORK_TABLE, writeComputerRows, writeWorkRows, type Tracking } from './companion';
 
 const random = (n: number) => crypto.getRandomValues(new Uint8Array(n));
 const FAST = { m: 64, t: 1, p: 1 };
@@ -143,5 +143,45 @@ describe('createCompanion', () => {
     expect(store.getCell('habits', 'h1', 'name')).toBe('Read');
     const body = await folder.transport().read(folder.list().find((f) => f.name.includes('pc-1'))!.id);
     expect(body).not.toContain('Desk');
+  });
+});
+
+describe('work apps', () => {
+  const withApps: Tracking = {
+    ...tracking,
+    appsOn: true,
+    apps: [
+      { app: 'slack', start: at(14, 9), end: at(14, 10) },
+      { app: 'slack', start: at(14, 20), end: at(14, 20, 30) },
+      { app: 'figma', start: at(14, 11), end: at(14, 11, 45) },
+    ],
+  };
+
+  it('writes minutes in work apps with the working hours from the phone', () => {
+    const store = createMergeableStore('pc');
+    store.setValue('workHours', JSON.stringify({ start: 540, end: 1020, days: [0, 1, 2, 3, 4, 5, 6] }));
+    store.setRow('workApps', 'pc:figma', { kind: 'work', label: 'Figma' });
+    writeWorkRows(store, 'pc-1', withApps, NOW);
+    expect(store.getRow(WORK_TABLE, 'pc-1|2026-12-14')).toMatchObject({ work: 135, after: 30, first: 540, last: 20 * 60 + 30 });
+    // Days before tracking started stay unknown.
+    expect(store.hasRow(WORK_TABLE, 'pc-1|2026-12-10')).toBe(false);
+  });
+
+  it('removes its own rows when work apps are turned off', () => {
+    const store = createMergeableStore('pc');
+    writeWorkRows(store, 'pc-1', withApps, NOW);
+    store.setRow(WORK_TABLE, 'phone-1|2026-12-14', { work: 10 });
+    writeWorkRows(store, 'pc-1', { ...withApps, appsOn: false }, NOW);
+    expect(store.getRowIds(WORK_TABLE)).toEqual(['phone-1|2026-12-14']);
+  });
+
+  it('watches known and marked apps, not ones marked as not work', () => {
+    const store = createMergeableStore('pc');
+    store.setRow('workApps', 'pc:slack', { kind: 'personal' });
+    store.setRow('workApps', 'pc:figma', { kind: 'both' });
+    const names = watchedApps(store);
+    expect(names).toContain('figma');
+    expect(names).toContain('zoom.us');
+    expect(names).not.toContain('slack');
   });
 });

@@ -19,9 +19,8 @@ import { coveredMinutes, type TimeSpan } from '../health/health';
 export type AppKind = 'work' | 'both' | 'personal';
 export const APP_KINDS: AppKind[] = ['work', 'both', 'personal'];
 
-/** Apps most people would mark as work, or as both, so the list starts mostly right. */
-export const KNOWN_APPS: Record<string, AppKind> = {
-  // Android packages
+/** Android apps most people would mark as work, or as both, so the list starts mostly right. */
+export const KNOWN_PHONE_APPS: Record<string, AppKind> = {
   'com.Slack': 'work',
   'com.microsoft.teams': 'work',
   'com.microsoft.office.outlook': 'work',
@@ -40,15 +39,25 @@ export const KNOWN_APPS: Record<string, AppKind> = {
   'com.whatsapp.w4b': 'work',
   'org.telegram.messenger': 'both',
   'com.discord': 'personal',
-  // Computer apps, by the name the companion reports (lower case, no extension)
+};
+
+/**
+ * The same for computers, by the name the companion reports: the program's
+ * file name on Windows, the app's name on a Mac and the window class on
+ * Linux, all in lower case.
+ */
+export const KNOWN_COMPUTER_APPS: Record<string, AppKind> = {
   slack: 'work',
   'microsoft teams': 'work',
   'ms-teams': 'work',
   teams: 'work',
+  'teams-for-linux': 'work',
   outlook: 'work',
+  olk: 'work',
   'microsoft outlook': 'work',
   zoom: 'work',
   'zoom.us': 'work',
+  'zoom workplace': 'work',
   code: 'work',
   'visual studio code': 'work',
   excel: 'work',
@@ -61,11 +70,22 @@ export const KNOWN_APPS: Record<string, AppKind> = {
   whatsapp: 'both',
   telegram: 'both',
   'telegram desktop': 'both',
+  telegramdesktop: 'both',
 };
 
-/** The kind an app starts as: what the person chose, else the known list, else not counted. */
+/** Computer apps are stored with this mark in front, so they never mix with phone apps. */
+export const COMPUTER_PREFIX = 'pc:';
+
+export function computerAppId(name: string): string {
+  return COMPUTER_PREFIX + name.trim().toLowerCase();
+}
+
+/** The kind an app starts as: what the person chose, else the known lists, else not counted. */
 export function appKind(app: string, chosen: ReadonlyMap<string, AppKind>): AppKind | null {
-  return chosen.get(app) ?? KNOWN_APPS[app] ?? KNOWN_APPS[app.toLowerCase()] ?? null;
+  const mine = chosen.get(app);
+  if (mine) return mine;
+  if (app.startsWith(COMPUTER_PREFIX)) return KNOWN_COMPUTER_APPS[app.slice(COMPUTER_PREFIX.length)] ?? null;
+  return KNOWN_PHONE_APPS[app] ?? null;
 }
 
 export function isAppKind(value: unknown): value is AppKind {
@@ -395,15 +415,26 @@ export const WORK_KEEP_DAYS = 120;
 /** How far ahead the calendar is read, for the forecast. */
 export const CALENDAR_AHEAD_DAYS = 14;
 
-/**
- * The phone apps to watch: known Android work apps and every app the person
- * marked, less the ones they marked personal. Android package names have a
- * dot; computer app names in the list are left to the companion.
- */
+function counted(app: string, chosen: ReadonlyMap<string, AppKind>): boolean {
+  const kind = appKind(app, chosen);
+  return kind === 'work' || kind === 'both';
+}
+
+/** The phone apps to watch: known work apps and every app the person marked, less the ones they marked personal. */
 export function trackedApps(chosen: ReadonlyMap<string, AppKind>): string[] {
-  const all = new Set([...Object.keys(KNOWN_APPS), ...chosen.keys()]);
+  const all = new Set([...Object.keys(KNOWN_PHONE_APPS), ...[...chosen.keys()].filter((a) => !a.startsWith(COMPUTER_PREFIX))]);
+  return [...all].filter((app) => counted(app, chosen)).sort();
+}
+
+/** The computer apps to watch, by the names the companion reports (without the mark). */
+export function trackedComputerApps(chosen: ReadonlyMap<string, AppKind>): string[] {
+  const all = new Set([
+    ...Object.keys(KNOWN_COMPUTER_APPS).map(computerAppId),
+    ...[...chosen.keys()].filter((a) => a.startsWith(COMPUTER_PREFIX)),
+  ]);
   return [...all]
-    .filter((app) => app.includes('.') && !app.includes(' ') && appKind(app, chosen) !== 'personal' && appKind(app, chosen) !== null)
+    .filter((app) => counted(app, chosen))
+    .map((app) => app.slice(COMPUTER_PREFIX.length))
     .sort();
 }
 

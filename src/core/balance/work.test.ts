@@ -32,7 +32,8 @@ describe('app kinds', () => {
     expect(appKind('com.whatsapp', none)).toBe('both');
     expect(appKind('com.whatsapp', new Map([['com.whatsapp', 'personal']]))).toBe('personal');
     expect(appKind('com.example.game', none)).toBeNull();
-    expect(appKind('Slack', none)).toBe('work');
+    expect(appKind('pc:slack', none)).toBe('work');
+    expect(appKind('slack', none)).toBeNull();
   });
 });
 
@@ -177,7 +178,20 @@ describe('stored rows', () => {
 });
 
 describe('tracked apps', async () => {
-  const { trackedApps } = await import('./work');
+  const { trackedApps, trackedComputerApps } = await import('./work');
+  it('watches computer apps apart from phone apps', () => {
+    const apps = trackedComputerApps(
+      new Map<string, AppKind>([
+        ['pc:slack', 'personal'],
+        ['pc:figma', 'work'],
+        ['com.acme.crm', 'work'],
+      ]),
+    );
+    expect(apps).toContain('figma');
+    expect(apps).toContain('zoom.us');
+    expect(apps).not.toContain('slack');
+    expect(apps).not.toContain('com.acme.crm');
+  });
   it('watches known work apps and marked ones, never personal ones', () => {
     const apps = trackedApps(
       new Map<string, AppKind>([

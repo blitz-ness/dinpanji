@@ -3,11 +3,12 @@
 //! app through the person's own Google Drive, like any other Dinpanji device.
 
 mod activity;
+mod foreground;
 mod google;
 mod idle;
 mod secrets;
 
-use activity::{now_ms, Activity, Span};
+use activity::{now_ms, Activity, AppSpan, Span};
 use serde::Serialize;
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -44,6 +45,17 @@ struct Tracking {
     paused_until: i64,
     /// False when this computer can't report when it was last used.
     idle_known: bool,
+    apps_on: bool,
+    /// Times in the apps marked as work or both.
+    apps: Vec<AppSpan>,
+    /// False on a desktop that hides which app is in front (Linux on Wayland).
+    apps_known: bool,
+}
+
+#[derive(Serialize)]
+struct SeenApp {
+    name: String,
+    minutes: u64,
 }
 
 #[tauri::command]
@@ -54,7 +66,42 @@ fn tracking(app: State<App>) -> Tracking {
         spans: activity.spans.clone(),
         paused_until: activity.paused_until,
         idle_known: *app.idle_known.lock().unwrap(),
+        apps_on: activity.apps_on,
+        apps: activity.apps.clone(),
+        apps_known: foreground::supported(),
     }
+}
+
+#[tauri::command]
+fn set_apps_on(app: State<App>, on: bool) -> Result<(), String> {
+    let mut activity = app.activity.lock().unwrap();
+    activity.set_apps_on(on);
+    activity.save(&app.activity_path).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn set_watched_apps(app: State<App>, names: Vec<String>) -> Result<(), String> {
+    let mut activity = app.activity.lock().unwrap();
+    if activity.watched == names {
+        return Ok(());
+    }
+    activity.set_watched(names);
+    activity.save(&app.activity_path).map_err(|e| e.to_string())
+}
+
+/// Apps used lately on this computer, most used first, for choosing which are work.
+#[tauri::command]
+fn seen_apps(app: State<App>) -> Vec<SeenApp> {
+    let activity = app.activity.lock().unwrap();
+    let mut out: Vec<SeenApp> = activity
+        .seen
+        .iter()
+        .filter(|(_, seen)| seen.seconds >= 60)
+        .map(|(name, seen)| SeenApp { name: name.clone(), minutes: seen.seconds / 60 })
+        .collect();
+    out.sort_by(|a, b| b.minutes.cmp(&a.minutes));
+    out.truncate(30);
+    out
 }
 
 #[tauri::command]
@@ -149,7 +196,9 @@ fn load_device(dir: &std::path::Path) -> Device {
     let id = std::fs::read_to_string(&path)
         .ok()
         .map(|text| text.trim().to_owned())
-        .filter(|id| !id.is_empty() && id.len() <= 64 && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_'))
+        .filter(|id| {
+            !id.is_empty() && id.len() <= 64 && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+        })
         .unwrap_or_else(|| {
             use base64::Engine;
             use rand::RngCore;
@@ -174,8 +223,9 @@ fn start_sampler(handle: AppHandle) {
             *app.idle_known.lock().unwrap() = idle.is_some();
             if let Some(seconds) = idle {
                 let since_last = last.elapsed().as_millis() as i64;
+                let front = if app.activity.lock().unwrap().apps_on { foreground::app() } else { None };
                 let mut activity = app.activity.lock().unwrap();
-                if activity.sample(now_ms(), seconds, since_last) {
+                if activity.sample(now_ms(), seconds, since_last, front.as_deref()) {
                     let _ = activity.save(&app.activity_path);
                 }
             }
@@ -232,7 +282,10 @@ fn build_tray(handle: &AppHandle) -> tauri::Result<()> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, Some(vec!["--hidden"])))
+        .plugin(tauri_plugin_autostart::init(
+            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+            Some(vec!["--hidden"]),
+        ))
         .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
@@ -267,6 +320,9 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             tracking,
             pause_tracking,
+            set_apps_on,
+            set_watched_apps,
+            seen_apps,
             device_info,
             google_configured,
             google_account,
