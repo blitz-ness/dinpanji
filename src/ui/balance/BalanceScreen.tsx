@@ -31,6 +31,7 @@ import { Button, Card, Chips, Screen, SectionTitle } from '../components';
 import { useFormat } from '../format';
 import { useColors } from '../theme';
 import { space, type } from '../tokens';
+import { ForecastCard } from './Forecast';
 import { Week } from './WorkSettings';
 
 const ANSWERS = ANSWER_SCORES.map((_, i) => i);
@@ -179,6 +180,7 @@ function BalanceScreenBody() {
     <Screen back title={t('balance.screenTitle')}>
       <Text style={[type.body, { color: colors.textMuted }]}>{t('balance.screenIntro')}</Text>
       <CheckCard />
+      <ForecastCard />
       <Card>
         <DrainedPicker />
       </Card>
