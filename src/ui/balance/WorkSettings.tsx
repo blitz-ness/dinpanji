@@ -3,6 +3,7 @@
  * hold work meetings, and which apps count as work. Everything here is read
  * as daily totals; no message, title or guest is ever read.
  */
+import { router } from 'expo-router';
 import { getLocales } from 'expo-localization';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -43,6 +44,7 @@ export function WorkSettings() {
       <Card>
         <Text style={[type.body, { color: colors.text }]}>{t('balance.intro')}</Text>
         <Toggle label={t('balance.switch')} hint={t('balance.switchHint')} value={on} onChange={turn} />
+        {on ? <Button kind="quiet" label={t('balance.openCheck')} onPress={() => router.push('/balance')} /> : null}
       </Card>
       {on ? (
         <>
@@ -59,7 +61,7 @@ export function WorkSettings() {
   );
 }
 
-function Week() {
+export function Week() {
   const { t } = useTranslation();
   const colors = useColors();
   const duration = useDuration();
