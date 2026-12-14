@@ -55,7 +55,6 @@
     "tinyDone": "Tiny version done",
     "neverMissTwice": "Yesterday slipped. Just do the tiny version: {{tiny}}",
     "tinyAction": "Do the tiny version: {{tiny}}",
-    "compass": "Compass",
     "setUp": "Set things up for me",
     "ownHabit": "Make my own habit",
     "greet": {
@@ -65,12 +64,17 @@
       "night": "Good night"
     },
     "petHint": "Opens your companion",
-    "more": "More for today",
     "showList_one": "Show all habits ({{n}})",
     "showList_other": "Show all habits ({{n}})",
     "hideList": "Hide the full list",
-    "showMore": "Show more for today",
-    "hideMore": "Hide the extras"
+    "focusKey": "Focus timer"
+  },
+  "garden": {
+    "title": "Garden",
+    "chooseAreas": "Choose areas"
+  },
+  "you": {
+    "title": "You"
   },
   "pet": {
     "seed": "seed",
@@ -219,24 +223,10 @@
     "profileBody": "A few answers about your day shape your reminders, starter packs and what Today shows. It keeps learning from what you do.",
     "health": "Your health",
     "healthBody": "See how your week compares with health guidelines, from what you already log.",
-    "profileSub": "Shapes your reminders, starter packs and Today",
-    "healthSub": "Your week next to health guidelines",
-    "areasNone": "Add check-ins, planning, reading and more",
-    "areasOn_one": "{{n}} turned on",
-    "areasOn_other": "{{n}} turned on",
-    "petSub": "Name, colour, and shown on Today",
     "adhd": "Focus support",
-    "adhdSub": "One thing at a time, for ADHD and busy minds",
-    "adhdOn": "On: one thing at a time",
     "work": "Work-life balance",
-    "workSub": "Meetings and work apps, read for you",
-    "workOn": "On: watching your work load",
-    "petSubHidden": "Name, colour, and hidden from Today",
     "habits": "Habits and reminders",
-    "habitsSub": "Up to {{limit}} habits at a time, gentle seasons, reminders",
     "dataRow": "Your data and sync",
-    "dataSub": "Saved on this device. Earlier copies, sync, export and import",
-    "helpSub": "Report a problem, privacy, new versions",
     "moveData": "Export and import",
     "learn": "Reminders that learn",
     "learnHint": "Tries times up to 30 minutes either side of the one you set, and a few ways of wording the reminder, then keeps what gets you started. It learns on this phone only.",

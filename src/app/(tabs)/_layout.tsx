@@ -1,14 +1,15 @@
 import { Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import type { ColorValue } from 'react-native';
+import { StyleSheet, Text, type ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TabIcon, type TabName } from '@/ui/TabIcon';
 import { useColors, useElevation } from '@/ui/theme';
 
 /**
- * The four places people go most sit in a tab bar, one tap away from anywhere. The bar floats
- * above the page as a rounded pill; tab pages leave room for it at the bottom (Screen `large`).
+ * Three places, one tap away from anywhere: Today, the Garden of everything you can do, and You.
+ * The bar floats above the page as a rounded pill; tab pages leave room for it (Screen `large`).
+ * Each tab is a drawn icon, and only the open tab shows its word beside it.
  */
 export default function TabsLayout() {
   const { t } = useTranslation();
@@ -18,6 +19,12 @@ export default function TabsLayout() {
   const tab = (name: TabName, title: string) => ({
     title,
     tabBarAccessibilityLabel: title,
+    tabBarLabel: ({ focused, color }: { focused: boolean; color: ColorValue }) =>
+      focused ? (
+        <Text style={[styles.label, { color }]} numberOfLines={1}>
+          {title}
+        </Text>
+      ) : null,
     tabBarIcon: ({ color, focused }: { color: ColorValue; focused: boolean }) => (
       <TabIcon name={name} color={typeof color === 'string' ? color : colors.accent} filled={focused} />
     ),
@@ -43,14 +50,17 @@ export default function TabsLayout() {
           ...float,
         },
         tabBarItemStyle: { borderRadius: 20, margin: 7, overflow: 'hidden' },
-        tabBarLabelStyle: { fontSize: 12, fontWeight: '700' },
+        tabBarLabelPosition: 'beside-icon',
         sceneStyle: { backgroundColor: colors.background },
       }}
     >
       <Tabs.Screen name="index" options={tab('today', t('today.title'))} />
-      <Tabs.Screen name="focus" options={tab('focus', t('focus.title'))} />
-      <Tabs.Screen name="stats" options={tab('stats', t('stats.title'))} />
-      <Tabs.Screen name="settings" options={tab('settings', t('settings.title'))} />
+      <Tabs.Screen name="garden" options={tab('garden', t('garden.title'))} />
+      <Tabs.Screen name="you" options={tab('you', t('you.title'))} />
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  label: { fontSize: 14, fontWeight: '700', marginLeft: 6 },
+});

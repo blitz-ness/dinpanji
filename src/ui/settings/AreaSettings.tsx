@@ -1,4 +1,3 @@
-import { router, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -30,18 +29,16 @@ import {
   useReflectOn,
 } from '@/store/hooks';
 
-import { Button, Toggle } from '../components';
+import { Toggle } from '../components';
 import { useColors } from '../theme';
 import { space, type } from '../tokens';
 
-/** One optional area: a switch with what it adds, and a way in once it is on. */
-function AreaSwitch({ name, on, onChange, href }: { name: string; on: boolean; onChange: (on: boolean) => void; href?: Href }) {
+/** One optional area: a switch with what it adds. Once on, the area has its own tile in the Garden. */
+function AreaSwitch({ name, on, onChange }: { name: string; on: boolean; onChange: (on: boolean) => void }) {
   const { t } = useTranslation();
-  const label = t(`areaSettings.${name}`);
   return (
     <View style={styles.area}>
-      <Toggle label={label} hint={t(`areaSettings.${name}Hint`)} value={on} onChange={onChange} />
-      {on && href ? <Button kind="quiet" label={t('areaSettings.areaOpen', { name: label })} onPress={() => router.push(href)} /> : null}
+      <Toggle label={t(`areaSettings.${name}`)} hint={t(`areaSettings.${name}Hint`)} value={on} onChange={onChange} />
     </View>
   );
 }
@@ -71,14 +68,14 @@ export function AreaSettings() {
       <AreaSwitch name="dayLog" on={dayLogOn} onChange={(v) => setDayLogOn(store, v)} />
       <AreaSwitch name="energy" on={energyOn} onChange={(v) => setEnergyOn(store, v)} />
       <AreaSwitch name="calm" on={calmOn} onChange={(v) => setCalmOn(store, v)} />
-      <AreaSwitch name="compass" on={compassOn} onChange={(v) => setCompassOn(store, v)} href="/compass" />
-      <AreaSwitch name="plan" on={planOn} onChange={(v) => setPlanOn(store, v)} href="/plan" />
-      <AreaSwitch name="body" on={bodyOn} onChange={(v) => setBodyOn(store, v)} href="/body" />
-      <AreaSwitch name="attention" on={attentionOn} onChange={(v) => setAttentionOn(store, v)} href="/attention" />
-      <AreaSwitch name="reflect" on={reflectOn} onChange={(v) => setReflectOn(store, v)} href="/reflect" />
-      <AreaSwitch name="people" on={peopleOn} onChange={(v) => setPeopleOn(store, v)} href="/people" />
-      <AreaSwitch name="reading" on={readingOn} onChange={(v) => setReadingOn(store, v)} href="/reading" />
-      <AreaSwitch name="money" on={moneyOn} onChange={(v) => setMoneyOn(store, v)} href="/money" />
+      <AreaSwitch name="compass" on={compassOn} onChange={(v) => setCompassOn(store, v)} />
+      <AreaSwitch name="plan" on={planOn} onChange={(v) => setPlanOn(store, v)} />
+      <AreaSwitch name="body" on={bodyOn} onChange={(v) => setBodyOn(store, v)} />
+      <AreaSwitch name="attention" on={attentionOn} onChange={(v) => setAttentionOn(store, v)} />
+      <AreaSwitch name="reflect" on={reflectOn} onChange={(v) => setReflectOn(store, v)} />
+      <AreaSwitch name="people" on={peopleOn} onChange={(v) => setPeopleOn(store, v)} />
+      <AreaSwitch name="reading" on={readingOn} onChange={(v) => setReadingOn(store, v)} />
+      <AreaSwitch name="money" on={moneyOn} onChange={(v) => setMoneyOn(store, v)} />
     </>
   );
 }

@@ -1,7 +1,7 @@
-import { router } from 'expo-router';
-import { lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useValue } from 'tinybase/ui-react';
 
 import { aimFor, quarterKey } from '@/core/compass/compass';
@@ -18,18 +18,12 @@ import {
   useAppStore,
   useAims,
   useCompassOn,
-  usePlanOn,
-  useBodyOn,
   useAttentionOn,
   useReflectOn,
   useMoneyOn,
-  useReadingOn,
   usePauses,
   usePeopleOn,
   useHour,
-  useDayLogOn,
-  useCalmOn,
-  useEnergyOn,
   useDeviceId,
   useHabitLimit,
   useHabits,
@@ -40,42 +34,27 @@ import {
   useToday,
   useWeekStart,
 } from '@/store/hooks';
-import { Button, Card, Screen, SectionTitle } from '@/ui/components';
+import { Button, Card, IconKey, Screen, SectionTitle } from '@/ui/components';
 import { useFormat } from '@/ui/format';
 import { HabitRow, TimeIcon } from '@/ui/HabitRow';
 import { OneThingCard } from '@/ui/OneThingCard';
 import { TodayHero } from '@/ui/TodayHero';
+import { TabIcon } from '@/ui/TabIcon';
 import { useColors } from '@/ui/theme';
-import { minTouchTarget, radius, space, type } from '@/ui/tokens';
+import { space, type } from '@/ui/tokens';
 import { FocusCard } from '@/ui/focus/FocusCard';
 import { UpdateBanner } from '@/ui/update/UpdateBanner';
 
-// Optional areas load only once they are turned on, so the app stays quick for everyone else.
-const DayLogCard = lazy(() => import('@/ui/DayLogCard').then((m) => ({ default: m.DayLogCard })));
-const AttentionCard = lazy(() => import('@/ui/attention/area').then((m) => ({ default: m.AttentionCard })));
-const ReadingCard = lazy(() => import('@/ui/reading/area').then((m) => ({ default: m.ReadingCard })));
-const MoneyCard = lazy(() => import('@/ui/money/area').then((m) => ({ default: m.MoneyCard })));
-const ReflectCard = lazy(() => import('@/ui/reflect/area').then((m) => ({ default: m.ReflectCard })));
-const EnergyCard = lazy(() => import('@/ui/energy/area').then((m) => ({ default: m.EnergyCard })));
-const CalmCard = lazy(() => import('@/ui/calm/area').then((m) => ({ default: m.CalmCard })));
-const BodyCard = lazy(() => import('@/ui/body/area').then((m) => ({ default: m.BodyCard })));
+// Cards that only show when something is due load on their own, so the app stays quick for everyone else.
 const PauseCard = lazy(() => import('@/ui/pause/area').then((m) => ({ default: m.PauseCard })));
 const PeopleCard = lazy(() => import('@/ui/people/PeopleCard').then((m) => ({ default: m.PeopleCard })));
+const MoneyCard = lazy(() => import('@/ui/money/area').then((m) => ({ default: m.MoneyCard })));
 const NotebookCard = lazy(() => import('@/ui/books').then((m) => ({ default: m.NotebookCard })));
 const ResetCard = lazy(() => import('@/ui/books').then((m) => ({ default: m.ResetCard })));
 const SlipCard = lazy(() => import('@/ui/predict/Hints').then((m) => ({ default: m.SlipCard })));
-const PlanCard = lazy(() => import('@/ui/plan/area').then((m) => ({ default: m.PlanCard })));
-const BalanceCard = lazy(() => import('@/ui/balance/area').then((m) => ({ default: m.BalanceCard })));
 const NowCard = lazy(() => import('@/ui/adhd/area').then((m) => ({ default: m.NowCard })));
-
-function HeaderLink({ label, href }: { label: string; href: '/compass' }) {
-  const colors = useColors();
-  return (
-    <Pressable accessibilityRole="link" onPress={() => router.push(href)} style={[styles.headerLink, { borderColor: colors.control }]}>
-      <Text style={[type.label, { color: colors.text }]}>{label}</Text>
-    </Pressable>
-  );
-}
+// The row of area buds, with the drawn icons it shares with the Garden.
+const Buds = lazy(() => import('@/ui/nav/chunk').then((m) => ({ default: m.Buds })));
 
 export default function TodayScreen() {
   const { t } = useTranslation();
@@ -90,23 +69,17 @@ export default function TodayScreen() {
   const limit = useHabitLimit();
   const pet = usePet();
   const petSettings = usePetSettings();
-  const dayLogOn = useDayLogOn();
-  const energyOn = useEnergyOn();
-  const calmOn = useCalmOn();
   const compassOn = useCompassOn();
-  const planOn = usePlanOn();
   const predictOn = useValue(VALUES.predictOff) !== true;
-  const bodyOn = useBodyOn();
   const attentionOn = useAttentionOn();
   const reflectOn = useReflectOn();
   const moneyOn = useMoneyOn();
-  const readingOn = useReadingOn();
   const peopleOn = usePeopleOn();
   const adhdOn = useAdhdOn();
-  const balanceOn = useValue(VALUES.balanceOn) === true;
-  // With focus support on, the full list and the extra cards wait behind a tap.
+  // With focus support on, the full list waits behind a tap.
   const [showList, setShowList] = useState(false);
-  const [showMore, setShowMore] = useState(false);
+  // A Garden tile can ask Today to open one area's bud.
+  const { bud } = useLocalSearchParams<{ bud?: string }>();
   const pauses = usePauses();
   const season = useMemo(() => currentOrNext(pauses, today), [pauses, today]);
   const hour = useHour();
@@ -136,30 +109,20 @@ export default function TodayScreen() {
     [store, today, device],
   );
 
-  const hasMore =
-    dayLogOn ||
-    energyOn ||
-    calmOn ||
-    reflectOn ||
-    planOn ||
-    bodyOn ||
-    attentionOn ||
-    peopleOn ||
-    readingOn ||
-    moneyOn ||
-    balanceOn ||
-    oneThing !== null;
   const listShown = !adhdOn || showList;
-  const moreShown = !adhdOn || showMore;
 
   return (
     <Screen
       large
       right={
         <View style={styles.headerRow}>
-          {compassOn ? <HeaderLink label={t('today.compass')} href="/compass" /> : null}
+          <IconKey label={t('today.focusKey')} onPress={() => router.push('/focus')}>
+            {(color) => <TabIcon name="focus" color={color} size={22} />}
+          </IconKey>
           {activeCount > 0 && !isOverLimit(activeCount, limit) ? (
-            <Button label={`+ ${t('today.newHabit')}`} onPress={() => router.push('/habit/new')} />
+            <IconKey primary label={t('today.newHabit')} onPress={() => router.push('/habit/new')}>
+              {(color) => <TabIcon name="plus" color={color} size={22} />}
+            </IconKey>
           ) : null}
         </View>
       }
@@ -259,85 +222,22 @@ export default function TodayScreen() {
         </Card>
       ) : null}
 
-      {hasMore ? <SectionTitle>{t('today.more')}</SectionTitle> : null}
-      {hasMore && adhdOn ? (
-        <Button kind="quiet" label={showMore ? t('today.hideMore') : t('today.showMore')} onPress={() => setShowMore((v) => !v)} />
-      ) : null}
+      <AreaStrings>
+        <Suspense fallback={null}>
+          <Buds today={today} hour={hour} asked={bud} />
+        </Suspense>
+      </AreaStrings>
 
-      {moreShown && dayLogOn ? (
+      {reflectOn || attentionOn || peopleOn || moneyOn ? (
         <AreaStrings>
-          <DayLogCard key={today} today={today} />
+          {reflectOn ? <NotebookCard today={today} /> : null}
+          {attentionOn ? <ResetCard today={today} /> : null}
+          {peopleOn ? <PeopleCard today={today} /> : null}
+          {moneyOn ? <MoneyCard today={today} /> : null}
         </AreaStrings>
       ) : null}
 
-      {moreShown && energyOn ? (
-        <AreaStrings>
-          <EnergyCard />
-        </AreaStrings>
-      ) : null}
-
-      {moreShown && calmOn ? (
-        <AreaStrings>
-          <CalmCard />
-        </AreaStrings>
-      ) : null}
-
-      {moreShown && reflectOn ? (
-        <AreaStrings>
-          <NotebookCard today={today} />
-        </AreaStrings>
-      ) : null}
-
-      {moreShown && planOn ? (
-        <AreaStrings>
-          <PlanCard today={today} />
-        </AreaStrings>
-      ) : null}
-
-      {moreShown && bodyOn ? (
-        <AreaStrings>
-          <BodyCard today={today} />
-        </AreaStrings>
-      ) : null}
-
-      {moreShown && attentionOn ? (
-        <AreaStrings>
-          <ResetCard today={today} />
-          <AttentionCard today={today} />
-        </AreaStrings>
-      ) : null}
-
-      {moreShown && balanceOn ? (
-        <AreaStrings>
-          <BalanceCard today={today} />
-        </AreaStrings>
-      ) : null}
-
-      {moreShown && peopleOn ? (
-        <AreaStrings>
-          <PeopleCard today={today} />
-        </AreaStrings>
-      ) : null}
-
-      {moreShown && readingOn ? (
-        <AreaStrings>
-          <ReadingCard today={today} />
-        </AreaStrings>
-      ) : null}
-
-      {moreShown && reflectOn && hour >= 18 ? (
-        <AreaStrings>
-          <ReflectCard today={today} />
-        </AreaStrings>
-      ) : null}
-
-      {moreShown && moneyOn ? (
-        <AreaStrings>
-          <MoneyCard today={today} />
-        </AreaStrings>
-      ) : null}
-
-      {moreShown && oneThing ? (
+      {oneThing ? (
         <Card>
           <Text style={[type.caption, { color: colors.textMuted }]}>{t('review.oneThingLabel')}</Text>
           <Text style={[type.heading, { color: colors.text }]}>{oneThing}</Text>
@@ -348,13 +248,6 @@ export default function TodayScreen() {
 }
 
 const styles = StyleSheet.create({
-  headerLink: {
-    minHeight: minTouchTarget,
-    paddingHorizontal: space.md,
-    borderWidth: 1.5,
-    borderRadius: radius.full,
-    justifyContent: 'center',
-  },
   section: { gap: space.sm },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
 });
