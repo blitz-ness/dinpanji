@@ -3,6 +3,7 @@ import * as Application from 'expo-application';
 import { router, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Text } from 'react-native';
+import { useValue } from 'tinybase/ui-react';
 
 import { versionLabel } from '@/core/feedback';
 import { setLanguage, type Language } from '@/i18n';
@@ -22,6 +23,7 @@ import {
   useReadingOn,
   useReflectOn,
 } from '@/store/hooks';
+import { VALUES } from '@/store/rows';
 import { Card, Choice, MenuRow, Screen } from '@/ui/components';
 import { useFormat } from '@/ui/format';
 import { useColors } from '@/ui/theme';
@@ -35,6 +37,7 @@ export default function SettingsScreen() {
   const limit = useHabitLimit();
   const pet = usePetSettings();
   const adhdOn = useAdhdOn();
+  const workOn = useValue(VALUES.balanceOn) === true;
   const areasOn = [
     useDayLogOn(),
     useEnergyOn(),
@@ -83,6 +86,11 @@ export default function SettingsScreen() {
           title={t('settings.adhd')}
           detail={adhdOn ? t('settings.adhdOn') : t('settings.adhdSub')}
           onPress={open('/prefs/focus-support')}
+        />
+        <MenuRow
+          title={t('settings.work')}
+          detail={workOn ? t('settings.workOn') : t('settings.workSub')}
+          onPress={open('/prefs/work-life')}
         />
         <MenuRow
           title={t('settings.pet')}

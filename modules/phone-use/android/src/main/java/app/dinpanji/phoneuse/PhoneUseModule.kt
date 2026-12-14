@@ -14,8 +14,13 @@ import expo.modules.kotlin.modules.ModuleDefinition
 /**
  * Screen time and unlocks from Android's usage stats, read only after the
  * person turns on usage access for the app in the phone's settings. It reads
- * when the screen was on and when the phone was unlocked, never which apps
- * were used, and the app works the numbers out per day itself.
+ * when the screen was on and when the phone was unlocked, and the app works
+ * the numbers out per day itself.
+ *
+ * For the work-life balance part it can also say when each of a given list
+ * of apps was in front (the apps the person marked as work), and list the
+ * apps they used lately so they can mark them. It never reads what happens
+ * inside an app.
  */
 class PhoneUseModule : Module() {
   private val context: Context?
@@ -83,6 +88,76 @@ class PhoneUseModule : Module() {
         unlocks.clear()
       }
       mapOf("screen" to screen, "unlocks" to unlocks)
+    }
+
+    // When each of the given apps was in front, as three lists of the same length: package, start, end.
+    AsyncFunction("readApps") { from: Double, to: Double, packages: List<String> ->
+      val ctx = context
+      val stats = ctx?.getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager
+      val apps = ArrayList<String>()
+      val starts = ArrayList<Double>()
+      val ends = ArrayList<Double>()
+      if (ctx == null || stats == null || !granted() || packages.isEmpty()) {
+        return@AsyncFunction mapOf("apps" to apps, "starts" to starts, "ends" to ends)
+      }
+      val wanted = packages.toHashSet()
+      val open = HashMap<String, Long>()
+      fun close(pkg: String, at: Long) {
+        val since = open.remove(pkg) ?: return
+        if (at > since) {
+          apps.add(pkg)
+          starts.add(since.toDouble())
+          ends.add(at.toDouble())
+        }
+      }
+      try {
+        val events = stats.queryEvents(from.toLong(), to.toLong())
+        val event = UsageEvents.Event()
+        while (events.hasNextEvent()) {
+          events.getNextEvent(event)
+          val pkg = event.packageName ?: continue
+          when (event.eventType) {
+            // ACTIVITY_RESUMED (MOVE_TO_FOREGROUND before Android 10)
+            1 -> if (pkg in wanted && !open.containsKey(pkg)) open[pkg] = event.timeStamp
+            // ACTIVITY_PAUSED (MOVE_TO_BACKGROUND), and ACTIVITY_STOPPED
+            2, 23 -> close(pkg, event.timeStamp)
+            UsageEvents.Event.SCREEN_NON_INTERACTIVE -> for (p in open.keys.toList()) close(p, event.timeStamp)
+          }
+        }
+        val end = minOf(to, System.currentTimeMillis().toDouble()).toLong()
+        for (p in open.keys.toList()) close(p, end)
+      } catch (e: Exception) {
+        apps.clear()
+        starts.clear()
+        ends.clear()
+      }
+      mapOf("apps" to apps, "starts" to starts, "ends" to ends)
+    }
+
+    // Apps opened from the home screen in the period, with their names and minutes in front, most used first.
+    AsyncFunction("recentApps") { from: Double, to: Double ->
+      val ctx = context
+      val stats = ctx?.getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager
+      if (ctx == null || stats == null || !granted()) return@AsyncFunction emptyList<Map<String, Any>>()
+      val pm = ctx.packageManager
+      try {
+        stats.queryAndAggregateUsageStats(from.toLong(), to.toLong())
+          .values
+          .filter { it.packageName != ctx.packageName && it.totalTimeInForeground >= 60_000L }
+          .filter { pm.getLaunchIntentForPackage(it.packageName) != null }
+          .sortedByDescending { it.totalTimeInForeground }
+          .take(60)
+          .map {
+            val label = try {
+              pm.getApplicationLabel(pm.getApplicationInfo(it.packageName, 0)).toString()
+            } catch (e: Exception) {
+              it.packageName
+            }
+            mapOf("id" to it.packageName, "label" to label, "minutes" to (it.totalTimeInForeground / 60_000L).toDouble())
+          }
+      } catch (e: Exception) {
+        emptyList<Map<String, Any>>()
+      }
     }
   }
 }

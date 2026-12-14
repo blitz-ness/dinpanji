@@ -1543,5 +1543,36 @@
       "people": "Plan what you'll say or do before you see the people who bring the urge on.",
       "place": "Change your route, or move the cue out of sight, so the place loses its pull."
     }
+  },
+  "balance": {
+    "intro": "Dinpanji can read how full your work days are, so it can spot a heavy stretch before it wears you down. It reads meeting times from your calendar and minutes in the apps you use for work, as daily totals.",
+    "switch": "Watch my work load",
+    "switchHint": "Reads meeting times and work-app minutes on this device",
+    "privacy": "Only times and totals are kept: never meeting titles, guests, messages or what you do inside an app. They sync between your devices like the rest of your data, and nowhere else. On iPhone only the calendar can be read. On a computer, the Dinpanji companion can count minutes in apps you mark as work.",
+    "weekTitle": "The last 7 days",
+    "weekNone": "Nothing read yet. Choose your work calendars or turn on work apps below.",
+    "weekMeetings": "Meetings: {{time}}",
+    "weekApps": "Work apps: {{time}}",
+    "weekAfter": "Outside working hours: {{time}}",
+    "weekLongest": "Longest day: {{time}} from first to last work",
+    "weekAhead": "Booked in the next 2 weeks: {{time}}",
+    "hoursTitle": "Working hours",
+    "hoursHint": "Work outside these hours counts as after-hours work.",
+    "start": "Start",
+    "end": "End",
+    "days": "Working days",
+    "calendarTitle": "Work calendars",
+    "calendarHint": "Pick the calendars that hold your work meetings. Only start and end times are read.",
+    "calendarAllow": "Allow calendar access",
+    "calendarNone": "No calendars on this phone.",
+    "appsSwitch": "Count minutes in work apps",
+    "appsHint": "Uses usage access on this phone. Only how long each app was open is read.",
+    "appsAccess": "Turn on usage access",
+    "appsPerDay": "Times are a daily average over the last 2 weeks.",
+    "kind": {
+      "work": "Work",
+      "both": "Both",
+      "personal": "Not work"
+    }
   }
 }
