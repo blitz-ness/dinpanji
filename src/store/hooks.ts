@@ -24,6 +24,7 @@ import { carerDays, type Contact, type Person } from '@/core/people/people';
 import type { Urge } from '@/core/habits/urges';
 import { activeDayKeys, normalisePetColor, normalisePetName, petState, type PetColor, type PetState } from '@/core/pet/pet';
 import type { PetTrait } from '@/core/pet/traits';
+import { restingMood } from '@/core/pet/mood';
 
 import { DeviceContext } from './StoreProvider';
 import {
@@ -232,11 +233,13 @@ export function usePet(): PetState {
   const bodyOn = useBodyOn();
   const paused = usePausedDays();
   const extra = useAreaTraits(today);
+  const restsOn = useValue(VALUES.petRestsOn);
   return useMemo(() => {
     // A gentle season counts like a planned rest: the pet stays content and keeps you company.
     const rests = bodyOn ? (paused.size > 0 ? new Set([...restDays, ...paused]) : restDays) : paused.size > 0 ? paused : undefined;
-    return petState(habits, logs, days, today, hour, extra, rests);
-  }, [habits, logs, days, today, hour, extra, restDays, bodyOn, paused]);
+    const state = petState(habits, logs, days, today, hour, extra, rests);
+    return { ...state, mood: restingMood(state.mood, restsOn === today) };
+  }, [habits, logs, days, today, hour, extra, restDays, bodyOn, paused, restsOn]);
 }
 
 export interface PetSettings {

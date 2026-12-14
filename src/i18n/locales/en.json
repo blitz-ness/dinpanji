@@ -88,7 +88,8 @@
       "happy": "{{name}} is happy you showed up today.",
       "sleeping": "{{name}} is asleep. Even the tiny version counts tomorrow.",
       "napping": "{{name}} is taking a nap and will be glad when you're back.",
-      "welcomeBack": "Welcome back! {{name}} threw a little party for you."
+      "welcomeBack": "Welcome back! {{name}} threw a little party for you.",
+      "resting": "{{name}} is resting with you today. A quiet day is what's wanted."
     },
     "activeDays": "{{days}} active days so far",
     "howItGrows": "It grows one step for each day you check in at least one habit. A quiet day only pauses it; it never shrinks or gets sick.",

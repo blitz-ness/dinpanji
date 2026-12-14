@@ -75,6 +75,8 @@ export const VALUES = {
   petName: 'petName',
   petColor: 'petColor',
   petHidden: 'petHidden',
+  /** The day the burnout forecast last read strained or at risk; the pet rests with you that day. */
+  petRestsOn: 'petRestsOn',
   dayLogOn: 'dayLogOn',
   compassOn: 'compassOn',
   planOn: 'planOn',
