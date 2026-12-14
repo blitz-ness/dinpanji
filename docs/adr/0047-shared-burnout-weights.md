@@ -36,3 +36,14 @@ about four months, Fitbit and daily mood answers) has the recovery side.
 Tiredness is not burnout, and LifeSnaps' participants are mostly young
 European adults. The weekly check and each person's calibration on the phone
 remain what ties the forecast to the person.
+
+## First run (2026-12-14)
+
+On LifeSnaps, recovery signals barely explained how tired people said they
+felt the same day. Error on unseen people, as a share of no model: trained
+weights 0.9995, research weights at their best scale 0.9990. The trained
+weights (sleep −0.076, resting heart rate −0.092, HRV −0.013, steps −0.006)
+didn't beat the research weights, so `sharedWeights.ts` stays `null` and the
+app starts from the research weights. The weekly check and each person's own
+calibration carry the forecast; a dataset with work load and a burnout scale
+would be needed to do better.

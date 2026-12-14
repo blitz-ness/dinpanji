@@ -28,6 +28,8 @@ interface Tracking {
   apps: AppSpan[];
   /** False on a desktop that hides which app is in front. */
   appsKnown: boolean;
+  /** Minutes of use without a break before a reminder; 0 is off. */
+  breakAfter: number;
 }
 
 interface SeenApp {
@@ -52,7 +54,16 @@ type SyncState =
 const random = (length: number) => crypto.getRandomValues(new Uint8Array(length));
 const app = document.getElementById('app')!;
 
-let tracking: Tracking = { measuredFrom: Date.now(), spans: [], pausedUntil: 0, idleKnown: true, appsOn: false, apps: [], appsKnown: true };
+let tracking: Tracking = {
+  measuredFrom: Date.now(),
+  spans: [],
+  pausedUntil: 0,
+  idleKnown: true,
+  appsOn: false,
+  apps: [],
+  appsKnown: true,
+  breakAfter: 0,
+};
 let seen: SeenApp[] = [];
 /** The synced store: the phone's settings arrive in it, and this computer's minutes leave in it. */
 const store = createMergeableStore();
@@ -123,7 +134,39 @@ function render() {
   );
   if (paused) controls.prepend(el('p', { className: 'muted small full' }, t('paused', { time: timeText(tracking.pausedUntil) })));
 
-  app.replaceChildren(header, stats, controls, renderWork(), renderSync());
+  app.replaceChildren(header, stats, controls, renderBreaks(), renderWork(), renderSync());
+}
+
+/** The reminder choices the computer side accepts, in minutes; 0 is off. */
+const BREAK_CHOICES = [0, 60, 75, 90];
+
+/** Sends the reminder setting with its words in this window's language. */
+function saveBreaks(minutes: number) {
+  const time = minutesText(minutes);
+  return invoke('set_breaks', { minutes, title: t('breakNotifyTitle'), body: t('breakNotifyBody', { time }) });
+}
+
+function renderBreaks(): HTMLElement {
+  const select = el('select', { id: 'breaks' });
+  for (const m of BREAK_CHOICES)
+    select.append(
+      el(
+        'option',
+        { value: String(m), selected: m === tracking.breakAfter },
+        m ? t('breakAfter', { time: minutesText(m) }) : t('breakOff'),
+      ),
+    );
+  select.addEventListener('change', async () => {
+    await saveBreaks(Number(select.value));
+    await refresh();
+  });
+  return el(
+    'section',
+    { className: 'card' },
+    el('h2', {}, t('breakTitle')),
+    el('label', { className: 'app', htmlFor: 'breaks' }, el('span', {}, t('breakRemind')), select),
+    el('p', { className: 'muted small' }, t('breakNote')),
+  );
 }
 
 const KINDS: AppKind[] = ['work', 'both', 'personal'];
@@ -330,6 +373,8 @@ async function main() {
   device = await invoke<Device>('device_info');
   autostart = await isEnabled().catch(() => false);
   await refresh();
+  // The window's language may have changed since the reminder was set.
+  if (tracking.breakAfter) await saveBreaks(tracking.breakAfter);
   if (!(await invoke<boolean>('google_configured'))) sync = { kind: 'notConfigured' };
   else if ((await invoke<string | null>('google_account')) === null) sync = { kind: 'signedOut' };
   else await startCompanion();

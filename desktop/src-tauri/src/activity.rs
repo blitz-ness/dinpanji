@@ -19,6 +19,10 @@ pub const IDLE_SECONDS: u64 = 120;
 const KEEP_MS: i64 = 14 * 24 * 60 * 60 * 1000;
 /// Two samples closer than this join into one span.
 const JOIN_MS: i64 = (SAMPLE_SECONDS as i64) * 1000 * 2 + 5_000;
+/// The break reminder choices, in minutes of use without a break of two minutes or more.
+pub const BREAK_CHOICES: [u32; 3] = [60, 75, 90];
+/// If the stretch goes on after a reminder, the next one comes this much later.
+const BREAK_AGAIN_MS: i64 = 30 * 60_000;
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Span {
@@ -61,6 +65,14 @@ pub struct Activity {
     /// Every app seen lately, with its minutes, never shared: for choosing which are work.
     #[serde(default)]
     pub seen: BTreeMap<String, Seen>,
+    /// Minutes of use without a break before a reminder; 0 is off, the default.
+    #[serde(default)]
+    pub break_after: u32,
+    /// The reminder's words, in the language the window shows; empty means English.
+    #[serde(default)]
+    pub break_title: String,
+    #[serde(default)]
+    pub break_body: String,
 }
 
 pub fn now_ms() -> i64 {
@@ -132,6 +144,27 @@ impl Activity {
         }
     }
 
+    /// Sets the break reminder; anything but one of the choices turns it off.
+    pub fn set_breaks(&mut self, minutes: u32, title: String, body: String) {
+        self.break_after = if BREAK_CHOICES.contains(&minutes) { minutes } else { 0 };
+        self.break_title = title.chars().take(80).collect();
+        self.break_body = body.chars().take(200).collect();
+    }
+
+    /// True when a break reminder is due at `now`: the stretch of use going on
+    /// right now has run `break_after` minutes, and no reminder came in it yet,
+    /// or the last one came half an hour ago. Paused means no reminders.
+    pub fn break_due(&self, now: i64, reminded_at: i64) -> bool {
+        if self.break_after == 0 || self.paused(now) {
+            return false;
+        }
+        let Some(last) = self.spans.last() else { return false };
+        if now - last.end > JOIN_MS || last.end - last.start < i64::from(self.break_after) * 60_000 {
+            return false;
+        }
+        reminded_at < last.start || now - reminded_at >= BREAK_AGAIN_MS
+    }
+
     /// Turns work-app counting on or off; off forgets every app time and name kept so far.
     pub fn set_apps_on(&mut self, on: bool) {
         self.apps_on = on;
@@ -166,6 +199,58 @@ mod tests {
         a.sample(t + 30_000, 5, 30_000, None);
         a.sample(t + 60_000, 5, 30_000, None);
         assert_eq!(a.spans, vec![Span { start: t - 30_000, end: t + 60_000 }]);
+    }
+
+    fn used_for(a: &mut Activity, start: i64, minutes: i64) -> i64 {
+        let mut t = start;
+        for _ in 0..minutes * 2 {
+            t += 30_000;
+            a.sample(t, 5, 30_000, None);
+        }
+        t
+    }
+
+    #[test]
+    fn break_reminder_after_the_chosen_stretch() {
+        let mut a = Activity { measured_from: 1, ..Default::default() };
+        a.set_breaks(60, String::new(), String::new());
+        let t = used_for(&mut a, 1_000 * MIN, 50);
+        assert!(!a.break_due(t, 0));
+        let t = used_for(&mut a, t, 15);
+        assert!(a.break_due(t, 0));
+        // Reminded: quiet until half an hour later if the stretch goes on.
+        let reminded = t;
+        let t = used_for(&mut a, t, 20);
+        assert!(!a.break_due(t, reminded));
+        let t = used_for(&mut a, t, 15);
+        assert!(a.break_due(t, reminded));
+    }
+
+    #[test]
+    fn a_break_starts_the_count_again() {
+        let mut a = Activity { measured_from: 1, ..Default::default() };
+        a.set_breaks(60, String::new(), String::new());
+        let t = used_for(&mut a, 1_000 * MIN, 70);
+        assert!(a.break_due(t, 0));
+        let reminded = t;
+        // Five minutes away, then back for twenty.
+        assert!(!a.sample(t + 5 * MIN, 300, 30_000, None));
+        assert!(!a.break_due(t + 5 * MIN, reminded));
+        let t = used_for(&mut a, t + 5 * MIN, 20);
+        assert!(!a.break_due(t, reminded));
+    }
+
+    #[test]
+    fn break_reminder_off_paused_or_odd_choice() {
+        let mut a = Activity { measured_from: 1, ..Default::default() };
+        let t = used_for(&mut a, 1_000 * MIN, 100);
+        assert!(!a.break_due(t, 0));
+        a.set_breaks(45, "x".into(), "y".into());
+        assert_eq!(a.break_after, 0);
+        a.set_breaks(90, "x".into(), "y".into());
+        assert!(a.break_due(t, 0));
+        a.paused_until = t + MIN;
+        assert!(!a.break_due(t, 0));
     }
 
     #[test]

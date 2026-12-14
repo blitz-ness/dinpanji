@@ -29,6 +29,8 @@ struct App {
     http: reqwest::Client,
     access: tokio::sync::Mutex<Option<google::Access>>,
     device: Device,
+    /// When the last break reminder went out; kept in memory only.
+    break_reminded: Mutex<i64>,
 }
 
 #[derive(Clone, Serialize)]
@@ -50,6 +52,8 @@ struct Tracking {
     apps: Vec<AppSpan>,
     /// False on a desktop that hides which app is in front (Linux on Wayland).
     apps_known: bool,
+    /// Minutes of use without a break before a reminder; 0 is off.
+    break_after: u32,
 }
 
 #[derive(Serialize)]
@@ -69,6 +73,7 @@ fn tracking(app: State<App>) -> Tracking {
         apps_on: activity.apps_on,
         apps: activity.apps.clone(),
         apps_known: foreground::supported(),
+        break_after: activity.break_after,
     }
 }
 
@@ -102,6 +107,14 @@ fn seen_apps(app: State<App>) -> Vec<SeenApp> {
     out.sort_by(|a, b| b.minutes.cmp(&a.minutes));
     out.truncate(30);
     out
+}
+
+/// Sets the break reminder, with its words in the window's language.
+#[tauri::command]
+fn set_breaks(app: State<App>, minutes: u32, title: String, body: String) -> Result<(), String> {
+    let mut activity = app.activity.lock().unwrap();
+    activity.set_breaks(minutes, title, body);
+    activity.save(&app.activity_path).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -224,15 +237,36 @@ fn start_sampler(handle: AppHandle) {
             if let Some(seconds) = idle {
                 let since_last = last.elapsed().as_millis() as i64;
                 let front = if app.activity.lock().unwrap().apps_on { foreground::app() } else { None };
+                let now = now_ms();
                 let mut activity = app.activity.lock().unwrap();
-                if activity.sample(now_ms(), seconds, since_last, front.as_deref()) {
+                if activity.sample(now, seconds, since_last, front.as_deref()) {
                     let _ = activity.save(&app.activity_path);
+                }
+                let mut reminded = app.break_reminded.lock().unwrap();
+                if activity.break_due(now, *reminded) {
+                    *reminded = now;
+                    remind_break(&handle, &activity);
                 }
             }
             last = Instant::now();
             std::thread::sleep(Duration::from_secs(activity::SAMPLE_SECONDS));
         }
     });
+}
+
+/// Shows the break reminder as a system notification.
+fn remind_break(handle: &AppHandle, activity: &Activity) {
+    use tauri_plugin_notification::NotificationExt;
+    let title = if activity.break_title.is_empty() { "Time for a short break" } else { activity.break_title.as_str() };
+    let body = if activity.break_body.is_empty() {
+        format!(
+            "You've been at the computer for over {} minutes. A few minutes away from the screen helps.",
+            activity.break_after
+        )
+    } else {
+        activity.break_body.clone()
+    };
+    let _ = handle.notification().builder().title(title).body(body).show();
 }
 
 fn show_main(handle: &AppHandle) {
@@ -287,6 +321,7 @@ pub fn run() {
             Some(vec!["--hidden"]),
         ))
         .plugin(tauri_plugin_http::init())
+        .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
@@ -301,6 +336,7 @@ pub fn run() {
                 http: reqwest::Client::builder().timeout(Duration::from_secs(30)).build()?,
                 access: tokio::sync::Mutex::new(None),
                 device: load_device(&dir),
+                break_reminded: Mutex::new(0),
             });
             build_tray(app.handle())?;
             start_sampler(app.handle().clone());
@@ -320,6 +356,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             tracking,
             pause_tracking,
+            set_breaks,
             set_apps_on,
             set_watched_apps,
             seen_apps,
