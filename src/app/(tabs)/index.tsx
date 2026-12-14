@@ -42,7 +42,7 @@ import {
 } from '@/store/hooks';
 import { Button, Card, Screen, SectionTitle } from '@/ui/components';
 import { useFormat } from '@/ui/format';
-import { HabitRow } from '@/ui/HabitRow';
+import { HabitRow, TimeIcon } from '@/ui/HabitRow';
 import { OneThingCard } from '@/ui/OneThingCard';
 import { TodayHero } from '@/ui/TodayHero';
 import { useColors } from '@/ui/theme';
@@ -71,8 +71,8 @@ const NowCard = lazy(() => import('@/ui/adhd/area').then((m) => ({ default: m.No
 function HeaderLink({ label, href }: { label: string; href: '/compass' }) {
   const colors = useColors();
   return (
-    <Pressable accessibilityRole="link" onPress={() => router.push(href)} style={[styles.headerLink, { borderColor: colors.border }]}>
-      <Text style={[type.caption, { color: colors.text }]}>{label}</Text>
+    <Pressable accessibilityRole="link" onPress={() => router.push(href)} style={[styles.headerLink, { borderColor: colors.control }]}>
+      <Text style={[type.label, { color: colors.text }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -153,7 +153,17 @@ export default function TodayScreen() {
   const moreShown = !adhdOn || showMore;
 
   return (
-    <Screen right={compassOn ? <HeaderLink label={t('today.compass')} href="/compass" /> : undefined}>
+    <Screen
+      large
+      right={
+        <View style={styles.headerRow}>
+          {compassOn ? <HeaderLink label={t('today.compass')} href="/compass" /> : null}
+          {activeCount > 0 && !isOverLimit(activeCount, limit) ? (
+            <Button label={`+ ${t('today.newHabit')}`} onPress={() => router.push('/habit/new')} />
+          ) : null}
+        </View>
+      }
+    >
       <TodayHero
         pet={pet}
         settings={petSettings}
@@ -211,7 +221,9 @@ export default function TodayScreen() {
       {listShown
         ? view.sections.map((section) => (
             <View key={section.timeOfDay} style={styles.section}>
-              <SectionTitle>{t(`time.${section.timeOfDay}`)}</SectionTitle>
+              <SectionTitle icon={<TimeIcon time={section.timeOfDay} color={colors.textMuted} />}>
+                {t(`time.${section.timeOfDay}`)}
+              </SectionTitle>
               {section.items.map((item) => (
                 <HabitRow key={item.habit.id} item={item} onTap={onTap} onTiny={onTiny} />
               ))}
@@ -228,13 +240,11 @@ export default function TodayScreen() {
         </View>
       ) : null}
 
-      {activeCount === 0 ? null : isOverLimit(activeCount, limit) ? (
+      {activeCount > 0 && isOverLimit(activeCount, limit) ? (
         <Card muted>
           <Text style={[type.caption, { color: colors.textMuted }]}>{t('today.atLimit', { limit: f.number(limit) })}</Text>
         </Card>
-      ) : (
-        <Button kind="quiet" label={`+ ${t('today.newHabit')}`} onPress={() => router.push('/habit/new')} />
-      )}
+      ) : null}
 
       {predictOn && activeCount > 0 ? (
         <AreaStrings>
@@ -341,9 +351,10 @@ const styles = StyleSheet.create({
   headerLink: {
     minHeight: minTouchTarget,
     paddingHorizontal: space.md,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderRadius: radius.full,
     justifyContent: 'center',
   },
   section: { gap: space.sm },
+  headerRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
 });

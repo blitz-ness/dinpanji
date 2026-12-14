@@ -23,10 +23,13 @@ const element = (tag: string) =>
     return createElement(tag, toDom(props));
   };
 
-export function Svg({ width, height, viewBox, children }: Props) {
-  return createElement('svg', { width, height, viewBox, 'aria-hidden': true, focusable: false }, children);
+export function Svg({ width, height, viewBox, preserveAspectRatio, children }: Props) {
+  return createElement('svg', { width, height, viewBox, preserveAspectRatio, 'aria-hidden': true, focusable: false }, children);
 }
 export const Circle = element('circle');
+export const Defs = element('defs');
+export const LinearGradient = element('linearGradient');
+export const Stop = element('stop');
 export const Ellipse = element('ellipse');
 export const G = element('g');
 export const Line = element('line');

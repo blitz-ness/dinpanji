@@ -12,10 +12,13 @@ Dinpanji should feel calm, warm and quick: as fast to use as a light switch, as 
 
 ## Visual language
 
-- **Palette:** warm paper background, deep green accent for progress, amber for celebration. Full light and dark themes in `src/ui/tokens.ts`, with Android dynamic colour later.
-- **Type:** system fonts, so Bangla renders well everywhere. Four sizes only: title, heading, body, caption.
-- **Shape:** soft corners (8, 14 and 22 points), thin borders rather than heavy shadows.
-- **Motion:** one celebration per check-in, spring physics and haptics with Reanimated; the pet animates with Rive. Nothing loops forever outside the pet.
+The look is called Bagan, the garden: the pet lives in a small garden that grows as the day's habits get done. See ADR 49.
+
+- **Palette:** warm paper background, deep green accent for progress, amber for celebration and a sky and hills for the garden. Full light and dark themes in `src/ui/tokens.ts`; in dark mode the garden turns to night.
+- **Type:** system fonts, so Bangla renders well everywhere. Display, title, heading, body and caption sizes, plus a large clock for the focus timer.
+- **Shape:** round corners (10 to 28 points), soft shadows in light mode and thin borders in dark mode, where shadows don't show.
+- **Controls:** buttons and check marks are keys with a darker edge under them that press down, so it's always clear what can be tapped. Inputs and switches have a 1.5 point outline that meets the 3:1 contrast rule.
+- **Motion:** a short press and spring on every key, one pop per check-in and a sliding switch, all with React Native's own animation on the native thread, and none when the system asks for less motion. Nothing loops forever outside the pet.
 
 ## Accessibility
 

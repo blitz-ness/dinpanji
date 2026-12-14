@@ -58,7 +58,7 @@ export default function SettingsScreen() {
   });
 
   return (
-    <Screen title={t('settings.title')}>
+    <Screen large title={t('settings.title')}>
       <Card>
         <Choice<Language>
           label={t('settings.language')}
@@ -72,32 +72,37 @@ export default function SettingsScreen() {
       </Card>
 
       <Card>
-        <MenuRow title={t('settings.profile')} detail={t('settings.profileSub')} onPress={open('/profile')} />
-        <MenuRow title={t('settings.health')} detail={t('settings.healthSub')} onPress={open('/health')} />
+        <MenuRow icon="🙂" title={t('settings.profile')} detail={t('settings.profileSub')} onPress={open('/profile')} />
+        <MenuRow icon="💚" title={t('settings.health')} detail={t('settings.healthSub')} onPress={open('/health')} />
       </Card>
 
       <Card>
         <MenuRow
+          icon="🧭"
           title={t('settings.areas')}
           detail={areasOn === 0 ? t('settings.areasNone') : t('settings.areasOn', { count: areasOn, n: f.number(areasOn) })}
           onPress={open('/prefs/areas')}
         />
         <MenuRow
+          icon="⚡"
           title={t('settings.adhd')}
           detail={adhdOn ? t('settings.adhdOn') : t('settings.adhdSub')}
           onPress={open('/prefs/focus-support')}
         />
         <MenuRow
+          icon="⚖️"
           title={t('settings.work')}
           detail={workOn ? t('settings.workOn') : t('settings.workSub')}
           onPress={open('/prefs/work-life')}
         />
         <MenuRow
+          icon="🐾"
           title={t('settings.pet')}
           detail={pet.hidden ? t('settings.petSubHidden') : t('settings.petSub')}
           onPress={open('/prefs/pet')}
         />
         <MenuRow
+          icon="🌱"
           title={t('settings.habits')}
           detail={t('settings.habitsSub', { limit: f.number(limit) })}
           onPress={open('/prefs/habits')}
@@ -105,8 +110,8 @@ export default function SettingsScreen() {
       </Card>
 
       <Card>
-        <MenuRow title={t('settings.dataRow')} detail={t('settings.dataSub')} onPress={open('/prefs/data')} />
-        <MenuRow title={t('settings.help')} detail={t('settings.helpSub')} onPress={open('/prefs/help')} />
+        <MenuRow icon="💾" title={t('settings.dataRow')} detail={t('settings.dataSub')} onPress={open('/prefs/data')} />
+        <MenuRow icon="💬" title={t('settings.help')} detail={t('settings.helpSub')} onPress={open('/prefs/help')} />
       </Card>
 
       <Text style={[type.caption, { color: colors.textMuted, textAlign: 'center' }]}>{t('settings.about', { version })}</Text>

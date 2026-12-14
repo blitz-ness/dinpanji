@@ -8,7 +8,7 @@ import { AreaStrings } from '@/i18n/AreaStrings';
 import { dailySummary } from '@/core/habits/stats';
 import { strength } from '@/core/habits/strength';
 import { useDayLogOn, useDayLogs, useHabits, useLogs, useToday } from '@/store/hooks';
-import { Button, Card, ProgressBar, Screen, SectionTitle } from '@/ui/components';
+import { Button, Card, Chevron, ProgressBar, Screen, SectionTitle } from '@/ui/components';
 import { useFormat } from '@/ui/format';
 import { useColors } from '@/ui/theme';
 import { minTouchTarget, space, type } from '@/ui/tokens';
@@ -39,7 +39,7 @@ export default function StatsScreen() {
   );
 
   return (
-    <Screen title={t('stats.title')}>
+    <Screen large title={t('stats.title')}>
       {habits.length === 0 ? (
         <Card>
           <Text style={[type.body, { color: colors.text }]}>{t('stats.emptyBody')}</Text>
@@ -54,7 +54,7 @@ export default function StatsScreen() {
             accessible
             accessibilityLabel={`${t('stats.week')}: ${weekPlanned === 0 ? '–' : f.percent(weekDone / weekPlanned)}`}
           >
-            <Text style={[type.title, { color: colors.accent }]}>{weekPlanned === 0 ? '–' : f.percent(weekDone / weekPlanned)}</Text>
+            <Text style={[type.display, { color: colors.accent }]}>{weekPlanned === 0 ? '–' : f.percent(weekDone / weekPlanned)}</Text>
             <Text style={[type.caption, { color: colors.textMuted }]}>{t('stats.week')}</Text>
           </View>
           <View
@@ -62,7 +62,7 @@ export default function StatsScreen() {
             accessible
             accessibilityLabel={`${t('stats.month')}: ${monthPlanned === 0 ? '–' : f.percent(monthDone / monthPlanned)}`}
           >
-            <Text style={[type.title, { color: colors.text }]}>{monthPlanned === 0 ? '–' : f.percent(monthDone / monthPlanned)}</Text>
+            <Text style={[type.display, { color: colors.text }]}>{monthPlanned === 0 ? '–' : f.percent(monthDone / monthPlanned)}</Text>
             <Text style={[type.caption, { color: colors.textMuted }]}>{t('stats.month')}</Text>
           </View>
         </View>
@@ -77,11 +77,25 @@ export default function StatsScreen() {
                 accessible
                 accessibilityLabel={t('stats.dayBar', { date: f.longDate(d.day), done: f.number(d.done), planned: f.number(d.planned) })}
               >
-                <View style={[styles.barTrack, { backgroundColor: colors.surfaceMuted }]}>
+                <View style={styles.stemBox}>
                   <View
-                    style={[styles.barFill, { height: `${value * 100}%`, backgroundColor: colors.accent, opacity: isToday ? 1 : 0.55 }]}
+                    style={[
+                      styles.bloom,
+                      value >= 1
+                        ? { backgroundColor: colors.accent }
+                        : value > 0
+                          ? { backgroundColor: colors.warmSoft, borderColor: colors.warm, borderWidth: 2 }
+                          : { borderColor: colors.border, borderWidth: 2 },
+                    ]}
+                  />
+                  <View
+                    style={[
+                      styles.stem,
+                      { height: 12 + value * 60, backgroundColor: value > 0 ? colors.accent : colors.border, opacity: isToday ? 1 : 0.75 },
+                    ]}
                   />
                 </View>
+                <View style={[styles.ground, { backgroundColor: colors.surfaceMuted }]} />
                 <Text style={[type.caption, { color: isToday ? colors.text : colors.textMuted, fontWeight: isToday ? '700' : '400' }]}>
                   {f.weekdayName(new Date(`${d.day}T12:00:00`).getDay())}
                 </Text>
@@ -115,10 +129,13 @@ export default function StatsScreen() {
               style={styles.strengthRow}
             >
               <View style={styles.strengthText}>
-                <Text style={[type.body, { color: colors.text }]} numberOfLines={1}>
+                <Text style={[type.bodyStrong, styles.grow, { color: colors.text }]} numberOfLines={1}>
                   {habit.emoji} {habit.name}
                 </Text>
-                <Text style={[type.body, { color: colors.textMuted }]}>{f.percent(score)}</Text>
+                <View style={styles.strengthEnd}>
+                  <Text style={[type.bodyStrong, { color: colors.textMuted }]}>{f.percent(score)}</Text>
+                  <Chevron color={colors.textMuted} />
+                </View>
               </View>
               <ProgressBar value={score} label={habit.name} />
             </Pressable>
@@ -154,9 +171,13 @@ const styles = StyleSheet.create({
   headStat: { flex: 1, gap: 2 },
   bars: { flexDirection: 'row', justifyContent: 'space-between', gap: space.sm },
   barColumn: { flex: 1, alignItems: 'center', gap: space.xs },
-  barTrack: { width: '100%', height: 96, borderRadius: 6, overflow: 'hidden', justifyContent: 'flex-end' },
-  barFill: { width: '100%', borderRadius: 6 },
+  stemBox: { height: 96, alignItems: 'center', justifyContent: 'flex-end' },
+  bloom: { width: 18, height: 18, borderRadius: 9, marginBottom: -2 },
+  stem: { width: 4, borderRadius: 2 },
+  ground: { width: '100%', height: 6, borderRadius: 3 },
+  strengthEnd: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  grow: { flex: 1 },
   strengthRow: { gap: space.xs, paddingVertical: space.xs, minHeight: minTouchTarget },
-  strengthText: { flexDirection: 'row', justifyContent: 'space-between', gap: space.sm },
+  strengthText: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.sm },
   archivedRow: { minHeight: minTouchTarget, justifyContent: 'center' },
 });
