@@ -48,6 +48,16 @@ apps you use for work. It is off until you tick **Count minutes in work apps**.
 - On Linux this works on X11. Wayland doesn't let one app see another's
   windows, so there only overall time is counted.
 
+## Break reminders
+
+Under **Breaks**, choose **Remind me to take a break** after 60, 75 or 90
+minutes. It is off until you choose. When the computer has been in use that
+long without two minutes or more away from it, a system notification
+suggests a short break, and another follows every half hour if you keep
+going. Two minutes away starts the count again, and **Pause for an hour**
+stops reminders too. The setting stays on this computer; nothing about it is
+synced. On a Mac, the first reminder asks to allow Dinpanji's notifications.
+
 ## How it knows the computer is in use
 
 Every 30 seconds it asks the system how long ago the last key press or mouse
