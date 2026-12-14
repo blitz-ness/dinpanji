@@ -22,11 +22,24 @@ export interface DaySignals {
   screen: number;
   /** Times the phone was unlocked during the day, or 0. */
   unlocks: number;
-  /** Minutes of screen time from 11 PM to 4 AM the night before, or -1 when not read. */
+  /**
+   * Minutes of screen time from 11 PM to 4 AM the night before, or -1 when not
+   * read. With a computer companion, the larger of the phone's and the
+   * computers' (see core/computer).
+   */
   late: number;
+  /** The phone's own late-night minutes, set when computer use was folded in. */
+  phoneLate?: number;
+  /** Minutes at a computer during the day, from the companion app. */
+  computer?: number;
+  /** Minutes at a computer from 11 PM to 4 AM the night before, or -1. */
+  computerLate?: number;
+  /** The longest stretch at a computer without a break, in minutes. */
+  computerStretch?: number;
 }
 
-export type SignalField = Exclude<keyof DaySignals, 'day'>;
+/** The fields stored in the signals table; the computer fields are folded in when read. */
+export type SignalField = 'restingHr' | 'hrv' | 'deep' | 'rem' | 'screen' | 'unlocks' | 'late';
 export const SIGNAL_FIELDS: SignalField[] = ['restingHr', 'hrv', 'deep', 'rem', 'screen', 'unlocks', 'late'];
 
 const LIMITS: Record<SignalField, [number, number]> = {
