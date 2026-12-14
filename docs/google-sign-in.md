@@ -29,6 +29,12 @@ need Google's verification review.
 2. Authorised JavaScript origins: every address the web app runs at, for example `http://localhost:8081`, and `https://blitz-ness.github.io` for the published web app ([web-app.md](web-app.md)).
 3. Authorised redirect URIs: the web app's address followed by `/settings`, for example `http://localhost:8081/settings` and `https://blitz-ness.github.io/dinpanji/settings`.
 
+## 3b. Desktop client (for Dinpanji on your computer)
+
+1. Create an OAuth client of type **Desktop app**. Google gives it a client id and a client secret. For desktop apps Google treats the secret as public, since it ships inside the app, but still asks for it when signing in.
+2. Nothing else to set: the computer app signs in through your browser and comes back to a one-time address on the computer itself (`http://127.0.0.1` with a free port), which desktop clients allow by default.
+3. In the repository, add the id as the Actions **variable** `DINPANJI_GOOGLE_DESKTOP_CLIENT_ID` and the secret as the Actions **secret** `DINPANJI_GOOGLE_DESKTOP_CLIENT_SECRET`. The next **Desktop** build picks them up. To build locally, set the same two names in your shell before `npx tauri build`.
+
 ## 4. Give the ids to the build
 
 - **GitHub Actions APK:** in the repository, open **Settings > Secrets and variables > Actions > Variables** and add `GOOGLE_ANDROID_CLIENT_ID` and `GOOGLE_WEB_CLIENT_ID`. The next APK build picks them up.
