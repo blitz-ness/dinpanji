@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -52,13 +52,13 @@ export function Buds({ today, hour, asked }: { today: DayKey; hour: number; aske
   const { t } = useTranslation();
   const colors = useColors();
   const buds = useAreas().filter((a) => a.on && a.bud);
-  const [open, setOpen] = useState<BudName | null>(null);
-
-  useEffect(() => {
+  const [open, setOpen] = useState<BudName | null>(() => (asked && buds.some((b) => b.bud === asked) ? (asked as BudName) : null));
+  // Only a new ask opens a bud; the list changing on its own leaves the choice alone.
+  const [lastAsked, setLastAsked] = useState(asked);
+  if (asked !== lastAsked) {
+    setLastAsked(asked);
     if (asked && buds.some((b) => b.bud === asked)) setOpen(asked as BudName);
-    // Only a new ask opens a bud; the list changing on its own leaves the choice alone.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [asked]);
+  }
 
   if (buds.length === 0) return null;
   const shown = open && buds.some((b) => b.bud === open) ? open : null;
