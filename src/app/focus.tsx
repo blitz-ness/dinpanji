@@ -72,7 +72,7 @@ export default function FocusScreen() {
   const nameOf = (id: string) => habits.find((h) => h.id === id)?.name;
 
   return (
-    <Screen large title={t('focus.title')}>
+    <Screen back title={t('focus.title')}>
       {run ? (
         <>
           <View style={styles.ringWrap}>

@@ -38,7 +38,7 @@ export function Chevron({ color, back = false, size = 20 }: { color: string; bac
 }
 
 /**
- * A scrolling screen with an optional back button and title. `large` marks the four tab pages:
+ * A scrolling screen with an optional back button and title. `large` marks the tab pages:
  * a big title, and room at the bottom for the floating tab bar.
  */
 export function Screen({
@@ -228,8 +228,39 @@ export function Field({ label, hint, error, ...input }: TextInputProps & { label
   );
 }
 
-/** A tappable row that opens another page: an optional emoji, a title, an optional line under it, and a chevron. */
-export function MenuRow({ title, detail, icon, onPress }: { title: string; detail?: string; icon?: string; onPress: () => void }) {
+/** A round key for a page's corner: one drawn icon and a spoken name, no word on screen. */
+export function IconKey({
+  label,
+  onPress,
+  primary = false,
+  children,
+}: {
+  label: string;
+  onPress: () => void;
+  primary?: boolean;
+  /** Draws the icon in the colour the key gives it. */
+  children: (color: string) => ReactNode;
+}) {
+  const colors = useColors();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      hitSlop={4}
+      style={({ pressed }) => [
+        styles.iconButton,
+        primary ? { backgroundColor: colors.accent } : { backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.control },
+        { opacity: pressed ? 0.8 : 1 },
+      ]}
+    >
+      {children(primary ? colors.accentText : colors.text)}
+    </Pressable>
+  );
+}
+
+/** A tappable row that opens another page: an optional drawn icon or emoji, a title, an optional line under it, and a chevron. */
+export function MenuRow({ title, detail, icon, onPress }: { title: string; detail?: string; icon?: ReactNode; onPress: () => void }) {
   const colors = useColors();
   return (
     <Pressable
@@ -240,7 +271,7 @@ export function MenuRow({ title, detail, icon, onPress }: { title: string; detai
     >
       {icon ? (
         <View style={[styles.blob, { backgroundColor: colors.surfaceMuted }]} importantForAccessibility="no-hide-descendants">
-          <Text style={styles.blobEmoji}>{icon}</Text>
+          {typeof icon === 'string' ? <Text style={styles.blobEmoji}>{icon}</Text> : icon}
         </View>
       ) : null}
       <View style={styles.menuText}>

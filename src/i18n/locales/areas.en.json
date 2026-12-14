@@ -426,14 +426,13 @@
     }
   },
   "areaSettings": {
-    "areasBody": "Habits are always on. Turn on more areas when you want them; each adds one card to Today.",
+    "areasBody": "Habits are always on. Turn on more areas when you want them; each gets a tile in the Garden, and a bud on Today when it has one.",
     "dayLog": "Daily check-in",
     "dayLogHint": "Ten seconds a day: mood, energy, last night's sleep and one word. It stays on your devices.",
     "areaOn": "On",
     "areaOff": "Off",
     "compass": "Life compass",
     "compassHint": "Up to six areas of life, one aim for the year and one for the quarter, and your habits linked to them. The quarter's aim shows above today's one thing.",
-    "areaOpen": "Open {{name}}",
     "plan": "Plan the day",
     "planHint": "An inbox for anything on your mind, today's tasks with times, deep work blocks that start the focus timer, and a limit on how full a day gets. Shows on Today.",
     "body": "Body and rest",
@@ -1719,5 +1718,29 @@
       "yoga": "Stretch",
       "gentleSeason": "Gentle season"
     }
+  },
+  "nav": {
+    "dayLog": "Check-in",
+    "energy": "Energy",
+    "calm": "Calm",
+    "breathe": "Breathe",
+    "stretch": "Stretch",
+    "compass": "Compass",
+    "plan": "Plan",
+    "body": "Body",
+    "attention": "Attention",
+    "reflect": "Reflect",
+    "people": "People",
+    "reading": "Reading",
+    "money": "Money",
+    "balance": "Work-life",
+    "review": "Review",
+    "rest": "Rest",
+    "profile": "Profile",
+    "health": "Health",
+    "seeds": "Seeds",
+    "plantTitle": "Plant {{name}}?",
+    "plant": "Plant it",
+    "waiting": "{{name}}, waiting for you"
   }
 }

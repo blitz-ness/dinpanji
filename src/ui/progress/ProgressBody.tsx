@@ -8,14 +8,15 @@ import { AreaStrings } from '@/i18n/AreaStrings';
 import { dailySummary } from '@/core/habits/stats';
 import { strength } from '@/core/habits/strength';
 import { useDayLogOn, useDayLogs, useHabits, useLogs, useToday } from '@/store/hooks';
-import { Button, Card, Chevron, ProgressBar, Screen, SectionTitle } from '@/ui/components';
+import { Button, Card, Chevron, ProgressBar, SectionTitle } from '@/ui/components';
 import { useFormat } from '@/ui/format';
 import { useColors } from '@/ui/theme';
 import { minTouchTarget, space, type } from '@/ui/tokens';
 
 const PatternsCard = lazy(() => import('@/ui/PatternsCard').then((m) => ({ default: m.PatternsCard })));
 
-export default function StatsScreen() {
+/** How it's going: the week and the last 30 days, patterns, habit strength and archived habits. The top half of the You tab. */
+export function ProgressBody() {
   const { t } = useTranslation();
   const f = useFormat();
   const colors = useColors();
@@ -39,7 +40,7 @@ export default function StatsScreen() {
   );
 
   return (
-    <Screen large title={t('stats.title')}>
+    <>
       {habits.length === 0 ? (
         <Card>
           <Text style={[type.body, { color: colors.text }]}>{t('stats.emptyBody')}</Text>
@@ -162,7 +163,7 @@ export default function StatsScreen() {
           </Card>
         </>
       ) : null}
-    </Screen>
+    </>
   );
 }
 
