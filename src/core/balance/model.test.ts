@@ -12,6 +12,7 @@ import {
   EMPTY_INPUTS,
   PRIOR_CALIBRATION,
   PRIOR_WEIGHTS,
+  startingWeights,
   strainSeries,
   validate,
   zScore,
@@ -179,5 +180,15 @@ describe('dayInputs', () => {
     const [yesterday, today] = days;
     expect(yesterday).toMatchObject({ sleep: 420, mood: 4, energy: null, meetings: null, move: 0 });
     expect(today).toMatchObject({ meetings: 90, workApps: 120, after: 50, span: 500, restingHr: null, hrv: 45, late: null, stretch: 95 });
+  });
+});
+
+describe('startingWeights', () => {
+  it('lays sane shared weights over research and drops the rest', () => {
+    const w = startingWeights({ weights: { sleep: -0.6, hrv: Number.NaN, move: 9, nope: 1 } });
+    expect(w.sleep).toBe(-0.6);
+    expect(w.hrv).toBe(PRIOR_WEIGHTS.hrv);
+    expect(w.move).toBe(PRIOR_WEIGHTS.move);
+    expect(startingWeights(null)).toEqual(PRIOR_WEIGHTS);
   });
 });

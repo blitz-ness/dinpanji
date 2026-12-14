@@ -1,7 +1,7 @@
-# Trains the shared starting weights for the on-phone predictions from the
-# public LifeSnaps dataset (CC BY 4.0) and uploads the weights and a report.
-# Nothing about any app user is involved: the data is the public study's.
-# See ADR 0036.
+# Trains the shared starting weights for the on-phone predictions and the
+# burnout forecast from the public LifeSnaps dataset (CC BY 4.0) and uploads
+# the weights and reports. Nothing about any app user is involved: the data is
+# the public study's. See ADR 0036 and ADR 0047.
 name: Train the shared model
 
 on:
@@ -9,6 +9,7 @@ on:
   pull_request:
     paths:
       - scripts/train-shared.py
+      - scripts/train-balance.py
       - .github/workflows/train-shared.yml
 
 permissions:
@@ -55,9 +56,15 @@ jobs:
           python3 scripts/train-shared.py "$RUNNER_TEMP/lifesnaps" --write | tee "$RUNNER_TEMP/report.txt"
           # The weights are a few dozen numbers; show them in the log so the run can be reviewed without the artifact.
           cat src/core/predict/sharedWeights.ts
+      - name: Train the burnout forecast's recovery weights
+        run: |
+          python3 scripts/train-balance.py "$RUNNER_TEMP/lifesnaps" --write | tee "$RUNNER_TEMP/balance-report.txt"
+          cat src/core/balance/sharedWeights.ts
       - uses: actions/upload-artifact@v5
         with:
           name: shared-weights
           path: |
             src/core/predict/sharedWeights.ts
+            src/core/balance/sharedWeights.ts
             ${{ runner.temp }}/report.txt
+            ${{ runner.temp }}/balance-report.txt

@@ -34,6 +34,7 @@
  */
 import { addDays, daysBetween, type DayKey } from '../dates';
 import { cbiScore, HIGH_BURNOUT, type BurnoutCheck, type DrainedDay } from './cbi';
+import { SHARED_BALANCE } from './sharedWeights';
 import type { WorkDay } from './work';
 
 export const FEATURES = [
@@ -91,6 +92,25 @@ export const PRIOR_WEIGHTS: Weights = {
   mood: -0.25,
   energy: -0.25,
 };
+
+/** Largest weight a shared run may set; anything else is dropped as a broken run. */
+export const MAX_SHARED_WEIGHT = 2;
+
+/**
+ * The research weights with any shared weights trained on public data laid
+ * over them (ADR 0047). A value that isn't a known input or a sane number is
+ * ignored, so a bad training run can't break the forecast.
+ */
+export function startingWeights(shared: { weights: Record<string, number> } | null = SHARED_BALANCE): Weights {
+  const out = { ...PRIOR_WEIGHTS };
+  if (!shared) return out;
+  for (const [f, w] of Object.entries(shared.weights)) {
+    if ((FEATURES as readonly string[]).includes(f) && typeof w === 'number' && Number.isFinite(w) && Math.abs(w) <= MAX_SHARED_WEIGHT) {
+      out[f as Feature] = w;
+    }
+  }
+  return out;
+}
 
 /** One day's raw inputs; null when the source had nothing that day. */
 export type DayInputs = { day: DayKey } & Record<Feature, number | null>;
@@ -476,7 +496,7 @@ export function validate(
 }
 
 export function balanceForecast(input: ForecastInput): BalanceForecast {
-  const weights = input.weights ?? PRIOR_WEIGHTS;
+  const weights = input.weights ?? startingWeights();
   const days = input.days.filter((d) => d.day <= input.today && hasAny(d)).sort((a, b) => (a.day < b.day ? -1 : 1));
   const checks = scored(input.checks, input.today);
   const drained = input.drained.filter((d) => d.day <= input.today);
