@@ -40,6 +40,14 @@ const en = {
   kind_work: 'Work',
   kind_both: 'Both',
   kind_personal: 'Not work',
+  breakTitle: 'Breaks',
+  breakRemind: 'Remind me to take a break',
+  breakOff: 'Off',
+  breakAfter: 'After {{time}} without one',
+  breakNote:
+    'A notification comes after this long at the computer without two minutes or more away, then every half hour if you keep going. Pausing stops it too.',
+  breakNotifyTitle: 'Time for a short break',
+  breakNotifyBody: "You've been at the computer for over {{time}}. A few minutes away from the screen helps.",
 };
 
 type Key = keyof typeof en;
@@ -85,6 +93,14 @@ const bn: Record<Key, string> = {
   kind_work: 'কাজ',
   kind_both: 'দুটোই',
   kind_personal: 'কাজ নয়',
+  breakTitle: 'বিরতি',
+  breakRemind: 'বিরতি নিতে মনে করিয়ে দাও',
+  breakOff: 'বন্ধ',
+  breakAfter: 'বিরতি ছাড়া {{time}} পর',
+  breakNote:
+    'দুই মিনিট বা তার বেশি না সরে এতক্ষণ কম্পিউটারে থাকলে একটা নোটিফিকেশন আসবে, তারপর চালিয়ে গেলে প্রতি আধা ঘণ্টায়। থামিয়ে রাখলে এটাও থামে।',
+  breakNotifyTitle: 'একটু বিরতির সময়',
+  breakNotifyBody: 'বিরতি ছাড়া কম্পিউটারে {{time}} পেরিয়ে গেছে। কয়েক মিনিট স্ক্রিন থেকে দূরে থাকলে ভালো লাগবে।',
 };
 
 export const lang: 'en' | 'bn' = navigator.language.toLowerCase().startsWith('bn') ? 'bn' : 'en';
