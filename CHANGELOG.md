@@ -44,5 +44,6 @@ The first public beta. Everything below is new.
 - **Sync without a server:** your own Google Drive, with optional passphrase encryption and 14 days of daily snapshots.
 - **Android home-screen widget:** today's habits, checked off with a tap.
 - **Update check:** the Android app looks at the releases page once a day and shows a card when a newer build is out. It can be turned off in Settings.
+- **Dinpanji on your computer:** a small tray app for Windows, Mac and Linux that notes when the computer is in use (never what is on it) and shares daily minutes, late-night minutes and the longest stretch without a break with the phone through Drive sync. The check-up shows them under Watch, phone and computer, and late nights at the laptop count toward predictions. Installers come from the Desktop workflow; see docs/desktop.md.
 - **Your data:** export everything as JSON, or daily totals as CSV, and import history from Loop Habit Tracker, Habitify, a Dinpanji export or any CSV or JSON with a date and a habit.
 - English and Bangla throughout.
