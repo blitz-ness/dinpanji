@@ -14,6 +14,7 @@ export default defineConfig({
       'src/sync/**/*.test.ts',
       'src/reminders/**/*.test.ts',
       'plugins/**/*.test.ts',
+      'desktop/src/**/*.test.ts',
     ],
     environment: 'node',
     coverage: {

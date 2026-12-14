@@ -249,12 +249,8 @@ function HealthBody() {
           </Text>
         ))}
       </Card>
-      {signalsAvailable ? (
-        <>
-          <SectionTitle>{t('checkup.signals.title')}</SectionTitle>
-          <SignalsCard />
-        </>
-      ) : null}
+      <SectionTitle>{t(signalsAvailable ? 'checkup.signals.title' : 'checkup.signals.titleComputer')}</SectionTitle>
+      <SignalsCard />
 
       <SectionTitle>{t('checkup.aboutTitle')}</SectionTitle>
       <AboutYou />

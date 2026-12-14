@@ -1,0 +1,26 @@
+{
+  "name": "dinpanji-desktop",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Dinpanji for Windows, Mac and Linux",
+  "author": "Md. Aynul Hasan Nahid",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "tauri": "tauri",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "2.13.0",
+    "@tauri-apps/plugin-autostart": "2.7.0",
+    "@tauri-apps/plugin-http": "2.10.0",
+    "@tauri-apps/plugin-opener": "2.7.3"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1",
+    "typescript": "~6.0.3",
+    "vite": "8.4.2"
+  }
+}

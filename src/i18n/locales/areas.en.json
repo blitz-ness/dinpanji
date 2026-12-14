@@ -1295,7 +1295,7 @@
     "bmiYoung": "BMI for under-18s needs growth charts, so it isn't shown.",
     "sources": "Guidelines: WHO on physical activity (2020) and healthy diet, EFSA on water, WHO expert consultation on BMI in Asian populations (2004).",
     "signals": {
-      "title": "Watch and phone",
+      "title": "Watch, phone and computer",
       "intro": "Optional. Read on this phone and used only to sharpen your predictions, your check-in guess and this check-up.",
       "heartOn": "Read heart rate and sleep stages from {{store}}",
       "heart": "Resting heart rate today: {{n}} bpm.",
@@ -1310,7 +1310,15 @@
       "phone_one": "Screen time today: {{time}}, {{n}} unlock.",
       "phone_other": "Screen time today: {{time}}, {{n}} unlocks.",
       "late": "{{time}} on the phone after 11 PM last night.",
-      "phoneNone": "No screen time read for today yet."
+      "phoneNone": "No screen time read for today yet.",
+      "titleComputer": "Your computer",
+      "computer": "At your computer today: {{time}}.",
+      "computerLate": "{{time}} of it after 11 PM last night.",
+      "computerNone": "Nothing from your computer for today yet.",
+      "computerStretch": "Your longest stretch without a break today was {{time}}. A short walk every hour or so helps your back and eyes.",
+      "computerFrom": "From {{names}}.",
+      "computerHint": "Dinpanji for Windows, Mac and Linux adds time at your computer and late nights at it. It notes only when you use the computer, never what you do on it, and syncs through your Drive.",
+      "computerGet": "Get Dinpanji for your computer"
     }
   },
   "predict": {
@@ -1322,7 +1330,7 @@
       "shortSleep": "Last night was short.",
       "lowEnergy": "Your energy was low yesterday.",
       "weekday": "{{day}} is often a harder day for it.",
-      "lateNight": "You were on your phone late last night.",
+      "lateNight": "You were up late on a screen last night.",
       "strained": "Your watch shows your body under some strain today."
     },
     "tiny": "The tiny version counts: {{tiny}}.",

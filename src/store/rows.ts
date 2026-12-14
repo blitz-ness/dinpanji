@@ -38,6 +38,8 @@ export const TABLES = {
   daylog: 'daylog',
   /** Watch and phone signals per day; see core/signals. */
   signals: 'signals',
+  /** Time at a computer per computer and day, written by the desktop companion; see core/computer. */
+  computerUse: 'computerUse',
   areas: 'areas',
   aims: 'aims',
   habitAreas: 'habitAreas',

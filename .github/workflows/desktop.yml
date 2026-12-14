@@ -1,0 +1,133 @@
+name: Desktop
+
+# Builds Dinpanji for your computer (desktop/) on Windows, Mac and Linux.
+# The builds are not code-signed, so Windows and macOS warn on first open
+# (docs/desktop.md says how to open them). On a version tag, the files are
+# added to that tag's draft release next to the Android app.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths:
+      - 'desktop/**'
+      - 'src/core/**'
+      - 'src/sync/**'
+      - '.github/workflows/desktop.yml'
+  pull_request:
+    paths:
+      - 'desktop/**'
+      - 'src/core/**'
+      - 'src/sync/**'
+      - '.github/workflows/desktop.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux
+            os: ubuntu-22.04
+            args: ''
+          - name: Mac
+            os: macos-latest
+            args: '--target universal-apple-darwin'
+          - name: Windows
+            os: windows-latest
+            args: ''
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      # Google sign-in for Drive sync. Without these the app still runs and keeps minutes on the computer only.
+      DINPANJI_GOOGLE_DESKTOP_CLIENT_ID: ${{ vars.DINPANJI_GOOGLE_DESKTOP_CLIENT_ID }}
+      DINPANJI_GOOGLE_DESKTOP_CLIENT_SECRET: ${{ secrets.DINPANJI_GOOGLE_DESKTOP_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            desktop/package-lock.json
+      - name: Linux build tools
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libsoup-3.0-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev libxss-dev
+      - name: Rust targets for both Mac chips
+        if: runner.os == 'macOS'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            desktop/src-tauri/target
+          key: cargo-${{ matrix.os }}-${{ hashFiles('desktop/src-tauri/Cargo.lock') }}
+          restore-keys: cargo-${{ matrix.os }}-
+      # The page reuses ../src/core and ../src/sync, which need the repo's own packages.
+      - run: npm ci
+      - run: npm ci
+        working-directory: desktop
+      - name: Rust tests
+        if: runner.os == 'Linux'
+        working-directory: desktop/src-tauri
+        run: cargo test --locked
+      - name: Build
+        working-directory: desktop
+        shell: bash
+        run: npx tauri build ${{ matrix.args }}
+      - name: Collect the installers
+        shell: bash
+        run: |
+          mkdir -p out
+          find desktop/src-tauri/target -path '*/release/bundle/*' -type f \
+            \( -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' -o -name '*.dmg' -o -name '*.msi' -o -name '*-setup.exe' \) \
+            -exec cp {} out/ \;
+          ls -l out
+          test -n "$(ls out)"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: dinpanji-desktop-${{ matrix.name }}-${{ github.run_number }}
+          path: out/*
+          if-no-files-found: error
+
+  attach:
+    name: Add to the draft release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          path: out
+          merge-multiple: true
+      - name: Wait for the release and upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          # The Android workflow makes the draft release; give it time to appear.
+          for attempt in $(seq 1 40); do
+            if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              gh release upload "$TAG" out/* --repo "$GITHUB_REPOSITORY" --clobber
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "::error::No release for $TAG after 20 minutes"
+          exit 1

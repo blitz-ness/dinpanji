@@ -12,7 +12,7 @@ A free, open-source habit tracker with a digital companion that grows with you.
 
 ## Platforms
 
-Android, iOS and the web, from one codebase built with [Expo](https://expo.dev).
+Android, iOS and the web, from one codebase built with [Expo](https://expo.dev), and a small companion for Windows, Mac and Linux built with [Tauri](https://tauri.app) ([docs/desktop.md](docs/desktop.md)).
 
 ## Getting started
 
@@ -48,6 +48,7 @@ Every push to `main` builds an installable APK. Open the latest run of the **And
 | `src/ui/` | Design tokens and components |
 | `src/widgets/` | The Android home-screen widget |
 | `modules/` | Small native modules of our own |
+| `desktop/` | The computer companion (Tauri: Rust in `src-tauri/`, page in `src/`) |
 | `src/i18n/` | English and Bangla text |
 | `assets/pet/` | The pet's Rive file and its source |
 | `docs/adr/` | One short record per design decision |
