@@ -12,9 +12,9 @@ Dinpanji should feel calm, warm and quick: as fast to use as a light switch, as 
 
 ## Visual language
 
-The look is called Bagan, the garden: the pet lives in a small garden that grows as the day's habits get done. See ADR 49.
+The look is called Pulse: a calm daily dashboard. Today opens with two rings, habits outside and Charge inside, with the pet in the middle over a sky that follows the hour. See ADR 52 (it replaces the garden look of ADR 49).
 
-- **Palette:** warm paper background, deep green accent for progress, amber for celebration and a sky and hills for the garden. Full light and dark themes in `src/ui/tokens.ts`; in dark mode the garden turns to night.
+- **Palette:** cool mist background, lilac accent for buttons and the Charge ring, teal for done habits and the habits ring, amber for the Now marker and celebrations, coral for the heart. Low states read as rest in lilac, never red. Full light and dark themes in `src/ui/tokens.ts`, with contrast checked by `src/ui/tokens.test.ts`.
 - **Type:** system fonts, so Bangla renders well everywhere. Display, title, heading, body and caption sizes, plus a large clock for the focus timer.
 - **Shape:** round corners (10 to 28 points), soft shadows in light mode and thin borders in dark mode, where shadows don't show.
 - **Controls:** buttons and check marks are keys with a darker edge under them that press down, so it's always clear what can be tapped. Inputs and switches have a 1.5 point outline that meets the 3:1 contrast rule.

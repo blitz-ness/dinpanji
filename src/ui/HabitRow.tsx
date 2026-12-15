@@ -15,6 +15,8 @@ interface Props {
   item: TodayItem;
   onTap: (item: TodayItem) => void;
   onTiny: (item: TodayItem) => void;
+  /** The habit to do next: an amber outline and a Now marker. */
+  now?: boolean;
 }
 
 /** The progress text under a habit's name on the Today screen. */
@@ -47,7 +49,7 @@ export function useProgressText(item: TodayItem): string {
   return parts.join(' · ');
 }
 
-function HabitRowInner({ item, onTap, onTiny }: Props) {
+function HabitRowInner({ item, onTap, onTiny, now }: Props) {
   const { t } = useTranslation();
   const colors = useColors();
   const raised = useElevation();
@@ -84,7 +86,13 @@ function HabitRowInner({ item, onTap, onTiny }: Props) {
   const mark = done ? 'M5 12.5l4.5 4.5L19 7.5' : habit.kind === 'count' ? 'M12 6v12M6 12h12' : null;
 
   return (
-    <View style={[styles.row, done ? { backgroundColor: colors.accentSoft } : [raised, { backgroundColor: colors.surface }]]}>
+    <View
+      style={[
+        styles.row,
+        done ? { backgroundColor: colors.doneSoft } : [raised, { backgroundColor: colors.surface }],
+        now && !done ? { borderWidth: 2, borderColor: colors.warm } : null,
+      ]}
+    >
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={habit.name}
@@ -102,15 +110,17 @@ function HabitRowInner({ item, onTap, onTiny }: Props) {
           <Text style={[type.bodyStrong, { color: colors.text }]} numberOfLines={2}>
             {habit.name}
           </Text>
-          {progress ? (
+          {progress || (now && !done) ? (
             <Text style={[type.caption, { color: colors.textMuted }]} numberOfLines={2}>
+              {now && !done ? <Text style={{ color: colors.warmText, fontWeight: '700' }}>{`● ${t('today.now')}`}</Text> : null}
+              {now && !done && progress ? ' · ' : ''}
               {progress}
             </Text>
           ) : null}
           {pips ? (
             <View style={styles.pips} importantForAccessibility="no-hide-descendants">
               {Array.from({ length: pips }, (_, i) => (
-                <View key={i} style={[styles.pip, { backgroundColor: i < amount ? colors.accent : colors.border }]} />
+                <View key={i} style={[styles.pip, { backgroundColor: i < amount ? colors.done : colors.border }]} />
               ))}
             </View>
           ) : null}
@@ -140,23 +150,23 @@ function HabitRowInner({ item, onTap, onTiny }: Props) {
         hitSlop={6}
         style={styles.checkTarget}
       >
-        <View style={[styles.edge, { backgroundColor: done ? colors.accentEdge : colors.key }]}>
+        <View style={[styles.edge, { backgroundColor: done ? colors.doneEdge : colors.key }]}>
           <Animated.View
             style={[
               styles.check,
-              done ? { backgroundColor: colors.accent } : { backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.control },
+              done ? { backgroundColor: colors.done } : { backgroundColor: colors.surface, borderWidth: 2.5, borderColor: colors.control },
               key.face,
             ]}
           >
             {!done && completion > 0 ? (
-              <View style={[styles.partial, { height: `${completion * 100}%`, backgroundColor: colors.accent }]} />
+              <View style={[styles.partial, { height: `${completion * 100}%`, backgroundColor: colors.done }]} />
             ) : null}
             {mark ? (
               <Animated.View style={{ transform: [{ scale }] }}>
                 <Svg width={24} height={24} viewBox="0 0 24 24">
                   <Path
                     d={mark}
-                    stroke={done ? colors.accentText : colors.text}
+                    stroke={done ? colors.onDone : colors.text}
                     strokeWidth={3.2}
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -178,13 +188,13 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: radius.lg,
+    borderRadius: 22,
     paddingLeft: space.md,
     paddingRight: space.xs,
-    minHeight: 64,
+    minHeight: 68,
   },
   body: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
-  blob: { width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  blob: { width: 44, height: 44, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   emoji: { fontSize: 24 },
   text: { flex: 1, gap: 2 },
   pips: { flexDirection: 'row', flexWrap: 'wrap', gap: 3, marginTop: 2 },
@@ -198,12 +208,12 @@ const styles = StyleSheet.create({
     minHeight: minTouchTarget,
     justifyContent: 'center',
   },
-  checkTarget: { width: 60, height: 60, alignItems: 'center', justifyContent: 'center' },
-  edge: { borderRadius: radius.md, paddingBottom: 4 },
+  checkTarget: { width: 64, height: 64, alignItems: 'center', justifyContent: 'center' },
+  edge: { borderRadius: radius.full, paddingBottom: 3 },
   check: {
-    width: 48,
-    height: 44,
-    borderRadius: radius.md,
+    width: 52,
+    height: 52,
+    borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
