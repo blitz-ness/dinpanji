@@ -8,7 +8,7 @@ import { TabIcon } from '@/ui/TabIcon';
 
 const Garden = lazy(() => import('@/ui/nav/chunk').then((m) => ({ default: m.Garden })));
 
-/** The Garden: every tool in a fixed spot, and the areas not yet on as seeds to plant. */
+/** Life: three quick starts, every tool in a fixed spot, and the areas not yet on as seeds to plant. */
 export default function GardenScreen() {
   const { t } = useTranslation();
   return (

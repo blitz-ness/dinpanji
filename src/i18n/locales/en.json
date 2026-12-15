@@ -71,11 +71,11 @@
     "now": "Now"
   },
   "garden": {
-    "title": "Garden",
+    "title": "Life",
     "chooseAreas": "Choose areas"
   },
   "you": {
-    "title": "You"
+    "title": "Me"
   },
   "pet": {
     "seed": "seed",
@@ -472,5 +472,8 @@
     "restingHr": "Resting heart rate {{bpm}}",
     "steps": "{{steps}} steps today",
     "statsHint": "Opens your health details"
+  },
+  "trends": {
+    "title": "Trends"
   }
 }

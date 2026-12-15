@@ -1,16 +1,7 @@
 import { memo } from 'react';
-import { Circle, Ellipse, Path, Svg } from './pet/svg';
+import { Circle, Path, Svg } from './pet/svg';
 
-export type TabName = 'today' | 'garden' | 'you' | 'focus' | 'plus' | 'settings';
-
-// The five petals of the garden flower, around its middle at (12, 9).
-const PETALS = [
-  [12, 4.7],
-  [16.1, 7.7],
-  [14.5, 12.5],
-  [9.5, 12.5],
-  [7.9, 7.7],
-] as const;
+export type TabName = 'today' | 'trends' | 'garden' | 'you' | 'focus' | 'plus' | 'settings';
 
 /**
  * Small line icons for the tab bar and the round keys in a page's corner, drawn in code so no
@@ -34,25 +25,29 @@ export const TabIcon = memo(function TabIcon({
     <Svg width={size} height={size} viewBox="0 0 24 24">
       {name === 'today' ? (
         <>
-          <Circle cx={12} cy={12} r={9} {...soft} />
-          <Path d="M8 12.5l2.6 2.6L16 9.5" {...stroke} />
+          <Circle cx={12} cy={12} r={9} {...stroke} />
+          <Path d="M12 3a9 9 0 0 1 8.6 11.6" {...stroke} strokeWidth={3} />
+          <Circle cx={12} cy={12} r={4.6} {...soft} />
+        </>
+      ) : null}
+      {name === 'trends' ? (
+        <>
+          <Path d="M4 20h16" {...stroke} />
+          <Path d="M6.5 16.5v-4M12 16.5V7M17.5 16.5v-7" {...stroke} strokeWidth={3} />
         </>
       ) : null}
       {name === 'garden' ? (
         <>
-          <Path d="M12 14v7.5M12 19c1.6-2.6 4-3 6-2.4-.8 2.4-3.2 3.2-6 2.4z" {...stroke} />
-          {PETALS.map(([x, y]) => (
-            <Circle key={x} cx={x} cy={y} r={2.7} {...soft} />
-          ))}
-          <Circle cx={12} cy={9} r={1.6} fill={color} />
+          <Path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h2A2.5 2.5 0 0 1 11 6.5v2A2.5 2.5 0 0 1 8.5 11h-2A2.5 2.5 0 0 1 4 8.5z" {...soft} />
+          <Path d="M13 6.5A2.5 2.5 0 0 1 15.5 4h2A2.5 2.5 0 0 1 20 6.5v2a2.5 2.5 0 0 1-2.5 2.5h-2A2.5 2.5 0 0 1 13 8.5z" {...stroke} />
+          <Path d="M4 15.5A2.5 2.5 0 0 1 6.5 13h2a2.5 2.5 0 0 1 2.5 2.5v2A2.5 2.5 0 0 1 8.5 20h-2A2.5 2.5 0 0 1 4 17.5z" {...stroke} />
+          <Path d="M13 15.5a2.5 2.5 0 0 1 2.5-2.5h2a2.5 2.5 0 0 1 2.5 2.5v2a2.5 2.5 0 0 1-2.5 2.5h-2a2.5 2.5 0 0 1-2.5-2.5z" {...soft} />
         </>
       ) : null}
       {name === 'you' ? (
         <>
-          <Ellipse cx={12} cy={14.5} rx={8} ry={6.8} {...soft} />
-          <Path d="M12 7.7c-2.2-1.4-2.2-4 0-5.7 2.2 1.7 2.2 4.3 0 5.7zM10.2 16.6q1.8 1.5 3.6 0" {...stroke} />
-          <Circle cx={9.2} cy={13.6} r={1.15} fill={color} />
-          <Circle cx={14.8} cy={13.6} r={1.15} fill={color} />
+          <Circle cx={12} cy={8} r={3.8} {...soft} />
+          <Path d="M4.5 20c0-4.2 3.3-6.8 7.5-6.8s7.5 2.6 7.5 6.8" {...stroke} />
         </>
       ) : null}
       {name === 'focus' ? (

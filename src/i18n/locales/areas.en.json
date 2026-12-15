@@ -426,7 +426,7 @@
     }
   },
   "areaSettings": {
-    "areasBody": "Habits are always on. Turn on more areas when you want them; each gets a tile in the Garden, and a bud on Today when it has one.",
+    "areasBody": "Habits are always on. Turn on more areas when you want them; each gets a tile in Life, and a bud on Today when it has one.",
     "dayLog": "Daily check-in",
     "dayLogHint": "Ten seconds a day: mood, energy, last night's sleep and one word. It stays on your devices.",
     "areaOn": "On",
@@ -1787,5 +1787,43 @@
     "plantTitle": "Plant {{name}}?",
     "plant": "Plant it",
     "waiting": "{{name}}, waiting for you"
+  },
+  "trendsBody": {
+    "habits": "Habits done",
+    "range": {
+      "week": "Week",
+      "month": "Month",
+      "year": "Year"
+    },
+    "last": {
+      "week": "last week",
+      "month": "last month",
+      "year": "last year"
+    },
+    "up": "{{points}} points more than {{range}}",
+    "down": "{{points}} points less than {{range}}",
+    "chartLabel": "Habits done each day, and your Charge, this {{range}}",
+    "chargeKey": "Charge each day; a crown marks 85 or more",
+    "health": "Body",
+    "field": {
+      "sleep": "Sleep",
+      "steps": "Steps",
+      "restingHr": "Resting heart rate",
+      "weight": "Weight"
+    },
+    "row": {
+      "up": "{{name}}: {{value}} this week, above your usual {{usual}}",
+      "down": "{{name}}: {{value}} this week, below your usual {{usual}}",
+      "flat": "{{name}}: {{value}} this week, about your usual {{usual}}"
+    },
+    "healthNote": "This week against your last 90 days.",
+    "kg": "{{kg}} kg"
+  },
+  "life": {
+    "quick": {
+      "focus": "Focus 25",
+      "breathe": "Breathe 1 min",
+      "stretch": "Stretch"
+    }
   }
 }
