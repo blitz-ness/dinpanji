@@ -71,11 +71,11 @@
     "now": "Now"
   },
   "garden": {
-    "title": "Garden",
+    "title": "Life",
     "chooseAreas": "Choose areas"
   },
   "you": {
-    "title": "You"
+    "title": "Me"
   },
   "pet": {
     "seed": "seed",
@@ -171,22 +171,10 @@
     "detailsHint": "Optional: who you want to be, the cue, a tiny version, steps and why it matters"
   },
   "stats": {
-    "title": "Progress",
-    "week": "This week",
-    "dayBar": "{{date}}: {{done}} of {{planned}} done",
-    "month": "Last 30 days",
-    "monthDetail": "{{done}} of {{planned}} planned check-ins done",
-    "strengths": "Habit strength",
-    "strengthRow": "{{name}}, strength {{percent}}",
-    "none": "No habits yet.",
-    "archived": "Archived",
     "tapCell": "Tap a day to see its numbers.",
     "cellValue": "{{date}}: {{percent}} done",
     "cellRest": "{{date}}: rest day",
-    "cellOutside": "{{date}}: not tracked",
-    "patterns": "How your days go",
-    "emptyBody": "Your progress shows here once you have a habit to check in.",
-    "start": "Add your first habit"
+    "cellOutside": "{{date}}: not tracked"
   },
   "settings": {
     "title": "Settings",
@@ -295,54 +283,9 @@
     "plum": "Plum"
   },
   "review": {
-    "title": "Weekly review",
     "due": "Your weekly review is ready. It takes about 3 minutes.",
     "start": "Start review",
-    "oneThingLabel": "This week's one thing",
-    "week": "{{from}} to {{to}}",
-    "overview": "You checked in on {{days}} of 7 days and did {{percent}} of what you planned.",
-    "nothingPlanned": "No habits were planned last week, so this review is short.",
-    "doneDays_one": "done on {{n}} day",
-    "doneDays_other": "done on {{n}} days",
-    "winsTitle": "Wins",
-    "noWins": "No full wins this time. Showing up at all still counts.",
-    "growTitle": "Ready to grow",
-    "growHint": "You hit these every time. Grow one at a time, by a small step, and only if it feels easy.",
-    "makeBigger": "Make it bigger",
-    "missesTitle": "Hard this week",
-    "noMisses": "Nothing slipped. Nice week.",
-    "missesHint": "A smaller habit you do beats a big one you skip.",
-    "lighterTitle": "A lighter week ahead?",
-    "lighterHint": "Most of last week slipped. Doing fewer things at a natural pace lasts longer than pushing harder. Put one habit aside for now; it keeps its history and you can bring it back any time from Progress.",
-    "lighterAction": "Put {{habit}} aside for now",
-    "lighterDone": "{{habit}} is set aside",
-    "makeSmaller": "Make it smaller",
-    "changed": "Changed",
-    "changeHint": "Changes the goal for {{habit}}",
-    "changeCount": "{{from}} to {{to}} {{unit}}",
-    "changeMinutes": "{{from}} to {{to}} min",
-    "changeWeek": "{{from}} to {{to}} times a week",
-    "changeMonth": "{{from}} to {{to}} times a month",
-    "tryTiny": "start with the tiny version: {{tiny}}",
-    "nextTitle": "Next week",
-    "oneThing": "Next week's one thing",
-    "oneThingHint": "The one thing that would make next week a good one.",
-    "note": "Notes (optional)",
-    "finish": "Finish review",
-    "update": "Save changes",
-    "readyTitle": "Before next week",
-    "readyAim_one": "This quarter: {{aim}}. {{n}} day left.",
-    "readyAim_other": "This quarter: {{aim}}. {{n}} days left.",
-    "readyQuiet": "No time went to {{areas}} this week. Is there one small thing for next week?",
-    "readyBalanced": "Every area with habits got some time this week.",
-    "readyInbox": "{{inbox}} in the inbox and {{left}} unfinished from this week.",
-    "readyClear": "The inbox is clear and nothing is left over.",
-    "readySort": "Sort them now",
-    "share": "Share this week",
-    "shareTitle": "My week, {{from}} to {{to}}",
-    "shareNext": "Next week's one thing: {{text}}",
-    "growMore_one": "Show {{n}} more ready to grow",
-    "growMore_other": "Show {{n}} more ready to grow"
+    "oneThingLabel": "This week's one thing"
   },
   "widget": {
     "title": "Today",
@@ -459,18 +402,7 @@
     },
     "openSettings": "Open the Health app"
   },
-  "pulse": {
-    "charge": "{{score}} Charge",
-    "habits": "{{done}}/{{total}} Habits",
-    "level": {
-      "high": "Charged",
-      "mid": "Steady",
-      "low": "Rest day"
-    },
-    "windDown": "Wind down",
-    "sleep": "Slept {{time}} last night",
-    "restingHr": "Resting heart rate {{bpm}}",
-    "steps": "{{steps}} steps today",
-    "statsHint": "Opens your health details"
+  "trends": {
+    "title": "Trends"
   }
 }

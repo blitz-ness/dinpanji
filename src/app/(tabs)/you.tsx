@@ -4,12 +4,11 @@ import { useTranslation } from 'react-i18next';
 
 import { AreaStrings } from '@/i18n/AreaStrings';
 import { IconKey, Screen } from '@/ui/components';
-import { ProgressBody } from '@/ui/progress/ProgressBody';
 import { TabIcon } from '@/ui/TabIcon';
 
 const YouTop = lazy(() => import('@/ui/nav/chunk').then((m) => ({ default: m.YouTop })));
 
-/** You: your companion, profile, health, weekly review and gentle season, then how your habits are going. */
+/** Me: your companion, profile, health, weekly review and gentle season, with Settings behind a key. Trends has the numbers. */
 export default function YouScreen() {
   const { t } = useTranslation();
   return (
@@ -27,7 +26,6 @@ export default function YouScreen() {
           <YouTop />
         </Suspense>
       </AreaStrings>
-      <ProgressBody />
     </Screen>
   );
 }

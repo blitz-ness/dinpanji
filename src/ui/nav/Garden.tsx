@@ -6,7 +6,7 @@ import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native
 import { reviewDue } from '@/core/habits/review';
 import { useHabits, useReviews, useToday, useWeekStart } from '@/store/hooks';
 
-import { Card, SectionTitle } from '../components';
+import { SectionTitle } from '../components';
 import { useColors } from '../theme';
 import { radius, space, type } from '../tokens';
 import { useAreas, type Area, type Door } from './areas';
@@ -30,7 +30,7 @@ function askToPlant(title: string, body: string, yes: string, no: string): Promi
 }
 
 /**
- * The Garden tab: everything you can do, each in a fixed spot. The focus timer sits on top,
+ * The Life tab: everything you can do, each in a fixed spot. Focus, Breathe and Stretch sit on top,
  * then a tile for each area that is on, then the areas that are off as seeds to plant.
  */
 export function GardenBody() {
@@ -56,17 +56,19 @@ export function GardenBody() {
 
   return (
     <>
-      <Pressable accessibilityRole="button" accessibilityLabel={t('focus.title')} onPress={() => router.push('/focus')}>
-        <Card style={styles.focus}>
-          <View style={[styles.focusBlob, { backgroundColor: colors.accentSoft }]}>
-            <Icon name="focus" color={colors.accent} size={30} />
-          </View>
-          <Text style={[type.heading, styles.grow, { color: colors.text }]}>{t('focus.title')}</Text>
-          <View style={[styles.play, { backgroundColor: colors.accent }]}>
-            <Icon name="play" color={colors.accentText} size={22} />
-          </View>
-        </Card>
-      </Pressable>
+      <View style={styles.quick}>
+        <QuickKey
+          icon="focus"
+          label={t('life.quick.focus')}
+          onPress={() => router.push({ pathname: '/focus', params: { minutes: '25' } })}
+        />
+        <QuickKey
+          icon="calm"
+          label={t('life.quick.breathe')}
+          onPress={() => router.push({ pathname: '/breathe', params: { minutes: '1' } })}
+        />
+        <QuickKey icon="stretch" label={t('life.quick.stretch')} onPress={() => router.push('/stretch')} />
+      </View>
 
       <TileGrid>
         {areas
@@ -111,9 +113,24 @@ export function GardenBody() {
   );
 }
 
+/** A big round start key: Focus, Breathe or Stretch, straight from Life. */
+function QuickKey({ icon, label, onPress }: { icon: 'focus' | 'calm' | 'stretch'; label: string; onPress: () => void }) {
+  const colors = useColors();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.quickKey}>
+      <View style={[styles.quickBlob, { backgroundColor: colors.accent }]}>
+        <Icon name={icon} color={colors.accentText} size={28} />
+      </View>
+      <Text style={[type.label, styles.center, { color: colors.text }]} numberOfLines={2}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  focus: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  focusBlob: { width: 56, height: 56, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center' },
-  play: { width: 48, height: 48, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
-  grow: { flex: 1 },
+  quick: { flexDirection: 'row', gap: space.md },
+  quickKey: { flex: 1, alignItems: 'center', gap: space.sm, paddingVertical: space.md, borderRadius: radius.xl },
+  quickBlob: { width: 64, height: 64, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
+  center: { textAlign: 'center' },
 });

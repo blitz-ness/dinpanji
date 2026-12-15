@@ -133,7 +133,7 @@ export default function TodayScreen() {
         </View>
       }
     >
-      <Suspense fallback={<View style={styles.heroSpace} />}>
+      <AreaStrings fallback={<View style={styles.heroSpace} />}>
         <PulseHero
           pet={pet}
           settings={petSettings}
@@ -143,7 +143,7 @@ export default function TodayScreen() {
           today={today}
           hour={hour}
         />
-      </Suspense>
+      </AreaStrings>
 
       <UpdateBanner />
 
