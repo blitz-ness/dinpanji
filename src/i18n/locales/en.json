@@ -67,7 +67,8 @@
     "showList_one": "Show all habits ({{n}})",
     "showList_other": "Show all habits ({{n}})",
     "hideList": "Hide the full list",
-    "focusKey": "Focus timer"
+    "focusKey": "Focus timer",
+    "now": "Now"
   },
   "garden": {
     "title": "Garden",
@@ -457,5 +458,19 @@
       "exercise": "Filled in from your exercise minutes and workouts in Apple Health."
     },
     "openSettings": "Open the Health app"
+  },
+  "pulse": {
+    "charge": "{{score}} Charge",
+    "habits": "{{done}}/{{total}} Habits",
+    "level": {
+      "high": "Charged",
+      "mid": "Steady",
+      "low": "Rest day"
+    },
+    "windDown": "Wind down",
+    "sleep": "Slept {{time}} last night",
+    "restingHr": "Resting heart rate {{bpm}}",
+    "steps": "{{steps}} steps today",
+    "statsHint": "Opens your health details"
   }
 }

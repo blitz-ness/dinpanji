@@ -38,7 +38,6 @@ import { Button, Card, IconKey, Screen, SectionTitle } from '@/ui/components';
 import { useFormat } from '@/ui/format';
 import { HabitRow, TimeIcon } from '@/ui/HabitRow';
 import { OneThingCard } from '@/ui/OneThingCard';
-import { TodayHero } from '@/ui/TodayHero';
 import { TabIcon } from '@/ui/TabIcon';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
@@ -53,6 +52,8 @@ const NotebookCard = lazy(() => import('@/ui/books').then((m) => ({ default: m.N
 const ResetCard = lazy(() => import('@/ui/books').then((m) => ({ default: m.ResetCard })));
 const SlipCard = lazy(() => import('@/ui/predict/Hints').then((m) => ({ default: m.SlipCard })));
 const NowCard = lazy(() => import('@/ui/adhd/area').then((m) => ({ default: m.NowCard })));
+// The Pulse rings, the pet and the health tiles at the top.
+const PulseHero = lazy(() => import('@/ui/pulse/PulseHero').then((m) => ({ default: m.PulseHero })));
 // The row of area buds, with the drawn icons it shares with the Garden.
 const Buds = lazy(() => import('@/ui/nav/chunk').then((m) => ({ default: m.Buds })));
 
@@ -110,6 +111,11 @@ export default function TodayScreen() {
   );
 
   const listShown = !adhdOn || showList;
+  // The Now marker sits on the first habit still to do.
+  const nowId = useMemo(() => {
+    for (const section of view.sections) for (const item of section.items) if (!item.done && !item.rest) return item.habit.id;
+    return null;
+  }, [view.sections]);
 
   return (
     <Screen
@@ -127,15 +133,17 @@ export default function TodayScreen() {
         </View>
       }
     >
-      <TodayHero
-        pet={pet}
-        settings={petSettings}
-        celebrate={celebrate}
-        done={view.doneCount}
-        due={view.dueCount}
-        today={today}
-        hour={hour}
-      />
+      <Suspense fallback={<View style={styles.heroSpace} />}>
+        <PulseHero
+          pet={pet}
+          settings={petSettings}
+          celebrate={celebrate}
+          done={view.doneCount}
+          due={view.dueCount}
+          today={today}
+          hour={hour}
+        />
+      </Suspense>
 
       <UpdateBanner />
 
@@ -188,7 +196,7 @@ export default function TodayScreen() {
                 {t(`time.${section.timeOfDay}`)}
               </SectionTitle>
               {section.items.map((item) => (
-                <HabitRow key={item.habit.id} item={item} onTap={onTap} onTiny={onTiny} />
+                <HabitRow key={item.habit.id} item={item} onTap={onTap} onTiny={onTiny} now={item.habit.id === nowId} />
               ))}
             </View>
           ))
@@ -250,4 +258,5 @@ export default function TodayScreen() {
 const styles = StyleSheet.create({
   section: { gap: space.sm },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  heroSpace: { height: 356 },
 });
