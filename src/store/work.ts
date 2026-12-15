@@ -9,15 +9,21 @@ import { useMemo } from 'react';
 
 import {
   combineWork,
+  EXTRA_WORK_KEEP_DAYS,
   isAppKind,
   meetingBounds,
   normaliseMeetings,
   normaliseWorkHours,
   normaliseWorkUse,
+  savedWorkHours,
+  tableToExtraWork,
+  withExtraWork,
   workRowId,
   WORK_KEEP_DAYS,
   type AppKind,
   type CalendarEvent,
+  type DayHours,
+  type ExtraWork,
   type Meetings,
   type MeetingsRow,
   type WorkDay,
@@ -103,9 +109,27 @@ export function useBalanceOn(): boolean {
   return useValue(VALUES.balanceOn) === true;
 }
 
+/** Working hours with any emergency days off joined in. */
 export function useWorkHours(): WorkHours {
   const raw = useValue(VALUES.workHours);
-  return useMemo(() => normaliseWorkHours(raw), [raw]);
+  const extras = useExtraWork();
+  return useMemo(() => withExtraWork(normaliseWorkHours(raw), extras), [raw, extras]);
+}
+
+/** Emergency work logged on days off, oldest first. */
+export function useExtraWork(): ExtraWork[] {
+  const table = useTable(TABLES.extraWork);
+  return useMemo(() => tableToExtraWork(table), [table]);
+}
+
+/** Logs emergency work on a day off, or removes it with null. Old entries are dropped. */
+export function setExtraWork(store: AnyStore, day: DayKey, hours: DayHours | null, today: DayKey): void {
+  store.transaction(() => {
+    if (hours === null) store.delRow(TABLES.extraWork, day);
+    else store.setRow(TABLES.extraWork, day, { start: hours.start, end: hours.end });
+    const oldest = addDays(today, -EXTRA_WORK_KEEP_DAYS);
+    for (const id of store.getRowIds(TABLES.extraWork)) if (id < oldest) store.delRow(TABLES.extraWork, id);
+  });
 }
 
 export function useAppKinds(): Map<string, AppKind> {
@@ -125,7 +149,7 @@ export function setBalanceOn(store: AnyStore, on: boolean): void {
 }
 
 export function setWorkHours(store: AnyStore, hours: WorkHours): void {
-  store.setValue(VALUES.workHours, JSON.stringify(hours));
+  store.setValue(VALUES.workHours, savedWorkHours(hours));
 }
 
 export function setAppKind(store: AnyStore, app: string, kind: AppKind | null, label = ''): void {

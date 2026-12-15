@@ -10,11 +10,23 @@ import { useTranslation } from 'react-i18next';
 import { AppState, StyleSheet, Text, View } from 'react-native';
 import { useValue } from 'tinybase/ui-react';
 
-import { appKind, defaultWorkHours, workWeek, type AppKind, type WorkHours } from '@/core/balance/work';
+import { addDays, dayRange } from '@/core/dates';
+import { appKind, defaultWorkHours, isDayOff, workWeek, type AppKind, type DayHours, type WorkHours } from '@/core/balance/work';
 import { openPhoneUseSettings, phoneUseGranted } from '@/phone/phoneUse';
 import { useAppStore, useDeviceId, useToday } from '@/store/hooks';
 import { VALUES } from '@/store/rows';
-import { clearWorkRows, setAppKind, setBalanceOn, setWorkHours, useAppKinds, useBalanceOn, useWorkDays, useWorkHours } from '@/store/work';
+import {
+  clearWorkRows,
+  setAppKind,
+  setBalanceOn,
+  setExtraWork,
+  setWorkHours,
+  useAppKinds,
+  useBalanceOn,
+  useExtraWork,
+  useWorkDays,
+  useWorkHours,
+} from '@/store/work';
 import { askCalendar, calendarGranted, calendarSupported, phoneCalendars, type PhoneCalendar } from '@/work/calendar';
 import { appsOn, chosenCalendars, setAppsOn, setChosenCalendars } from '@/work/local';
 import { recentApps, workAppsSupported, type RecentApp } from '@/work/workApps';
@@ -50,6 +62,7 @@ export function WorkSettings() {
         <>
           <Week />
           <Hours />
+          <ExtraWorkCard />
           {calendarSupported ? <Calendars /> : null}
           {workAppsSupported ? <Apps /> : null}
         </>
@@ -67,7 +80,8 @@ export function Week() {
   const duration = useDuration();
   const today = useToday();
   const days = useWorkDays();
-  const week = useMemo(() => workWeek(days, today), [days, today]);
+  const extras = useExtraWork();
+  const week = useMemo(() => workWeek(days, today, extras), [days, today, extras]);
   return (
     <Card>
       <Text style={[type.heading, { color: colors.text }]}>{t('balance.weekTitle')}</Text>
@@ -82,6 +96,11 @@ export function Week() {
             <Text style={[type.body, { color: colors.text }]}>{t('balance.weekLongest', { time: duration(week.longest) })}</Text>
           ) : null}
           <Text style={[type.body, { color: colors.text }]}>{t('balance.weekAhead', { time: duration(week.ahead) })}</Text>
+          {week.daysOffWorked > 0 ? (
+            <Text style={[type.body, { color: colors.warmText }]}>
+              {t('balance.weekDaysOff', { count: week.daysOffWorked, n: week.daysOffWorked, time: duration(week.daysOffMinutes) })}
+            </Text>
+          ) : null}
         </View>
       )}
     </Card>
@@ -122,6 +141,155 @@ function Hours() {
         selected={hours.days}
         onToggle={toggleDay}
       />
+      <PerDayHours hours={hours} />
+    </Card>
+  );
+}
+
+/** Hours of their own for some weekdays, such as a short Thursday. */
+function PerDayHours({ hours }: { hours: WorkHours }) {
+  const { t } = useTranslation();
+  const f = useFormat();
+  const clock = useClock();
+  const store = useAppStore();
+  const [open, setOpen] = useState(() => Object.keys(hours.perDay ?? {}).length > 0);
+  const [day, setDay] = useState<number>(() => hours.days[hours.days.length - 1] ?? 0);
+  const last = 24 * 60 - STEP;
+  if (hours.days.length === 0) return null;
+  const chosen = hours.days.includes(day) ? day : hours.days[0]!;
+  const own = hours.perDay?.[chosen];
+  const current: DayHours = own ?? { start: hours.start, end: hours.end };
+  const save = (perDay: WorkHours['perDay']) => {
+    const next: WorkHours = { ...hours, perDay };
+    if (!perDay || Object.keys(perDay).length === 0) delete next.perDay;
+    setWorkHours(store, next);
+  };
+  const setDayHours = (patch: Partial<DayHours>) => {
+    const h = { ...current, ...patch };
+    if (h.start === h.end) return;
+    save({ ...hours.perDay, [chosen]: h });
+  };
+  const reset = () => {
+    const { [chosen]: _gone, ...rest } = hours.perDay ?? {};
+    save(rest);
+  };
+  const turn = (on: boolean) => {
+    setOpen(on);
+    if (!on) save(undefined);
+  };
+  return (
+    <>
+      <Toggle label={t('balance.perDay')} hint={t('balance.perDayHint')} value={open} onChange={turn} />
+      {open ? (
+        <>
+          <Choice
+            options={hours.days.map((d) => ({
+              value: d,
+              label: hours.perDay?.[d] ? `${f.weekdayName(d)} •` : f.weekdayName(d),
+            }))}
+            value={chosen}
+            onChange={setDay}
+          />
+          <Stepper
+            label={t('balance.start')}
+            value={current.start}
+            min={0}
+            max={last}
+            step={STEP}
+            format={clock}
+            onChange={(start) => setDayHours({ start })}
+          />
+          <Stepper
+            label={t('balance.end')}
+            value={current.end}
+            min={0}
+            max={last}
+            step={STEP}
+            format={clock}
+            onChange={(end) => setDayHours({ end })}
+          />
+          {own ? <Button kind="quiet" label={t('balance.perDayReset', { day: f.weekdayName(chosen) })} onPress={reset} /> : null}
+        </>
+      ) : null}
+    </>
+  );
+}
+
+/** Emergency work on a day off: logged by hand, since no app can tell a deadline from a hobby. */
+function ExtraWorkCard() {
+  const { t } = useTranslation();
+  const colors = useColors();
+  const f = useFormat();
+  const clock = useClock();
+  const store = useAppStore();
+  const today = useToday();
+  const hours = useWorkHours();
+  const extras = useExtraWork();
+  const daysOff = useMemo(
+    () =>
+      dayRange(addDays(today, -6), today)
+        .filter((d) => isDayOff(d, hours))
+        .reverse(),
+    [today, hours],
+  );
+  const [day, setDay] = useState<string | null>(null);
+  const [span, setSpan] = useState<DayHours>({ start: 10 * 60, end: 14 * 60 });
+  const chosen = day && daysOff.includes(day) ? day : daysOff[0];
+  const last = 24 * 60 - STEP;
+  const recent = extras.filter((e) => e.day >= addDays(today, -29)).reverse();
+  return (
+    <Card>
+      <Text style={[type.heading, { color: colors.text }]}>{t('balance.extraTitle')}</Text>
+      <Text style={[type.caption, { color: colors.textMuted }]}>{t('balance.extraHint')}</Text>
+      {chosen ? (
+        <>
+          <Choice
+            label={t('balance.extraDay')}
+            options={daysOff.map((d) => ({ value: d, label: f.shortDate(d) }))}
+            value={chosen}
+            onChange={setDay}
+            scroll
+          />
+          <Stepper
+            label={t('balance.start')}
+            value={span.start}
+            min={0}
+            max={last}
+            step={STEP}
+            format={clock}
+            onChange={(start) => setSpan((s) => ({ ...s, start }))}
+          />
+          <Stepper
+            label={t('balance.end')}
+            value={span.end}
+            min={0}
+            max={last}
+            step={STEP}
+            format={clock}
+            onChange={(end) => setSpan((s) => ({ ...s, end }))}
+          />
+          <Button
+            label={t('balance.extraSave')}
+            onPress={() => {
+              if (span.start !== span.end) setExtraWork(store, chosen, span, today);
+            }}
+          />
+        </>
+      ) : (
+        <Text style={[type.caption, { color: colors.textMuted }]}>{t('balance.extraNoDayOff')}</Text>
+      )}
+      {recent.length === 0 ? (
+        <Text style={[type.caption, { color: colors.textMuted }]}>{t('balance.extraNone')}</Text>
+      ) : (
+        recent.map((e) => (
+          <View key={e.day} style={styles.extraRow}>
+            <Text style={[type.body, { color: colors.text, flex: 1 }]}>
+              {t('balance.extraRow', { day: f.shortDate(e.day), from: clock(e.start), to: clock(e.end) })}
+            </Text>
+            <Button kind="quiet" label={t('balance.extraRemove')} onPress={() => setExtraWork(store, e.day, null, today)} />
+          </View>
+        ))
+      )}
     </Card>
   );
 }
@@ -243,4 +411,5 @@ function Apps() {
 const styles = StyleSheet.create({
   list: { gap: space.xs },
   app: { gap: space.xs },
+  extraRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
 });

@@ -17,6 +17,7 @@ import {
 import { addDays, type DayKey } from '@/core/dates';
 import { nightSleep, nightWindow, type SleepSpan } from '@/core/daylog/daylog';
 import type { HealthReadings, HealthSource } from '@/core/health/health';
+import type { VitalField } from '@/core/health/vitals';
 import { stageMinutes } from '@/core/signals/signals';
 
 import type { BodyReading } from './healthConnect';
@@ -254,6 +255,170 @@ export async function readBodySignals(days: DayKey[]): Promise<Map<DayKey, Parti
     } catch {
       // Not granted or not there.
     }
+    if (Object.keys(row).length > 0) out.set(day, row);
+  }
+  return out;
+}
+
+/**
+ * Every Health Connect record the health page reads. Google Fit, Samsung
+ * Health, watches and smart scales share into Health Connect, so this covers
+ * their data too. Cycle tracking and sexual activity are left out on purpose.
+ */
+const VITAL_RECORDS = [
+  'Steps',
+  'Distance',
+  'ActiveCaloriesBurned',
+  'TotalCaloriesBurned',
+  'FloorsClimbed',
+  'ExerciseSession',
+  'HeartRate',
+  'Weight',
+  'BodyFat',
+  'Hydration',
+  'Nutrition',
+  'OxygenSaturation',
+  'RespiratoryRate',
+  'BloodPressure',
+  'BloodGlucose',
+  'Vo2Max',
+  'BodyTemperature',
+] as const;
+
+type GrantList = { accessType: string; recordType: string }[];
+
+function vitalsGrantedIn(granted: GrantList): string[] {
+  return VITAL_RECORDS.filter((r) => granted.some((p) => p.accessType === 'read' && p.recordType === r));
+}
+
+/**
+ * Asks for every record above, plus reading in the background and reading
+ * past 30 days. Returns how many records were granted.
+ */
+export async function requestVitals(): Promise<number> {
+  if (!(await init())) return 0;
+  try {
+    const granted = await requestPermission([
+      ...VITAL_RECORDS.map((recordType) => ({ accessType: 'read' as const, recordType })),
+      { accessType: 'read', recordType: 'BackgroundAccessPermission' },
+      { accessType: 'read', recordType: 'ReadHealthDataHistory' },
+    ]);
+    return vitalsGrantedIn(granted).length;
+  } catch {
+    return 0;
+  }
+}
+
+export async function vitalsGranted(): Promise<number> {
+  if (!(await init())) return 0;
+  try {
+    return vitalsGrantedIn(await getGrantedPermissions()).length;
+  } catch {
+    return 0;
+  }
+}
+
+/** True when Health Connect lets Dinpanji read while it is closed. */
+export async function backgroundGranted(): Promise<boolean> {
+  if (!(await init())) return false;
+  try {
+    return (await getGrantedPermissions()).some((p) => p.recordType === 'BackgroundAccessPermission');
+  } catch {
+    return false;
+  }
+}
+
+function last<T extends { time: string }>(records: T[]): T | undefined {
+  return [...records].sort((a, b) => Date.parse(a.time) - Date.parse(b.time)).pop();
+}
+
+/** Runs one read, keeping what it found; a record that isn't granted reads as nothing. */
+async function attempt(row: Partial<Record<VitalField, number>>, read: () => Promise<Partial<Record<VitalField, number>>>) {
+  try {
+    for (const [k, v] of Object.entries(await read()) as [VitalField, number | undefined][]) if (v !== undefined && v > 0) row[k] = v;
+  } catch {
+    // Not granted or not there.
+  }
+}
+
+/**
+ * Totals and averages per day for every granted record. Sums (steps, energy,
+ * water) are totals for the day; spot readings (weight, oxygen, temperature)
+ * are the day's last reading, or its average for heart rate and blood pressure.
+ */
+export async function readVitals(days: DayKey[]): Promise<Map<DayKey, Partial<Record<VitalField, number>>>> {
+  const out = new Map<DayKey, Partial<Record<VitalField, number>>>();
+  if (days.length === 0 || !(await init())) return out;
+  const granted = new Set(vitalsGrantedIn(await getGrantedPermissions().catch(() => [] as GrantList)));
+  if (granted.size === 0) return out;
+  const has = (r: (typeof VITAL_RECORDS)[number]) => granted.has(r);
+  for (const day of days) {
+    const timeRangeFilter = range(day);
+    const row: Partial<Record<VitalField, number>> = {};
+    if (has('Steps'))
+      await attempt(row, async () => ({ steps: (await aggregateRecord({ recordType: 'Steps', timeRangeFilter })).COUNT_TOTAL }));
+    if (has('Distance'))
+      await attempt(row, async () => ({
+        distance: (await aggregateRecord({ recordType: 'Distance', timeRangeFilter })).DISTANCE?.inMeters,
+      }));
+    if (has('ActiveCaloriesBurned'))
+      await attempt(row, async () => ({
+        activeKcal: (await aggregateRecord({ recordType: 'ActiveCaloriesBurned', timeRangeFilter })).ACTIVE_CALORIES_TOTAL?.inKilocalories,
+      }));
+    if (has('TotalCaloriesBurned'))
+      await attempt(row, async () => ({
+        totalKcal: (await aggregateRecord({ recordType: 'TotalCaloriesBurned', timeRangeFilter })).ENERGY_TOTAL?.inKilocalories,
+      }));
+    if (has('FloorsClimbed'))
+      await attempt(row, async () => ({
+        floors: (await aggregateRecord({ recordType: 'FloorsClimbed', timeRangeFilter })).FLOORS_CLIMBED_TOTAL,
+      }));
+    if (has('ExerciseSession'))
+      await attempt(row, async () => ({
+        exercise: Math.round(
+          ((await aggregateRecord({ recordType: 'ExerciseSession', timeRangeFilter })).EXERCISE_DURATION_TOTAL?.inSeconds ?? 0) / 60,
+        ),
+      }));
+    if (has('HeartRate'))
+      await attempt(row, async () => {
+        const r = await aggregateRecord({ recordType: 'HeartRate', timeRangeFilter });
+        return r.MEASUREMENTS_COUNT > 0 ? { hrAvg: r.BPM_AVG, hrMin: r.BPM_MIN, hrMax: r.BPM_MAX } : {};
+      });
+    if (has('Weight'))
+      await attempt(row, async () => ({ weight: last((await readRecords('Weight', { timeRangeFilter })).records)?.weight.inKilograms }));
+    if (has('BodyFat'))
+      await attempt(row, async () => ({ bodyFat: last((await readRecords('BodyFat', { timeRangeFilter })).records)?.percentage }));
+    if (has('Hydration'))
+      await attempt(row, async () => ({
+        water: (await aggregateRecord({ recordType: 'Hydration', timeRangeFilter })).VOLUME_TOTAL?.inMilliliters,
+      }));
+    if (has('Nutrition'))
+      await attempt(row, async () => ({
+        foodKcal: (await aggregateRecord({ recordType: 'Nutrition', timeRangeFilter })).ENERGY_TOTAL?.inKilocalories,
+      }));
+    if (has('OxygenSaturation'))
+      await attempt(row, async () => ({
+        spo2: last((await readRecords('OxygenSaturation', { timeRangeFilter })).records)?.percentage,
+      }));
+    if (has('RespiratoryRate'))
+      await attempt(row, async () => ({ breath: last((await readRecords('RespiratoryRate', { timeRangeFilter })).records)?.rate }));
+    if (has('BloodPressure'))
+      await attempt(row, async () => {
+        const r = await aggregateRecord({ recordType: 'BloodPressure', timeRangeFilter });
+        return { systolic: r.SYSTOLIC_AVG?.inMillimetersOfMercury, diastolic: r.DIASTOLIC_AVG?.inMillimetersOfMercury };
+      });
+    if (has('BloodGlucose'))
+      await attempt(row, async () => ({
+        glucose: last((await readRecords('BloodGlucose', { timeRangeFilter })).records)?.level.inMillimolesPerLiter,
+      }));
+    if (has('Vo2Max'))
+      await attempt(row, async () => ({
+        vo2max: last((await readRecords('Vo2Max', { timeRangeFilter })).records)?.vo2MillilitersPerMinuteKilogram,
+      }));
+    if (has('BodyTemperature'))
+      await attempt(row, async () => ({
+        temp: last((await readRecords('BodyTemperature', { timeRangeFilter })).records)?.temperature.inCelsius,
+      }));
     if (Object.keys(row).length > 0) out.set(day, row);
   }
   return out;

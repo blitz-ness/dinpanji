@@ -4,6 +4,7 @@ import { createMergeableStore } from 'tinybase/mergeable-store';
 import { Provider } from 'tinybase/ui-react';
 
 import { deviceId } from './device';
+import { setLiveStore } from './live';
 import { startPersistence } from './persistence';
 
 export const DeviceContext = createContext<string>('');
@@ -33,11 +34,13 @@ export function StoreProvider({ children, fallback = null }: Props) {
         if (cancelled) destroy?.();
         else {
           stop = destroy;
+          setLiveStore(store);
           setReady(true);
         }
       });
     return () => {
       cancelled = true;
+      setLiveStore(null);
       stop?.();
     };
   }, [store]);

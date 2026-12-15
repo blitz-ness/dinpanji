@@ -92,12 +92,25 @@ export function isAppKind(value: unknown): value is AppKind {
   return value === 'work' || value === 'both' || value === 'personal';
 }
 
-export interface WorkHours {
+/** Minutes after midnight a working day starts and ends; an end before the start runs past midnight. */
+export interface DayHours {
+  start: number;
+  end: number;
+}
+
+export interface WorkHours extends DayHours {
   /** Minutes after midnight the working day starts and ends, e.g. 540 and 1020 for 9 to 5. */
   start: number;
   end: number;
   /** Working days, 0 = Sunday ... 6 = Saturday. */
   days: number[];
+  /** Hours for weekdays that differ from the usual, by weekday. Saved with the hours. */
+  perDay?: Partial<Record<number, DayHours>>;
+  /**
+   * Emergency work on days off, by day. Never saved in the hours: each is a
+   * row of its own (see normaliseExtraWork), joined in with withExtraWork.
+   */
+  extra?: Partial<Record<DayKey, DayHours>>;
 }
 
 export const DEFAULT_WORK_HOURS: WorkHours = { start: 9 * 60, end: 17 * 60, days: [1, 2, 3, 4, 5] };
@@ -122,10 +135,82 @@ export function normaliseWorkHours(value: unknown): WorkHours {
     const ok = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n < DAY_MINUTES;
     if (!ok(raw.start) || !ok(raw.end) || raw.start === raw.end || !Array.isArray(raw.days)) return defaultWorkHours(null);
     const days = [...new Set(raw.days.filter((d): d is number => Number.isInteger(d) && d >= 0 && d <= 6))].sort();
-    return { start: raw.start, end: raw.end, days };
+    const hours: WorkHours = { start: raw.start, end: raw.end, days };
+    if (raw.perDay && typeof raw.perDay === 'object') {
+      const perDay: Partial<Record<number, DayHours>> = {};
+      for (const [k, v] of Object.entries(raw.perDay as Record<string, unknown>)) {
+        const d = Number(k);
+        const h = dayHours(v);
+        if (Number.isInteger(d) && d >= 0 && d <= 6 && h) perDay[d] = h;
+      }
+      if (Object.keys(perDay).length > 0) hours.perDay = perDay;
+    }
+    return hours;
   } catch {
     return defaultWorkHours(null);
   }
+}
+
+function validMinute(n: unknown): n is number {
+  return typeof n === 'number' && Number.isInteger(n) && n >= 0 && n < DAY_MINUTES;
+}
+
+/** A start and end that make a working day, or null. */
+export function dayHours(value: unknown): DayHours | null {
+  if (!value || typeof value !== 'object') return null;
+  const { start, end } = value as Record<string, unknown>;
+  return validMinute(start) && validMinute(end) && start !== end ? { start, end } : null;
+}
+
+/** The hours as they are saved: the emergency days stay in their own rows. */
+export function savedWorkHours(hours: WorkHours): string {
+  const { extra: _extra, ...saved } = hours;
+  return JSON.stringify(saved);
+}
+
+/** One logged stretch of emergency work on a day off. */
+export interface ExtraWork extends DayHours {
+  day: DayKey;
+}
+
+/** How long emergency days are kept. */
+export const EXTRA_WORK_KEEP_DAYS = 120;
+
+export function normaliseExtraWork(day: string, row: Record<string, unknown>): ExtraWork | null {
+  if (!isDayKey(day)) return null;
+  const h = dayHours(row);
+  return h ? { day, ...h } : null;
+}
+
+export function tableToExtraWork(table: Record<string, Record<string, unknown>>): ExtraWork[] {
+  const out: ExtraWork[] = [];
+  for (const [day, row] of Object.entries(table)) {
+    const e = normaliseExtraWork(day, row);
+    if (e) out.push(e);
+  }
+  return out.sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0));
+}
+
+/** The hours with emergency days joined in, so they count as working time rather than evenings. */
+export function withExtraWork(hours: WorkHours, extras: readonly ExtraWork[]): WorkHours {
+  if (extras.length === 0) return hours;
+  const extra: Partial<Record<DayKey, DayHours>> = {};
+  for (const e of extras) extra[e.day] = { start: e.start, end: e.end };
+  return { ...hours, extra };
+}
+
+/** True for a day the usual week has off. */
+export function isDayOff(day: DayKey, hours: WorkHours): boolean {
+  return !hours.days.includes(weekday(day));
+}
+
+/** The hours that apply on `day`: an emergency entry, else that weekday's own hours, else the usual; null on a day off. */
+export function hoursOn(day: DayKey, hours: WorkHours): DayHours | null {
+  const extra = hours.extra?.[day];
+  if (extra) return extra;
+  const wd = weekday(day);
+  if (!hours.days.includes(wd)) return null;
+  return hours.perDay?.[wd] ?? { start: hours.start, end: hours.end };
 }
 
 function localTime(day: DayKey, minutes: number): number {
@@ -135,9 +220,10 @@ function localTime(day: DayKey, minutes: number): number {
 
 /** The working-hours window that starts on `day`, or null on a day off. */
 export function workWindow(day: DayKey, hours: WorkHours): TimeSpan | null {
-  if (!hours.days.includes(weekday(day))) return null;
-  const start = localTime(day, hours.start);
-  const end = hours.end > hours.start ? localTime(day, hours.end) : localTime(addDays(day, 1), hours.end);
+  const h = hoursOn(day, hours);
+  if (!h) return null;
+  const start = localTime(day, h.start);
+  const end = h.end > h.start ? localTime(day, h.end) : localTime(addDays(day, 1), h.end);
   return { start, end };
 }
 
@@ -449,12 +535,25 @@ export interface WorkWeek {
   longest: number;
   /** Meeting minutes booked in the next two weeks. */
   ahead: number;
+  /** Days off in the last week given up to emergency work, and the minutes worked on them. */
+  daysOffWorked: number;
+  daysOffMinutes: number;
+}
+
+/** Minutes in a stretch of hours; one that ends before it starts runs past midnight. */
+export function stretchMinutes(h: DayHours): number {
+  return h.end > h.start ? h.end - h.start : DAY_MINUTES - h.start + h.end;
 }
 
 /** The last seven days up to `today`, and the meetings already booked after it. */
-export function workWeek(days: readonly WorkDay[], today: DayKey): WorkWeek {
+export function workWeek(days: readonly WorkDay[], today: DayKey, extras: readonly ExtraWork[] = []): WorkWeek {
   const from = addDays(today, -6);
-  const out: WorkWeek = { days: 0, meetings: 0, apps: 0, after: 0, longest: 0, ahead: 0 };
+  const out: WorkWeek = { days: 0, meetings: 0, apps: 0, after: 0, longest: 0, ahead: 0, daysOffWorked: 0, daysOffMinutes: 0 };
+  for (const e of extras) {
+    if (e.day < from || e.day > today) continue;
+    out.daysOffWorked += 1;
+    out.daysOffMinutes += stretchMinutes(e);
+  }
   for (const d of days) {
     if (d.day > today) {
       if (d.day <= addDays(today, CALENDAR_AHEAD_DAYS)) out.ahead += d.meetings;
