@@ -11,6 +11,12 @@ import {
   normaliseWorkUse,
   workUseByDay,
   workWindow,
+  workWeek,
+  hoursOn,
+  normaliseExtraWork,
+  savedWorkHours,
+  stretchMinutes,
+  withExtraWork,
   type AppKind,
   type CalendarEvent,
   type WorkHours,
@@ -59,6 +65,42 @@ describe('working hours', () => {
     const night = workWindow(MON, { start: 22 * 60, end: 6 * 60, days: [1] })!;
     expect(night.start).toBe(at(MON, 22));
     expect(night.end).toBe(at('2026-12-15', 6));
+  });
+
+  it('keeps hours of its own for some weekdays', () => {
+    const hours = normaliseWorkHours(
+      JSON.stringify({
+        start: 540,
+        end: 1020,
+        days: [1, 2, 3, 4, 5],
+        perDay: { 5: { start: 540, end: 780 }, 2: { start: 1, end: 1 }, 9: { start: 0, end: 60 } },
+      }),
+    );
+    expect(hours.perDay).toEqual({ 5: { start: 540, end: 780 } });
+    expect(hoursOn('2026-12-18', hours)).toEqual({ start: 540, end: 780 });
+    expect(hoursOn(MON, hours)).toEqual({ start: 540, end: 1020 });
+    expect(workWindow('2026-12-18', hours)!.end).toBe(at('2026-12-18', 13));
+  });
+
+  it('counts emergency work on a day off as working time, without saving it in the hours', () => {
+    const extra = normaliseExtraWork(SAT, { start: 600, end: 840 })!;
+    expect(normaliseExtraWork(SAT, { start: 600, end: 600 })).toBeNull();
+    expect(normaliseExtraWork('nope', { start: 600, end: 840 })).toBeNull();
+    const hours = withExtraWork(NINE_TO_FIVE, [extra]);
+    const w = workWindow(SAT, hours)!;
+    expect(w.start).toBe(at(SAT, 10));
+    expect(w.end).toBe(at(SAT, 14));
+    expect(JSON.parse(savedWorkHours(hours))).toEqual(NINE_TO_FIVE);
+    expect(stretchMinutes({ start: 22 * 60, end: 2 * 60 })).toBe(240);
+  });
+
+  it('counts days off given up to emergency work in the week', () => {
+    const week = workWeek([], SAT, [
+      { day: SAT, start: 600, end: 840 },
+      { day: '2026-12-01', start: 600, end: 840 },
+    ]);
+    expect(week.daysOffWorked).toBe(1);
+    expect(week.daysOffMinutes).toBe(240);
   });
 });
 
@@ -234,6 +276,6 @@ describe('the week', async () => {
       ],
       MON,
     );
-    expect(week).toEqual({ days: 2, meetings: 90, apps: 120, after: 30, longest: 600, ahead: 90 });
+    expect(week).toEqual({ days: 2, meetings: 90, apps: 120, after: 30, longest: 600, ahead: 90, daysOffWorked: 0, daysOffMinutes: 0 });
   });
 });

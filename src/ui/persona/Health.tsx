@@ -36,6 +36,7 @@ import { usePersona } from '@/store/persona';
 import { VALUES } from '@/store/rows';
 import { useSignals } from '@/store/signals';
 import { SignalsCard, signalsAvailable } from '@/ui/persona/Signals';
+import { VitalsCard, vitalsAvailable } from '@/ui/persona/Vitals';
 import { Button, Card, Screen, SectionTitle, Stepper } from '@/ui/components';
 import { useDuration, useFormat } from '@/ui/format';
 import { celebrate } from '@/ui/motion';
@@ -251,6 +252,12 @@ function HealthBody() {
       </Card>
       <SectionTitle>{t(signalsAvailable ? 'checkup.signals.title' : 'checkup.signals.titleComputer')}</SectionTitle>
       <SignalsCard />
+      {vitalsAvailable ? (
+        <>
+          <SectionTitle>{t('checkup.vitals.title')}</SectionTitle>
+          <VitalsCard />
+        </>
+      ) : null}
 
       <SectionTitle>{t('checkup.aboutTitle')}</SectionTitle>
       <AboutYou />

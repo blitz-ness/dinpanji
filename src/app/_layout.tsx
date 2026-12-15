@@ -1,4 +1,6 @@
 import '@/i18n';
+// Defines the background health read; it must load with the app, not after the first paint.
+import '@/health/background';
 
 import { Stack } from 'expo-router';
 import { lazy, Suspense } from 'react';

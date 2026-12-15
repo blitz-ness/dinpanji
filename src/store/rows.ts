@@ -69,6 +69,10 @@ export const TABLES = {
   burnoutChecks: 'burnoutChecks',
   /** The optional daily "how drained?" tap, one row per day. */
   drained: 'drained',
+  /** Health Connect readings per day (heart, weight, water and more); see core/health/vitals. */
+  vitals: 'vitals',
+  /** Emergency work on a rest day, one row per day; see core/balance/work. */
+  extraWork: 'extraWork',
 } as const;
 export const VALUES = {
   habitLimit: 'habitLimit',

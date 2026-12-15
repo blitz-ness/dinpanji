@@ -5,6 +5,7 @@
  */
 import type { DayKey } from '@/core/dates';
 import type { HealthReadings, HealthSource } from '@/core/health/health';
+import type { VitalField } from '@/core/health/vitals';
 
 export type HealthStatus = 'ready' | 'needsUpdate' | 'unavailable';
 
@@ -61,5 +62,22 @@ export async function bodySignalsGranted(): Promise<boolean> {
 }
 
 export async function readBodySignals(_days: DayKey[]): Promise<Map<DayKey, Partial<BodyReading>>> {
+  return new Map();
+}
+
+/** Health Connect only; other phones read nothing here. */
+export async function requestVitals(): Promise<number> {
+  return 0;
+}
+
+export async function vitalsGranted(): Promise<number> {
+  return 0;
+}
+
+export async function backgroundGranted(): Promise<boolean> {
+  return false;
+}
+
+export async function readVitals(_days: DayKey[]): Promise<Map<DayKey, Partial<Record<VitalField, number>>>> {
   return new Map();
 }

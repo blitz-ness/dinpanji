@@ -11,6 +11,8 @@ import {
   computerAppId,
   isAppKind,
   normaliseWorkHours,
+  tableToExtraWork,
+  withExtraWork,
   trackedComputerApps,
   workRowId,
   workUseByDay,
@@ -75,7 +77,12 @@ export function writeWorkRows(store: MergeableStore, device: string, tracking: T
     const days = recentDays(now);
     const firstDay = dayKey(new Date(tracking.measuredFrom));
     const spans = (tracking.apps ?? []).map((s) => ({ ...s, app: computerAppId(s.app) }));
-    const use = workUseByDay(spans, appKinds(store), normaliseWorkHours(store.getValue('workHours')), days);
+    const use = workUseByDay(
+      spans,
+      appKinds(store),
+      withExtraWork(normaliseWorkHours(store.getValue('workHours')), tableToExtraWork(store.getTable('extraWork'))),
+      days,
+    );
     for (const day of days) {
       const value = use.get(day);
       if (!value || day < firstDay) continue;

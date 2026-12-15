@@ -4,7 +4,16 @@ import { disable, enable, isEnabled } from '@tauri-apps/plugin-autostart';
 import { fetch as tauriFetch } from '@tauri-apps/plugin-http';
 import { createMergeableStore } from 'tinybase/mergeable-store';
 
-import { appKind, computerAppId, normaliseWorkHours, workUseByDay, type AppKind, type AppSpan } from '@/core/balance/work';
+import {
+  appKind,
+  computerAppId,
+  normaliseWorkHours,
+  tableToExtraWork,
+  withExtraWork,
+  workUseByDay,
+  type AppKind,
+  type AppSpan,
+} from '@/core/balance/work';
 import { computerUseByDay } from '@/core/computer/computer';
 import { dayKey } from '@/core/dates';
 import type { TimeSpan } from '@/core/health/health';
@@ -190,7 +199,12 @@ function renderWork(): HTMLElement {
   const kinds = appKinds(store);
   const today = dayKey(new Date());
   const spans = tracking.apps.map((s) => ({ ...s, app: computerAppId(s.app) }));
-  const use = workUseByDay(spans, kinds, normaliseWorkHours(store.getValue('workHours')), [today]).get(today)!;
+  const use = workUseByDay(
+    spans,
+    kinds,
+    withExtraWork(normaliseWorkHours(store.getValue('workHours')), tableToExtraWork(store.getTable('extraWork'))),
+    [today],
+  ).get(today)!;
   card.append(stat(t('workToday'), minutesText(use.work + use.mixed)));
   if (seen.length === 0) {
     card.append(el('p', { className: 'muted small' }, t('workNoneSeen')));
