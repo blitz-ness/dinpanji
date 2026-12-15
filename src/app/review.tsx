@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Share, Text, View } from 'react-native';
 
+import { AreaStrings } from '@/i18n/AreaStrings';
 import {
   applySuggestion,
   lighterWeek,
@@ -43,18 +44,18 @@ function changeText(habit: Habit, suggestion: ScaleSuggestion, t: TFunction, f: 
   switch (suggestion.change) {
     case 'target':
       return habit.kind === 'minutes'
-        ? t('review.changeMinutes', { from: f.number(habit.target), to: f.number(suggestion.target) })
-        : t('review.changeCount', { from: f.number(habit.target), to: f.number(suggestion.target), unit: habit.unit });
+        ? t('reviewPage.changeMinutes', { from: f.number(habit.target), to: f.number(suggestion.target) })
+        : t('reviewPage.changeCount', { from: f.number(habit.target), to: f.number(suggestion.target), unit: habit.unit });
     case 'times': {
       const from = habit.schedule.type === 'perWeek' || habit.schedule.type === 'perMonth' ? habit.schedule.times : 0;
       const to = suggestion.schedule.type === 'perWeek' || suggestion.schedule.type === 'perMonth' ? suggestion.schedule.times : 0;
-      return t(suggestion.schedule.type === 'perWeek' ? 'review.changeWeek' : 'review.changeMonth', {
+      return t(suggestion.schedule.type === 'perWeek' ? 'reviewPage.changeWeek' : 'reviewPage.changeMonth', {
         from: f.number(from),
         to: f.number(to),
       });
     }
     case 'tiny':
-      return t('review.tryTiny', { tiny: habit.tiny });
+      return t('reviewPage.tryTiny', { tiny: habit.tiny });
   }
 }
 
@@ -84,24 +85,26 @@ function ReadyCard() {
   if (!planOn && !compassOn) return null;
   return (
     <>
-      <SectionTitle>{t('review.readyTitle')}</SectionTitle>
+      <SectionTitle>{t('reviewPage.readyTitle')}</SectionTitle>
       <Card>
         {aim && aim.doneAt === 0 ? (
           <Text style={[type.body, { color: colors.text }]}>
-            {t('review.readyAim', { aim: aim.text, count: daysLeft(quarter, today), n: f.number(daysLeft(quarter, today)) })}
+            {t('reviewPage.readyAim', { aim: aim.text, count: daysLeft(quarter, today), n: f.number(daysLeft(quarter, today)) })}
           </Text>
         ) : null}
         {quiet.length > 0 ? (
-          <Text style={[type.body, { color: colors.text }]}>{t('review.readyQuiet', { areas: quiet.join(', ') })}</Text>
+          <Text style={[type.body, { color: colors.text }]}>{t('reviewPage.readyQuiet', { areas: quiet.join(', ') })}</Text>
         ) : compassOn ? (
-          <Text style={[type.body, { color: colors.textMuted }]}>{t('review.readyBalanced')}</Text>
+          <Text style={[type.body, { color: colors.textMuted }]}>{t('reviewPage.readyBalanced')}</Text>
         ) : null}
         {planOn ? (
           <>
             <Text style={[type.body, { color: colors.text }]}>
-              {inbox + left === 0 ? t('review.readyClear') : t('review.readyInbox', { inbox: f.number(inbox), left: f.number(left) })}
+              {inbox + left === 0
+                ? t('reviewPage.readyClear')
+                : t('reviewPage.readyInbox', { inbox: f.number(inbox), left: f.number(left) })}
             </Text>
-            {inbox + left > 0 ? <Button label={t('review.readySort')} onPress={() => router.push('/plan')} /> : null}
+            {inbox + left > 0 ? <Button label={t('reviewPage.readySort')} onPress={() => router.push('/plan')} /> : null}
           </>
         ) : null}
       </Card>
@@ -109,7 +112,16 @@ function ReadyCard() {
   );
 }
 
-export default function ReviewScreen() {
+/** The weekly review; its strings load with the area strings. */
+export default function ReviewRoute() {
+  return (
+    <AreaStrings>
+      <ReviewScreen />
+    </AreaStrings>
+  );
+}
+
+function ReviewScreen() {
   const { t } = useTranslation();
   const f = useFormat();
   const colors = useColors();
@@ -155,9 +167,9 @@ export default function ReviewScreen() {
         </Text>
         {item.suggestion.change === 'tiny' ? null : (
           <Button
-            label={done ? t('review.changed') : label}
+            label={done ? t('reviewPage.changed') : label}
             disabled={done}
-            accessibilityHint={t('review.changeHint', { habit: item.habit.name })}
+            accessibilityHint={t('reviewPage.changeHint', { habit: item.habit.name })}
             onPress={() => apply(item)}
           />
         )}
@@ -172,29 +184,29 @@ export default function ReviewScreen() {
   };
 
   return (
-    <Screen back title={t('review.title')}>
+    <Screen back title={t('reviewPage.title')}>
       <Text style={[type.body, { color: colors.textMuted }]}>
-        {t('review.week', { from: f.shortDate(week.start), to: f.shortDate(week.end) })}
+        {t('reviewPage.week', { from: f.shortDate(week.start), to: f.shortDate(week.end) })}
       </Text>
 
       <Card>
         <Text style={body}>
           {summary.overall === null
-            ? t('review.nothingPlanned')
-            : t('review.overview', { days: f.number(summary.activeDays), percent: f.percent(summary.overall) })}
+            ? t('reviewPage.nothingPlanned')
+            : t('reviewPage.overview', { days: f.number(summary.activeDays), percent: f.percent(summary.overall) })}
         </Text>
         {summary.overall !== null ? (
           <Button
             kind="quiet"
-            label={t('review.share')}
+            label={t('reviewPage.share')}
             onPress={() => {
               const lines = [
-                t('review.shareTitle', { from: f.shortDate(week.start), to: f.shortDate(week.end) }),
-                t('review.overview', { days: f.number(summary.activeDays), percent: f.percent(summary.overall ?? 0) }),
+                t('reviewPage.shareTitle', { from: f.shortDate(week.start), to: f.shortDate(week.end) }),
+                t('reviewPage.overview', { days: f.number(summary.activeDays), percent: f.percent(summary.overall ?? 0) }),
                 ...wins.map(
-                  (w) => `${w.habit.emoji} ${w.habit.name}: ${t('review.doneDays', { count: w.doneDays, n: f.number(w.doneDays) })}`,
+                  (w) => `${w.habit.emoji} ${w.habit.name}: ${t('reviewPage.doneDays', { count: w.doneDays, n: f.number(w.doneDays) })}`,
                 ),
-                oneThing.trim() ? t('review.shareNext', { text: oneThing.trim() }) : '',
+                oneThing.trim() ? t('reviewPage.shareNext', { text: oneThing.trim() }) : '',
               ];
               void Share.share({ message: lines.filter(Boolean).join('\n') }).catch(() => undefined);
             }}
@@ -202,14 +214,14 @@ export default function ReviewScreen() {
         ) : null}
       </Card>
 
-      <SectionTitle>{t('review.winsTitle')}</SectionTitle>
+      <SectionTitle>{t('reviewPage.winsTitle')}</SectionTitle>
       <Card>
         {wins.length === 0 ? (
-          <Text style={body}>{t('review.noWins')}</Text>
+          <Text style={body}>{t('reviewPage.noWins')}</Text>
         ) : (
           wins.map((item) => (
             <Text key={item.habit.id} style={body}>
-              {item.habit.emoji} {item.habit.name}: {t('review.doneDays', { count: item.doneDays, n: f.number(item.doneDays) })}
+              {item.habit.emoji} {item.habit.name}: {t('reviewPage.doneDays', { count: item.doneDays, n: f.number(item.doneDays) })}
             </Text>
           ))
         )}
@@ -217,14 +229,14 @@ export default function ReviewScreen() {
 
       {growing.length > 0 ? (
         <>
-          <SectionTitle>{t('review.growTitle')}</SectionTitle>
+          <SectionTitle>{t('reviewPage.growTitle')}</SectionTitle>
           <Card>
-            <Text style={muted}>{t('review.growHint')}</Text>
-            {(allGrowing ? growing : growing.slice(0, 1)).map((item) => suggestionRow(item, t('review.makeBigger')))}
+            <Text style={muted}>{t('reviewPage.growHint')}</Text>
+            {(allGrowing ? growing : growing.slice(0, 1)).map((item) => suggestionRow(item, t('reviewPage.makeBigger')))}
             {!allGrowing && growing.length > 1 ? (
               <Button
                 kind="quiet"
-                label={t('review.growMore', { count: growing.length - 1, n: f.number(growing.length - 1) })}
+                label={t('reviewPage.growMore', { count: growing.length - 1, n: f.number(growing.length - 1) })}
                 onPress={() => setAllGrowing(true)}
               />
             ) : null}
@@ -232,19 +244,19 @@ export default function ReviewScreen() {
         </>
       ) : null}
 
-      <SectionTitle>{t('review.missesTitle')}</SectionTitle>
+      <SectionTitle>{t('reviewPage.missesTitle')}</SectionTitle>
       <Card>
         {misses.length === 0 ? (
-          <Text style={body}>{t('review.noMisses')}</Text>
+          <Text style={body}>{t('reviewPage.noMisses')}</Text>
         ) : (
           <>
-            <Text style={muted}>{t('review.missesHint')}</Text>
+            <Text style={muted}>{t('reviewPage.missesHint')}</Text>
             {misses.map((item) =>
               item.suggestion ? (
-                suggestionRow(item, t('review.makeSmaller'))
+                suggestionRow(item, t('reviewPage.makeSmaller'))
               ) : (
                 <Text key={item.habit.id} style={body}>
-                  {item.habit.emoji} {item.habit.name}: {t('review.doneDays', { count: item.doneDays, n: f.number(item.doneDays) })}
+                  {item.habit.emoji} {item.habit.name}: {t('reviewPage.doneDays', { count: item.doneDays, n: f.number(item.doneDays) })}
                 </Text>
               ),
             )}
@@ -254,11 +266,13 @@ export default function ReviewScreen() {
 
       {lighter ? (
         <Card>
-          <Text style={[type.heading, { color: colors.text }]}>{t('review.lighterTitle')}</Text>
-          <Text style={muted}>{t('review.lighterHint')}</Text>
+          <Text style={[type.heading, { color: colors.text }]}>{t('reviewPage.lighterTitle')}</Text>
+          <Text style={muted}>{t('reviewPage.lighterHint')}</Text>
           <Button
             label={
-              setAside ? t('review.lighterDone', { habit: lighter.habit.name }) : t('review.lighterAction', { habit: lighter.habit.name })
+              setAside
+                ? t('reviewPage.lighterDone', { habit: lighter.habit.name })
+                : t('reviewPage.lighterAction', { habit: lighter.habit.name })
             }
             disabled={setAside}
             onPress={() => {
@@ -271,19 +285,19 @@ export default function ReviewScreen() {
 
       <ReadyCard />
 
-      <SectionTitle>{t('review.nextTitle')}</SectionTitle>
+      <SectionTitle>{t('reviewPage.nextTitle')}</SectionTitle>
       <Card>
         <Field
-          label={t('review.oneThing')}
-          hint={t('review.oneThingHint')}
+          label={t('reviewPage.oneThing')}
+          hint={t('reviewPage.oneThingHint')}
           value={oneThing}
           onChangeText={setOneThing}
           maxLength={MAX_ONE_THING_LENGTH}
         />
-        <Field label={t('review.note')} value={note} onChangeText={setNote} maxLength={MAX_REVIEW_NOTE_LENGTH} multiline />
+        <Field label={t('reviewPage.note')} value={note} onChangeText={setNote} maxLength={MAX_REVIEW_NOTE_LENGTH} multiline />
       </Card>
 
-      <Button kind="primary" label={existing ? t('review.update') : t('review.finish')} onPress={finish} />
+      <Button kind="primary" label={existing ? t('reviewPage.update') : t('reviewPage.finish')} onPress={finish} />
     </Screen>
   );
 }

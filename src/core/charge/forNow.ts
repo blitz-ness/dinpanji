@@ -2,7 +2,8 @@
  * Which For now suggestion fits the hour and the Charge, if any. Today shows
  * at most one, and the person can close it for the day. See ADR 54.
  */
-import type { Charge, Count } from './charge';
+import type { Charge } from './charge';
+import type { Count } from './counts';
 
 export type ForNowKind = 'windDown' | 'rest' | 'focus';
 

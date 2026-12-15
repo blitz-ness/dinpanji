@@ -36,28 +36,28 @@ export function ProgressBody() {
     <>
       {habits.length === 0 ? (
         <Card>
-          <Text style={[type.body, { color: colors.text }]}>{t('stats.emptyBody')}</Text>
-          <Button kind="primary" label={t('stats.start')} onPress={() => router.push('/habit/new')} />
+          <Text style={[type.body, { color: colors.text }]}>{t('statsBody.emptyBody')}</Text>
+          <Button kind="primary" label={t('statsBody.start')} onPress={() => router.push('/habit/new')} />
         </Card>
       ) : null}
 
       {dayLogOn || hasDayLogs ? (
         <>
-          <SectionTitle>{t('stats.patterns')}</SectionTitle>
+          <SectionTitle>{t('statsBody.patterns')}</SectionTitle>
           <AreaStrings>
             <PatternsCard today={today} />
           </AreaStrings>
         </>
       ) : null}
 
-      {strengths.length > 0 ? <SectionTitle>{t('stats.strengths')}</SectionTitle> : null}
+      {strengths.length > 0 ? <SectionTitle>{t('statsBody.strengths')}</SectionTitle> : null}
       {strengths.length > 0 ? (
         <Card>
           {strengths.map(({ habit, score }) => (
             <Pressable
               key={habit.id}
               accessibilityRole="button"
-              accessibilityLabel={t('stats.strengthRow', { name: habit.name, percent: f.percent(score) })}
+              accessibilityLabel={t('statsBody.strengthRow', { name: habit.name, percent: f.percent(score) })}
               onPress={() => router.push({ pathname: '/habit/[id]', params: { id: habit.id } })}
               style={styles.strengthRow}
             >
@@ -78,7 +78,7 @@ export function ProgressBody() {
 
       {archived.length > 0 ? (
         <>
-          <SectionTitle>{t('stats.archived')}</SectionTitle>
+          <SectionTitle>{t('statsBody.archived')}</SectionTitle>
           <Card>
             {archived.map((habit) => (
               <Pressable

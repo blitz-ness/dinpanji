@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 import { useValue } from 'tinybase/ui-react';
 
-import { parseCounts, type Charge } from '@/core/charge/charge';
+import type { Charge } from '@/core/charge/charge';
+import { parseCounts } from '@/core/charge/counts';
 import { forNowKind } from '@/core/charge/forNow';
 import { aimFor, quarterKey } from '@/core/compass/compass';
 import { tapChange } from '@/core/habits/checkin';
@@ -147,7 +148,7 @@ export default function TodayScreen() {
         </View>
       }
     >
-      <Suspense fallback={<View style={evening ? styles.heroSmall : styles.heroSpace} />}>
+      <AreaStrings fallback={<View style={evening ? styles.heroSmall : styles.heroSpace} />}>
         <PulseHero
           pet={pet}
           settings={petSettings}
@@ -159,7 +160,7 @@ export default function TodayScreen() {
           counts={counts}
           onLevel={setLevel}
         />
-      </Suspense>
+      </AreaStrings>
 
       {activeCount > 0 && askCounts ? (
         <AreaStrings>

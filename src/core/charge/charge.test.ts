@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { charge, chargeLevel, chargeSkip, feelPart, heartPart, movePart, parseCounts, sleepPart } from './charge';
+import { charge, chargeLevel, feelPart, heartPart, movePart, sleepPart } from './charge';
+import { chargeSkip, parseCounts } from './counts';
 import type { DayLog } from '../daylog/daylog';
 import type { DaySignals } from '../signals/signals';
 

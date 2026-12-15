@@ -15,7 +15,8 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import { useValue } from 'tinybase/ui-react';
 
-import { charge as readCharge, chargeSkip, sleepPart, STEP_GOAL, type Charge, type Count } from '@/core/charge/charge';
+import { charge as readCharge, sleepPart, STEP_GOAL, type Charge } from '@/core/charge/charge';
+import { chargeSkip, type Count } from '@/core/charge/counts';
 import { sleepNeedFromText } from '@/core/persona/sleepNeed';
 import type { PetState } from '@/core/pet';
 import { useDayLogs, type PetSettings } from '@/store/hooks';

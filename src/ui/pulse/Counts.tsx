@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { COUNTS, type Count } from '@/core/charge/charge';
+import { COUNTS, type Count } from '@/core/charge/counts';
 import { useAppStore } from '@/store/hooks';
 import { VALUES } from '@/store/rows';
 

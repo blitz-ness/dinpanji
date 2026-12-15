@@ -27,8 +27,8 @@ export function FocusScenes({ running }: { running: boolean }) {
 
   return (
     <Choice
-      label={t('focus.sound')}
-      options={SCENES.map((s) => ({ value: s, label: t(`focus.scene.${s}`) }))}
+      label={t('focusSound.sound')}
+      options={SCENES.map((s) => ({ value: s, label: t(`focusSound.scene.${s}`) }))}
       value={scene}
       onChange={(s) => store.setValue(VALUES.focusSound, s)}
     />

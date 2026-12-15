@@ -21,6 +21,7 @@ import { Button, Card, Choice, Screen, SectionTitle, Stepper } from '@/ui/compon
 import { confirm } from '@/ui/confirm';
 import { useFocusActions, useFocusState, useNow } from '@/ui/focus/focusRun';
 import { useFocusFormat } from '@/ui/focus/format';
+import { AreaStrings } from '@/i18n/AreaStrings';
 import { useFormat } from '@/ui/format';
 import { tick } from '@/ui/motion';
 import { PetArt } from '@/ui/pet/PetArt';
@@ -112,21 +113,21 @@ export default function FocusScreen() {
               )}
             </ProgressRing>
           </View>
-          <View
-            style={styles.dots}
-            accessible
-            accessibilityLabel={t('focus.blocksToday', { count: blocksToday, n: f.number(blocksToday) })}
-          >
-            {[0, 1, 2, 3].map((i) => (
-              <View
-                key={i}
-                style={[styles.blockDot, { backgroundColor: i < inRound ? colors.accent : 'transparent', borderColor: colors.accent }]}
-              />
-            ))}
-          </View>
-          <Suspense fallback={null}>
+          <AreaStrings>
+            <View
+              style={styles.dots}
+              accessible
+              accessibilityLabel={t('focusSound.blocksToday', { count: blocksToday, n: f.number(blocksToday) })}
+            >
+              {[0, 1, 2, 3].map((i) => (
+                <View
+                  key={i}
+                  style={[styles.blockDot, { backgroundColor: i < inRound ? colors.accent : 'transparent', borderColor: colors.accent }]}
+                />
+              ))}
+            </View>
             <FocusScenes running={run.pausedAt === null} />
-          </Suspense>
+          </AreaStrings>
           <Button
             kind="primary"
             label={run.pausedAt !== null ? t('focus.resume') : t('focus.pause')}
