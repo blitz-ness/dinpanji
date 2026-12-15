@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { charge, chargeLevel, feelPart, heartPart, movePart, sleepPart } from './charge';
+import { chargeSkip, parseCounts } from './counts';
 import type { DayLog } from '../daylog/daylog';
 import type { DaySignals } from '../signals/signals';
 
@@ -69,5 +70,29 @@ describe('charge', () => {
     const noWatch = charge({ today, dayLogs: [log(480, 3)], signals: [], vitals: [], sleepNeed: 480 });
     expect(noWatch?.parts.map((p) => p.part)).toEqual(['sleep', 'feel']);
     expect(noWatch?.score).toBe(Math.round((100 * (0.45 + 0.3 * 0.5)) / 0.75));
+  });
+  it('leaves out the parts the person chose not to count', () => {
+    const c = charge({
+      today,
+      dayLogs: [log(480)],
+      signals: [...week(50, 60), sig(today, 36, 67)],
+      vitals: [{ day: '2026-12-14', steps: 8000 }],
+      sleepNeed: 480,
+      skip: ['heart'],
+    });
+    expect(c?.parts.map((p) => p.part)).toEqual(['sleep', 'move']);
+    expect(c?.score).toBe(100);
+  });
+});
+
+describe('counts', () => {
+  it('reads a saved choice and drops unknown words', () => {
+    expect(parseCounts(undefined)).toBeNull();
+    expect(parseCounts('nope')).toBeNull();
+    expect(parseCounts('["focus","sleep","weather"]')).toEqual(['sleep', 'focus']);
+  });
+  it('maps a choice to the Charge parts to skip', () => {
+    expect(chargeSkip(null)).toEqual([]);
+    expect(chargeSkip(['sleep', 'calm'])).toEqual(['heart', 'move']);
   });
 });

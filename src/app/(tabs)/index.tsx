@@ -4,6 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 import { useValue } from 'tinybase/ui-react';
 
+import type { Charge } from '@/core/charge/charge';
+import { parseCounts } from '@/core/charge/counts';
+import { forNowKind } from '@/core/charge/forNow';
 import { aimFor, quarterKey } from '@/core/compass/compass';
 import { tapChange } from '@/core/habits/checkin';
 import { isOverLimit } from '@/core/habits/habit';
@@ -54,6 +57,9 @@ const SlipCard = lazy(() => import('@/ui/predict/Hints').then((m) => ({ default:
 const NowCard = lazy(() => import('@/ui/adhd/area').then((m) => ({ default: m.NowCard })));
 // The Pulse rings, the pet and the health tiles at the top.
 const PulseHero = lazy(() => import('@/ui/pulse/PulseHero').then((m) => ({ default: m.PulseHero })));
+// One suggestion for now, and the one-time "What counts today?" card.
+const ForNowCard = lazy(() => import('@/ui/pulse/ForNow').then((m) => ({ default: m.ForNowCard })));
+const CountsCard = lazy(() => import('@/ui/pulse/Counts').then((m) => ({ default: m.CountsCard })));
 // The row of area buds, with the drawn icons it shares with the Garden.
 const Buds = lazy(() => import('@/ui/nav/chunk').then((m) => ({ default: m.Buds })));
 
@@ -91,6 +97,15 @@ export default function TodayScreen() {
   const oneThing = useMemo(() => currentOneThing(reviews, today, weekStart), [reviews, today, weekStart]);
 
   const view = useMemo(() => buildToday(habits, logs, today, weekStart), [habits, logs, today, weekStart]);
+
+  // What counts, and the Charge level the hero reads, shape the For now card and the tiny-first rows.
+  const savedCounts = useValue(VALUES.pulseCounts);
+  const counts = useMemo(() => parseCounts(savedCounts), [savedCounts]);
+  const countsOpen = useValue(VALUES.pulseCountsOpen) === true;
+  const askCounts = savedCounts === undefined || countsOpen;
+  const [level, setLevel] = useState<Charge['level'] | null>(null);
+  const forNow = forNowKind(hour, level, counts);
+  const evening = hour >= 21 || hour < 5;
 
   // The pet hops each time another habit is finished today.
   const [celebrate, setCelebrate] = useState(0);
@@ -133,7 +148,7 @@ export default function TodayScreen() {
         </View>
       }
     >
-      <AreaStrings fallback={<View style={styles.heroSpace} />}>
+      <AreaStrings fallback={<View style={evening ? styles.heroSmall : styles.heroSpace} />}>
         <PulseHero
           pet={pet}
           settings={petSettings}
@@ -142,8 +157,22 @@ export default function TodayScreen() {
           due={view.dueCount}
           today={today}
           hour={hour}
+          counts={counts}
+          onLevel={setLevel}
         />
       </AreaStrings>
+
+      {activeCount > 0 && askCounts ? (
+        <AreaStrings>
+          <CountsCard initial={counts} />
+        </AreaStrings>
+      ) : null}
+
+      {activeCount > 0 && forNow ? (
+        <AreaStrings>
+          <ForNowCard today={today} kind={forNow} />
+        </AreaStrings>
+      ) : null}
 
       <UpdateBanner />
 
@@ -196,7 +225,14 @@ export default function TodayScreen() {
                 {t(`time.${section.timeOfDay}`)}
               </SectionTitle>
               {section.items.map((item) => (
-                <HabitRow key={item.habit.id} item={item} onTap={onTap} onTiny={onTiny} now={item.habit.id === nowId} />
+                <HabitRow
+                  key={item.habit.id}
+                  item={item}
+                  onTap={onTap}
+                  onTiny={onTiny}
+                  now={item.habit.id === nowId}
+                  tinyFirst={level === 'low'}
+                />
               ))}
             </View>
           ))
@@ -259,4 +295,5 @@ const styles = StyleSheet.create({
   section: { gap: space.sm },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   heroSpace: { height: 356 },
+  heroSmall: { height: 128 },
 });

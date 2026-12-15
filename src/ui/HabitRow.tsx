@@ -17,6 +17,8 @@ interface Props {
   onTiny: (item: TodayItem) => void;
   /** The habit to do next: an amber outline and a Now marker. */
   now?: boolean;
+  /** On a low-Charge day, offer the tiny version first. */
+  tinyFirst?: boolean;
 }
 
 /** The progress text under a habit's name on the Today screen. */
@@ -49,7 +51,7 @@ export function useProgressText(item: TodayItem): string {
   return parts.join(' · ');
 }
 
-function HabitRowInner({ item, onTap, onTiny, now }: Props) {
+function HabitRowInner({ item, onTap, onTiny, now, tinyFirst }: Props) {
   const { t } = useTranslation();
   const colors = useColors();
   const raised = useElevation();
@@ -124,7 +126,7 @@ function HabitRowInner({ item, onTap, onTiny, now }: Props) {
               ))}
             </View>
           ) : null}
-          {item.missedLast && habit.tiny ? (
+          {(item.missedLast || tinyFirst) && habit.tiny && !done ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('today.tinyAction', { tiny: habit.tiny })}
@@ -134,7 +136,9 @@ function HabitRowInner({ item, onTap, onTiny, now }: Props) {
               }}
               style={[styles.nudge, { backgroundColor: colors.warmSoft }]}
             >
-              <Text style={[type.caption, { color: colors.warmText }]}>{t('today.neverMissTwice', { tiny: habit.tiny })}</Text>
+              <Text style={[type.caption, { color: colors.warmText }]}>
+                {item.missedLast ? t('today.neverMissTwice', { tiny: habit.tiny }) : t('today.tinyFirst', { tiny: habit.tiny })}
+              </Text>
             </Pressable>
           ) : null}
         </View>

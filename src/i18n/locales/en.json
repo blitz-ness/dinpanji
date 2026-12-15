@@ -68,7 +68,8 @@
     "showList_other": "Show all habits ({{n}})",
     "hideList": "Hide the full list",
     "focusKey": "Focus timer",
-    "now": "Now"
+    "now": "Now",
+    "tinyFirst": "Rest day. The tiny version counts fully: {{tiny}}"
   },
   "garden": {
     "title": "Life",

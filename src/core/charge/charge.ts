@@ -38,6 +38,8 @@ export interface ChargeInput {
   vitals: readonly DayVitals[];
   /** Minutes of sleep the person needs. */
   sleepNeed: number;
+  /** Parts the person said not to count, from "What counts today?". */
+  skip?: readonly ChargePart[];
 }
 
 export interface Charge {
@@ -91,6 +93,7 @@ export function charge(input: ChargeInput): Charge | null {
   };
   // How the person feels fills in only where the watch has nothing to say.
   if (read.heart === null) read.feel = feelPart(log?.energy ?? 0);
+  for (const p of input.skip ?? []) read[p] = null;
   const parts = (Object.keys(CHARGE_WEIGHTS) as ChargePart[])
     .filter((p) => read[p] !== null)
     .map((part) => ({ part, value: read[part] as number }));

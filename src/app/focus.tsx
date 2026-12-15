@@ -21,6 +21,7 @@ import { Button, Card, Choice, Screen, SectionTitle, Stepper } from '@/ui/compon
 import { confirm } from '@/ui/confirm';
 import { useFocusActions, useFocusState, useNow } from '@/ui/focus/focusRun';
 import { useFocusFormat } from '@/ui/focus/format';
+import { AreaStrings } from '@/i18n/AreaStrings';
 import { useFormat } from '@/ui/format';
 import { tick } from '@/ui/motion';
 import { PetArt } from '@/ui/pet/PetArt';
@@ -31,6 +32,8 @@ import { space, type } from '@/ui/tokens';
 const RING = 264;
 const OTHER = -1;
 
+// The sound scenes load with their audio only once a block runs.
+const FocusScenes = lazy(() => import('@/ui/focus/Scenes').then((m) => ({ default: m.FocusScenes })));
 const ShortOnSleep = lazy(() => import('@/ui/SleepDebtLine').then((m) => ({ default: m.ShortOnSleep })));
 
 export default function FocusScreen() {
@@ -70,6 +73,9 @@ export default function FocusScreen() {
   const bestShown = Math.max(1, ...score.weeks.map((w) => w.minutes));
 
   const nameOf = (id: string) => habits.find((h) => h.id === id)?.name;
+  // Pomodoro dots: blocks done today, four to a round.
+  const blocksToday = sessions.filter((s) => s.day === today).length;
+  const inRound = blocksToday % 4;
 
   return (
     <Screen back title={t('focus.title')}>
@@ -107,6 +113,21 @@ export default function FocusScreen() {
               )}
             </ProgressRing>
           </View>
+          <AreaStrings>
+            <View
+              style={styles.dots}
+              accessible
+              accessibilityLabel={t('focusSound.blocksToday', { count: blocksToday, n: f.number(blocksToday) })}
+            >
+              {[0, 1, 2, 3].map((i) => (
+                <View
+                  key={i}
+                  style={[styles.blockDot, { backgroundColor: i < inRound ? colors.accent : 'transparent', borderColor: colors.accent }]}
+                />
+              ))}
+            </View>
+            <FocusScenes running={run.pausedAt === null} />
+          </AreaStrings>
           <Button
             kind="primary"
             label={run.pausedAt !== null ? t('focus.resume') : t('focus.pause')}
@@ -257,6 +278,8 @@ export default function FocusScreen() {
 
 const styles = StyleSheet.create({
   ringWrap: { alignItems: 'center', paddingVertical: space.sm },
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: space.sm },
+  blockDot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2 },
   pet: { position: 'absolute', bottom: 2 },
   row: { flexDirection: 'row', gap: space.md },
   grow: { flex: 1 },
