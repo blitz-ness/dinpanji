@@ -1825,5 +1825,34 @@
       "breathe": "Breathe 1 min",
       "stretch": "Stretch"
     }
+  },
+  "forNow": {
+    "title": "For now",
+    "close": "Not now",
+    "windDown": {
+      "title": "Wind down with one slow minute",
+      "body": "Breathing out longer than you breathe in helps the body settle for sleep.",
+      "go": "Breathe 1 min"
+    },
+    "rest": {
+      "title": "A rest day",
+      "body": "Your Charge is low. Tiny versions count fully today, so do what you can and let the rest wait."
+    },
+    "focus": {
+      "title": "You're charged",
+      "body": "Mornings like this are good for your hardest work. One 25-minute block is enough.",
+      "go": "Focus 25 min"
+    }
+  },
+  "counts": {
+    "title": "What counts today?",
+    "hint": "Pick what Today shows and what goes into your Charge. You can change this any time on the Me tab.",
+    "save": "Save",
+    "sleep": "Sleep",
+    "steps": "Steps",
+    "heart": "Heart",
+    "calm": "Calm",
+    "focus": "Focus",
+    "change": "What counts today"
   }
 }

@@ -38,6 +38,8 @@ export interface ChargeInput {
   vitals: readonly DayVitals[];
   /** Minutes of sleep the person needs. */
   sleepNeed: number;
+  /** Parts the person said not to count, from "What counts today?". */
+  skip?: readonly ChargePart[];
 }
 
 export interface Charge {
@@ -91,6 +93,7 @@ export function charge(input: ChargeInput): Charge | null {
   };
   // How the person feels fills in only where the watch has nothing to say.
   if (read.heart === null) read.feel = feelPart(log?.energy ?? 0);
+  for (const p of input.skip ?? []) read[p] = null;
   const parts = (Object.keys(CHARGE_WEIGHTS) as ChargePart[])
     .filter((p) => read[p] !== null)
     .map((part) => ({ part, value: read[part] as number }));
@@ -99,4 +102,33 @@ export function charge(input: ChargeInput): Charge | null {
   const weight = parts.reduce((a, p) => a + CHARGE_WEIGHTS[p.part], 0);
   const score = Math.round((100 * parts.reduce((a, p) => a + CHARGE_WEIGHTS[p.part] * p.value, 0)) / weight);
   return { score, level: chargeLevel(score), parts };
+}
+
+/** What the person can choose to count, in "What counts today?". */
+export const COUNTS = ['sleep', 'steps', 'heart', 'calm', 'focus'] as const;
+export type Count = (typeof COUNTS)[number];
+
+/**
+ * The saved choice, or null when the person has not chosen yet (then all
+ * count). Unknown words are dropped, so an old or edited value never breaks.
+ */
+export function parseCounts(json: unknown): Count[] | null {
+  if (typeof json !== 'string' || json === '') return null;
+  try {
+    const list: unknown = JSON.parse(json);
+    if (!Array.isArray(list)) return null;
+    return COUNTS.filter((c) => list.includes(c));
+  } catch {
+    return null;
+  }
+}
+
+/** The Charge parts to leave out for a choice: sleep, heart and steps map to their parts. */
+export function chargeSkip(counts: readonly Count[] | null): ChargePart[] {
+  if (counts === null) return [];
+  const skip: ChargePart[] = [];
+  if (!counts.includes('sleep')) skip.push('sleep');
+  if (!counts.includes('heart')) skip.push('heart');
+  if (!counts.includes('steps')) skip.push('move');
+  return skip;
 }

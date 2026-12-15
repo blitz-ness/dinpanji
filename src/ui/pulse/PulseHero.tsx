@@ -4,15 +4,18 @@
  * the Charge. Under it, three small tiles for last night's sleep, resting
  * heart rate and today's steps, when the phone has read them. See ADR 52.
  *
+ * From 9 at night the hero folds to a small row, so the evening list sits
+ * higher, and the tiles leave out what the person chose not to count.
+ *
  * Today loads this with import(), so on the web it stays out of the first load.
  */
 import { router } from 'expo-router';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import { useValue } from 'tinybase/ui-react';
 
-import { charge as readCharge, sleepPart, STEP_GOAL, type Charge } from '@/core/charge/charge';
+import { charge as readCharge, chargeSkip, sleepPart, STEP_GOAL, type Charge, type Count } from '@/core/charge/charge';
 import { sleepNeedFromText } from '@/core/persona/sleepNeed';
 import type { PetState } from '@/core/pet';
 import { useDayLogs, type PetSettings } from '@/store/hooks';
@@ -32,6 +35,9 @@ const OUTER = 236;
 const INNER = 192;
 const PET = 120;
 const SKY_HEIGHT = 300;
+const SMALL_OUTER = 104;
+const SMALL_INNER = 76;
+const SMALL_PET = 56;
 
 /** Light-mode skies, top to bottom, by the part of the day; a low Charge turns them to soft lilac. */
 const SKIES = {
@@ -61,9 +67,13 @@ export interface PulseHeroProps {
   due: number;
   today: string;
   hour: number;
+  /** What the person chose to count; null means everything. */
+  counts: Count[] | null;
+  /** Told the Charge level each time it changes, so Today can lead with tiny versions on a low day. */
+  onLevel?: (level: Charge['level'] | null) => void;
 }
 
-export function PulseHero({ pet, settings, celebrate, done, due, today, hour }: PulseHeroProps) {
+export function PulseHero({ pet, settings, celebrate, done, due, today, hour, counts, onLevel }: PulseHeroProps) {
   const { t } = useTranslation();
   const f = useFormat();
   const duration = useDuration();
@@ -75,7 +85,14 @@ export function PulseHero({ pet, settings, celebrate, done, due, today, hour }: 
   const signals = useSignals();
   const vitals = useVitals();
   const need = sleepNeedFromText(useValue(VALUES.persona));
-  const charge = useMemo(() => readCharge({ today, dayLogs, signals, vitals, sleepNeed: need }), [today, dayLogs, signals, vitals, need]);
+  const skip = useMemo(() => chargeSkip(counts), [counts]);
+  const charge = useMemo(
+    () => readCharge({ today, dayLogs, signals, vitals, sleepNeed: need, skip }),
+    [today, dayLogs, signals, vitals, need, skip],
+  );
+  const level = charge?.level ?? null;
+  useEffect(() => onLevel?.(level), [onLevel, level]);
+  const counted = (c: Count) => counts === null || counts.includes(c);
 
   const share = due === 0 ? 0 : Math.min(1, done / due);
   const sky = skyFor(hour, charge?.level ?? null);
@@ -89,7 +106,7 @@ export function PulseHero({ pet, settings, celebrate, done, due, today, hour }: 
   const steps = vitals.find((v) => v.day === today)?.steps ?? 0;
   const heart = charge?.parts.find((p) => p.part === 'heart')?.value ?? null;
   const tiles = [
-    sleep > 0
+    sleep > 0 && counted('sleep')
       ? {
           key: 'sleep',
           icon: MOON,
@@ -99,7 +116,7 @@ export function PulseHero({ pet, settings, celebrate, done, due, today, hour }: 
           label: t('pulse.sleep', { time: duration(sleep) }),
         }
       : null,
-    restingHr > 0
+    restingHr > 0 && counted('heart')
       ? {
           key: 'heart',
           icon: HEART,
@@ -109,7 +126,7 @@ export function PulseHero({ pet, settings, celebrate, done, due, today, hour }: 
           label: t('pulse.restingHr', { bpm: f.number(restingHr) }),
         }
       : null,
-    steps > 0
+    steps > 0 && counted('steps')
       ? {
           key: 'steps',
           icon: STEPS,
@@ -125,6 +142,47 @@ export function PulseHero({ pet, settings, celebrate, done, due, today, hour }: 
   const chargeText = charge ? t('pulse.charge', { score: f.number(charge.score) }) : null;
   const mood = night ? t('pulse.windDown') : charge ? t(`pulse.level.${charge.level}`) : null;
   const summary = [habitsText, chargeText, mood].filter(Boolean).join('. ');
+  const label = summary ? `${summary}. ${text.description}` : text.description;
+
+  if (night) {
+    // Evening: a small row, so the list of what is left sits higher.
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityHint={t('today.petHint')}
+        onPress={() => router.push('/pet')}
+        style={[styles.compact, { backgroundColor: colors.surface }, raised]}
+      >
+        <View pointerEvents="none" importantForAccessibility="no-hide-descendants">
+          <ProgressRing size={SMALL_OUTER} stroke={10} value={share} track={colors.surfaceMuted} tint={colors.done}>
+            {charge ? (
+              <ProgressRing size={SMALL_INNER} stroke={8} value={charge.score / 100} track={colors.surfaceMuted} tint={colors.charge}>
+                <Middle hidden={settings.hidden} pet={pet} settings={settings} celebrate={celebrate} share={share} size={SMALL_PET} />
+              </ProgressRing>
+            ) : (
+              <Middle hidden={settings.hidden} pet={pet} settings={settings} celebrate={celebrate} share={share} size={SMALL_PET} />
+            )}
+          </ProgressRing>
+        </View>
+        <View style={styles.compactText} importantForAccessibility="no-hide-descendants">
+          {due > 0 ? (
+            <Text style={[styles.count, { color: colors.text }]}>
+              {f.number(done)}
+              <Text style={{ color: colors.textMuted }}>/{f.number(due)}</Text>
+            </Text>
+          ) : null}
+          <View style={styles.compactRow}>
+            <Svg width={16} height={16} viewBox="0 0 24 24">
+              <Path d={MOON} fill={colors.accent} />
+            </Svg>
+            <Text style={[type.label, { color: colors.accent }]}>{mood}</Text>
+          </View>
+          {chargeText ? <Text style={[type.caption, { color: colors.textMuted }]}>{chargeText}</Text> : null}
+        </View>
+      </Pressable>
+    );
+  }
 
   return (
     <View style={styles.hero}>
@@ -144,7 +202,7 @@ export function PulseHero({ pet, settings, celebrate, done, due, today, hour }: 
 
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={summary ? `${summary}. ${text.description}` : text.description}
+        accessibilityLabel={label}
         accessibilityHint={t('today.petHint')}
         onPress={() => router.push('/pet')}
         style={styles.sky}
@@ -249,23 +307,25 @@ function Middle({
   settings,
   celebrate,
   share,
+  size = PET,
 }: {
   hidden: boolean;
   pet: PetState;
   settings: PetSettings;
   celebrate: number;
   share: number;
+  size?: number;
 }) {
   const f = useFormat();
   const colors = useColors();
-  if (hidden) return <Text style={[styles.big, { color: colors.text }]}>{f.percent(share)}</Text>;
+  if (hidden) return <Text style={[size === PET ? styles.big : styles.count, { color: colors.text }]}>{f.percent(share)}</Text>;
   return (
     <PetArt
       stage={pet.stage}
       mood={pet.mood}
       color={settings.color}
       traits={[pet.trait, pet.secondTrait].filter((x) => x !== null)}
-      size={PET}
+      size={size}
       celebrate={celebrate}
     />
   );
@@ -295,6 +355,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
   },
   dot: { width: 8, height: 8, borderRadius: 4 },
+  compact: { flexDirection: 'row', alignItems: 'center', gap: space.lg, borderRadius: 28, padding: space.md, minHeight: 128 },
+  compactText: { flex: 1, gap: 4 },
+  compactRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  count: { fontSize: 28, lineHeight: 34, fontWeight: '800', fontVariant: ['tabular-nums'] },
   big: { fontSize: 40, lineHeight: 48, fontWeight: '800', fontVariant: ['tabular-nums'] },
   tiles: { flexDirection: 'row', gap: 10 },
   tile: { flex: 1, minHeight: 78, borderRadius: 22, padding: space.md, justifyContent: 'space-between', gap: space.sm },

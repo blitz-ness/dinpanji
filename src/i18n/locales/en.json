@@ -68,7 +68,8 @@
     "showList_other": "Show all habits ({{n}})",
     "hideList": "Hide the full list",
     "focusKey": "Focus timer",
-    "now": "Now"
+    "now": "Now",
+    "tinyFirst": "Rest day. The tiny version counts fully: {{tiny}}"
   },
   "garden": {
     "title": "Life",
@@ -409,7 +410,16 @@
     "flowAvg_other": "Flow {{avg}} of 5 from {{n}} rated sessions in 30 days.",
     "flowBest": "Flow {{avg}} of 5 in 30 days. Your best focus comes in the {{part}}.",
     "shortOnSleep": "You're short on sleep lately, so a 25-minute block may go better than a long one.",
-    "otherLength": "Other"
+    "otherLength": "Other",
+    "blocksToday_one": "{{n}} focus block today",
+    "blocksToday_other": "{{n}} focus blocks today",
+    "sound": "Sound",
+    "scene": {
+      "rain": "Rain",
+      "forest": "Forest",
+      "waves": "Waves",
+      "off": "Off"
+    }
   },
   "daily": {
     "title": "Today's one thing",
