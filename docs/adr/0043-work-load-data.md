@@ -42,3 +42,14 @@ numbers.
   app names for marking.
 - Linux on Wayland can't report the app in front, so there the laptop gives
   overall time only.
+
+## Amended 2026-12-17
+
+expo-calendar asks Android for reading and writing together and only says yes
+to both. With WRITE_CALENDAR blocked the answer was always no, so no calendar
+was ever read. The app now asks for READ_CALENDAR itself and uses the
+library's newer functions, which need nothing more to read. Don't go back to
+`expo-calendar/legacy` or the library's own permission calls on Android.
+
+Each calendar is marked work or personal, starting as personal. The marks stay
+on the device, since calendar ids differ between phones.

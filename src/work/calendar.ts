@@ -12,14 +12,17 @@ export interface PhoneCalendar {
   color: string;
 }
 
+/** Blocked means the phone won't ask again, so only its settings can allow it. */
+export type CalendarAnswer = 'allowed' | 'denied' | 'blocked';
+
 export const calendarSupported = false;
 
 export async function calendarGranted(): Promise<boolean> {
   return false;
 }
 
-export async function askCalendar(): Promise<boolean> {
-  return false;
+export async function askCalendar(): Promise<CalendarAnswer> {
+  return 'denied';
 }
 
 export async function phoneCalendars(): Promise<PhoneCalendar[]> {

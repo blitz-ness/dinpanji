@@ -1583,9 +1583,16 @@
     "extraRemove": "Remove",
     "extraNoDayOff": "There was no day off in the last 7 days to log.",
     "calendarTitle": "Work calendars",
-    "calendarHint": "Pick the calendars that hold your work meetings. Only start and end times are read.",
+    "calendarHint": "Say which calendars are for work. Only work ones are read, and only when meetings start and end. A calendar hidden in your phone's calendar app doesn't show here.",
     "calendarAllow": "Allow calendar access",
     "calendarNone": "No calendars on this phone.",
+    "calendarPick": "Mark the calendar your work meetings are in.",
+    "calendarKind": {
+      "work": "Work",
+      "personal": "Personal"
+    },
+    "calendarBlocked": "Your phone won't ask again. Allow the calendar in its settings.",
+    "calendarSettings": "Open phone settings",
     "appsSwitch": "Count minutes in work apps",
     "appsHint": "Uses usage access on this phone. Only how long each app was open is read.",
     "appsAccess": "Turn on usage access",

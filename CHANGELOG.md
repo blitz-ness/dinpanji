@@ -9,6 +9,8 @@ change anything.
 - **Today in order:** habits are grouped into morning, afternoon, evening and any time, and follow the time of their first reminder.
 - **Turn the planet:** swipe left or right to spin it to another habit, or use the arrows beside it. This replaces Not now.
 - **Your health in pictures:** seven rings for the week, a drawn watch, phone and computer with their figures on the screen, charts for everything from Health Connect, and four drawn tiles for eating well.
+- **Work or personal:** mark each calendar on your phone as work or personal. Only work ones are read, and the figures change right away.
+- **Fixed:** on Android, the app kept asking for calendar access after you allowed it, so meetings were never read.
 
 ## 0.2.0 (17 December 2026)
 

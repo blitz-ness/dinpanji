@@ -471,6 +471,7 @@ export function Choice<T extends string | number>({
   onChange,
   scroll,
   info,
+  name,
 }: {
   label?: string;
   options: { value: T; label: string }[];
@@ -479,6 +480,8 @@ export function Choice<T extends string | number>({
   scroll?: boolean;
   /** A longer explanation, behind an ⓘ beside the label. */
   info?: string;
+  /** What a screen reader calls the group when the screen already shows its name. */
+  name?: string;
 }) {
   const colors = useColors();
   // Two or three short options read best side by side in one track; longer ones wrap as chips.
@@ -488,7 +491,11 @@ export function Choice<T extends string | number>({
   return (
     <View style={styles.field}>
       <Label text={label} info={info} />
-      <View accessibilityRole="radiogroup" accessibilityLabel={label} style={[styles.segments, { backgroundColor: colors.surfaceMuted }]}>
+      <View
+        accessibilityRole="radiogroup"
+        accessibilityLabel={name ?? label}
+        style={[styles.segments, { backgroundColor: colors.surfaceMuted }]}
+      >
         {options.map((o) => {
           const on = o.value === value;
           return (
