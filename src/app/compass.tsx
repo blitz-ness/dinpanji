@@ -23,6 +23,7 @@ import { useFormat } from '@/ui/format';
 import { celebrate } from '@/ui/motion';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
+import { EmblemText } from '@/ui/icons/Emblem';
 
 /** Starting points when no area exists yet; tapping one adds it. */
 // Loaded on demand with the other book notes; see ui/books.
@@ -79,25 +80,27 @@ function AimCard({ kind, areas }: { kind: AimKind; areas: LifeArea[] }) {
           <Chips
             label={t('compass.serves')}
             radio
-            options={areas.map((a) => ({ value: a.id, label: `${a.emoji} ${a.name}` }))}
+            options={areas.map((a) => ({ value: a.id, emoji: a.emoji, label: a.name }))}
             selected={areaId ? [areaId] : []}
             onToggle={(id) => setAreaId((cur) => (cur === id ? '' : id))}
           />
         ) : null}
-        <View style={styles.buttons}>
-          <Button kind="primary" label={t('compass.save')} disabled={!draft.trim()} onPress={save} style={styles.grow} />
-          {editing ? <Button kind="quiet" label={t('common.cancel')} onPress={() => setEditing(false)} /> : null}
-          {editing && aim ? (
-            <Button
-              kind="quiet"
-              label={t('common.remove')}
-              onPress={() => {
-                setAim(store, period, '', '');
-                setEditing(false);
-              }}
-            />
-          ) : null}
-        </View>
+        {draft.trim() || editing ? (
+          <View style={styles.buttons}>
+            <Button kind="primary" label={t('compass.save')} disabled={!draft.trim()} onPress={save} style={styles.grow} />
+            {editing ? <Button kind="quiet" label={t('common.cancel')} onPress={() => setEditing(false)} /> : null}
+            {editing && aim ? (
+              <Button
+                kind="quiet"
+                label={t('common.remove')}
+                onPress={() => {
+                  setAim(store, period, '', '');
+                  setEditing(false);
+                }}
+              />
+            ) : null}
+          </View>
+        ) : null}
       </Card>
     );
   }
@@ -121,7 +124,7 @@ function AimCard({ kind, areas }: { kind: AimKind; areas: LifeArea[] }) {
             label={t('compass.markReached')}
             onPress={() => {
               setAimDone(store, period, Date.now());
-              celebrate();
+              celebrate({ kind: 'done', emoji: '🏆', name: aim.text });
             }}
           />
         )}
@@ -192,7 +195,9 @@ function AreaCard({ week, links }: { week: AreaWeek; links: Map<string, string> 
 
   return (
     <Card>
-      <Text style={[type.heading, { color: colors.text }]}>{`${area.emoji} ${area.name}`}</Text>
+      <EmblemText emoji={area.emoji} style={[type.heading, { color: colors.text }]}>
+        {area.name}
+      </EmblemText>
       <Text style={[type.body, { color: week.habits.length > 0 && week.done === 0 ? colors.textMuted : colors.text }]}>{summary}</Text>
       {week.habits.length > 0 && !linking ? (
         <Text style={[type.caption, { color: colors.textMuted }]}>{week.habits.map((h) => h.name).join(' · ')}</Text>
@@ -255,7 +260,7 @@ function AddArea({ count }: { count: number }) {
       {starters.length > 0 ? (
         <Chips
           label={t('compass.starters')}
-          options={starters.map((s) => ({ value: s.key, label: `${s.emoji} ${s.name}` }))}
+          options={starters.map((s) => ({ value: s.key, emoji: s.emoji, label: s.name }))}
           selected={[]}
           onToggle={(key) => {
             const s = starters.find((x) => x.key === key);
@@ -295,9 +300,7 @@ function CompassScreenBody() {
   const unlinked = habits.filter((h) => !h.archived && !areas.some((a) => a.id === links.get(h.id))).length;
 
   return (
-    <Screen back title={t('compass.title')}>
-      <Text style={[type.body, { color: colors.textMuted }]}>{t('compass.intro')}</Text>
-
+    <Screen back title={t('compass.title')} scene="compass" say={t('scene.compass')} info={t('compass.intro')}>
       <SectionTitle>{t('compass.aims')}</SectionTitle>
       <AimCard kind="year" areas={areas} />
       <AimCard kind="quarter" areas={areas} />

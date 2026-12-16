@@ -8,7 +8,7 @@ import { useAppStore } from '@/store/hooks';
 
 import { Button, Chips, Stepper } from '../components';
 import { useDuration } from '../format';
-import { tick } from '../motion';
+import { celebrate } from '../motion';
 import { useColors } from '../theme';
 import { space, type } from '../tokens';
 
@@ -24,17 +24,14 @@ export function BodyLog({ today }: { today: DayKey }) {
   const duration = useDuration();
   const [kind, setKind] = useState<LogKind>('endurance');
   const [minutes, setMinutes] = useState(DEFAULT_MINUTES.endurance);
-  const [note, setNote] = useState('');
 
   const pick = (k: LogKind) => {
     setKind(k);
     setMinutes(DEFAULT_MINUTES[k]);
-    setNote('');
   };
   const log = () => {
     if (!addMove(store, today, kind, minutes, Date.now())) return;
-    tick();
-    setNote(t('body.logged', { kind: t(`body.kind.${kind}`), time: duration(minutes) }));
+    celebrate({ kind: 'done', emoji: '💪', name: t('body.logged', { kind: t(`body.kind.${kind}`), time: duration(minutes) }) });
   };
 
   return (
@@ -43,11 +40,6 @@ export function BodyLog({ today }: { today: DayKey }) {
       <Text style={[type.caption, { color: colors.textMuted }]}>{t(`body.kindHint.${kind}`)}</Text>
       <Stepper label={t('body.minutes')} value={minutes} onChange={setMinutes} min={5} max={240} step={5} format={duration} />
       <Button kind="primary" label={t('body.log')} onPress={log} />
-      {note ? (
-        <Text accessibilityLiveRegion="polite" style={[type.caption, { color: colors.textMuted }]}>
-          {note}
-        </Text>
-      ) : null}
     </View>
   );
 }

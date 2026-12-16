@@ -10,7 +10,7 @@
       "4": "Good",
       "5": "Very good"
     },
-    "energyLabel": "Energy",
+    "energyLabel": "How energetic you feel",
     "energyScale": "1 is drained, 5 is full of energy.",
     "energyA11y": "Energy {{n}} of {{max}}",
     "energyShort": "energy {{n}}",
@@ -32,8 +32,8 @@
     "weekEnergy": "energy {{n}}",
     "weekSleep": "sleep {{time}}",
     "debt": "About {{time}} of sleep debt over the last two weeks",
-    "debtTip": "Going to bed 30 minutes earlier for a few nights pays it back. A lie-in helps too, but keep it under an hour.",
-    "napTip": "A nap of up to 90 minutes in the early afternoon also counts.",
+    "debtTip": "Going to bed 30 minutes earlier for a few nights pays it back.",
+    "napTip": "An early-afternoon nap counts too.",
     "debtOk": "Sleep debt is in a good range, under 5 hours."
   },
   "energy": {
@@ -74,13 +74,12 @@
     "left": "About {{time}} left before bed",
     "intro": "Focus support is built around what helps many people with ADHD: one thing at a time, time you can see, an easy way to start and rewards you choose. It helps anyone who finds starting hard.",
     "switch": "Turn on focus support",
-    "switchHint": "Changes how Today looks on all your devices",
     "change": {
-      "one": "Today shows one habit to do now. Not now moves it to the back of the line.",
-      "start": "Just 5 minutes starts a short focus timer, because starting is the hard part.",
-      "reward": "Each habit comes with a reward from your own menu.",
-      "time": "A bar shows how much of the day is left before bed.",
-      "quiet": "The full list and the extra cards wait behind a tap."
+      "one": "One habit at a time",
+      "start": "Five-minute starts",
+      "reward": "A reward with each habit",
+      "time": "A bar for the day that's left",
+      "quiet": "Everything else behind a tap"
     },
     "rewardsTitle": "Your reward menu",
     "rewardsHint": "Small things you enjoy, like a cup of tea, a song or five minutes outside. Keep them quick and healthy.",
@@ -91,15 +90,15 @@
     "addLabel": "Add a reward",
     "addPlaceholder": "A cup of tea",
     "add": "Add",
-    "note": "This isn’t a diagnosis or treatment. If ADHD makes daily life hard, a doctor or counsellor can help."
+    "note": "Not a diagnosis or treatment. If ADHD makes daily life hard, talk to a doctor."
   },
   "patterns": {
-    "twoWeeks": "Mood and energy, last 14 days",
+    "twoWeeks": "The mood and energy you logged, last 14 days",
     "dayBar": "{{date}}: {{label}} {{n}} of 5",
     "dayEmpty": "{{date}}: no check-in",
-    "waiting": "Patterns show up after {{needed}} days of check-ins. You have {{n}} so far.",
-    "none": "No clear patterns yet. That's normal; they show up as more days come in.",
-    "caveat": "These show what tends to go together, not what causes what. Worked out on this device.",
+    "waiting": "Patterns need {{needed}} days of check-ins. You have {{n}}.",
+    "none": "No clear patterns yet. That's normal.",
+    "caveat": "What goes together, not what causes what.",
     "factor": {
       "sleep": "slept 7 hours or more",
       "focus": "focused for an hour or more",
@@ -141,7 +140,7 @@
     "link": "Link habits",
     "linkDone": "Done linking",
     "linkLabel": "Habits that serve this area",
-    "moveHint": "↺ means the habit is linked to another area now; tapping it moves it here.",
+    "moveHint": "↺ is linked to another area. Tap to move it here.",
     "noHabitsYet": "Add a habit first, then link it here.",
     "edit": "Edit",
     "emoji": "Symbol",
@@ -157,7 +156,7 @@
       "money": "Money",
       "inner": "Inner life"
     },
-    "full": "You have {{n}} areas, the most there can be. Fewer areas keep the focus clear.",
+    "full": "You have {{n}} areas, the most there can be.",
     "unlinked_one": "{{count}} habit isn't linked to an area.",
     "unlinked_other": "{{count}} habits aren't linked to an area.",
     "removeTitle": "Remove {{name}}?",
@@ -165,7 +164,6 @@
   },
   "plan": {
     "title": "Plan the day",
-    "today": "Plan for today",
     "intro": "Write things down the moment they come to you, then give each one a day. Keep the day to what fits, and put deep work where your focus is best.",
     "inbox": "Inbox",
     "capture": "Capture",
@@ -179,14 +177,12 @@
     "addPlaceholder": "Type and press Enter",
     "frogFirst": "🐸 Frog first: {{text}}",
     "load": "{{planned}} planned of the {{cap}} a day can hold.",
-    "overCap": "{{planned}} planned, more than the {{cap}} a day can hold. Move something to tomorrow or the inbox.",
+    "overCap": "{{planned}} planned, {{cap}} fits. Move something?",
     "leftover_one": "{{n}} task left from earlier days.",
     "leftover_other": "{{n}} tasks left from earlier days.",
     "moveToToday": "Move to today",
-    "open": "Open the planner",
-    "openWithInbox": "Open the planner ({{n}} in the inbox)",
     "deep": "Deep work",
-    "deepHint": "A long block with no interruptions, at the hour your focus is best. Start it with the focus timer.",
+    "deepHint": "A long block without interruptions, at your best hour.",
     "focus": "Focus",
     "clash": "Overlaps another block.",
     "editHint": "Shows the details to change",
@@ -201,8 +197,8 @@
     "settings": "How full a day can be",
     "cap": "A day can hold",
     "capHint": "Tasks add up their lengths. When a day holds more than this, the planner says so, so you can choose what waits.",
-    "bestLearned": "Deep work goes to {{time}}, the hour you've focused most in the last month.",
-    "bestDefault": "Deep work goes to {{time}} for now. After {{n}} focus sessions, it moves to the hour you focus most."
+    "bestLearned": "Deep work goes to {{time}}, your best hour.",
+    "bestDefault": "Deep work goes to {{time}} until {{n}} focus sessions show your best hour."
   },
   "body": {
     "title": "Body and rest",
@@ -230,7 +226,7 @@
     "logged": "Logged {{kind}}, {{time}}.",
     "breathe": "Breathe for a few minutes",
     "open": "Open body and rest",
-    "jump": "This week is a lot heavier than usual: {{week}} against about {{usual}}. A rest day would help you recover.",
+    "jump": "{{week}} this week, usually about {{usual}}. A rest day would help.",
     "tired": "Your sleep this week has been short. Go easier today, or rest.",
     "restToday": "Take today as a rest day",
     "restTomorrow": "Rest tomorrow",
@@ -266,7 +262,7 @@
     "foodUnit": "glasses",
     "foodAdd": "Add",
     "foodAdded": "In your habits",
-    "foodFull": "You are at your limit of active habits. Raise it in Settings or archive one first.",
+    "foodFull": "You're at your habit limit.",
     "rest": "Rest",
     "restHint": "A planned rest day is part of training. Every active habit gets the day off, so no streak breaks.",
     "breath": {
@@ -303,13 +299,9 @@
     }
   },
   "calm": {
-    "title": "Calm and focus",
-    "body": "A minute of sighing breaths is the quickest reset. A short stretch helps when the body is tense or the mind is busy.",
-    "breathe": "Breathing",
     "stretch": "Stretch and yoga",
     "stretchTitle": "Stretch and yoga",
     "stretchIntro": "Short, gentle routines. Move slowly, stop if anything hurts, and skip any pose that doesn't suit your body.",
-    "minutes": "{{time}}",
     "routine": {
       "desk": {
         "name": "Desk reset",
@@ -344,8 +336,6 @@
     "skip": "Next pose",
     "stop": "Stop",
     "done": "Done. {{time}} of stretching, logged as mobility.",
-    "again": "Choose another",
-    "start": "Start",
     "pose": {
       "neckStretch": {
         "name": "Neck stretch",
@@ -426,7 +416,7 @@
     }
   },
   "areaSettings": {
-    "areasBody": "Habits are always on. Turn on more areas when you want them; each gets a tile in Life, and a bud on Today when it has one.",
+    "areasBody": "Each one you turn on gets a place in Life.",
     "dayLog": "Daily check-in",
     "dayLogHint": "Ten seconds a day: mood, energy, last night's sleep and one word. It stays on your devices.",
     "areaOn": "On",
@@ -434,27 +424,24 @@
     "compass": "Life compass",
     "compassHint": "Up to six areas of life, one aim for the year and one for the quarter, and your habits linked to them. The quarter's aim shows above today's one thing.",
     "plan": "Plan the day",
-    "planHint": "An inbox for anything on your mind, today's tasks with times, deep work blocks that start the focus timer, and a limit on how full a day gets. Shows on Today.",
+    "planHint": "An inbox for anything on your mind, today's tasks with times, deep work blocks that start the focus timer, and a limit on how full a day gets.",
     "body": "Body and rest",
-    "bodyHint": "A weekly mix of endurance, strength and mobility, guided breathing, food habits to tick off and planned rest days. Health can fill in exercise. Shows on Today.",
+    "bodyHint": "A weekly mix of endurance, strength and mobility, guided breathing, food habits to tick off and planned rest days. Health can fill in exercise.",
     "attention": "Attention",
-    "attentionHint": "A daily phone-time intention you check off at night, an offline block, and a note of what you were avoiding when something pulled you away. Shows on Today.",
+    "attentionHint": "A daily phone-time intention you check off at night, an offline block, and a note of what you were avoiding when something pulled you away.",
     "reflect": "Reflection",
-    "reflectHint": "One evening question a day, a list of things you choose not to do, and your life in weeks. Shows on Today in the evening.",
+    "reflectHint": "One evening question a day, a list of things you choose not to do, and your life in weeks.",
     "reading": "Reading",
-    "readingHint": "The books you're reading, want to read and have finished, the days you read, and highlights with your own notes, linked to an area of life if you like. Shows on Today.",
+    "readingHint": "The books you're reading, want to read and have finished, the days you read, and highlights with your own notes, linked to an area of life if you like.",
     "money": "Money",
-    "moneyHint": "A few money habits to tick off and a short look back each month: what was worth it, what wasn't, and one change. No amounts and no bank linking. Shows on Today at the turn of the month.",
+    "moneyHint": "A few money habits to tick off and a short look back each month: what was worth it, what wasn't, and one change. No amounts and no bank linking.",
     "people": "People",
-    "peopleHint": "The people who matter, how often you'd like to be in touch, and a gentle note when someone has gone quiet. Names stay on your devices. Shows on Today when someone is due.",
+    "peopleHint": "The people who matter, how often you'd like to be in touch, and a gentle note when someone has gone quiet. Names stay on your devices.",
     "energy": "Energy through the day",
-    "energyHint": "Your likely peaks and dips from when you wake and go to bed: what each part of the day suits, and when to wind down. Shows on Today.",
-    "calm": "Calm and focus",
-    "calmHint": "Guided breathing and short yoga and stretch routines to settle your mind or get ready to focus. Shows on Today."
+    "energyHint": "Your likely peaks and dips from when you wake and go to bed: what each part of the day suits, and when to wind down."
   },
   "attention": {
     "title": "Attention",
-    "card": "Attention today",
     "intro": "Say how much phone time you mean to have, keep an hour offline, and when something pulls you away, note what you were avoiding. Nothing watches your phone; you say what you meant and how it went.",
     "limit": "Phone time I mean to have today",
     "setLimit": "Set an intention",
@@ -471,7 +458,6 @@
     "offlineStart": "Starts at",
     "offlineLength": "Lasts",
     "offlineClear": "No offline block",
-    "offlinePlanned": "Offline from {{start}} to {{end}}.",
     "offlineNow": "You're offline until {{end}}. {{left}} to go.",
     "pulled": "Something pulled me away",
     "pulledTitle": "What was I avoiding?",
@@ -490,13 +476,10 @@
     "noted": "Noted. Back to what matters.",
     "cancel": "Cancel",
     "recent": "Recent pulls",
-    "none": "Nothing noted in the last 30 days.",
-    "most": "Most often in the last 30 days: {{list}}.",
-    "open": "Open attention"
+    "most": "Most often in the last 30 days: {{list}}."
   },
   "reflect": {
     "title": "Reflection",
-    "card": "Tonight's question",
     "intro": "One question each evening, a list of what you are choosing not to do, and your life in weeks. Short, private and on your devices.",
     "prompt": {
       "0": "What went well today, and why?",
@@ -522,10 +505,7 @@
     "save": "Save",
     "saved": "Saved. Sleep well.",
     "edit": "Change it",
-    "evening": "Shows from 6 in the evening. You can answer now too.",
-    "answerNow": "Answer now",
     "past": "Past answers",
-    "nonePast": "No answers yet.",
     "undone": "Leaving undone on purpose",
     "undoneHint": "There is always more to do than time. Name what you choose not to do for now, so it stops pulling at you.",
     "undoneAdd": "Something I choose not to do",
@@ -537,8 +517,7 @@
     "birthSave": "Show my weeks",
     "birthForget": "Forget the year",
     "weeksLived": "About {{lived}} weeks lived. Around {{left}} more, if you're given eighty years.",
-    "yearsA11y": "{{lived}} of {{total}} years lived",
-    "open": "Open reflection"
+    "yearsA11y": "{{lived}} of {{total}} years lived"
   },
   "money": {
     "title": "Money",
@@ -546,7 +525,6 @@
     "card": "Money: a look back",
     "open": "Open money",
     "habits": "Money habits",
-    "habitsHint": "Each one becomes an ordinary habit you tick off on Today.",
     "habit": {
       "track": "Write down what I spend",
       "wait": "Wait a day before buying",
@@ -554,26 +532,16 @@
       "review": "Look at my accounts",
       "save": "Pay myself first"
     },
-    "habitWhy": {
-      "track": "Seeing where money goes is the first step. Every evening.",
-      "wait": "Anything you don't need today waits until tomorrow.",
-      "nospend": "Two days a week with nothing bought.",
-      "review": "Once a week, a few minutes with your balances.",
-      "save": "Once a month, move savings out first, before you spend."
-    },
     "add": "Add",
     "added": "Added",
-    "full": "You're at your habit limit. Finish or archive a habit to add another.",
+    "full": "You're at your habit limit.",
     "look": "Monthly look back",
-    "lookHint": "Three short answers. They help you spend on what you value and less on what you don't.",
-    "lookTitle": "{{month}}",
-    "well": "What was money well spent?",
-    "regret": "What would you rather have back?",
-    "change": "One change for next month",
+    "well": "Well spent",
+    "regret": "Regretted",
+    "change": "Change next month",
     "save": "Save",
     "update": "Update",
     "past": "Past months",
-    "nonePast": "Your look backs will show here.",
     "wellShort": "Worth it: {{text}}",
     "regretShort": "Not worth it: {{text}}",
     "changeShort": "Change: {{text}}"
@@ -581,13 +549,7 @@
   "reading": {
     "title": "Reading",
     "intro": "Your books, the days you read, and what you want to keep from them. Write a note in your own words: that's what you'll remember.",
-    "card": "Reading",
-    "open": "Open reading",
     "now": "Reading now",
-    "noneNow": "No book on the go. Add one in Reading.",
-    "readToday": "Read today",
-    "readDone": "Read today ✓",
-    "readUndoHint": "Clears today's reading for this book",
     "whichBook": "Book",
     "highlight": "A line worth keeping",
     "note": "Your note",
@@ -598,19 +560,10 @@
     "kept": "Kept, and today counts as a reading day.",
     "keepTitle": "Keep a highlight",
     "keepHint": "A highlight also marks today as a reading day for that book.",
-    "addTitle": "Add a book",
+    "addTitle": "Add a book for later",
     "title_": "Title",
-    "author": "Author",
-    "status": {
-      "reading": "Reading",
-      "later": "Want to read",
-      "done": "Finished"
-    },
-    "addBook": "Add book",
     "later": "Want to read",
-    "noneLater": "Books you want to read go here.",
     "done": "Finished",
-    "noneDone": "Finished books go here.",
     "thisYear_one": "{{n}} book finished in {{year}}.",
     "thisYear_other": "{{n}} books finished in {{year}}.",
     "startedOn_one": "Started {{date}}, read on {{days}} day",
@@ -622,12 +575,20 @@
     "removeTitle": "Remove {{title}}?",
     "removeBody": "Its highlights and reading days go too. This can't be undone.",
     "highlights": "Highlights",
-    "noneHighlights": "Highlights you keep will show here."
+    "what": "What are you reading?",
+    "optional": "Book name (optional)",
+    "minutes": "How long",
+    "log": "Log reading",
+    "total": "Today {{today}}. Last 7 days {{week}}.",
+    "clear": "Clear today",
+    "suggestions": "Suggested books",
+    "source": "Suggestions come from Open Library. Only what you type here is sent.",
+    "addLater": "Want to read",
+    "addDone": "I've finished it"
   },
   "pause": {
     "title": "Gentle season",
     "intro": "Some stretches ask for less: illness, travel, grief, caring for someone, or a hard week. Take a gentle season and every habit rests. Strength holds still, nothing counts as missed, reminders stay quiet, and your companion keeps you company until you're back.",
-    "why": "Nothing in nature blooms all year. Coming back gently is part of the habit.",
     "startTitle": "Start a season",
     "reason": "What's happening",
     "reasons": {
@@ -657,14 +618,13 @@
     "nowUntil": "Resting since {{date}}, until {{end}}",
     "next": "A gentle season starts {{date}}",
     "nextUntil": "A gentle season from {{date}} to {{end}}",
-    "cardBody": "Your habits are resting. Do any you like; nothing counts against you.",
+    "cardBody": "Your habits are resting. Nothing counts against you.",
     "checkBack": "It's been {{n}} days. Come back whenever you're ready, even with one tiny habit.",
     "end": "I'm back",
     "endHint": "Ends the season today, so today counts again",
     "cancel": "Cancel this season",
     "open": "Open gentle season",
     "past": "Past seasons",
-    "noPast": "Seasons you've had will show here.",
     "pastRow": "{{reason}}: {{from}} to {{to}}",
     "remove": "Remove",
     "removeTitle": "Remove this season?",
@@ -678,7 +638,6 @@
     "quiet": "It's been {{n}} days since you were in touch with {{name}}.",
     "quietNever": "You haven't noted being in touch with {{name}} yet.",
     "inTouch": "In touch today",
-    "inTouchDone": "Noted. Small moments add up.",
     "addTitle": "Add someone",
     "name": "Name",
     "every": "Get in touch about",
@@ -693,13 +652,12 @@
     "add": "Add",
     "full": "You can keep up to {{n}} people here.",
     "nightTitle": "Your 3 a.m. people",
-    "nightNone": "Is there anyone you could call in the middle of the night? If not yet, that's worth building slowly, one tie at a time.",
+    "nightNone": "No one marked as close yet.",
     "nightSome": "{{names}}",
     "weekNone": "No one noted this week yet.",
     "week_one": "In touch with {{n}} person this week.",
     "week_other": "In touch with {{n}} people this week.",
     "list": "Your people",
-    "none": "No one added yet.",
     "last": "Last in touch {{date}}",
     "lastNever": "Not noted yet",
     "closeBadge": "3 a.m.",
@@ -721,12 +679,9 @@
     "note": "A note for yourself"
   },
   "templates": {
-    "title": "Ready-made",
-    "own": "Or make your own",
-    "blank": "Start blank instead",
+    "title": "Ideas",
     "shutdown": {
       "name": "Evening shutdown",
-      "about": "From Deep Work: close the workday with the same short checklist, so work stays at work and your evening is yours.",
       "identity": "someone who ends the workday on purpose",
       "cue": "when I finish my last task of the workday",
       "tiny": "write down tomorrow's first task",
@@ -738,7 +693,6 @@
     },
     "morning": {
       "name": "Slow morning",
-      "about": "From Ikigai and The Miracle Morning: start the day without hurry, with the same few small steps before the phone.",
       "identity": "someone who starts the day calmly",
       "cue": "when I get out of bed",
       "tiny": "drink a glass of water",
@@ -750,7 +704,6 @@
     },
     "hara": {
       "name": "Stop at 80% full",
-      "about": "From Ikigai: Okinawans say hara hachi bu and stop eating before they are full. Put the spoon down while you could still eat a little more.",
       "identity": "someone who eats with care",
       "cue": "when I sit down to my main meal",
       "tiny": "pause once halfway through the meal",
@@ -758,7 +711,6 @@
     },
     "outdoors": {
       "name": "Time outdoors",
-      "about": "From Ikigai and the research on forest bathing: a few minutes among trees or open sky, every day, without the phone.",
       "identity": "someone who stays close to nature",
       "cue": "after lunch",
       "tiny": "step outside and look at the sky for a minute",
@@ -766,13 +718,11 @@
     },
     "declutter": {
       "name": "Let go of one thing",
-      "about": "From Goodbye, Things and the kaizen idea of tiny steps: each day, give away, recycle or throw out one thing you don't need.",
       "identity": "someone who keeps only what matters",
       "cue": "before I go to bed",
       "tiny": "put one thing where it belongs",
       "reason": "A lighter home makes a lighter mind."
-    },
-    "packs": "Starter packs: several habits set up in one tap"
+    }
   },
   "purpose": {
     "ikigai": {
@@ -795,7 +745,7 @@
     "values": {
       "title": "What I choose to care about",
       "hint": "Pick up to {{n}} values. Good values are about how you act, so they stay in your hands.",
-      "full": "That's five. Caring about fewer things is the point; tap one to swap it.",
+      "full": "That's five. Tap one to swap it.",
       "key": {
         "honesty": "Honesty",
         "kindness": "Kindness",
@@ -809,7 +759,8 @@
         "service": "Service",
         "patience": "Patience",
         "gratitude": "Gratitude"
-      }
+      },
+      "pick": "Pick up to {{n}}"
     },
     "challenge": {
       "label": "One hard thing this year",
@@ -830,8 +781,7 @@
     "wins": {
       "hint": "Keep the moments you're proud of, big or small. On a hard day the app shows you one, to remind you what you've already done.",
       "add": "A win",
-      "placeholder": "Finished the report, walked when it rained…",
-      "none": "No wins yet. Today's might be the first."
+      "placeholder": "Finished the report, walked when it rained…"
     },
     "worries": {
       "hint": "Write the worry, then sort it. If it's yours to act on, turn it into a step. If it isn't, let it go: other people's choices are theirs to make.",
@@ -904,7 +854,7 @@
     "cardDay": "Day {{day}} of {{days}} without {{what}}",
     "startsTomorrow": "Starts tomorrow: {{what}}",
     "pull": "How strong was the pull today?",
-    "early": "The first two weeks are the hardest. The pull eases after that.",
+    "early": "The first two weeks are the hardest.",
     "eased": "The pull is easing. It's working.",
     "open": "Open",
     "stop": "End the reset",
@@ -1091,7 +1041,7 @@
     }
   },
   "profile": {
-    "title": "Your profile",
+    "title": "Your persona",
     "step": "{{n}} of {{total}}",
     "q": {
       "day": "When does your day start and end?",
@@ -1104,7 +1054,7 @@
       "goalsHint": "Pick up to {{max}}. You can change them later.",
       "pace": "How fast do you want to go?",
       "need": "How much sleep do you need?",
-      "needHint": "Most adults need 7 to 9 hours. This is how sleep debt is counted, and it adjusts to the nights after which you feel best."
+      "needHint": "Most adults need 7 to 9 hours."
     },
     "best": {
       "morning": "Mornings",
@@ -1137,7 +1087,6 @@
     },
     "result": {
       "title": "Here's what I'll set up",
-      "areas": "Turned on: {{list}}.",
       "later": "Everything can be changed or turned off later in Settings.",
       "packs": "Starter packs that fit"
     },
@@ -1158,7 +1107,7 @@
     },
     "edit": "Change my answers",
     "noticed": "What I've noticed",
-    "noticedEmpty": "Nothing yet. After a couple of weeks of check-ins, what I notice about your days shows here.",
+    "noticedEmpty": "Nothing yet. Give it two weeks of check-ins.",
     "noticedHint": "Worked out on your phone from the last four weeks. Tap Not right and I stop using it.",
     "notice": {
       "start": "Your day usually gets going around {{time}}.",
@@ -1209,7 +1158,8 @@
     "ai": "On-phone AI (experimental)",
     "aiHint": "Lets your phone's own AI model (Gemini Nano) put the prediction into a friendlier sentence, in English for now. It runs only on the phone and only rewords what the app already knows. Off by default.",
     "ai_downloading": "Your phone is downloading its AI model. This can take a few minutes on Wi-Fi.",
-    "ai_failed": "The model couldn't be downloaded just now. The app keeps using its own words."
+    "ai_failed": "The model couldn't be downloaded just now. The app keeps using its own words.",
+    "answers": "What you told me"
   },
   "checkup": {
     "title": "Your health",
@@ -1290,7 +1240,7 @@
     "addSize": "Add height and weight",
     "clearSize": "Remove height and weight",
     "bmi": "BMI {{n}}",
-    "bmiRange": "The usual adult range is 18.5 to 24.9. For South Asian adults, health risks start rising from 23. BMI is a rough guide and doesn't see muscle.",
+    "bmiRange": "Usual range 18.5 to 24.9. For South Asian adults, risk rises from 23.",
     "bmiYoung": "BMI for under-18s needs growth charts, so it isn't shown.",
     "sources": "Guidelines: WHO on physical activity (2020) and healthy diet, EFSA on water, WHO expert consultation on BMI in Asian populations (2004).",
     "signals": {
@@ -1367,7 +1317,6 @@
     "tiny": "The tiny version counts: {{tiny}}.",
     "small": "A small version still counts today.",
     "doTiny": "Do the tiny version",
-    "notNow": "Not now",
     "guess": "My guess for today: {{parts}}.",
     "guessMood": "mood {{mood}}",
     "guessEnergy": "energy {{n}} of {{max}}",
@@ -1422,13 +1371,13 @@
     }
   },
   "encryption": {
-    "offBody": "Your sync files in Drive are readable by anyone who can open your Drive. A passphrase can encrypt them.",
+    "offBody": "Anyone who can open your Drive can read your sync files.",
     "start": "Encrypt with a passphrase",
     "passphrase": "Passphrase",
     "repeat": "Type it again",
     "hint": "At least {{n}} characters. A few unrelated words work well.",
     "mismatch": "The two passphrases are different.",
-    "warning": "If you forget this passphrase, nobody can recover it, not even Sirel. Your data stays safe on your devices, but encrypted files can't be read.",
+    "warning": "If you forget it, nobody can recover it. The files can't be read then, but the data on your devices stays.",
     "turnOn": "Encrypt",
     "unlock": "Unlock",
     "working": "Checking the passphrase. This takes a few seconds…",
@@ -1436,7 +1385,7 @@
     "failed": "Couldn't set the passphrase right now. Check your connection and try again.",
     "locked_one": "Another device encrypts its sync file. Enter the same passphrase to sync with it.",
     "locked_other": "{{count}} other devices encrypt their sync files. Enter the same passphrase to sync with them.",
-    "on": "Your sync files are encrypted with your passphrase before they leave this device.",
+    "on": "Your sync files are encrypted with your passphrase.",
     "otherPassphrase_one": "One device's file uses a different passphrase, so it isn't syncing with this one.",
     "otherPassphrase_other": "{{count}} devices' files use a different passphrase, so they aren't syncing with this one.",
     "stop": "Stop encrypting",
@@ -1468,7 +1417,7 @@
   },
   "sync": {
     "unavailable": "Sync isn't switched on in this build of the app.",
-    "offBody": "Keep your habits and your companion the same on every device, through a folder in your own Google Drive.",
+    "offBody": "The same habits on every device, through your own Google Drive.",
     "connect": "Connect Google Drive",
     "signInAgain": "Sign in again",
     "connectFailed": "Google sign-in didn't finish. Please try again.",
@@ -1486,7 +1435,7 @@
     "disconnectTitle": "Stop syncing with Google Drive?",
     "disconnectBody": "Your data stays on this device and in your Drive folder. Other devices keep their copies.",
     "privacy": "Sirel can only see the files it made in a Sirel folder in your Drive. There is no Sirel server.",
-    "webHint": "In a browser, you sign in again after about an hour and each time you open Sirel. The phone app stays signed in."
+    "webHint": "In a browser you sign in again after about an hour."
   },
   "export": {
     "body": "Save a copy of your data. JSON keeps everything; CSV opens in any spreadsheet. Both are plain text, not encrypted.",
@@ -1520,7 +1469,6 @@
     "strength": "Habit strength",
     "strengthLabel": "Habit strength {{percent}}",
     "strengthHint": "Strength grows with each day done and fades slowly on a miss. It never resets to zero.",
-    "numbers": "Numbers",
     "last7": "Last 7 days",
     "last30": "Last 30 days",
     "totalDays": "Days done",
@@ -1540,7 +1488,7 @@
     "save": "Save changes",
     "archive": "Archive",
     "unarchive": "Bring back",
-    "archiveNote": "Archiving keeps all its history and frees a place. You can bring it back any time.",
+    "archiveNote": "Archiving keeps the history and frees a place.",
     "archivedNote": "This habit is archived. Its history is safe.",
     "delete": "Delete",
     "deleteTitle": "Delete this habit?",
@@ -1554,8 +1502,8 @@
     "longest_other": "Longest run: {{n}} days",
     "passed": "I felt an urge and let it pass",
     "slipped": "I slipped",
-    "passedNote": "Well done. Each urge you let pass is a vote for the person you want to be.",
-    "slipNote": "That's one day, not the end of your run. Never miss twice: hold back tomorrow.",
+    "passedNote": "Well done. You let it pass.",
+    "slipNote": "One day, not the end of your run. Hold back tomorrow.",
     "triggerQuestion": "What set it off?",
     "trigger": {
       "stress": "Stress",
@@ -1567,7 +1515,7 @@
     },
     "done": "Done",
     "undo": "Undo",
-    "undoSlipHint": "Undo removes the slip. If you had already marked today as held back, mark it again below.",
+    "undoSlipHint": "After undoing, mark today as held back again below if you did.",
     "week": "This week: {{passed}} and {{slips}}.",
     "passedCount_one": "{{n}} urge let pass",
     "passedCount_other": "{{n}} urges let pass",
@@ -1586,10 +1534,9 @@
   "balance": {
     "intro": "Sirel can read how full your work days are, so it can spot a heavy stretch before it wears you down. It reads meeting times from your calendar and minutes in the apps you use for work, as daily totals.",
     "switch": "Watch my work load",
-    "switchHint": "Reads meeting times and work-app minutes on this device",
     "privacy": "Only times and totals are kept: never meeting titles, guests, messages or what you do inside an app. They sync between your devices like the rest of your data, and nowhere else. On iPhone only the calendar can be read. On a computer, the Sirel companion can count minutes in apps you mark as work.",
     "weekTitle": "The last 7 days",
-    "weekNone": "Nothing read yet. Choose your work calendars or turn on work apps below.",
+    "weekNone": "Nothing read yet. Choose what to read below.",
     "weekMeetings": "Meetings: {{time}}",
     "weekApps": "Work apps: {{time}}",
     "weekAfter": "Outside working hours: {{time}}",
@@ -1631,12 +1578,11 @@
     "openCheck": "Open the weekly check",
     "open": "Open",
     "checkTitle": "Weekly check",
-    "checkDue": "Seven quick questions about how work feels lately. It takes about a minute.",
     "checkStart": "Take the check",
     "checkSave": "Save",
     "checkCancel": "Not now",
     "checkNeed": "Answer at least {{count}} to save.",
-    "checkSource": "The questions are the work burnout scale of the Copenhagen Burnout Inventory (Kristensen and others, 2005), from Denmark's National Research Centre for the Working Environment.",
+    "checkSource": "Work burnout scale, Copenhagen Burnout Inventory (Kristensen and others, 2005).",
     "lastScore": "Work burnout: {{score}} out of 100, {{level}}",
     "changeUp": "Up {{points}} since the check before.",
     "changeDown": "Down {{points}} since the check before.",
@@ -1665,11 +1611,8 @@
       "4": "Completely"
     },
     "historyTitle": "Past checks",
-    "historyNone": "Your checks will show here.",
     "historyRow": "{{date}}: {{score}} ({{level}})",
     "settings": "Work hours and sources",
-    "cardDue": "Your weekly check is ready.",
-    "cardLast": "Work burnout {{score}} out of 100 ({{level}}) on {{date}}",
     "cbi": {
       "exhausting": "Is your work emotionally exhausting?",
       "burntOut": "Do you feel burnt out because of your work?",
@@ -1696,12 +1639,12 @@
       }
     },
     "forecastTitle": "How you're heading",
-    "forecastNone": "The forecast starts after a week of data: {{days}} of {{need}} days so far.",
+    "forecastNone": "Starts after a week: {{days}} of {{need}} days so far.",
     "forecastEarly": "An early guess. It gets sharper after {{days}} days and {{checks}} weekly checks.",
-    "forecastQuiet": "Your weekly checks are steadier than the forecast can predict yet, so it stays quiet for now. Your checks above are the best guide.",
+    "forecastQuiet": "Your weeks are too steady to forecast yet. Go by your checks.",
     "forecastAhead": "In 2 weeks, with the meetings already booked: about {{score}} out of 100, a {{chance}} chance of high burnout.",
     "forecastReasons": "What pushed it up this week: {{list}}.",
-    "forecastMissing": "Not read yet: {{list}}. Adding them makes the forecast sharper.",
+    "forecastMissing": "Sharper with: {{list}}.",
     "forecastHow": "Worked out on this phone from daily totals and your own usual, not from anyone else's data.",
     "state": {
       "steady": "Steady. Work and rest are in balance.",
@@ -1766,7 +1709,7 @@
   },
   "nav": {
     "dayLog": "Check-in",
-    "energy": "Energy",
+    "energy": "Energy curve",
     "calm": "Calm",
     "breathe": "Breathe",
     "stretch": "Stretch",
@@ -1781,11 +1724,8 @@
     "balance": "Work-life",
     "review": "Review",
     "rest": "Rest",
-    "profile": "Profile",
+    "profile": "Your persona",
     "health": "Health",
-    "seeds": "Seeds",
-    "plantTitle": "Plant {{name}}?",
-    "plant": "Plant it",
     "waiting": "{{name}}, waiting for you"
   },
   "trendsBody": {
@@ -1802,8 +1742,8 @@
     },
     "up": "{{points}} points more than {{range}}",
     "down": "{{points}} points less than {{range}}",
-    "chartLabel": "Habits done each day, and your Charge, this {{range}}",
-    "chargeKey": "Charge each day; a crown marks 85 or more",
+    "chartLabel": "Habits done each day, and your energy, this {{range}}",
+    "chargeKey": "Energy each day; a crown marks 85 or more",
     "health": "Body",
     "field": {
       "sleep": "Sleep",
@@ -1824,36 +1764,36 @@
       "focus": "Focus 25",
       "breathe": "Breathe 1 min",
       "stretch": "Stretch"
-    }
+    },
+    "offer": "Something new to try",
+    "turnOn": "Turn it on",
+    "another": "Show another"
   },
   "forNow": {
-    "title": "For now",
     "close": "Not now",
     "windDown": {
       "title": "Wind down with one slow minute",
-      "body": "Breathing out longer than you breathe in helps the body settle for sleep.",
       "go": "Breathe 1 min"
     },
     "rest": {
       "title": "A rest day",
-      "body": "Your Charge is low. Tiny versions count fully today, so do what you can and let the rest wait."
+      "body": "Your energy is low. Tiny versions count fully today."
     },
     "focus": {
-      "title": "You're charged",
-      "body": "Mornings like this are good for your hardest work. One 25-minute block is enough.",
+      "title": "You're full of energy",
+      "body": "A good morning for your hardest work. 25 minutes is enough.",
       "go": "Focus 25 min"
     }
   },
   "counts": {
-    "title": "What counts today?",
-    "hint": "Pick what Today shows and what goes into your Charge. You can change this any time on the Me tab.",
+    "title": "What counts",
+    "hint": "Pick what feeds your energy score.",
     "save": "Save",
     "sleep": "Sleep",
     "steps": "Steps",
     "heart": "Heart",
     "calm": "Calm",
-    "focus": "Focus",
-    "change": "What counts today"
+    "focus": "Focus"
   },
   "reviewPage": {
     "title": "Weekly review",
@@ -1903,18 +1843,22 @@
     "growMore_other": "Show {{n}} more ready to grow"
   },
   "pulse": {
-    "charge": "{{score}} Charge",
-    "habits": "{{done}}/{{total}} Habits",
+    "charge": "Energy {{score}}",
     "level": {
-      "high": "Charged",
+      "high": "Full of energy",
       "mid": "Steady",
       "low": "Rest day"
     },
-    "windDown": "Wind down",
     "sleep": "Slept {{time}} last night",
     "restingHr": "Resting heart rate {{bpm}}",
     "steps": "{{steps}} steps today",
-    "statsHint": "Opens your health details"
+    "statsHint": "Opens your health details",
+    "ring": {
+      "charge": "Energy",
+      "sleep": "Sleep",
+      "heart": "Heart rate",
+      "steps": "Steps"
+    }
   },
   "focusSound": {
     "blocksToday_one": "{{n}} focus block today",
@@ -1928,17 +1872,374 @@
     }
   },
   "statsBody": {
-    "title": "Progress",
-    "week": "This week",
-    "dayBar": "{{date}}: {{done}} of {{planned}} done",
-    "month": "Last 30 days",
-    "monthDetail": "{{done}} of {{planned}} planned check-ins done",
-    "strengths": "Habit strength",
-    "strengthRow": "{{name}}, strength {{percent}}",
-    "none": "No habits yet.",
     "archived": "Archived",
     "patterns": "How your days go",
-    "emptyBody": "Your progress shows here once you have a habit to check in.",
+    "emptyBody": "Add a habit to see your progress.",
     "start": "Add your first habit"
+  },
+  "bubble": {
+    "checkIn": "Check in",
+    "question": "Tonight's question is ready.",
+    "answer": "Answer it",
+    "ok": "OK",
+    "yourDay": "When does your day start and end?",
+    "yourDayWhy": "Reminders and tips will fit it better."
+  },
+  "welcome": {
+    "title": "Your first habit",
+    "goal": "What shall we work on first?",
+    "idea": "How about this one?",
+    "tiny": "On a hard day, just this: {{tiny}}",
+    "reminder": "I can remind you at {{time}}.",
+    "start": "Start with this",
+    "another": "Show another",
+    "goals": "Pick something else",
+    "own": "Make my own habit"
+  },
+  "form": {
+    "icon": "Icon {{emoji}}. Change it",
+    "more": "More options",
+    "everyNDays": "Every {{n}} days",
+    "perWeek_one": "Once a week",
+    "perWeek_other": "{{n}} times a week",
+    "perMonth_one": "Once a month",
+    "perMonth_other": "{{n}} times a month",
+    "icons": {
+      "body": "Body",
+      "food": "Food and drink",
+      "mind": "Mind and hobbies",
+      "life": "Home and life",
+      "people": "People and meaning",
+      "less": "To cut down"
+    }
+  },
+  "journal": {
+    "planted": "You planted {{name}} with your first check-in.",
+    "stage": "{{name}} grew into a {{stage}}.",
+    "trait": "{{name}} learned its first trait: {{trait}}.",
+    "secondTrait": "{{name}} learned a second trait: {{trait}}.",
+    "welcomeBack": "You came back after {{days}} quiet days, and {{name}} threw a party.",
+    "rooted": "{{habit}} took root.",
+    "strong": "{{habit}} grew strong.",
+    "oldHabit": "A deleted habit",
+    "review": "{{name}} wrote about your review of the week of {{week}}.",
+    "reviewWithOneThing": "{{name}} wrote about your review of the week of {{week}}. Next up: {{oneThing}}"
+  },
+  "trait": {
+    "reader": "a reader",
+    "mover": "a mover",
+    "calm": "calm",
+    "maker": "a maker",
+    "learner": "a learner",
+    "carer": "caring",
+    "explorer": "an explorer"
+  },
+  "traitLook": {
+    "reader": "wears reading glasses",
+    "mover": "wears a sports headband",
+    "calm": "glows softly",
+    "maker": "keeps a pencil handy",
+    "learner": "wears a graduation cap",
+    "carer": "carries a heart",
+    "explorer": "wears an explorer's scarf"
+  },
+  "health": {
+    "title": "Health Connect",
+    "link": {
+      "steps": "Fill in from my steps",
+      "exercise": "Fill in from my exercise minutes"
+    },
+    "hint": "Sirel can read this from Health Connect on your phone. It only reads, and the numbers stay on your devices.",
+    "linkedHint": "Filled in each time you open the app, for the last 7 days. Anything you add by hand counts on top.",
+    "unavailable": "Health Connect isn't on this phone. On Android 13 and older you can install it from the Play Store.",
+    "needsUpdate": "Health Connect needs an update from the Play Store first.",
+    "denied": "No access yet. You can allow it in Health Connect.",
+    "stepsUnit": "steps",
+    "linkedNote": {
+      "steps": "Filled in from your steps in Health Connect.",
+      "exercise": "Filled in from your exercise minutes in Health Connect."
+    },
+    "openSettings": "Open Health Connect settings"
+  },
+  "appleHealth": {
+    "title": "Apple Health",
+    "hint": "Sirel can read this from Apple Health on your iPhone. It only reads, and the numbers stay on your devices.",
+    "linkedHint": "Filled in each time you open the app, for the last 7 days. Anything you add by hand counts on top. If nothing shows up, check that Sirel may read your data in the Health app.",
+    "unavailable": "Apple Health isn't on this device.",
+    "needsUpdate": "Apple Health needs an update first.",
+    "denied": "Apple Health didn't open. You can try again, or allow Sirel later in the Health app.",
+    "linkedNote": {
+      "steps": "Filled in from your steps in Apple Health.",
+      "exercise": "Filled in from your exercise minutes and workouts in Apple Health."
+    },
+    "openSettings": "Open the Health app"
+  },
+  "builder": {
+    "newTitle": "New habit",
+    "create": "Create habit",
+    "name": "Name",
+    "namePlaceholder": "Read",
+    "nameRequired": "Give the habit a name.",
+    "obvious": "Make it obvious",
+    "identity": "Who this helps you become",
+    "identityPlaceholder": "a reader",
+    "identityHint": "Each check-in is a vote for this person.",
+    "cue": "After I…",
+    "cuePlaceholder": "pour my morning tea",
+    "cueHint": "Tie it to something you already do every day.",
+    "place": "Where",
+    "placePlaceholder": "at the kitchen table",
+    "timeOfDay": "Time of day",
+    "easy": "Make it easy",
+    "tiny": "Tiny version",
+    "tinyPlaceholder": "read one page",
+    "tinyHint": "On a hard day, doing this still counts as done.",
+    "kind": "How you check in",
+    "target": "Daily goal",
+    "unit": "Unit",
+    "unitPlaceholder": "glasses",
+    "minutes": "Minutes a day",
+    "avoidHint": "Check in on the days you held back.",
+    "when": "When",
+    "whichDays": "Which days",
+    "timesPerWeek": "Times a week",
+    "timesPerMonth": "Times a month",
+    "everyNDays": "Once every this many days",
+    "reminders": "Reminders",
+    "noReminders": "No reminders. Add one if a gentle nudge helps.",
+    "addReminder": "Add a reminder",
+    "removeReminder": "Remove the {{time}} reminder",
+    "hour": "Hour",
+    "minute": "Minute",
+    "attractive": "Make it meaningful",
+    "reason": "Why it matters to you",
+    "reasonPlaceholder": "so I fall asleep calmer",
+    "limitTitle": "You're working on {{limit}} habits already.",
+    "limitBody": "Fewer, done well. Archive one, or raise your limit.",
+    "limitRaise": "Change the limit",
+    "steps": "Steps",
+    "stepsHint": "Optional. Give a routine a few steps to tick off each day; ticking the last one marks the habit done.",
+    "stepLabel": "Step {{n}}",
+    "removeStep": "Remove step {{n}}",
+    "addStep": "Add a step"
+  },
+  "cheer": {
+    "praise": {
+      "0": "Nice one!",
+      "1": "You did it!",
+      "2": "Well done!",
+      "3": "Brilliant!",
+      "4": "Way to go!",
+      "5": "That counts!",
+      "6": "Look at you go!",
+      "7": "Great job!",
+      "8": "Yes!"
+    },
+    "breathe": "Breathing",
+    "stretch": "Stretching",
+    "urge": "Urge passed",
+    "dayDone": "Day complete!",
+    "go": "Continue",
+    "grew": "{{name}} grew! New stage: {{stage}}",
+    "hatched": "{{name}} has hatched!"
+  },
+  "world": {
+    "start": "Let's plant your first habit",
+    "done": "Your planet is alive!",
+    "galaxy": "See my galaxy",
+    "tiny": "Tiny version",
+    "planets_one": "{{n}} planet this month",
+    "planets_other": "{{n}} planets this month",
+    "noPlanets": "Every day with a habit done becomes a planet here.",
+    "day": "{{date}}: {{done}} done"
+  },
+  "scene": {
+    "money": "What was worth it this month?",
+    "reading": "What are we reading?",
+    "attention": "Where should your time go?",
+    "body": "Shall we move a little?",
+    "plan": "What fits in today?",
+    "reflect": "A quiet minute for you.",
+    "balance": "How heavy is work lately?",
+    "stretch": "Slow and gentle.",
+    "breathe": "Breathe with me.",
+    "energy": "Here's how today may feel.",
+    "compass": "Where are we heading?",
+    "people": "Who would love a hello?",
+    "pause": "Rest as long as you need.",
+    "habit": "Start small. It grows.",
+    "profile": "Tell me about you."
+  },
+  "avatar": {
+    "change": "Change picture",
+    "google": "Google photo",
+    "own": "My photo",
+    "drawing": "Drawing {{n}}",
+    "upload": "Choose a photo",
+    "failed": "That picture couldn't be opened. Try a JPG or PNG.",
+    "stays": "Your picture stays on this device."
+  },
+  "portrait": {
+    "kind": "{{type}} and {{trait}}",
+    "done": "Done",
+    "shape": "The shape of your days",
+    "type": {
+      "early": "Early bird",
+      "day": "Day person",
+      "night": "Night owl"
+    },
+    "outOf5": "{{n}} of 5",
+    "bpm": "{{n}} bpm",
+    "ms": "{{n}} ms",
+    "unknown": "Still getting to know",
+    "unknownInfo": "These fill in once there are a few days to go on. Everything is worked out on your device from the last four weeks, and none of it is medical advice.",
+    "part": {
+      "habits": "Habits",
+      "rhythm": "Daily rhythm",
+      "sleep": "Sleep",
+      "movement": "Movement",
+      "work": "Work",
+      "health": "Body signs",
+      "focus": "Focus",
+      "mind": "Mood and energy",
+      "screens": "Phone and computer",
+      "people": "People",
+      "reading": "Reading"
+    },
+    "note": {
+      "habits": {
+        "steady": "You do what you plan.",
+        "building": "You're building it day by day.",
+        "gentle": "You go at a gentle pace."
+      },
+      "rhythm": {
+        "morning": "Mornings are when you get things done.",
+        "afternoon": "Afternoons are when you get things done.",
+        "evening": "Evenings are when you get things done.",
+        "night": "You get things done late at night."
+      },
+      "sleep": {
+        "enough": "You get about the sleep you need.",
+        "short": "You sleep less than you need."
+      },
+      "movement": {
+        "active": "You move a lot.",
+        "some": "You move a fair bit.",
+        "light": "Your weeks are light on movement."
+      },
+      "work": {
+        "inside": "Work stays inside its hours.",
+        "spills": "Work spills over a little.",
+        "long": "Work runs well past its hours.",
+        "checked": "This is from your work check."
+      },
+      "health": {
+        "usual": "Your resting heart rate is at its usual.",
+        "higher": "Your resting heart rate is above its usual this week.",
+        "lower": "Your resting heart rate is below its usual this week.",
+        "measured": "This is what was measured this week."
+      },
+      "focus": {
+        "long": "You like long, deep stretches.",
+        "short": "You work best in short bursts."
+      },
+      "mind": {
+        "bright": "Most days feel good.",
+        "even": "Your days are fairly even.",
+        "low": "It's been a heavy few weeks. Go easy on yourself."
+      },
+      "screens": {
+        "late": "Screens keep you up at night.",
+        "calm": "You put screens away at night.",
+        "read": "This is how much you use them."
+      },
+      "people": {
+        "close": "You keep in touch."
+      },
+      "reading": {
+        "reads": "You make time for books."
+      }
+    },
+    "fact": {
+      "habitsRate": "done of planned",
+      "habitsStrongest": "strongest habit",
+      "habitsTiny": "done the small way",
+      "busyPart": "busiest time",
+      "busyDay": "busiest day",
+      "activeDays": "days here out of 28",
+      "sleepAverage": "a night",
+      "sleepNeed": "what you need",
+      "sleepVaries": "change from night to night",
+      "sleepDebt": "sleep debt",
+      "deep": "deep sleep",
+      "rem": "dream sleep",
+      "moveWeek": "cardio this week",
+      "moveUsual": "cardio in a usual week",
+      "strengthDays": "strength days this week",
+      "steps": "steps a day",
+      "workApps": "in work apps a day",
+      "meetings": "in meetings a day",
+      "afterHours": "after hours a day",
+      "burnout": "work strain, out of 100",
+      "restingHr": "resting heart rate",
+      "hrv": "heart rate variability",
+      "weight": "weight",
+      "focusWeek": "a week",
+      "focusSession": "a usual session",
+      "focusPart": "best time",
+      "flow": "flow",
+      "mood": "mood",
+      "energy": "how energetic you feel",
+      "word": "your word most often",
+      "screen": "phone a day",
+      "unlocks": "unlocks a day",
+      "computer": "computer a day",
+      "late": "after 11 at night",
+      "contacts": "times in touch",
+      "peopleSeen": "people",
+      "readDays": "reading days out of 28",
+      "booksDone": "books finished",
+      "readWeek": "reading a week"
+    },
+    "from": {
+      "habits": "Add a habit",
+      "rhythm": "Check in for a few days",
+      "sleep": "Log your sleep",
+      "movement": "Log a walk or a workout",
+      "work": "Connect your work day",
+      "health": "Connect a watch or health app",
+      "focus": "Do three focus sessions",
+      "mind": "Log how you feel",
+      "screens": "Let Sirel read screen time",
+      "people": "Add someone you care about",
+      "reading": "Log what you read"
+    },
+    "you": "You",
+    "name": "Your name",
+    "edit": "Change name or picture",
+    "goals": "What you want",
+    "strong": "What you're good at",
+    "hard": "What's hard right now",
+    "known": "What I've learned about you"
+  },
+  "insights": {
+    "done": "check-offs",
+    "fullDays": "days with all done",
+    "bestRun": "of those in a row, at best",
+    "bestWeekday": "your best day",
+    "rhythm": "When you get things done",
+    "busiest": "Mostly {{day}}, {{part}}",
+    "habits": "Habit by habit",
+    "habitsInfo": "The percentage is how much of what you planned got done. The line is the habit's strength over the last two months.",
+    "up": "{{points}} up",
+    "down": "{{points}} down",
+    "map": "Day by day",
+    "tapBar": "Tap a bar to see the day.",
+    "span": "{{from}} to {{to}}",
+    "doneOf": "{{done}} of {{planned}} done",
+    "nothingPlanned": "Nothing planned",
+    "charge": "Energy {{score}}",
+    "longestRun": "most days in a row",
+    "weekdays": "Which days it lands on"
   }
 }

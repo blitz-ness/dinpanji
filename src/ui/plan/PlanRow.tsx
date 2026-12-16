@@ -76,7 +76,7 @@ export function PlanRow({
       tick();
     } else {
       setPlanDone(store, item.id, Date.now());
-      celebrate();
+      celebrate({ kind: 'done', emoji: area?.emoji ?? '🎯', name: item.text });
     }
   };
   const save = () => {
@@ -109,7 +109,7 @@ export function PlanRow({
       <View style={styles.row}>
         <Pressable
           accessibilityRole="checkbox"
-          accessibilityState={{ checked: done }}
+          aria-checked={done}
           accessibilityLabel={item.text}
           onPress={toggle}
           hitSlop={10}
@@ -180,7 +180,7 @@ export function PlanRow({
             <Chips
               label={t('compass.serves')}
               radio
-              options={areas.map((a) => ({ value: a.id, label: `${a.emoji} ${a.name}` }))}
+              options={areas.map((a) => ({ value: a.id, emoji: a.emoji, label: a.name }))}
               selected={areaId ? [areaId] : []}
               onToggle={(id) => setAreaId((cur) => (cur === id ? '' : id))}
             />

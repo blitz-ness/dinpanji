@@ -67,7 +67,7 @@ export function HighlightForm({ books, today, full = true }: { books: Book[]; to
       {full && compassOn && areas.length > 0 ? (
         <Choice<string>
           label={t('reading.area')}
-          options={[{ value: '', label: t('reading.noArea') }, ...areas.map((a) => ({ value: a.id, label: `${a.emoji} ${a.name}` }))]}
+          options={[{ value: '', label: t('reading.noArea') }, ...areas.map((a) => ({ value: a.id, emoji: a.emoji, label: a.name }))]}
           value={areaId}
           onChange={setAreaId}
         />

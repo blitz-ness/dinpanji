@@ -67,12 +67,7 @@ function NoteRow({ note, toggle, extra }: { note: Note; toggle?: boolean; extra?
     <View style={styles.row}>
       <View style={styles.grow}>
         {toggle ? (
-          <Pressable
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: note.done }}
-            onPress={() => toggleNoteDone(store, note.id)}
-            hitSlop={6}
-          >
+          <Pressable accessibilityRole="checkbox" aria-checked={note.done} onPress={() => toggleNoteDone(store, note.id)} hitSlop={6}>
             {text}
           </Pressable>
         ) : (
@@ -93,24 +88,21 @@ function Empty({ text }: { text: string }) {
 
 export function Wins() {
   const { t } = useTranslation();
-  const colors = useColors();
   const store = useAppStore();
   const today = useToday();
   const wins = notesOf(useNotes(), 'win');
   return (
     <Card>
-      <Text style={[type.caption, { color: colors.textMuted }]}>{t('notebook.wins.hint')}</Text>
       <QuickAdd
         label={t('notebook.wins.add')}
         placeholder={t('notebook.wins.placeholder')}
         max={MAX_NOTE_TEXT}
         onAdd={(text) => {
           const ok = addWin(store, text, today) !== null;
-          if (ok) celebrate();
+          if (ok) celebrate({ kind: 'done', emoji: '🏆', name: text });
           return ok;
         }}
       />
-      {wins.length === 0 ? <Empty text={t('notebook.wins.none')} /> : null}
       {wins.slice(0, 30).map((n) => (
         <NoteRow key={n.id} note={n} />
       ))}
@@ -133,7 +125,6 @@ export function Worries() {
   };
   return (
     <Card>
-      <Text style={[type.caption, { color: colors.textMuted }]}>{t('notebook.worries.hint')}</Text>
       <Field label={t('notebook.worries.add')} value={draft} onChangeText={setDraft} maxLength={MAX_NOTE_TEXT} />
       <View style={styles.buttons}>
         <Button label={t('notebook.worries.mine')} disabled={!draft.trim()} onPress={() => sort('mine')} style={styles.grow} />
@@ -179,7 +170,6 @@ export function Energy() {
   const todays = notesOf(notes, 'energy').filter((n) => n.day === today);
   return (
     <Card>
-      <Text style={[type.caption, { color: colors.textMuted }]}>{t('notebook.energy.hint')}</Text>
       <Chips
         radio
         options={(['give', 'drain'] as const).map((s) => ({ value: s, label: t(`notebook.energy.${s}`) }))}
@@ -232,7 +222,6 @@ export function Frictions() {
   const fixed = all.filter((n) => n.done).slice(0, 10);
   return (
     <Card>
-      <Text style={[type.caption, { color: colors.textMuted }]}>{t('notebook.frictions.hint')}</Text>
       <QuickAdd
         label={t('notebook.frictions.add')}
         placeholder={t('notebook.frictions.placeholder')}

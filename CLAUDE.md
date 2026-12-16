@@ -12,4 +12,4 @@
 - No server code and no secrets. Google OAuth client IDs are public by design.
 - Record any lasting design decision as a new file in `docs/adr/`.
 - Use conventional commit messages (`feat:`, `fix:`, `docs:`, `chore:`).
-- Before calling a change done, run `npm run lint`, `npm run typecheck` and `npm test`.
+- Before calling a change done, run `npm run format`, `npm run lint`, `npm run typecheck` and `npm test`.

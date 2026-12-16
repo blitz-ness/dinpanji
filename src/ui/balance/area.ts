@@ -1,4 +1,4 @@
-/** The work-life balance pages and Today card, in one chunk so none of it is in the first load. */
-export { BalanceCard } from './BalanceCard';
+/** The area's own chunk, loaded with import() after the first paint. */
 export { BalanceScreen } from './BalanceScreen';
 export { WorkSettings } from './WorkSettings';
+export { WorkFeed } from './WorkFeed';

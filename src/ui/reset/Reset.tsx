@@ -141,7 +141,6 @@ export function ResetSection() {
   return (
     <>
       <Card>
-        <Text style={[type.caption, { color: colors.textMuted }]}>{t('reset.intro')}</Text>
         <Chips
           label={t('reset.what')}
           options={RESET_STIMULI.map((s) => ({ value: s, label: t(`reset.stimulus.${s}`) }))}

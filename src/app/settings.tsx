@@ -9,8 +9,9 @@ import { setLanguage, type Language } from '@/i18n';
 import { Card, Choice, Screen } from '@/ui/components';
 import { useColors } from '@/ui/theme';
 import { type } from '@/ui/tokens';
+import { UpdateSettings } from '@/ui/update/UpdateSettings';
 
-const SettingsMenu = lazy(() => import('@/ui/nav/chunk').then((m) => ({ default: m.SettingsMenu })));
+const SettingsMenu = lazy(() => import('@/ui/chunk').then((m) => ({ default: m.SettingsMenu })));
 
 /** Settings sits behind a key on the You tab: language here, everything else on its own page. */
 export default function SettingsScreen() {
@@ -38,6 +39,8 @@ export default function SettingsScreen() {
       <Suspense fallback={null}>
         <SettingsMenu />
       </Suspense>
+
+      <UpdateSettings />
 
       <Text style={[type.caption, { color: colors.textMuted, textAlign: 'center' }]}>{t('settings.about', { version })}</Text>
     </Screen>

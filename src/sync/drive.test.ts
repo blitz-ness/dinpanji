@@ -81,7 +81,9 @@ describe('Drive transport', () => {
     const transport = createDriveTransport({ getToken: () => Promise.resolve('tok'), fetch: drive.fetch });
     const created = await transport.create('dinpanji-device-a.json', '{"x":1}');
     await transport.create('dinpanji-device-b.json', '{"y":2}');
-    expect(drive.calls.filter((c) => c.method === 'POST' && c.url.startsWith('https://www.googleapis.com/drive/v3/files?'))).toHaveLength(1);
+    expect(drive.calls.filter((c) => c.method === 'POST' && c.url.startsWith('https://www.googleapis.com/drive/v3/files?'))).toHaveLength(
+      1,
+    );
     expect(drive.calls.every((c) => c.auth === 'Bearer tok')).toBe(true);
     const listed = await transport.list();
     expect(listed.map((f) => f.name).sort()).toEqual(['dinpanji-device-a.json', 'dinpanji-device-b.json']);

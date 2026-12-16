@@ -1,11 +1,12 @@
 {
-  "appName": "Sirel",
   "common": {
     "back": "Back",
     "cancel": "Cancel",
     "remove": "Remove",
     "increase": "Increase",
-    "decrease": "Decrease"
+    "decrease": "Decrease",
+    "ok": "OK",
+    "about": "About {{name}}"
   },
   "time": {
     "morning": "Morning",
@@ -36,11 +37,8 @@
     "title": "Today",
     "summary": "{{done}} of {{total}} done",
     "allDone": "All done for today. Well done.",
-    "empty": "No habits yet. Start with one small thing you can do in two minutes.",
-    "emptyHint": "Pick something so easy you can't say no, like one push-up or one page.",
-    "later": "Not today, or already done for now",
+    "empty": "Hi! I grow when you do. Shall we pick one small habit?",
     "newHabit": "New habit",
-    "atLimit": "You're working on {{limit}} habits, your chosen limit. Archive one or raise the limit in Settings to add another.",
     "openHint": "Opens the habit's details",
     "markDone": "Mark {{name}} done",
     "undo": "Undo {{name}} for today",
@@ -55,28 +53,30 @@
     "tinyDone": "Tiny version done",
     "neverMissTwice": "Yesterday slipped. Just do the tiny version: {{tiny}}",
     "tinyAction": "Do the tiny version: {{tiny}}",
-    "setUp": "Set things up for me",
-    "ownHabit": "Make my own habit",
-    "greet": {
-      "morning": "Good morning",
-      "afternoon": "Good afternoon",
-      "evening": "Good evening",
-      "night": "Good night"
-    },
-    "petHint": "Opens your companion",
+    "setUp": "Let's go",
     "showList_one": "Show all habits ({{n}})",
     "showList_other": "Show all habits ({{n}})",
     "hideList": "Hide the full list",
     "focusKey": "Focus timer",
-    "now": "Now",
-    "tinyFirst": "Rest day. The tiny version counts fully: {{tiny}}"
+    "skip": "Not now",
+    "skipLabel": "Not now: show another habit before {{name}}",
+    "done": "Done",
+    "one": "Add one",
+    "heldBack": "I held back",
+    "startTimer": "Start the timer",
+    "alreadyDone": "Already done",
+    "doneFold_one": "{{n}} done today",
+    "doneFold_other": "{{n}} done today",
+    "laterFold_one": "{{n}} not due today",
+    "laterFold_other": "{{n}} not due today",
+    "unitDefault": "times"
   },
   "garden": {
     "title": "Life",
     "chooseAreas": "Choose areas"
   },
   "you": {
-    "title": "Me"
+    "title": "Pet"
   },
   "pet": {
     "seed": "seed",
@@ -85,9 +85,11 @@
     "young": "young one",
     "adult": "grown companion",
     "sage": "sage",
-    "toNext": "{{days}} more active days until it becomes a {{next}}.",
+    "toNext_one": "{{days}} more active day until it becomes a {{next}}.",
+    "toNext_other": "{{days}} more active days until it becomes a {{next}}.",
     "final": "It has grown as far as it can, and keeps your story.",
-    "description": "{{name}}, a {{stage}}. {{mood}} {{days}} active days so far.",
+    "description_one": "{{name}}, a {{stage}}. {{mood}} {{days}} active day so far.",
+    "description_other": "{{name}}, a {{stage}}. {{mood}} {{days}} active days so far.",
     "defaultName": "Your companion",
     "mood": {
       "waiting": "{{name}} is waiting to see what you do today.",
@@ -97,14 +99,14 @@
       "welcomeBack": "Welcome back! {{name}} threw a little party for you.",
       "resting": "{{name}} is resting with you today. A quiet day is what's wanted."
     },
-    "activeDays": "{{days}} active days so far",
-    "howItGrows": "It grows one step for each day you check in at least one habit. A quiet day only pauses it; it never shrinks or gets sick.",
+    "activeDays_one": "{{days}} active day so far",
+    "activeDays_other": "{{days}} active days so far",
+    "howItGrows": "One step for each day you check in. A quiet day only pauses it.",
     "patHint": "Gives your companion a pat",
     "traits": "What it has learned",
-    "noTraits": "It learns its first trait as a sprout, from the habits you keep most.",
+    "noTraits": "Its first trait comes when it is a sprout.",
     "traitFirst": "It's becoming {{trait}}, so it {{look}}.",
     "traitSecond": "It's also becoming {{trait}}, so it {{look}}.",
-    "traitsHint": "Traits come from who each habit helps you become, so set that when you build a habit.",
     "home": "Its home",
     "homeEmpty": "Each habit you add becomes something in its room.",
     "homeItem": "{{name}}, not done yet today",
@@ -113,63 +115,9 @@
     "journal": "Its journal",
     "journalEmpty": "The journal starts on the day of your first check-in.",
     "settings": "Name and colour",
-    "tapToPat": "Tap to give a pat",
     "journalAll": "Show all {{n}} entries",
-    "journalLess": "Show the latest only"
-  },
-  "builder": {
-    "newTitle": "New habit",
-    "create": "Create habit",
-    "name": "Name",
-    "namePlaceholder": "Read",
-    "nameRequired": "Give the habit a name.",
-    "emoji": "Icon",
-    "obvious": "Make it obvious",
-    "identity": "Who this helps you become",
-    "identityPlaceholder": "a reader",
-    "identityHint": "Each check-in is a vote for this person.",
-    "cue": "After I…",
-    "cuePlaceholder": "pour my morning tea",
-    "cueHint": "Tie it to something you already do every day.",
-    "place": "Where",
-    "placePlaceholder": "at the kitchen table",
-    "timeOfDay": "Time of day",
-    "easy": "Make it easy",
-    "tiny": "Tiny version",
-    "tinyPlaceholder": "read one page",
-    "tinyHint": "On a hard day, doing this still counts as done.",
-    "kind": "How you check in",
-    "target": "Daily goal",
-    "unit": "Unit",
-    "unitPlaceholder": "glasses",
-    "unitDefault": "times",
-    "minutes": "Minutes a day",
-    "avoidHint": "Check in on days you held back. On the habit's page you can also log urges you let pass, slips and what set them off.",
-    "when": "When",
-    "whichDays": "Which days",
-    "timesPerWeek": "Times a week",
-    "timesPerMonth": "Times a month",
-    "everyNDays": "Once every this many days",
-    "reminders": "Reminders",
-    "noReminders": "No reminders. Add one if a gentle nudge helps.",
-    "addReminder": "Add a reminder",
-    "removeReminder": "Remove the {{time}} reminder",
-    "hour": "Hour",
-    "minute": "Minute",
-    "attractive": "Make it meaningful",
-    "reason": "Why it matters to you",
-    "reasonPlaceholder": "so I fall asleep calmer",
-    "limitTitle": "You're working on {{limit}} habits already.",
-    "limitBody": "Fewer habits, done well, beat many done half way. You can archive one, or raise your limit.",
-    "limitRaise": "Change the limit",
-    "steps": "Steps",
-    "stepsHint": "Optional. Give a routine a few steps to tick off each day; ticking the last one marks the habit done.",
-    "stepLabel": "Step {{n}}",
-    "removeStep": "Remove step {{n}}",
-    "addStep": "Add a step",
-    "detailsShow": "Add details that help it stick",
-    "detailsHide": "Hide the extra details",
-    "detailsHint": "Optional: who you want to be, the cue, a tiny version, steps and why it matters"
+    "journalLess": "Show the latest only",
+    "toHatch": "Your first check-in hatches it."
   },
   "stats": {
     "tapCell": "Tap a day to see its numbers.",
@@ -180,39 +128,31 @@
   "settings": {
     "title": "Settings",
     "language": "Language",
-    "focus": "Focus",
     "limit": "Habits at a time",
-    "limitHint": "A gentle limit helps you do a few things well. Raise it whenever you're ready.",
+    "limitHint": "A few, done well.",
     "reminders": "Reminders",
     "remindersPhone": "Reminders are set per habit and stay on this phone. You can mark a habit done or snooze it from the reminder.",
     "remindersWeb": "Reminders work in the phone app. Browsers can't send them while the page is closed without a server, and Sirel has none.",
     "data": "Your data",
-    "dataBody": "Everything is saved on this device. No account, no ads, no tracking. Turn on sync below to keep it the same on your other devices.",
+    "dataBody": "Saved on your device. No account, no tracking.",
     "about": "Sirel {{version}} · Free and open source under Apache 2.0",
     "pet": "Your companion",
     "petName": "Name",
     "petColor": "Colour",
     "petShow": "On the Today screen",
-    "petShowOn": "Show it",
-    "petShowOff": "Hide it",
     "petHint": "Hiding it gives you a calm, tracker-only Today screen. It keeps growing either way.",
     "sync": "Sync",
     "help": "Help and feedback",
-    "helpBody": "Something wrong or confusing? Reports go to the project's public page on GitHub, so don't include anything private.",
+    "helpBody": "Reports are public on GitHub. Leave out anything private.",
     "report": "Report a problem",
     "reportHint": "Opens a bug report form on GitHub in your browser",
     "privacy": "Privacy policy",
     "updates": "Check for new versions",
     "updatesHint": "Once a day, the app asks the project's GitHub page whether a newer version is out.",
-    "updatesOn": "On",
-    "updatesOff": "Off",
     "areas": "Areas",
     "season": "Take a gentle season",
-    "seasonHint": "For illness, travel or a hard stretch: your habits rest, keep their strength and stay quiet until you're back.",
-    "profile": "Your profile",
-    "profileBody": "A few answers about your day shape your reminders, starter packs and what Today shows. It keeps learning from what you do.",
+    "seasonHint": "Rest for illness or travel. Nothing is lost.",
     "health": "Your health",
-    "healthBody": "See how your week compares with health guidelines, from what you already log.",
     "adhd": "Focus support",
     "work": "Work-life balance",
     "habits": "Habits and reminders",
@@ -234,7 +174,9 @@
       "why": "Your reason",
       "neverTwice": "Don't miss twice",
       "start": "Just start"
-    }
+    },
+    "remindersOnlyPhone": "Reminders work in the phone app.",
+    "profile": "Your persona"
   },
   "reminders": {
     "channel": "Habit reminders",
@@ -246,36 +188,6 @@
     "bodyWhy": "Remember why: {{reason}}. Start with {{tiny}}",
     "bodyNeverTwice": "Missed last time? That's fine. Just don't miss twice: {{tiny}}",
     "bodyStart": "Just start. Two minutes is enough: {{tiny}}"
-  },
-  "trait": {
-    "reader": "a reader",
-    "mover": "a mover",
-    "calm": "calm",
-    "maker": "a maker",
-    "learner": "a learner",
-    "carer": "caring",
-    "explorer": "an explorer"
-  },
-  "traitLook": {
-    "reader": "wears reading glasses",
-    "mover": "wears a sports headband",
-    "calm": "glows softly",
-    "maker": "keeps a pencil handy",
-    "learner": "wears a graduation cap",
-    "carer": "carries a heart",
-    "explorer": "wears an explorer's scarf"
-  },
-  "journal": {
-    "planted": "You planted {{name}} with your first check-in.",
-    "stage": "{{name}} grew into a {{stage}}.",
-    "trait": "{{name}} learned its first trait: {{trait}}.",
-    "secondTrait": "{{name}} learned a second trait: {{trait}}.",
-    "welcomeBack": "You came back after {{days}} quiet days, and {{name}} threw a party.",
-    "rooted": "{{habit}} took root.",
-    "strong": "{{habit}} grew strong.",
-    "oldHabit": "A deleted habit",
-    "review": "{{name}} wrote about your review of the week of {{week}}.",
-    "reviewWithOneThing": "{{name}} wrote about your review of the week of {{week}}. Next up: {{oneThing}}"
   },
   "petColor": {
     "moss": "Moss",
@@ -300,7 +212,11 @@
     "title": "Sirel {{version}} is ready",
     "body": "Download it from the releases page and install it over this version. Your data stays.",
     "download": "Download",
-    "later": "Not now"
+    "later": "Not now",
+    "checkNow": "Check now",
+    "checking": "Checking…",
+    "newest": "You have the newest version.",
+    "failed": "Couldn't check. Look at your connection and try again."
   },
   "focus": {
     "title": "Focus",
@@ -318,7 +234,6 @@
     "paused": "Paused",
     "leftLabel_one": "{{n}} minute left",
     "leftLabel_other": "{{n}} minutes left",
-    "progress": "Session progress",
     "pause": "Pause",
     "resume": "Resume",
     "finish": "Finish and save",
@@ -327,8 +242,8 @@
     "discardTitle": "Stop this session?",
     "discardBody": "The time from this session won't be saved.",
     "discardYes": "Stop",
-    "alarmNote": "Your phone rings when the time is up, even if the app is closed.",
-    "alarmNoteWeb": "Keep this tab open. The browser can't ring once it is closed.",
+    "alarmNote": "It rings even if the app is closed.",
+    "alarmNoteWeb": "Keep this tab open so it can ring.",
     "saved": "Saved {{time}} of focus.",
     "savedHabit": "Added {{time}} to {{name}}.",
     "scoreboard": "Deep hours",
@@ -352,8 +267,9 @@
     "flowAvg_one": "Flow {{avg}} of 5 from {{n}} rated session in 30 days.",
     "flowAvg_other": "Flow {{avg}} of 5 from {{n}} rated sessions in 30 days.",
     "flowBest": "Flow {{avg}} of 5 in 30 days. Your best focus comes in the {{part}}.",
-    "shortOnSleep": "You're short on sleep lately, so a 25-minute block may go better than a long one.",
-    "otherLength": "Other"
+    "shortOnSleep": "You're short on sleep. Try a 25-minute block.",
+    "otherLength": "Other",
+    "say": "One thing. Phone face down."
   },
   "daily": {
     "title": "Today's one thing",
@@ -371,37 +287,6 @@
     "run_one": "{{n}} day in a row",
     "run_other": "{{n}} days in a row",
     "quarterAim": "This quarter: {{aim}}"
-  },
-  "health": {
-    "title": "Health Connect",
-    "link": {
-      "steps": "Fill in from my steps",
-      "exercise": "Fill in from my exercise minutes"
-    },
-    "hint": "Sirel can read this from Health Connect on your phone. It only reads, and the numbers stay on your devices.",
-    "linkedHint": "Filled in each time you open the app, for the last 7 days. Anything you add by hand counts on top.",
-    "unavailable": "Health Connect isn't on this phone. On Android 13 and older you can install it from the Play Store.",
-    "needsUpdate": "Health Connect needs an update from the Play Store first.",
-    "denied": "Sirel didn't get access. You can allow it later in Health Connect's settings.",
-    "stepsUnit": "steps",
-    "linkedNote": {
-      "steps": "Filled in from your steps in Health Connect.",
-      "exercise": "Filled in from your exercise minutes in Health Connect."
-    },
-    "openSettings": "Open Health Connect settings"
-  },
-  "appleHealth": {
-    "title": "Apple Health",
-    "hint": "Sirel can read this from Apple Health on your iPhone. It only reads, and the numbers stay on your devices.",
-    "linkedHint": "Filled in each time you open the app, for the last 7 days. Anything you add by hand counts on top. If nothing shows up, check that Sirel may read your data in the Health app.",
-    "unavailable": "Apple Health isn't on this device.",
-    "needsUpdate": "Apple Health needs an update first.",
-    "denied": "Apple Health didn't open. You can try again, or allow Sirel later in the Health app.",
-    "linkedNote": {
-      "steps": "Filled in from your steps in Apple Health.",
-      "exercise": "Filled in from your exercise minutes and workouts in Apple Health."
-    },
-    "openSettings": "Open the Health app"
   },
   "trends": {
     "title": "Trends"

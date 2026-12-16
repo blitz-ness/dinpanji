@@ -1,13 +1,15 @@
 import { Suspense, use, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { areaStringsReady, loadAreaStrings, type AreaLanguage } from './areas';
+import { loadAreaStrings, type AreaLanguage } from './areas';
 
 function Gate({ children }: { children: ReactNode }) {
   // useTranslation re-renders this on a language change, so the new language's strings load too.
   const { i18n } = useTranslation();
   const language: AreaLanguage = i18n.language === 'bn' ? 'bn' : 'en';
-  if (!areaStringsReady(language)) use(loadAreaStrings(language));
+  // Always null on phones and always the same promise on the web: React wants use() in every render, or in none.
+  const strings = loadAreaStrings(language);
+  if (strings) use(strings);
   return <>{children}</>;
 }
 

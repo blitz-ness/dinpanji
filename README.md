@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-dark.svg">
+  <img src="assets/brand/logo.svg" alt="Sirel" width="360">
+</picture>
+
 # Sirel
 
 A free, open-source habit tracker with a digital companion that grows with you.
@@ -34,6 +39,7 @@ Every push to `main` builds an installable APK. Open the latest run of the **And
 | Command | What it does |
 | --- | --- |
 | `npm run lint` | ESLint with Expo's rules |
+| `npm run format` | Prettier, in place; CI runs `npm run format:check` |
 | `npm run typecheck` | TypeScript in strict mode |
 | `npm test` | Unit tests for `src/core` and `src/sync` (Vitest) |
 | `npm run build:web` | Static web build in `dist/` (CI also sets the tree-shaking flags from ADR 19) |
@@ -50,7 +56,8 @@ Every push to `main` builds an installable APK. Open the latest run of the **And
 | `modules/` | Small native modules of our own |
 | `desktop/` | The computer companion (Tauri: Rust in `src-tauri/`, page in `src/`) |
 | `src/i18n/` | English and Bangla text |
-| `assets/pet/` | The pet's Rive file and its source |
+| `assets/brand/` | The logo as SVG; the app icons are exported from it |
+| `assets/pet/` | Room for a Rive version of the pet; today it is drawn in `src/ui/pet/` |
 | `docs/adr/` | One short record per design decision |
 
 ## Roadmap

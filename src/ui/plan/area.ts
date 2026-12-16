@@ -1,3 +1,2 @@
-/** One chunk for the area's Today card and its screen, so the parts they share load together, after the first paint. */
-export { PlanCard } from './PlanCard';
+/** The area's own chunk, loaded with import() after the first paint. */
 export { PlanScreen } from './PlanScreen';

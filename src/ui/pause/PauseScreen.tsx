@@ -78,10 +78,7 @@ function PauseScreenBody() {
     if (await confirm(t('pause.removeTitle'), t('pause.removeBody'), t('pause.remove'), t('common.cancel'))) removePause(store, id);
   };
   return (
-    <Screen back title={t('pause.title')}>
-      <Text style={[type.body, { color: colors.textMuted }]}>{t('pause.intro')}</Text>
-      <Text style={[type.caption, { color: colors.textMuted }]}>{t('pause.why')}</Text>
-
+    <Screen back title={t('pause.title')} scene="pause" say={t('scene.pause')} info={t('pause.intro')}>
       {season ? <PauseCard pause={season} today={today} /> : null}
       {season && season.from <= today ? null : (
         <>
@@ -90,18 +87,21 @@ function PauseScreenBody() {
         </>
       )}
 
-      <SectionTitle>{t('pause.past')}</SectionTitle>
-      <Card>
-        {past.length === 0 ? <Text style={[type.body, { color: colors.textMuted }]}>{t('pause.noPast')}</Text> : null}
-        {past.map((p) => (
-          <View key={p.id} style={styles.row}>
-            <Text style={[type.body, styles.grow, { color: colors.text }]}>
-              {t('pause.pastRow', { reason: t(`pause.reasons.${p.reason}`), from: f.shortDate(p.from), to: f.shortDate(lastDayOf(p)) })}
-            </Text>
-            <Button kind="quiet" label={t('pause.remove')} onPress={() => void remove(p.id)} />
-          </View>
-        ))}
-      </Card>
+      {past.length > 0 ? (
+        <>
+          <SectionTitle>{t('pause.past')}</SectionTitle>
+          <Card>
+            {past.map((p) => (
+              <View key={p.id} style={styles.row}>
+                <Text style={[type.body, styles.grow, { color: colors.text }]}>
+                  {t('pause.pastRow', { reason: t(`pause.reasons.${p.reason}`), from: f.shortDate(p.from), to: f.shortDate(lastDayOf(p)) })}
+                </Text>
+                <Button kind="quiet" label={t('pause.remove')} onPress={() => void remove(p.id)} />
+              </View>
+            ))}
+          </Card>
+        </>
+      ) : null}
     </Screen>
   );
 }

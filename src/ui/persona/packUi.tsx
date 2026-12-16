@@ -31,6 +31,7 @@ import { Button, Card } from '@/ui/components';
 import { useFormat } from '@/ui/format';
 import { useColors } from '@/ui/theme';
 import { type } from '@/ui/tokens';
+import { EmblemText } from '@/ui/icons/Emblem';
 
 type AnyStore = ReturnType<typeof useAppStore>;
 
@@ -113,12 +114,14 @@ export function PackCard({
   const habits = packHabits(pack, persona, t, today);
   return (
     <Card muted={onToggle ? !selected : false}>
-      <Text style={[type.body, { color: colors.text }]}>{`${pack.emoji} ${t(`packs.${pack.id}.name`)}`}</Text>
+      <EmblemText emoji={pack.emoji} style={[type.bodyStrong, { color: colors.text }]}>
+        {t(`packs.${pack.id}.name`)}
+      </EmblemText>
       <Text style={[type.caption, { color: colors.textMuted }]}>{t(`packs.${pack.id}.about`)}</Text>
       {habits.map((h) => (
-        <Text key={h.name} style={[type.caption, { color: colors.text }]}>
-          {`${h.emoji} ${h.name} · ${clock(h.reminders[0] ?? '')}`}
-        </Text>
+        <EmblemText key={h.name} emoji={h.emoji} style={[type.caption, { color: colors.text }]}>
+          {`${h.name} · ${clock(h.reminders[0] ?? '')}`}
+        </EmblemText>
       ))}
       {onToggle ? (
         <Button

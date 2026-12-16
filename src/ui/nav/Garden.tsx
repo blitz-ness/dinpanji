@@ -1,136 +1,153 @@
-import { router, type Href } from 'expo-router';
-import { useMemo } from 'react';
+import { router } from 'expo-router';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { reviewDue } from '@/core/habits/review';
-import { useHabits, useReviews, useToday, useWeekStart } from '@/store/hooks';
+import { currentOrNext } from '@/core/pause/pause';
+import { areasFor } from '@/core/persona/setup';
+import { useHabits, usePauses, useReviews, useToday, useWeekStart } from '@/store/hooks';
+import { usePersona } from '@/store/persona';
 
-import { SectionTitle } from '../components';
+import { Button, Card, IconSquare, Info, SectionTitle } from '../components';
 import { useColors } from '../theme';
-import { radius, space, type } from '../tokens';
-import { useAreas, type Area, type Door } from './areas';
+import { maxContentWidth, space, type } from '../tokens';
+import { useAreas, type AreaKey } from './areas';
 import { Icon } from './Icon';
-import { Tile, TileGrid } from './Tile';
+import { Orb } from '../world/Orb';
+import { Sheet } from '../world/Sheet';
+import { SkyBack } from '../world/SkyBack';
 
-function go(door: Door) {
-  if ('href' in door) router.push(door.href);
-  else router.navigate({ pathname: '/', params: { bud: door.bud } });
-}
+// These show only when they have something for today, so they load after the tiles.
+const NotebookCard = lazy(() => import('@/ui/books').then((m) => ({ default: m.NotebookCard })));
+const ResetCard = lazy(() => import('@/ui/books').then((m) => ({ default: m.ResetCard })));
+const PeopleCard = lazy(() => import('@/ui/people/PeopleCard').then((m) => ({ default: m.PeopleCard })));
+const MoneyCard = lazy(() => import('@/ui/money/area').then((m) => ({ default: m.MoneyCard })));
 
-/** Asks before an area is turned on, with the few lines that say what it adds. */
-function askToPlant(title: string, body: string, yes: string, no: string): Promise<boolean> {
-  if (Platform.OS === 'web') return Promise.resolve(typeof window !== 'undefined' && window.confirm(`${title}\n\n${body}`));
-  return new Promise((resolve) =>
-    Alert.alert(title, body, [
-      { text: no, style: 'cancel', onPress: () => resolve(false) },
-      { text: yes, onPress: () => resolve(true) },
-    ]),
-  );
-}
-
-/**
- * The Life tab: everything you can do, each in a fixed spot. Focus, Breathe and Stretch sit on top,
- * then a tile for each area that is on, then the areas that are off as seeds to plant.
- */
+/** Under the sky of Life: anything due today, then one new area to try. */
 export function GardenBody() {
   const { t } = useTranslation();
   const colors = useColors();
   const areas = useAreas();
-  const habits = useHabits();
-  const reviews = useReviews();
   const today = useToday();
-  const weekStart = useWeekStart();
-  const due = useMemo(() => reviewDue(habits, reviews, today, weekStart), [habits, reviews, today, weekStart]);
-  const seeds = areas.filter((a) => !a.on);
+  const on = (key: AreaKey) => areas.some((a) => a.key === key && a.on);
+  const seeds = areas.filter((a) => !a.on && a.plant);
 
-  const plant = async (area: Area) => {
-    if (typeof area.plant !== 'function') {
-      router.push(area.plant as Href);
-      return;
-    }
-    const name = t(`areaSettings.${area.key}`);
-    const yes = await askToPlant(t('nav.plantTitle', { name }), t(`areaSettings.${area.key}Hint`), t('nav.plant'), t('common.cancel'));
-    if (yes) area.plant();
-  };
+  // One area is offered at a time, those that suit the person's goals first; the rest wait in Choose areas.
+  const persona = usePersona();
+  const [passed, setPassed] = useState(0);
+  const suits: readonly string[] = persona ? areasFor(persona) : [];
+  const offers = [...seeds.filter((a) => suits.includes(a.key)), ...seeds.filter((a) => !suits.includes(a.key))];
+  const offer = offers[passed % Math.max(1, offers.length)];
 
   return (
     <>
-      <View style={styles.quick}>
-        <QuickKey
-          icon="focus"
-          label={t('life.quick.focus')}
-          onPress={() => router.push({ pathname: '/focus', params: { minutes: '25' } })}
-        />
-        <QuickKey
-          icon="calm"
-          label={t('life.quick.breathe')}
-          onPress={() => router.push({ pathname: '/breathe', params: { minutes: '1' } })}
-        />
-        <QuickKey icon="stretch" label={t('life.quick.stretch')} onPress={() => router.push('/stretch')} />
-      </View>
+      <Suspense fallback={null}>
+        {on('reflect') ? <NotebookCard today={today} /> : null}
+        {on('attention') ? <ResetCard today={today} /> : null}
+        {on('people') ? <PeopleCard today={today} /> : null}
+        {on('money') ? <MoneyCard today={today} /> : null}
+      </Suspense>
 
-      <TileGrid>
-        {areas
-          .filter((a) => a.on)
-          .flatMap((a) =>
-            a.tiles.map((tile) => (
-              <Tile
-                key={tile.name}
-                icon={tile.icon}
-                label={t(`nav.${tile.name}`)}
-                tint={
-                  a.key === 'compass' || a.key === 'people' || a.key === 'money'
-                    ? 'warm'
-                    : a.tiles.length > 1 || a.key === 'reflect'
-                      ? 'sky'
-                      : 'green'
-                }
-                onPress={() => go(tile.door)}
-              />
-            )),
-          )}
-        <Tile
-          icon="review"
-          label={t('nav.review')}
-          dot={due !== null}
-          dotLabel={t('nav.waiting', { name: t('nav.review') })}
-          onPress={() => router.push('/review')}
-        />
-      </TileGrid>
-
-      {seeds.length > 0 ? (
+      {offer ? (
         <>
-          <SectionTitle icon={<Icon name="sprout" color={colors.textMuted} size={18} />}>{t('nav.seeds')}</SectionTitle>
-          <TileGrid>
-            {seeds.map((a) => (
-              <Tile key={a.key} seed icon={a.icon} label={t(`nav.${a.key}`)} onPress={() => void plant(a)} />
-            ))}
-          </TileGrid>
+          <SectionTitle>{t('life.offer')}</SectionTitle>
+          <Card>
+            <View style={styles.offer}>
+              <IconSquare tint={offer.tint} size={44}>
+                <Icon name={offer.icon} color="#FFFFFF" size={28} />
+              </IconSquare>
+              <Text accessibilityLiveRegion="polite" style={[type.heading, styles.grow, { color: colors.text }]}>
+                {t(`areaSettings.${offer.key}`)}
+              </Text>
+              <Info title={t(`areaSettings.${offer.key}`)} text={t(`areaSettings.${offer.key}Hint`)} />
+            </View>
+            <View style={[styles.offer, styles.wrap]}>
+              <Button style={styles.fill} label={t('life.turnOn')} onPress={() => offer.plant?.()} />
+              <Button
+                kind="quiet"
+                label={offers.length > 1 ? t('life.another') : t('garden.chooseAreas')}
+                onPress={() => (offers.length > 1 ? setPassed((n) => n + 1) : router.push('/prefs/areas'))}
+              />
+            </View>
+          </Card>
         </>
       ) : null}
     </>
   );
 }
 
-/** A big round start key: Focus, Breathe or Stretch, straight from Life. */
-function QuickKey({ icon, label, onPress }: { icon: 'focus' | 'calm' | 'stretch'; label: string; onPress: () => void }) {
-  const colors = useColors();
+/** The sky over Life: three quick starts, then a small planet for every area that is on. */
+export function LifeSky() {
+  const { t } = useTranslation();
+  const areas = useAreas();
+  const habits = useHabits();
+  const reviews = useReviews();
+  const today = useToday();
+  const weekStart = useWeekStart();
+  const due = useMemo(() => reviewDue(habits, reviews, today, weekStart), [habits, reviews, today, weekStart]);
+  const pauses = usePauses();
+  const resting = useMemo(() => currentOrNext(pauses, today) !== null, [pauses, today]);
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.quickKey}>
-      <View style={[styles.quickBlob, { backgroundColor: colors.accent }]}>
-        <Icon name={icon} color={colors.accentText} size={28} />
+    <View style={styles.sky}>
+      <SkyBack sky="night" orb={false} />
+      <View style={styles.orbs}>
+        <Orb
+          big
+          icon="focus"
+          tint="indigo"
+          label={t('life.quick.focus')}
+          onPress={() => router.push({ pathname: '/focus', params: { minutes: '25' } })}
+        />
+        <Orb
+          big
+          icon="calm"
+          tint="teal"
+          label={t('life.quick.breathe')}
+          onPress={() => router.push({ pathname: '/breathe', params: { minutes: '1' } })}
+        />
+        <Orb big icon="stretch" tint="pink" label={t('life.quick.stretch')} onPress={() => router.push('/stretch')} />
+
+        {areas
+          .filter((a) => a.on)
+          .map((a) => (
+            <Orb key={a.key} icon={a.icon} label={t(`nav.${a.key}`)} tint={a.tint} onPress={() => router.push(a.href)} />
+          ))}
+        <Orb
+          icon="review"
+          tint="red"
+          label={t('nav.review')}
+          waiting={due !== null}
+          waitingLabel={t('nav.waiting', { name: t('nav.review') })}
+          onPress={() => router.push('/review')}
+        />
+        <Orb
+          icon="rest"
+          label={t('nav.rest')}
+          tint="teal"
+          waiting={resting}
+          waitingLabel={t('pause.open')}
+          onPress={() => router.push('/pause')}
+        />
       </View>
-      <Text style={[type.label, styles.center, { color: colors.text }]} numberOfLines={2}>
-        {label}
-      </Text>
-    </Pressable>
+      <Sheet />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  quick: { flexDirection: 'row', gap: space.md },
-  quickKey: { flex: 1, alignItems: 'center', gap: space.sm, paddingVertical: space.md, borderRadius: radius.xl },
-  quickBlob: { width: 64, height: 64, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
-  center: { textAlign: 'center' },
+  sky: { paddingTop: space.md, paddingBottom: 46, alignItems: 'center' },
+  orbs: {
+    width: '100%',
+    maxWidth: maxContentWidth,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    rowGap: space.xl,
+    paddingHorizontal: space.sm,
+  },
+  wrap: { flexWrap: 'wrap' },
+  offer: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  grow: { flex: 1 },
+  fill: { flexGrow: 1 },
 });

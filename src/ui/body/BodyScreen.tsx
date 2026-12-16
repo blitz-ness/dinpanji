@@ -19,6 +19,7 @@ import { Button, Card, Screen, SectionTitle, Stepper } from '@/ui/components';
 import { useDuration, useFormat } from '@/ui/format';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
+import { EmblemText } from '@/ui/icons/Emblem';
 
 function MoveRow({ move }: { move: Move }) {
   const { t } = useTranslation();
@@ -72,13 +73,16 @@ function FoodHabits() {
 
   return (
     <Card>
-      <Text style={[type.caption, { color: colors.textMuted }]}>{t('body.foodHint')}</Text>
       {FOOD_HABITS.map((food) => {
         const name = t(`body.foodHabit.${food.key}`);
         const have = names.has(name.toLowerCase());
         return (
           <View key={food.key} style={styles.row}>
-            <Text style={[type.body, styles.grow, { color: colors.text }]}>{`${food.emoji} ${name}`}</Text>
+            <View style={styles.grow}>
+              <EmblemText emoji={food.emoji} style={[type.body, { color: colors.text }]}>
+                {name}
+              </EmblemText>
+            </View>
             {have ? (
               <Text style={[type.caption, { color: colors.textMuted }]}>{t('body.foodAdded')}</Text>
             ) : (
@@ -153,10 +157,7 @@ function BodyScreenBody() {
   const days = (n: number) => t('body.days', { count: n, n: f.number(n) });
 
   return (
-    <Screen back title={t('body.title')}>
-      <Text style={[type.body, { color: colors.textMuted }]}>{t('body.intro')}</Text>
-      <Button kind="quiet" label={t('settings.health')} onPress={() => router.push('/health')} />
-
+    <Screen back title={t('body.title')} scene="body" say={t('scene.body')} info={t('body.intro')}>
       <Card>
         <BodyWeekBars week={week} />
         {healthSupported ? <HealthFill /> : null}
@@ -167,29 +168,30 @@ function BodyScreenBody() {
         <BodyLog today={today} />
       </Card>
 
-      <SectionTitle>{t('body.thisWeek')}</SectionTitle>
-      <Card>
-        {recent.length === 0 ? <Text style={[type.body, { color: colors.textMuted }]}>{t('body.nothingYet')}</Text> : null}
-        {recent.map((m) => (
-          <MoveRow key={m.id} move={m} />
-        ))}
-      </Card>
+      {recent.length > 0 ? (
+        <>
+          <SectionTitle>{t('body.thisWeek')}</SectionTitle>
+          <Card>
+            {recent.map((m) => (
+              <MoveRow key={m.id} move={m} />
+            ))}
+          </Card>
+        </>
+      ) : null}
 
-      <SectionTitle>{t('body.rest')}</SectionTitle>
+      <SectionTitle info={t('body.restHint')}>{t('body.rest')}</SectionTitle>
       <Card>
-        <Text style={[type.caption, { color: colors.textMuted }]}>{t('body.restHint')}</Text>
         <Text style={[type.body, { color: colors.text }]}>
           {week.sinceRest === null ? t('body.noRest') : t('body.sinceRest', { count: week.sinceRest, n: f.number(week.sinceRest) })}
         </Text>
         <RestNote week={week} today={today} always />
       </Card>
 
-      <SectionTitle>{t('body.food')}</SectionTitle>
+      <SectionTitle info={t('body.foodHint')}>{t('body.food')}</SectionTitle>
       <FoodHabits />
 
-      <SectionTitle>{t('body.targets')}</SectionTitle>
+      <SectionTitle info={t('body.targetsHint')}>{t('body.targets')}</SectionTitle>
       <Card>
-        <Text style={[type.caption, { color: colors.textMuted }]}>{t('body.targetsHint')}</Text>
         <Stepper
           label={t('body.targetEndurance')}
           value={targets.endurance}
@@ -216,6 +218,7 @@ function BodyScreenBody() {
           format={days}
         />
       </Card>
+      <Button kind="quiet" label={t('settings.health')} onPress={() => router.push('/health')} />
     </Screen>
   );
 }

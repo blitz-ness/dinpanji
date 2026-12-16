@@ -20,9 +20,9 @@ function DataBody() {
         <Text style={[type.body, { color: colors.text }]}>{t('settings.dataBody')}</Text>
         <MenuRow title={t('backups.open')} onPress={() => router.push('/backups')} />
       </Card>
-      <SectionTitle>{t('settings.sync')}</SectionTitle>
+      <SectionTitle info={t('sync.privacy')}>{t('settings.sync')}</SectionTitle>
       <SyncSettings />
-      <SectionTitle>{t('settings.moveData')}</SectionTitle>
+      <SectionTitle info={`${t('export.body')}\n\n${t('import.body')}\n\n${t('import.how')}`}>{t('settings.moveData')}</SectionTitle>
       <Card>
         <ExportButtons />
       </Card>

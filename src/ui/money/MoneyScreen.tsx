@@ -7,10 +7,12 @@ import { monthOf, MONEY_HABITS, previousMonth, type MonthKey } from '@/core/mone
 import { AreaStrings } from '@/i18n/AreaStrings';
 import { createHabit } from '@/store/actions';
 import { useAppStore, useHabitLimit, useHabits, useMoneyMonths, useToday } from '@/store/hooks';
-import { Button, Card, Choice, Screen, SectionTitle } from '@/ui/components';
+import { Card, Choice, IconKey, List, Screen, SectionTitle } from '@/ui/components';
 import { MonthLook, useMonthName } from './MonthLook';
+import { Icon } from '@/ui/nav/Icon';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
+import { Emblem } from '@/ui/icons/Emblem';
 
 function MoneyHabits() {
   const { t } = useTranslation();
@@ -45,27 +47,28 @@ function MoneyHabits() {
     });
 
   return (
-    <Card>
-      <Text style={[type.caption, { color: colors.textMuted }]}>{t('money.habitsHint')}</Text>
-      {MONEY_HABITS.map((money) => {
-        const name = t(`money.habit.${money.key}`);
-        const have = names.has(name.toLowerCase());
-        return (
-          <View key={money.key} style={styles.row}>
-            <View style={styles.grow}>
-              <Text style={[type.body, { color: colors.text }]}>{`${money.emoji} ${name}`}</Text>
-              <Text style={[type.caption, { color: colors.textMuted }]}>{t(`money.habitWhy.${money.key}`)}</Text>
+    <>
+      <List inset={48}>
+        {MONEY_HABITS.map((money) => {
+          const name = t(`money.habit.${money.key}`);
+          const have = names.has(name.toLowerCase());
+          return (
+            <View key={money.key} style={styles.row}>
+              <Emblem emoji={money.emoji} size={34} />
+              <Text style={[type.body, styles.grow, { color: colors.text }]}>{name}</Text>
+              <IconKey
+                label={have ? `${name}. ${t('money.added')}` : `${t('money.add')}: ${name}`}
+                disabled={have || full}
+                onPress={() => add(money)}
+              >
+                {() => <Icon name={have ? 'check' : 'plus'} color={have ? colors.done : colors.accent} size={22} bold />}
+              </IconKey>
             </View>
-            {have ? (
-              <Text style={[type.caption, { color: colors.textMuted }]}>{t('money.added')}</Text>
-            ) : (
-              <Button label={t('money.add')} disabled={full} onPress={() => add(money)} />
-            )}
-          </View>
-        );
-      })}
+          );
+        })}
+      </List>
       {full ? <Text style={[type.caption, { color: colors.textMuted }]}>{t('money.full')}</Text> : null}
-    </Card>
+    </>
   );
 }
 
@@ -80,15 +83,12 @@ function MoneyScreenBody() {
   const past = useMemo(() => [...months].reverse().slice(0, 12), [months]);
 
   return (
-    <Screen back title={t('money.title')}>
-      <Text style={[type.body, { color: colors.textMuted }]}>{t('money.intro')}</Text>
-
+    <Screen back title={t('money.title')} scene="money" say={t('scene.money')} info={t('money.intro')}>
       <SectionTitle>{t('money.habits')}</SectionTitle>
       <MoneyHabits />
 
       <SectionTitle>{t('money.look')}</SectionTitle>
       <Card>
-        <Text style={[type.caption, { color: colors.textMuted }]}>{t('money.lookHint')}</Text>
         <Choice<MonthKey>
           options={[
             { value: previousMonth(thisMonth), label: monthName(previousMonth(thisMonth)) },
@@ -100,26 +100,29 @@ function MoneyScreenBody() {
         <MonthLook key={month} month={month} />
       </Card>
 
-      <SectionTitle>{t('money.past')}</SectionTitle>
-      <Card>
-        {past.length === 0 ? <Text style={[type.body, { color: colors.textMuted }]}>{t('money.nonePast')}</Text> : null}
-        {past.map((m) => (
-          <View key={m.month} style={styles.past}>
-            <Text style={[type.caption, { color: colors.textMuted }]}>{monthName(m.month)}</Text>
-            {m.well ? <Text style={[type.body, { color: colors.text }]}>{t('money.wellShort', { text: m.well })}</Text> : null}
-            {m.regret ? <Text style={[type.body, { color: colors.text }]}>{t('money.regretShort', { text: m.regret })}</Text> : null}
-            {m.change ? <Text style={[type.body, { color: colors.text }]}>{t('money.changeShort', { text: m.change })}</Text> : null}
-          </View>
-        ))}
-      </Card>
+      {past.length > 0 ? (
+        <>
+          <SectionTitle>{t('money.past')}</SectionTitle>
+          <List>
+            {past.map((m) => (
+              <View key={m.month} style={styles.past}>
+                <Text style={[type.label, { color: colors.text }]}>{monthName(m.month)}</Text>
+                {m.well ? <Text style={[type.body, { color: colors.text }]}>{t('money.wellShort', { text: m.well })}</Text> : null}
+                {m.regret ? <Text style={[type.body, { color: colors.text }]}>{t('money.regretShort', { text: m.regret })}</Text> : null}
+                {m.change ? <Text style={[type.body, { color: colors.text }]}>{t('money.changeShort', { text: m.change })}</Text> : null}
+              </View>
+            ))}
+          </List>
+        </>
+      ) : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.sm },
-  grow: { flex: 1, minWidth: 160 },
-  past: { gap: space.xs },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56 },
+  grow: { flex: 1 },
+  past: { gap: space.xs, paddingVertical: space.md },
 });
 
 export function MoneyScreen() {

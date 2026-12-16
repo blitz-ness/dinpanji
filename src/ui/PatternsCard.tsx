@@ -69,6 +69,7 @@ export function PatternsCard({ today }: { today: DayKey }) {
           <View
             key={d.day}
             accessible
+            accessibilityRole="image"
             accessibilityLabel={
               d[key] > 0
                 ? t('patterns.dayBar', { date: f.longDate(d.day), label: t(`daylog.${key}Label`), n: f.number(d[key]) })

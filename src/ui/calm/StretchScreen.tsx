@@ -48,7 +48,7 @@ function StretchBody() {
     setRun(null);
     if (minutes >= 1) {
       addMove(store, today, 'mobility', minutes, at);
-      celebrate();
+      celebrate({ kind: 'done', emoji: '🧘', name: t('cheer.stretch') });
     }
     setDone(minutes);
   };
@@ -128,16 +128,13 @@ function StretchBody() {
   }
 
   return (
-    <Screen back title={t('calm.stretchTitle')}>
-      <Card>
-        {done !== null && done >= 1 ? (
-          <Text accessibilityLiveRegion="polite" style={[type.body, { color: colors.accent }]}>
-            {t('calm.done', { time: duration(done) })}
-          </Text>
-        ) : (
-          <Text style={[type.body, { color: colors.textMuted }]}>{t('calm.stretchIntro')}</Text>
-        )}
-      </Card>
+    <Screen
+      back
+      title={t('calm.stretchTitle')}
+      scene="stretch"
+      say={done !== null && done >= 1 ? t('calm.done', { time: duration(done) }) : t('scene.stretch')}
+      info={t('calm.stretchIntro')}
+    >
       <Card>
         {ROUTINE_KEYS.map((r) => (
           <MenuRow

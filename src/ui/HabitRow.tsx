@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import type { TFunction } from 'i18next';
 import { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -6,25 +7,22 @@ import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { TodayItem } from '@/core/habits/today';
 
 import { useFormat } from './format';
-import { celebrate, tick, usePressKey } from './motion';
+import { celebrate, tick, usePress } from './motion';
 import { Path, Svg } from './pet/svg';
-import { useColors, useElevation } from './theme';
+import { useColors } from './theme';
 import { minTouchTarget, radius, space, type } from './tokens';
+import { Emblem } from '@/ui/icons/Emblem';
 
 interface Props {
   item: TodayItem;
   onTap: (item: TodayItem) => void;
   onTiny: (item: TodayItem) => void;
-  /** The habit to do next: an amber outline and a Now marker. */
-  now?: boolean;
-  /** On a low-Charge day, offer the tiny version first. */
-  tinyFirst?: boolean;
+  /** Offer the tiny version after a missed day. Off in lists, so they stay short. */
+  nudge?: boolean;
 }
 
 /** The progress text under a habit's name on the Today screen. */
-export function useProgressText(item: TodayItem): string {
-  const { t } = useTranslation();
-  const f = useFormat();
+export function progressText(item: TodayItem, t: TFunction, f: ReturnType<typeof useFormat>): string {
   const { habit, total, period } = item;
   const amount = total?.amount ?? 0;
   if (item.rest) return t('today.restDay');
@@ -35,7 +33,7 @@ export function useProgressText(item: TodayItem): string {
   const parts: string[] = [];
   if (habit.kind === 'count') {
     parts.push(
-      t('today.countProgress', { amount: f.number(amount), target: f.number(habit.target), unit: habit.unit || t('builder.unitDefault') }),
+      t('today.countProgress', { amount: f.number(amount), target: f.number(habit.target), unit: habit.unit || t('today.unitDefault') }),
     );
   } else if (habit.kind === 'minutes') {
     parts.push(t('today.minutesProgress', { amount: f.number(amount), target: f.number(habit.target) }));
@@ -51,20 +49,20 @@ export function useProgressText(item: TodayItem): string {
   return parts.join(' · ');
 }
 
-function HabitRowInner({ item, onTap, onTiny, now, tinyFirst }: Props) {
+function HabitRowInner({ item, onTap, onTiny, nudge }: Props) {
   const { t } = useTranslation();
+  const f = useFormat();
   const colors = useColors();
-  const raised = useElevation();
-  const key = usePressKey();
+  const key = usePress();
   const reduced = key.reduced;
   const [scale] = useState(() => new Animated.Value(1));
   const { habit, done, completion } = item;
-  const progress = useProgressText(item);
+  const progress = progressText(item, t, f);
 
   const press = () => {
     const willComplete = !done && (habit.kind !== 'count' || (item.total?.amount ?? 0) + 1 >= habit.target);
     if (willComplete) {
-      celebrate();
+      celebrate({ kind: 'done', emoji: habit.emoji, name: habit.name });
       if (!reduced) {
         scale.setValue(0.6);
         Animated.spring(scale, { toValue: 1, friction: 4, tension: 200, useNativeDriver: true }).start();
@@ -88,13 +86,7 @@ function HabitRowInner({ item, onTap, onTiny, now, tinyFirst }: Props) {
   const mark = done ? 'M5 12.5l4.5 4.5L19 7.5' : habit.kind === 'count' ? 'M12 6v12M6 12h12' : null;
 
   return (
-    <View
-      style={[
-        styles.row,
-        done ? { backgroundColor: colors.doneSoft } : [raised, { backgroundColor: colors.surface }],
-        now && !done ? { borderWidth: 2, borderColor: colors.warm } : null,
-      ]}
-    >
+    <View style={styles.row}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={habit.name}
@@ -102,20 +94,15 @@ function HabitRowInner({ item, onTap, onTiny, now, tinyFirst }: Props) {
         onPress={() => router.push({ pathname: '/habit/[id]', params: { id: habit.id } })}
         style={styles.body}
       >
-        <View
-          style={[styles.blob, { backgroundColor: done ? colors.surface : colors.surfaceMuted }]}
-          importantForAccessibility="no-hide-descendants"
-        >
-          <Text style={styles.emoji}>{habit.emoji}</Text>
+        <View style={styles.blob} importantForAccessibility="no-hide-descendants">
+          <Emblem emoji={habit.emoji} size={34} />
         </View>
         <View style={styles.text}>
-          <Text style={[type.bodyStrong, { color: colors.text }]} numberOfLines={2}>
+          <Text style={[type.body, { color: done ? colors.textMuted : colors.text }]} numberOfLines={2}>
             {habit.name}
           </Text>
-          {progress || (now && !done) ? (
+          {progress ? (
             <Text style={[type.caption, { color: colors.textMuted }]} numberOfLines={2}>
-              {now && !done ? <Text style={{ color: colors.warmText, fontWeight: '700' }}>{`● ${t('today.now')}`}</Text> : null}
-              {now && !done && progress ? ' · ' : ''}
               {progress}
             </Text>
           ) : null}
@@ -126,19 +113,17 @@ function HabitRowInner({ item, onTap, onTiny, now, tinyFirst }: Props) {
               ))}
             </View>
           ) : null}
-          {(item.missedLast || tinyFirst) && habit.tiny && !done ? (
+          {nudge && item.missedLast && habit.tiny && !done ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('today.tinyAction', { tiny: habit.tiny })}
               onPress={() => {
-                celebrate();
+                celebrate({ kind: 'done', emoji: habit.emoji, name: habit.tiny });
                 onTiny(item);
               }}
               style={[styles.nudge, { backgroundColor: colors.warmSoft }]}
             >
-              <Text style={[type.caption, { color: colors.warmText }]}>
-                {item.missedLast ? t('today.neverMissTwice', { tiny: habit.tiny }) : t('today.tinyFirst', { tiny: habit.tiny })}
-              </Text>
+              <Text style={[type.caption, { color: colors.warmText }]}>{t('today.neverMissTwice', { tiny: habit.tiny })}</Text>
             </Pressable>
           ) : null}
         </View>
@@ -146,7 +131,7 @@ function HabitRowInner({ item, onTap, onTiny, now, tinyFirst }: Props) {
 
       <Pressable
         accessibilityRole={habit.kind === 'count' ? 'button' : 'checkbox'}
-        accessibilityState={habit.kind === 'count' ? undefined : { checked: done }}
+        aria-checked={habit.kind === 'count' ? undefined : done}
         accessibilityLabel={actionLabel}
         onPress={press}
         onPressIn={key.onPressIn}
@@ -154,33 +139,35 @@ function HabitRowInner({ item, onTap, onTiny, now, tinyFirst }: Props) {
         hitSlop={6}
         style={styles.checkTarget}
       >
-        <View style={[styles.edge, { backgroundColor: done ? colors.doneEdge : colors.key }]}>
-          <Animated.View
-            style={[
-              styles.check,
-              done ? { backgroundColor: colors.done } : { backgroundColor: colors.surface, borderWidth: 2.5, borderColor: colors.control },
-              key.face,
-            ]}
-          >
-            {!done && completion > 0 ? (
-              <View style={[styles.partial, { height: `${completion * 100}%`, backgroundColor: colors.done }]} />
-            ) : null}
-            {mark ? (
-              <Animated.View style={{ transform: [{ scale }] }}>
-                <Svg width={24} height={24} viewBox="0 0 24 24">
-                  <Path
-                    d={mark}
-                    stroke={done ? colors.onDone : colors.text}
-                    strokeWidth={3.2}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    fill="none"
-                  />
-                </Svg>
-              </Animated.View>
-            ) : null}
-          </Animated.View>
-        </View>
+        <Animated.View
+          style={[
+            styles.check,
+            done
+              ? { backgroundColor: colors.done }
+              : habit.kind === 'count'
+                ? { backgroundColor: colors.accentSoft }
+                : { borderWidth: 2, borderColor: colors.control },
+            key.face,
+          ]}
+        >
+          {!done && completion > 0 ? (
+            <View style={[styles.partial, { height: `${completion * 100}%`, backgroundColor: colors.done }]} />
+          ) : null}
+          {mark ? (
+            <Animated.View style={{ transform: [{ scale }] }}>
+              <Svg width={20} height={20} viewBox="0 0 24 24">
+                <Path
+                  d={mark}
+                  stroke={done ? colors.onDone : colors.accent}
+                  strokeWidth={3}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  fill="none"
+                />
+              </Svg>
+            </Animated.View>
+          ) : null}
+        </Animated.View>
       </Pressable>
     </View>
   );
@@ -189,17 +176,9 @@ function HabitRowInner({ item, onTap, onTiny, now, tinyFirst }: Props) {
 export const HabitRow = memo(HabitRowInner);
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderRadius: 22,
-    paddingLeft: space.md,
-    paddingRight: space.xs,
-    minHeight: 68,
-  },
-  body: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
-  blob: { width: 44, height: 44, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  emoji: { fontSize: 24 },
+  row: { flexDirection: 'row', alignItems: 'center', minHeight: 60 },
+  body: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm },
+  blob: { width: 36, alignItems: 'center' },
   text: { flex: 1, gap: 2 },
   pips: { flexDirection: 'row', flexWrap: 'wrap', gap: 3, marginTop: 2 },
   pip: { width: 14, height: 5, borderRadius: radius.full },
@@ -212,11 +191,10 @@ const styles = StyleSheet.create({
     minHeight: minTouchTarget,
     justifyContent: 'center',
   },
-  checkTarget: { width: 64, height: 64, alignItems: 'center', justifyContent: 'center' },
-  edge: { borderRadius: radius.full, paddingBottom: 3 },
+  checkTarget: { width: 48, minHeight: 56, alignItems: 'flex-end', justifyContent: 'center' },
   check: {
-    width: 52,
-    height: 52,
+    width: 32,
+    height: 32,
     borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
@@ -224,28 +202,3 @@ const styles = StyleSheet.create({
   },
   partial: { position: 'absolute', bottom: 0, left: 0, right: 0, opacity: 0.3 },
 });
-
-const TIME_ICONS: Record<string, string> = {
-  morning: 'M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4',
-  afternoon: 'M12 3v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M18.4 5.6l-2.1 2.1',
-  evening: 'M18.5 14.5A7 7 0 0 1 9.5 5.5a7 7 0 1 0 9 9z',
-  anytime: 'M7 9a3 3 0 1 0 0 6c3 0 7-6 10-6a3 3 0 1 1 0 6c-3 0-7-6-10-6z',
-};
-
-/** A 16pt drawn icon for a time-of-day heading on Today. */
-export function TimeIcon({ time, color }: { time: string; color: string }) {
-  const sun = time === 'morning' || time === 'afternoon';
-  return (
-    <Svg width={16} height={16} viewBox="0 0 24 24">
-      {sun ? <Path d="M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z" fill={color} /> : null}
-      <Path
-        d={TIME_ICONS[time] ?? ''}
-        stroke={color}
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill={time === 'evening' ? color : 'none'}
-      />
-    </Svg>
-  );
-}

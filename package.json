@@ -1,6 +1,6 @@
 {
   "name": "dinpanji",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo/ui": "~58.1.2",
@@ -51,6 +51,7 @@
     "eslint": "^9.39.5",
     "eslint-config-expo": "^58.0.4",
     "fast-check": "^4.11.0",
+    "prettier": "3.10.3",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
   },
@@ -60,6 +61,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
+    "format": "prettier --write \"{src,scripts,plugins}/**/*.{ts,tsx,js,mts}\" \"*.{js,mts}\"",
+    "format:check": "prettier --check \"{src,scripts,plugins}/**/*.{ts,tsx,js,mts}\" \"*.{js,mts}\"",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage",
     "test:watch": "vitest",

@@ -43,8 +43,7 @@ export function ConnectDrive({ again = false }: { again?: boolean }) {
   });
 
   const failed =
-    response?.type === 'error' ||
-    (response?.type === 'success' && !response.authentication?.accessToken && !response.params.access_token);
+    response?.type === 'error' || (response?.type === 'success' && !response.authentication?.accessToken && !response.params.access_token);
 
   useEffect(() => {
     if (response?.type !== 'success') return;

@@ -11,6 +11,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { LanguageGate } from '@/i18n/LanguageGate';
 import { StoreProvider } from '@/store/StoreProvider';
 import { SyncProvider } from '@/store/SyncProvider';
+import { CheerHost } from '@/ui/cheer/CheerHost';
 import { FocusKeeper } from '@/ui/focus/focusRun';
 import { useColors } from '@/ui/theme';
 import { WidgetSync } from '@/widgets/WidgetSync';
@@ -45,6 +46,7 @@ export default function RootLayout() {
                 contentStyle: { backgroundColor: colors.background },
               }}
             />
+            <CheerHost />
           </SyncProvider>
         </LanguageGate>
       </StoreProvider>

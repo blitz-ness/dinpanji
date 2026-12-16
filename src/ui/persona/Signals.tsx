@@ -38,7 +38,6 @@ function ComputerUse() {
   if (computers.length === 0) {
     return (
       <>
-        <Text style={[type.caption, { color: colors.textMuted }]}>{t('checkup.signals.computerHint')}</Text>
         <Button kind="quiet" label={t('checkup.signals.computerGet')} onPress={() => void Linking.openURL(`${REPO_URL}/releases`)} />
       </>
     );
@@ -115,7 +114,6 @@ export function SignalsCard() {
 
   return (
     <Card>
-      {signalsAvailable ? <Text style={[type.caption, { color: colors.textMuted }]}>{t('checkup.signals.intro')}</Text> : null}
       {healthSupported ? (
         heart ? (
           <>
@@ -169,7 +167,6 @@ export function SignalsCard() {
         ) : (
           <>
             <Button kind="quiet" label={t('checkup.signals.phoneOn')} onPress={() => openPhoneUseSettings()} />
-            <Text style={[type.caption, { color: colors.textMuted }]}>{t('checkup.signals.phoneHint')}</Text>
           </>
         )
       ) : null}

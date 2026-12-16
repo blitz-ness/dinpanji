@@ -39,7 +39,7 @@ export function QuitCard({ habit, today }: { habit: Habit; today: DayKey }) {
     logUrge(store, urge);
     setLast(urge);
     if (slipped) tick();
-    else celebrate();
+    else celebrate({ kind: 'done', emoji: habit.emoji, name: t('cheer.urge') });
   };
 
   return (

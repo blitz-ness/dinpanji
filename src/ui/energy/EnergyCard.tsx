@@ -67,6 +67,7 @@ export function EnergyCard() {
       <View
         style={styles.bar}
         accessible
+        accessibilityRole="image"
         accessibilityLabel={schedule.map((w) => `${t(`energy.phase.${w.phase}`)} ${time(w.start)}`).join(', ')}
       >
         {schedule.map((w) => (

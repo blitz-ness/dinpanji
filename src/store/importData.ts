@@ -15,6 +15,7 @@ import { normaliseHabit } from '@/core/habits/habit';
 import { normaliseUrge, urgeId } from '@/core/habits/urges';
 import type { ImportPlan } from '@/core/import';
 import { overlaps } from '@/core/pause/pause';
+import { NO_BOOK } from '@/core/reading/reading';
 
 import { addArea, linkHabitArea, setBirthYear } from './actions';
 import {
@@ -301,9 +302,9 @@ export function importPlan(store: AnyStore, plan: ImportPlan, device: string, no
       addBookRow(TABLES.highlights, h.id, highlightToRow({ ...h, areaId: areaIds.get(h.areaId) ?? '' }));
     }
     for (const d of plan.readDays) {
-      if (d.day > today || (!bookIds.has(d.bookId) && !store.hasRow(TABLES.books, d.bookId))) continue;
+      if (d.day > today || (d.bookId !== NO_BOOK && !bookIds.has(d.bookId) && !store.hasRow(TABLES.books, d.bookId))) continue;
       const id = `${d.bookId}|${d.day}`;
-      if (!store.hasRow(TABLES.readDays, id)) store.setRow(TABLES.readDays, id, { bookId: d.bookId, day: d.day });
+      if (!store.hasRow(TABLES.readDays, id)) store.setRow(TABLES.readDays, id, { ...d });
     }
 
     // Seasons and people are the same: yours stay, the file's fill the gaps.

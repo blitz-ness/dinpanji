@@ -4,6 +4,26 @@ All notable changes to Sirel (called Dinpanji before December 2026) are listed h
 [semantic versioning](https://semver.org); before 1.0, a minor version can
 change anything.
 
+## 0.2.0 (17 December 2026)
+
+- **A planet for your pet:** each habit on Today is a sprout on the pet's own little planet and becomes a tree when you do it. Trends opens on a galaxy with a planet for every day you did something.
+- **Every page is a place:** the pet stands in a scene that fits the page and says one short line. Longer explanations wait behind an ⓘ.
+- **A celebration for everything you finish:** habits, tasks, focus blocks, breathing and the daily check-in fill the screen for a moment, with the pet doing a different trick each time.
+- **Bangla that sounds like a friend:** every Bangla text is rewritten in everyday spoken Bangla.
+- **A simpler Today:** your pet, the next habit and the rest of the day. Hints that used to be cards now take turns on one, and finished habits fold away.
+- **A livelier pet:** it breathes, blinks, looks around, waves, cheers and dances, and hatches on your first check-in.
+- **Start in three taps:** pick one goal, take the suggested habit and go. The longer questions about your day can wait.
+- **A new habit in three taps:** pick an idea and save. Timing and details are there when you want them.
+- **Four clearer tabs:** Today, Trends, Life and Pet. Life offers one new area at a time.
+- **Own icons and logo:** 127 drawn habit icons, mood faces and a new logo with the pet.
+- **Refreshed controls:** softer buttons, segmented choices, clearer labels and section titles, and a sensible width on large screens.
+- **Your persona:** a card that sums you up from everything the app knows: early bird or night owl, what you want, what you're good at, what's hard right now and the shape of your days. Under it, habits, daily rhythm, sleep, movement, work, body signs, focus, mood, screens, people and reading each get a sentence, with the figures one tap away. Use your Google picture, a photo of your own or a drawing. Open it from Settings or the Pet tab.
+- **Richer Trends:** rings for energy, sleep, heart rate and steps; bars you can tap; your best day and best run; every habit's change; when in the week you get things done; and a day-by-day map. A habit's page shows its strength over three months, its best weekdays and its longest run.
+- **Reading made simple:** say how long you read and, if you like, which book. Book names are suggested as you type, from Open Library.
+- **Charge is now called Energy.** How energetic you feel, from the daily check-in, has its own name.
+- **Check for updates any time (Android):** the check for new versions is now on the main Settings page, with a Check now button.
+- **Accessibility on the web:** screen readers now hear whether a chip or switch is on, and each page has a title.
+
 ## 0.1.0 (16 December 2026)
 
 The first public beta. Everything below is new.

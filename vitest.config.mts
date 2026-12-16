@@ -9,6 +9,7 @@ export default defineConfig({
   test: {
     include: [
       'src/core/**/*.test.ts',
+      'src/ui/icons/**/*.test.ts',
       'src/i18n/**/*.test.ts',
       'src/store/**/*.test.ts',
       'src/sync/**/*.test.ts',

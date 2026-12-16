@@ -41,3 +41,6 @@ yarn-error.*
 /android
 coverage/
 __pycache__/
+
+# Gradle caches left in our native modules by the IDE
+modules/*/android/.gradle/

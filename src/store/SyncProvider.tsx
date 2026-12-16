@@ -93,6 +93,13 @@ function needsSignIn(error: unknown): boolean {
   return error instanceof SignInNeededError || (error instanceof DriveError && error.needsSignIn);
 }
 
+/** The account's picture goes with the sign-in. Loaded on demand; see ui/chunk.ts. */
+const forgetPhoto = () =>
+  import('@/ui/chunk').then(
+    (m) => m.forgetGooglePhoto(),
+    () => undefined,
+  );
+
 /** Runs Google Drive sync while the app is open, once the person has connected their Drive. */
 export function SyncProvider({ children }: { children: ReactNode }) {
   const store = useAppStore();
@@ -137,6 +144,10 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       codec,
     });
     engineRef.current = engine;
+    void import('@/ui/chunk').then(
+      (m) => m.loadGooglePhoto(getToken),
+      () => undefined,
+    );
     const running = startSyncLoop({
       engine,
       onStatus: (next) => {
@@ -175,6 +186,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 
   const connect = useCallback(async (next: Tokens) => {
     await saveTokens(next);
+    await forgetPhoto();
     setSignInAgain(false);
     setTokens(next);
   }, []);
@@ -182,6 +194,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   const disconnect = useCallback(async () => {
     const current = await loadTokens();
     await saveTokens(null);
+    void forgetPhoto();
     // Forget the passphrase's keys too; connecting again asks for it.
     await setSecret(KEYRING_KEY, null);
     setKeyring(null);

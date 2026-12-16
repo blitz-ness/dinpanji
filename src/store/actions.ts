@@ -12,7 +12,15 @@ import { applyDelta, type CheckInChange } from '@/core/habits/checkin';
 import { cleanNote, cleanOfflineMinutes, cleanOfflineStart, cleanPhoneLimit, type Kept, type Trigger } from '@/core/attention/attention';
 import { cleanBirthYear, cleanReflection, cleanUndone, promptFor } from '@/core/reflect/reflect';
 import { cleanMoneyText, isMonthKey, type MonthKey } from '@/core/money/money';
-import { cleanAuthor, cleanHighlight, cleanHighlightNote, cleanTitle, readDayId, type BookStatus } from '@/core/reading/reading';
+import {
+  cleanAuthor,
+  cleanHighlight,
+  cleanHighlightNote,
+  cleanReadMinutes,
+  cleanTitle,
+  readDayId,
+  type BookStatus,
+} from '@/core/reading/reading';
 import { cleanPauseNote, endingFor, normalisePause, overlaps, type PauseReason } from '@/core/pause/pause';
 import { cleanPersonName, cleanPersonNote, MAX_PEOPLE, type ContactKind, type TouchEvery } from '@/core/people/people';
 import { cleanMoveMinutes, cleanTarget, HEALTH_MOVE_PREFIX, type MoveKind, type Targets } from '@/core/body/body';
@@ -618,8 +626,26 @@ export function removeBook(store: AnyStore, id: string): void {
 /** Marks or clears a day of reading a book. */
 export function setReadDay(store: AnyStore, bookId: string, day: DayKey, read: boolean): void {
   const id = readDayId(bookId, day);
-  if (read) store.setRow(TABLES.readDays, id, { bookId, day });
+  // Partial, so minutes already logged stay.
+  if (read) store.setPartialRow(TABLES.readDays, id, { bookId, day });
   else store.delRow(TABLES.readDays, id);
+}
+
+/**
+ * Adds minutes of reading to a day; `bookId` is NO_BOOK when no book was named.
+ * shortcut: minutes logged for the same book and day on two offline devices keep only the later total; give each device its own row if that ever matters.
+ */
+export function logReading(store: AnyStore, bookId: string, day: DayKey, minutes: number): void {
+  const id = readDayId(bookId, day);
+  const before = cleanReadMinutes(store.getCell(TABLES.readDays, id, 'minutes'));
+  store.setRow(TABLES.readDays, id, { bookId, day, minutes: cleanReadMinutes(before + minutes) });
+}
+
+/** Takes back everything read on a day. */
+export function clearReading(store: AnyStore, day: DayKey): void {
+  store.transaction(() => {
+    for (const [id, row] of Object.entries(store.getTable(TABLES.readDays))) if (row.day === day) store.delRow(TABLES.readDays, id);
+  });
 }
 
 /** Keeps a highlight or a note from a book. Returns its id, or null when both are empty. */
@@ -629,7 +655,7 @@ export function addHighlight(store: AnyStore, bookId: string, day: DayKey, text:
   const id = getUniqueId(12);
   store.transaction(() => {
     store.setRow(TABLES.highlights, id, row);
-    store.setRow(TABLES.readDays, readDayId(bookId, day), { bookId, day });
+    setReadDay(store, bookId, day, true);
   });
   return id;
 }

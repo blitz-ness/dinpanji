@@ -51,7 +51,7 @@ export function RoutineSteps({ habit, day, done }: { habit: Habit; day: DayKey; 
     setTicks(next);
     saveTicks(day, habit.id, next);
     if (!done && allTicked(next, habit.steps.length)) {
-      celebrate();
+      celebrate({ kind: 'done', emoji: habit.emoji, name: habit.name });
       checkIn(store, habit.id, day, device);
     } else {
       tick();
@@ -66,7 +66,7 @@ export function RoutineSteps({ habit, day, done }: { habit: Habit; day: DayKey; 
           <Pressable
             key={i}
             accessibilityRole="checkbox"
-            accessibilityState={{ checked: on }}
+            aria-checked={on}
             accessibilityLabel={step}
             onPress={() => toggle(i)}
             style={styles.row}

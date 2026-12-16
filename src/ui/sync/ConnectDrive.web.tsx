@@ -65,7 +65,7 @@ export function ConnectDrive({ again = false }: { again?: boolean }) {
       client_id: clientId,
       redirect_uri: redirectUri(),
       response_type: 'token',
-      scope: `${DRIVE_SCOPE} openid email`,
+      scope: `${DRIVE_SCOPE} openid email profile`,
       state,
       prompt: 'select_account',
       include_granted_scopes: 'true',

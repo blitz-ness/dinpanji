@@ -1,10 +1,9 @@
-import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { DayKey } from '@/core/dates';
-import { clashes, dayList, inboxOf, leftovers, MAX_PLAN_TEXT, workload } from '@/core/plan/plan';
+import { clashes, dayList, leftovers, MAX_PLAN_TEXT, workload } from '@/core/plan/plan';
 import { addPlanItem, movePlanItems } from '@/store/actions';
 import { useAppStore, useAreas, useCompassOn, useDailies, usePlanCap, usePlanItems } from '@/store/hooks';
 
@@ -37,7 +36,6 @@ export function PlanCard({ today }: { today: DayKey }) {
   const overlap = useMemo(() => clashes(list.filter((i) => i.doneAt === 0)), [list]);
   const load = useMemo(() => workload(items, today, cap), [items, today, cap]);
   const left = useMemo(() => leftovers(items, today), [items, today]);
-  const inboxCount = useMemo(() => inboxOf(items).length, [items]);
   const frog = dailies.find((d) => d.day === today && d.frog && d.doneAt === 0);
   const shownAreas = compassOn ? areas : [];
 
@@ -47,7 +45,6 @@ export function PlanCard({ today }: { today: DayKey }) {
 
   return (
     <Card>
-      <Text style={[type.caption, { color: colors.textMuted }]}>{t('plan.today')}</Text>
       {frog ? <Text style={[type.body, { color: colors.text }]}>{t('plan.frogFirst', { text: frog.text })}</Text> : null}
 
       {list.length > 0 ? (
@@ -90,12 +87,6 @@ export function PlanCard({ today }: { today: DayKey }) {
           />
         </View>
       ) : null}
-
-      <Button
-        kind="quiet"
-        label={inboxCount > 0 ? t('plan.openWithInbox', { n: f.number(inboxCount) }) : t('plan.open')}
-        onPress={() => router.push('/plan')}
-      />
     </Card>
   );
 }

@@ -38,16 +38,21 @@ export interface NextUp {
   open: number;
 }
 
+/** Habits still open today, in the order to offer them. */
+export function openItems(view: TodayView, hour: number): TodayItem[] {
+  const rank = new Map(timeOrder(hour).map((t, i) => [t, i]));
+  return view.sections
+    .slice()
+    .sort((a, b) => rank.get(a.timeOfDay)! - rank.get(b.timeOfDay)!)
+    .flatMap((s) => s.items.filter((i) => !i.done && !i.rest));
+}
+
 /**
  * The one habit to show now. Habits put off with "not now" go to the back of
  * the line, in the order they were put off, so tapping it again cycles.
  */
 export function nextUp(view: TodayView, hour: number, skipped: readonly string[]): NextUp | null {
-  const rank = new Map(timeOrder(hour).map((t, i) => [t, i]));
-  const open = view.sections
-    .slice()
-    .sort((a, b) => rank.get(a.timeOfDay)! - rank.get(b.timeOfDay)!)
-    .flatMap((s) => s.items.filter((i) => !i.done && !i.rest));
+  const open = openItems(view, hour);
   if (open.length === 0) return null;
   const fresh = open.filter((i) => !skipped.includes(i.habit.id));
   const putOff = skipped.map((id) => open.find((i) => i.habit.id === id)).filter((i): i is TodayItem => i !== undefined);

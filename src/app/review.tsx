@@ -34,8 +34,10 @@ import {
 } from '@/store/hooks';
 import { Button, Card, Field, Screen, SectionTitle } from '@/ui/components';
 import { useFormat, type Formatters } from '@/ui/format';
+import { celebrate } from '@/ui/motion';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
+import { EmblemText } from '@/ui/icons/Emblem';
 
 type TFunction = ReturnType<typeof useTranslation>['t'];
 
@@ -143,7 +145,6 @@ function ReviewScreen() {
   const [allGrowing, setAllGrowing] = useState(false);
 
   const body = [type.body, { color: colors.text }];
-  const muted = [type.caption, { color: colors.textMuted }];
   const wins = summary.habits.filter((h) => h.verdict === 'win');
   const misses = summary.habits.filter((h) => h.verdict === 'miss');
   const lighter = lighterWeek(summary);
@@ -162,9 +163,9 @@ function ReviewScreen() {
     const done = changed.has(item.habit.id);
     return (
       <View key={item.habit.id} style={{ gap: space.sm }}>
-        <Text style={body}>
-          {item.habit.emoji} {item.habit.name}: {changeText(item.habit, item.suggestion, t, f)}
-        </Text>
+        <EmblemText emoji={item.habit.emoji} style={body}>
+          {item.habit.name}: {changeText(item.habit, item.suggestion, t, f)}
+        </EmblemText>
         {item.suggestion.change === 'tiny' ? null : (
           <Button
             label={done ? t('reviewPage.changed') : label}
@@ -179,16 +180,18 @@ function ReviewScreen() {
 
   const finish = () => {
     saveReview(store, { weekStart: week.start, day: today, oneThing: oneThing.trim(), note: note.trim() });
+    if (!existing) celebrate({ kind: 'done', emoji: '🏆', name: t('reviewPage.title') });
     if (router.canGoBack()) router.back();
     else router.replace('/');
   };
 
   return (
-    <Screen back title={t('reviewPage.title')}>
-      <Text style={[type.body, { color: colors.textMuted }]}>
-        {t('reviewPage.week', { from: f.shortDate(week.start), to: f.shortDate(week.end) })}
-      </Text>
-
+    <Screen
+      back
+      title={t('reviewPage.title')}
+      scene="review"
+      say={t('reviewPage.week', { from: f.shortDate(week.start), to: f.shortDate(week.end) })}
+    >
       <Card>
         <Text style={body}>
           {summary.overall === null
@@ -220,18 +223,17 @@ function ReviewScreen() {
           <Text style={body}>{t('reviewPage.noWins')}</Text>
         ) : (
           wins.map((item) => (
-            <Text key={item.habit.id} style={body}>
-              {item.habit.emoji} {item.habit.name}: {t('reviewPage.doneDays', { count: item.doneDays, n: f.number(item.doneDays) })}
-            </Text>
+            <EmblemText key={item.habit.id} emoji={item.habit.emoji} style={body}>
+              {item.habit.name}: {t('reviewPage.doneDays', { count: item.doneDays, n: f.number(item.doneDays) })}
+            </EmblemText>
           ))
         )}
       </Card>
 
       {growing.length > 0 ? (
         <>
-          <SectionTitle>{t('reviewPage.growTitle')}</SectionTitle>
+          <SectionTitle info={t('reviewPage.growHint')}>{t('reviewPage.growTitle')}</SectionTitle>
           <Card>
-            <Text style={muted}>{t('reviewPage.growHint')}</Text>
             {(allGrowing ? growing : growing.slice(0, 1)).map((item) => suggestionRow(item, t('reviewPage.makeBigger')))}
             {!allGrowing && growing.length > 1 ? (
               <Button
@@ -244,20 +246,19 @@ function ReviewScreen() {
         </>
       ) : null}
 
-      <SectionTitle>{t('reviewPage.missesTitle')}</SectionTitle>
+      <SectionTitle info={t('reviewPage.missesHint')}>{t('reviewPage.missesTitle')}</SectionTitle>
       <Card>
         {misses.length === 0 ? (
           <Text style={body}>{t('reviewPage.noMisses')}</Text>
         ) : (
           <>
-            <Text style={muted}>{t('reviewPage.missesHint')}</Text>
             {misses.map((item) =>
               item.suggestion ? (
                 suggestionRow(item, t('reviewPage.makeSmaller'))
               ) : (
-                <Text key={item.habit.id} style={body}>
-                  {item.habit.emoji} {item.habit.name}: {t('reviewPage.doneDays', { count: item.doneDays, n: f.number(item.doneDays) })}
-                </Text>
+                <EmblemText key={item.habit.id} emoji={item.habit.emoji} style={body}>
+                  {item.habit.name}: {t('reviewPage.doneDays', { count: item.doneDays, n: f.number(item.doneDays) })}
+                </EmblemText>
               ),
             )}
           </>
@@ -266,8 +267,9 @@ function ReviewScreen() {
 
       {lighter ? (
         <Card>
-          <Text style={[type.heading, { color: colors.text }]}>{t('reviewPage.lighterTitle')}</Text>
-          <Text style={muted}>{t('reviewPage.lighterHint')}</Text>
+          <SectionTitle inCard info={t('reviewPage.lighterHint')}>
+            {t('reviewPage.lighterTitle')}
+          </SectionTitle>
           <Button
             label={
               setAside

@@ -9,6 +9,7 @@ import { addPlanItem, movePlanItems, removePlanItem, setPlanCap } from '@/store/
 import { useAppStore, useAreas, useCompassOn, usePlanCap, usePlanItems, useToday } from '@/store/hooks';
 import { Button, Card, Field, Screen, SectionTitle, Stepper } from '@/ui/components';
 import { useDuration, useFormat } from '@/ui/format';
+import { PlanCard } from './PlanCard';
 import { PlanRow, useClock } from './PlanRow';
 import { useBestHour } from './usePlan';
 import { useColors } from '@/ui/theme';
@@ -48,7 +49,6 @@ function PlanScreenBody() {
   const [draft, setDraft] = useState('');
 
   const inbox = useMemo(() => inboxOf(items), [items]);
-  const todayList = useMemo(() => dayList(items, today), [items, today]);
   const tomorrowList = useMemo(() => dayList(items, tomorrow), [items, tomorrow]);
   const shownAreas = compassOn ? areas : [];
 
@@ -89,8 +89,9 @@ function PlanScreenBody() {
   };
 
   return (
-    <Screen back title={t('plan.title')}>
-      <Text style={[type.body, { color: colors.textMuted }]}>{t('plan.intro')}</Text>
+    <Screen back title={t('plan.title')} scene="plan" say={t('scene.plan')} info={t('plan.intro')}>
+      <SectionTitle>{t('plan.todayTitle')}</SectionTitle>
+      <PlanCard today={today} />
 
       <SectionTitle>{t('plan.inbox')}</SectionTitle>
       <Card>
@@ -112,10 +113,9 @@ function PlanScreenBody() {
         )}
       </Card>
 
-      {day(todayList, today, t('plan.todayTitle'))}
       {day(tomorrowList, tomorrow, t('plan.tomorrowTitle'))}
 
-      <SectionTitle>{t('plan.settings')}</SectionTitle>
+      <SectionTitle info={t('plan.capHint')}>{t('plan.settings')}</SectionTitle>
       <Card>
         <Stepper
           label={t('plan.cap')}
@@ -126,7 +126,6 @@ function PlanScreenBody() {
           step={30}
           format={duration}
         />
-        <Text style={[type.caption, { color: colors.textMuted }]}>{t('plan.capHint')}</Text>
         <Text style={[type.caption, { color: colors.textMuted }]}>
           {best.learned
             ? t('plan.bestLearned', { time: clock(best.hour * 60) })

@@ -27,7 +27,7 @@ import { VALUES } from '@/store/rows';
 import { useSignals } from '@/store/signals';
 import { useBurnoutChecks, useDrained, useWorkDays, useWorkHours } from '@/store/work';
 
-import { Button, Card, Chips } from '../components';
+import { Button, Card, Chips, SectionTitle } from '../components';
 import { useFormat } from '../format';
 import { useColors } from '../theme';
 import { space, type } from '../tokens';
@@ -104,7 +104,9 @@ export function ForecastCard() {
 
   return (
     <Card>
-      <Text style={[type.heading, { color: colors.text }]}>{t('balance.forecastTitle')}</Text>
+      <SectionTitle inCard info={t('balance.forecastHow')}>
+        {t('balance.forecastTitle')}
+      </SectionTitle>
       {base.readiness === 'none' ? (
         <Text style={[type.body, { color: colors.textMuted }]}>
           {t('balance.forecastNone', { days: f.number(base.days), need: f.number(EARLY_DAYS) })}
@@ -159,7 +161,6 @@ export function ForecastCard() {
           {t('balance.forecastMissing', { list: missing.map((g) => t(`balance.group.${g}`)).join(', ') })}
         </Text>
       ) : null}
-      <Text style={[type.caption, { color: colors.textMuted }]}>{t('balance.forecastHow')}</Text>
     </Card>
   );
 }

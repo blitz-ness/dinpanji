@@ -22,11 +22,11 @@ import { TABLES, VALUES } from '@/store/rows';
 
 import { Button, Card, Chips, Field, Stepper } from './components';
 import { useDuration, useFormat } from './format';
-import { tick } from './motion';
+import { celebrate, tick } from './motion';
 import { useColors } from './theme';
 import { space, type } from './tokens';
 
-const GuessLine = lazy(() => import('./predict/Hints').then((m) => ({ default: m.GuessLine })));
+const GuessLine = lazy(() => import('./chunk').then((m) => ({ default: m.GuessLine })));
 const SleepDebtLine = lazy(() => import('./SleepDebtLine').then((m) => ({ default: m.SleepDebtLine })));
 
 const MOOD_FACES = ['😞', '🙁', '😐', '🙂', '😄'] as const;
@@ -85,7 +85,11 @@ export function DayLogCard({ today }: { today: DayKey }) {
     setDayLogField(store, today, field, value);
     tick();
   };
-  const toggle = (field: 'mood' | 'energy', value: number) => set(field, log[field] === value ? 0 : value);
+  const toggle = (field: 'mood' | 'energy', value: number) => {
+    const other = field === 'mood' ? log.energy : log.mood;
+    if (log[field] === 0 && other > 0) celebrate({ kind: 'done', emoji: '😊', name: t('daylog.doneTitle') });
+    set(field, log[field] === value ? 0 : value);
+  };
 
   const kindLine = company
     ? pet.hidden
@@ -138,7 +142,6 @@ export function DayLogCard({ today }: { today: DayKey }) {
       <Text accessibilityRole="header" style={[type.heading, { color: colors.text }]}>
         {t('daylog.title')}
       </Text>
-      <Text style={[type.caption, { color: colors.textMuted }]}>{t('daylog.hint')}</Text>
       {predictOn && (log.mood === 0 || log.energy === 0) ? (
         <Suspense fallback={null}>
           <GuessLine today={today} log={log} />
@@ -149,7 +152,8 @@ export function DayLogCard({ today }: { today: DayKey }) {
         radio
         options={LEVELS.map((n) => ({
           value: n,
-          label: MOOD_FACES[n - 1] ?? String(n),
+          emoji: MOOD_FACES[n - 1],
+          label: '',
           accessibilityLabel: t(`daylog.mood.${n}`),
         }))}
         selected={log.mood > 0 ? [log.mood] : []}

@@ -8,6 +8,7 @@ import { setReflection } from '@/store/actions';
 import { useAppStore, useReflections } from '@/store/hooks';
 
 import { Button, Field } from '../components';
+import { celebrate } from '../motion';
 import { useColors } from '../theme';
 import { space, type } from '../tokens';
 
@@ -23,6 +24,7 @@ export function Question({ today }: { today: DayKey }) {
 
   const save = () => {
     setReflection(store, today, draft);
+    if (!saved) celebrate({ kind: 'done', emoji: '✍️', name: t('nav.reflect') });
     setEditing(false);
   };
 

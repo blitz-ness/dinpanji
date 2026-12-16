@@ -33,7 +33,6 @@ const KEYWORDS: Record<Exclude<PetTrait, 'explorer'>, string[]> = {
     'দৌড়',
     'হাঁট',
     'ব্যায়াম',
-    'ব্যায়াম',
     'যোগ',
     'সাঁতার',
   ],
@@ -55,6 +54,10 @@ const KEYWORDS: Record<Exclude<PetTrait, 'explorer'>, string[]> = {
     'কৃতজ্ঞ',
     'ঘুম',
     'প্রার্থনা',
+    'শ্বাস',
+    'অস্থির',
+    'ডায়েরি',
+    'নিজের মন',
   ],
   maker: [
     'writ',
@@ -87,6 +90,7 @@ const KEYWORDS: Record<Exclude<PetTrait, 'explorer'>, string[]> = {
     'course',
     'research',
     'শিখ',
+    'শেখ',
     'পড়াশোনা',
     'অধ্যয়ন',
     'গবেষ',
@@ -103,12 +107,16 @@ const KEYWORDS: Record<Exclude<PetTrait, 'explorer'>, string[]> = {
     'sugar',
     'smok',
     'family',
+    'looks after',
     'call',
     'clean',
     'tidy',
     'পানি',
     'খাও',
     'খাব',
+    'খায়',
+    'খাই',
+    'খেয়াল',
     'রান্না',
     'স্বাস্থ্য',
     'পরিবার',
@@ -121,11 +129,12 @@ const KEYWORDS: Record<Exclude<PetTrait, 'explorer'>, string[]> = {
 const ORDER: readonly PetTrait[] = PET_TRAITS;
 
 function match(text: string): PetTrait | null {
-  const lower = text.toLocaleLowerCase();
+  // Letters like য় can be typed as one character or two; NFC makes them equal.
+  const lower = text.toLocaleLowerCase().normalize('NFC');
   if (!lower.trim()) return null;
   for (const trait of ORDER) {
     if (trait === 'explorer') continue;
-    if (KEYWORDS[trait].some((k) => lower.includes(k))) return trait;
+    if (KEYWORDS[trait].some((k) => lower.includes(k.normalize('NFC')))) return trait;
   }
   return null;
 }

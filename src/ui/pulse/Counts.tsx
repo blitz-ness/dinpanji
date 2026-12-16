@@ -1,7 +1,6 @@
 /**
- * "What counts today?": a one-time card on Today where the person picks what
- * the Pulse hero shows and what goes into the Charge. Everything counts until
- * they save a choice. Loaded with import(), with its strings in the area files.
+ * "What counts": a card on Trends where the person picks which numbers show there and what
+ * goes into the Charge. Everything counts until they save a choice.
  */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,7 +14,7 @@ import { Button, Card } from '../components';
 import { useColors } from '../theme';
 import { radius, space, type } from '../tokens';
 
-export function CountsCard({ initial }: { initial: Count[] | null }) {
+export function CountsCard({ initial, onDone }: { initial: Count[] | null; onDone: () => void }) {
   const { t } = useTranslation();
   const colors = useColors();
   const store = useAppStore();
@@ -35,7 +34,7 @@ export function CountsCard({ initial }: { initial: Count[] | null }) {
             <Pressable
               key={c}
               accessibilityRole="checkbox"
-              accessibilityState={{ checked: on }}
+              aria-checked={on}
               accessibilityLabel={t(`counts.${c}`)}
               onPress={() => toggle(c)}
               style={[
@@ -53,7 +52,7 @@ export function CountsCard({ initial }: { initial: Count[] | null }) {
         label={t('counts.save')}
         onPress={() => {
           store.setValue(VALUES.pulseCounts, JSON.stringify(COUNTS.filter((c) => picked.includes(c))));
-          store.delValue(VALUES.pulseCountsOpen);
+          onDone();
         }}
       />
     </Card>

@@ -28,6 +28,7 @@ function Tile({ s }: { s: VitalSummary }) {
   return (
     <View
       accessible
+      accessibilityRole="image"
       accessibilityLabel={`${t(`checkup.vitals.field.${s.field}`)}: ${f.number(s.latest)} ${unit}`}
       style={[styles.tile, { backgroundColor: colors.surfaceMuted }]}
     >
@@ -81,7 +82,6 @@ export function VitalsCard() {
   if (granted === 0) {
     return (
       <Card>
-        <Text style={[type.caption, { color: colors.textMuted }]}>{t('checkup.vitals.intro')}</Text>
         <Button label={t('checkup.vitals.on')} onPress={() => void turnOn()} />
         {note ? <Text style={[type.caption, { color: colors.textMuted }]}>{t('health.denied')}</Text> : null}
       </Card>

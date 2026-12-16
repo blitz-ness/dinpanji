@@ -24,6 +24,7 @@ npm run web
 5. Run the checks:
 
    ```sh
+   npm run format
    npm run lint
    npm run typecheck
    npm test

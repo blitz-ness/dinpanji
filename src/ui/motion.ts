@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
-import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Platform } from 'react-native';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import type { Cheer } from '@/core/cheer/cheer';
+import { AccessibilityInfo, Animated, Platform } from 'react-native';
 
 /** True when the person has asked the system to reduce motion. */
 export function useReducedMotion(): boolean {
@@ -19,10 +20,38 @@ export function useReducedMotion(): boolean {
   return reduced;
 }
 
-/** A short, satisfying buzz when a habit is completed. */
-export function celebrate(): void {
-  if (Platform.OS === 'web') return;
-  void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
+let show: ((cheer: Cheer) => void) | null = null;
+
+const watchers = new Set<() => void>();
+let cheering = false;
+
+/** CheerHost says when a celebration covers the screen. */
+export function setCheering(on: boolean): void {
+  cheering = on;
+  watchers.forEach((tell) => tell());
+}
+
+/** True while a celebration covers the screen, so the planet can wait and grow in full view. */
+export function useCheering(): boolean {
+  return useSyncExternalStore(
+    (tell) => {
+      watchers.add(tell);
+      return () => watchers.delete(tell);
+    },
+    () => cheering,
+    () => false,
+  );
+}
+
+/** Who draws the celebrations: CheerHost, once, at the root. */
+export function onCheer(listener: typeof show): void {
+  show = listener;
+}
+
+/** Something is finished: a buzz, and a full-screen celebration of `cheer`. Set-up steps only buzz. */
+export function celebrate(cheer?: Cheer): void {
+  if (Platform.OS !== 'web') void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
+  if (cheer) show?.(cheer);
 }
 
 /** A lighter tap for steps that don't complete the habit. */
@@ -31,21 +60,12 @@ export function tick(): void {
   void Haptics.selectionAsync().catch(() => undefined);
 }
 
-/**
- * A key that sinks under the thumb: the face moves down onto its edge while pressed and
- * springs back on release. With reduced motion the face stays still.
- */
-export function usePressKey(depth = 3) {
+/** Something that shrinks a little under the thumb and springs back. With reduced motion it only dims. */
+export function usePress() {
   const reduced = useReducedMotion();
-  const [y] = useState(() => new Animated.Value(0));
-  return {
-    reduced,
-    face: { transform: [{ translateY: y }] },
-    onPressIn: () => {
-      if (!reduced) Animated.timing(y, { toValue: depth, duration: 80, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
-    },
-    onPressOut: () => {
-      if (!reduced) Animated.spring(y, { toValue: 0, friction: 5, tension: 220, useNativeDriver: true }).start();
-    },
+  const [scale] = useState(() => new Animated.Value(1));
+  const to = (toValue: number) => {
+    if (!reduced) Animated.spring(scale, { toValue, friction: 7, tension: 260, useNativeDriver: true }).start();
   };
+  return { reduced, face: { transform: [{ scale }] }, onPressIn: () => to(0.96), onPressOut: () => to(1) };
 }

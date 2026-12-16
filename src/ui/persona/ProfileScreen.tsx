@@ -1,6 +1,6 @@
 /**
- * Your profile: five quick questions on first open, then what the app has
- * noticed since, the reminders it moved and the starter packs that suit you.
+ * Your profile: five quick questions on first open, then your picture and the portrait drawn from
+ * everything you use here, what the app has noticed since, the reminders it moved and the starter packs that suit you.
  * Everything stays on your devices and in your encrypted sync.
  */
 import { router, useLocalSearchParams } from 'expo-router';
@@ -25,7 +25,7 @@ import {
   SLEEP_NEED_STEP,
   type Persona,
 } from '@/core/persona/persona';
-import { areasFor, limitFor, SLEEP_TIMES, WAKE_TIMES } from '@/core/persona/setup';
+import { limitFor, SLEEP_TIMES, WAKE_TIMES } from '@/core/persona/setup';
 import { AreaStrings } from '@/i18n/AreaStrings';
 import { setHabitLimit, updateHabit } from '@/store/actions';
 import {
@@ -47,7 +47,8 @@ import { AiSwitch } from '@/ui/predict/AiSwitch';
 import { Button, Card, Chips, Screen, SectionTitle, Toggle } from '@/ui/components';
 import { useDuration, useFormat } from '@/ui/format';
 import { celebrate } from '@/ui/motion';
-import { applyPacks, AREA_SETTERS, missingHabits, PackCard, useClock } from '@/ui/persona/packUi';
+import { applyPacks, missingHabits, PackCard, useClock } from '@/ui/persona/packUi';
+import { PersonaCard, Portrait } from '@/ui/persona/Portrait';
 import { useLearning } from '@/ui/persona/useLearning';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
@@ -68,14 +69,13 @@ function Questions({ start, onDone }: { start: Persona; onDone: () => void }) {
   const first = start.setOn === '';
   const suggested = useMemo(() => suggestedPacks(answers), [answers]);
   const [chosen, setChosen] = useState<string[] | null>(null);
-  const picked = chosen ?? suggested.map((p) => p.id);
-  const areas = areasFor(answers);
+  // Changing an answer later never adds habits unless a pack is picked.
+  const picked = chosen ?? (first ? suggested.map((p) => p.id) : []);
   const set = (change: Partial<Persona>) => setAnswers((a) => ({ ...a, ...change }));
 
   const finish = () => {
     const persona = { ...answers, setOn: today };
     setPersona(store, persona);
-    for (const area of areas) AREA_SETTERS[area](store, true);
     const active = habits.filter((h) => !h.archived).length;
     if (first && active <= limitFor(persona.pace)) setHabitLimit(store, limitFor(persona.pace));
     const packs = suggested.filter((p) => picked.includes(p.id));
@@ -165,11 +165,6 @@ function Questions({ start, onDone }: { start: Persona; onDone: () => void }) {
         <>
           <Card>
             <Text style={[type.title, { color: colors.text }]}>{t('profile.result.title')}</Text>
-            {areas.length > 0 ? (
-              <Text style={[type.body, { color: colors.text }]}>
-                {t('profile.result.areas', { list: areas.map((a) => t(`areaSettings.${a}`)).join(', ') })}
-              </Text>
-            ) : null}
             <Text style={[type.caption, { color: colors.textMuted }]}>{t('profile.result.later')}</Text>
           </Card>
           {suggested.length > 0 ? <SectionTitle>{t('profile.result.packs')}</SectionTitle> : null}
@@ -328,6 +323,9 @@ function ProfileView({ persona, onEdit }: { persona: Persona; onEdit: () => void
 
   return (
     <>
+      <Portrait wake={refined.wake} sleep={refined.sleep} sleepNeed={refined.sleepNeed} goals={refined.goals} />
+
+      <SectionTitle>{t('profile.answers')}</SectionTitle>
       <Card>
         <Text style={[type.body, { color: colors.text }]}>
           {t('profile.summary.day', { wake: clock(refined.wake), sleep: clock(refined.sleep) })}
@@ -349,13 +347,12 @@ function ProfileView({ persona, onEdit }: { persona: Persona; onEdit: () => void
         <Button kind="quiet" label={t('profile.edit')} onPress={onEdit} />
       </Card>
 
-      <SectionTitle>{t('profile.noticed')}</SectionTitle>
+      <SectionTitle info={t('profile.noticedHint')}>{t('profile.noticed')}</SectionTitle>
       <Card>
         {insights.length === 0 ? (
           <Text style={[type.caption, { color: colors.textMuted }]}>{t('profile.noticedEmpty')}</Text>
         ) : (
           <>
-            <Text style={[type.caption, { color: colors.textMuted }]}>{t('profile.noticedHint')}</Text>
             {insights.map((i) => (
               <InsightRow key={i.id} insight={i} ignored={persona.ignored.includes(i.id)} habits={habits} />
             ))}
@@ -420,14 +417,20 @@ function ProfileBody() {
   const persona = usePersona();
   const birthYear = useBirthYear();
   const today = useToday();
+  const hasHabits = useHabits().length > 0;
   const params = useLocalSearchParams<{ edit?: string }>();
   // A first guess at the sleep need from age, when the year of birth is known.
   const fresh = { ...DEFAULT_PERSONA, sleepNeed: needForAge(birthYear > 0 ? Number(today.slice(0, 4)) - birthYear : null) };
   const [editing, setEditing] = useState(params.edit === '1');
+  const asking = !persona || editing;
   return (
-    <Screen back title={t('profile.title')}>
-      {!persona || editing ? (
-        <Questions start={persona ?? fresh} onDone={() => setEditing(false)} />
+    <Screen back title={t('profile.title')} scene={asking ? 'profile' : undefined} say={asking ? t('scene.profile') : undefined}>
+      {asking ? (
+        <>
+          {persona || hasHabits ? null : <PersonaCard />}
+          <Questions start={persona ?? fresh} onDone={() => setEditing(false)} />
+          {!persona && hasHabits ? <Portrait wake={null} sleep={null} sleepNeed={fresh.sleepNeed} /> : null}
+        </>
       ) : (
         <ProfileView persona={persona} onEdit={() => setEditing(true)} />
       )}

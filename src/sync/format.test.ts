@@ -44,7 +44,18 @@ describe('envelopes', () => {
     ['newer', JSON.stringify({ format: 'dinpanji-sync', version: 99, device: 'd', content: [] })],
     ['no device', JSON.stringify({ format: 'dinpanji-sync', version: 1, content: [] })],
     ['bad content', JSON.stringify({ format: 'dinpanji-sync', version: 1, device: 'd', content: [1, 2] })],
-    ['bad tables', JSON.stringify({ format: 'dinpanji-sync', version: 1, device: 'd', content: [[null, 'x'], [{}, 'y']] })],
+    [
+      'bad tables',
+      JSON.stringify({
+        format: 'dinpanji-sync',
+        version: 1,
+        device: 'd',
+        content: [
+          [null, 'x'],
+          [{}, 'y'],
+        ],
+      }),
+    ],
   ])('rejects a %s file', (_label, text) => {
     expect(() => decodeEnvelope(text)).toThrow(SyncFormatError);
   });

@@ -3,8 +3,23 @@ import { describe, expect, it } from 'vitest';
 import type { Note } from '../notes/notes';
 import { cravingCurve, dayOfReset, easing, lastDay, normaliseReset, parseStimuli, resetOn, type Reset } from './reset';
 
-const reset = (over: Partial<Reset> = {}): Reset => ({ id: 'r', from: '2026-12-01', days: 7, stimuli: ['social'], barrier: '', stopped: '', ...over });
-const craving = (day: string, level: number): Note => ({ id: `craving-${day}`, kind: 'craving', day, text: '', tag: String(level), done: false });
+const reset = (over: Partial<Reset> = {}): Reset => ({
+  id: 'r',
+  from: '2026-12-01',
+  days: 7,
+  stimuli: ['social'],
+  barrier: '',
+  stopped: '',
+  ...over,
+});
+const craving = (day: string, level: number): Note => ({
+  id: `craving-${day}`,
+  kind: 'craving',
+  day,
+  text: '',
+  tag: String(level),
+  done: false,
+});
 
 describe('a dopamine reset', () => {
   it('reads rows and keeps the stimuli in order', () => {

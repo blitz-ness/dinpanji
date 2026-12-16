@@ -37,7 +37,8 @@ describe('sealing files', () => {
     const wrong = await deriveKey('wrong', params);
     expect(() => open(sealed, { primary: null, keys: { [params.salt]: wrong } })).toThrow(WrongPassphraseError);
     const header = JSON.parse(sealed) as { data: string };
-    const tampered = sealed.replace(header.data, `A${header.data.slice(1)}`);
+    const first = header.data.startsWith('A') ? 'B' : 'A';
+    const tampered = sealed.replace(header.data, `${first}${header.data.slice(1)}`);
     expect(() => open(tampered, { primary: null, keys: { [params.salt]: key } })).toThrow(WrongPassphraseError);
   });
 

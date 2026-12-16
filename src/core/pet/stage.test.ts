@@ -7,9 +7,13 @@ describe('stageForActiveDays', () => {
     expect(stageForActiveDays(0)).toEqual({
       stage: 'seed',
       next: 'hatchling',
-      daysToNext: 7,
+      daysToNext: 1,
       progress: 0,
     });
+  });
+
+  it('hatches on the first active day', () => {
+    expect(stageForActiveDays(1)).toMatchObject({ stage: 'hatchling', next: 'sprout', daysToNext: 20, progress: 0 });
   });
 
   it('changes stage exactly at each threshold', () => {

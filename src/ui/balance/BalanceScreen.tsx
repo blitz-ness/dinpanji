@@ -112,7 +112,6 @@ function CheckCard() {
         <CheckForm onDone={() => setOpen(false)} />
       ) : state.due ? (
         <>
-          <Text style={[type.body, { color: colors.textMuted }]}>{t('balance.checkDue')}</Text>
           <Button label={t('balance.checkStart')} onPress={() => setOpen(true)} />
         </>
       ) : (
@@ -150,12 +149,12 @@ function History() {
   const store = useAppStore();
   const checks = useBurnoutChecks();
   const scored = useMemo(() => scoredChecks(checks).reverse().slice(0, 12), [checks]);
+  if (scored.length === 0) return null;
   return (
-    <Card>
-      {scored.length === 0 ? (
-        <Text style={[type.body, { color: colors.textMuted }]}>{t('balance.historyNone')}</Text>
-      ) : (
-        scored.map((c) => (
+    <>
+      <SectionTitle>{t('balance.historyTitle')}</SectionTitle>
+      <Card>
+        {scored.map((c) => (
           <View key={c.day} style={styles.row}>
             <Text style={[type.body, styles.grow, { color: colors.text }]}>
               {t('balance.historyRow', {
@@ -166,26 +165,23 @@ function History() {
             </Text>
             <Button kind="quiet" label={t('common.remove')} onPress={() => removeCheck(store, c.day)} />
           </View>
-        ))
-      )}
-    </Card>
+        ))}
+      </Card>
+    </>
   );
 }
 
 function BalanceScreenBody() {
   const { t } = useTranslation();
-  const colors = useColors();
   const on = useBalanceOn();
   return (
-    <Screen back title={t('balance.screenTitle')}>
-      <Text style={[type.body, { color: colors.textMuted }]}>{t('balance.screenIntro')}</Text>
+    <Screen back title={t('balance.screenTitle')} scene="balance" say={t('scene.balance')} info={t('balance.screenIntro')}>
       <CheckCard />
       <ForecastCard />
       <Card>
         <DrainedPicker />
       </Card>
       {on ? <Week /> : null}
-      <SectionTitle>{t('balance.historyTitle')}</SectionTitle>
       <History />
       <Button kind="quiet" label={t('balance.settings')} onPress={() => router.push('/prefs/work-life')} />
     </Screen>

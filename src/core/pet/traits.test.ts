@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import areasBn from '../../i18n/locales/areas.bn.json';
+import areasEn from '../../i18n/locales/areas.en.json';
 import { addDays } from '../dates';
 import { buildLogs } from '../habits/log';
 import { checkIn, habit, TODAY } from '../test/fixtures';
@@ -11,6 +13,14 @@ describe('traitOf', () => {
     expect(traitOf({ identity: 'একজন পাঠক', name: '' })).toBe('reader');
     expect(traitOf({ identity: 'a runner', name: 'Read' })).toBe('mover');
     expect(traitOf({ identity: 'someone calm', name: '' })).toBe('calm');
+  });
+
+  it('gives every offered habit the same trait in both languages', () => {
+    const offered = (a: typeof areasEn) => ({ ...a.templates, ...a.packs.habit });
+    const traits = (a: typeof areasEn) =>
+      Object.entries(offered(a)).flatMap(([id, h]) => (typeof h === 'object' && 'identity' in h ? [[id, traitOf(h)]] : []));
+    expect(traits(areasBn as typeof areasEn)).toEqual(traits(areasEn));
+    expect(traits(areasEn).length).toBeGreaterThan(20);
   });
 
   it('falls back to the name, then to explorer', () => {

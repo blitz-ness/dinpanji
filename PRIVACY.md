@@ -10,7 +10,7 @@ your data.
 
 - **On your device:** your habits, check-ins, rest days, weekly reviews, focus sessions, urges and slips
   you log for habits you're breaking, your daily one things, your daily check-ins (mood, energy, sleep and a word),
-  your life areas and the aims for the year and quarter, your planned tasks and inbox, the movement and breathing you log and your planned rest days, your phone-time intentions and the notes on what pulled you away, your evening answers and the list of things you leave undone, your year of birth if you give it, your monthly money look backs (with no amounts), your books, reading days and highlights, your gentle seasons, your book notes (ikigai answers, values, a yearly challenge, wins, worries, energy notes, frictions and season look backs), your dopamine resets with the daily pull you note, the flow rating of focus sessions, your profile (the answers about your day, goals, pace and sleep need, what the app has noticed from your own logs, the insights you marked as not right and the reminder times it moved), your height and weight if you give them, the watch and phone readings you turn on (resting heart rate, heart rate variability, deep and REM sleep, screen time, unlocks and late-night phone use, for the last 60 days), the names of the people you add with how often you'd like to be in touch and the days you noted being in touch, the pet's name and colour, and your settings. On phones they are in the app's
+  your life areas and the aims for the year and quarter, your planned tasks and inbox, the movement and breathing you log and your planned rest days, your phone-time intentions and the notes on what pulled you away, your evening answers and the list of things you leave undone, your year of birth if you give it, your monthly money look backs (with no amounts), your books, reading days and minutes, and highlights, your gentle seasons, your book notes (ikigai answers, values, a yearly challenge, wins, worries, energy notes, frictions and season look backs), your dopamine resets with the daily pull you note, the flow rating of focus sessions, your profile (the answers about your day, goals, pace and sleep need, what the app has noticed from your own logs, the insights you marked as not right and the reminder times it moved), your height and weight if you give them, the watch and phone readings you turn on (resting heart rate, heart rate variability, deep and REM sleep, screen time, unlocks and late-night phone use, for the last 60 days), the names of the people you add with how often you'd like to be in touch and the days you noted being in touch, the pet's name and colour, and your settings. On phones they are in the app's
   private storage; in the web app, in your browser's storage for the site.
 - **Work load and health, only if you turn them on:** daily totals of your
   meetings from the phone's calendar (minutes, how many, the longest run of
@@ -25,10 +25,17 @@ your data.
   temperature. They are stored and synced like the rest of your data.
 - **In your Google Drive, only if you turn on sync:** a folder of sync files
   and daily snapshots holding the same data, so your devices stay the same.
-  The app asks Google for the `drive.file` permission only, which lets it see
-  the files it created and nothing else in your Drive. If you set a sync
+  The app asks Google for the `drive.file` permission, which lets it see
+  the files it created and nothing else in your Drive, and for your basic
+  account details (email, name and picture) to show whose Drive it is. If you set a sync
   passphrase, those files are encrypted on your device before they are sent,
   and nobody without the passphrase can read them, including Google and us.
+- **Your name and picture** on the persona card stay on the device and are not
+  synced. When you sign in to Google, the app copies your first name and
+  account picture to the device once; signing out removes the picture. A photo
+  you choose yourself is only ever kept on the device.
+- **Your persona** is worked out on your device from the data above each time
+  you open it. It is not stored and never sent anywhere.
 - **Sign-in tokens** for Google Drive stay on your device, in the system's
   secure storage on phones.
 - **Predictions are worked out on your device:** the guess at which habit may
@@ -42,19 +49,26 @@ your data.
 
 - No account with us, no ads, no analytics, no crash reporting and no
   tracking of any kind.
-- The app talks to the internet only to sign in to Google and to read and
-  write its own sync files, and only after you turn sync on.
-- The one exception is the Android app's check for new versions: once a day
-  it asks GitHub's public API for the project's list of releases. The request
-  holds nothing about you or your data, though GitHub sees your IP address,
-  as any website does. Turn it off in Settings > Help and feedback.
+- Without sync, the app talks to the internet for only the two things below.
+  With sync on, it also signs in to Google, copies your account's name and
+  picture, and reads and writes its own sync files.
+- **Book names:** while you type a book's name on the Reading page, what you
+  have typed is sent to Open Library (openlibrary.org, run by the Internet
+  Archive) to suggest titles. Nothing else goes with it, though Open Library
+  sees your IP address, as any website does. Leave the name empty and nothing
+  is sent.
+- **New versions (Android):** once a day,
+  and when you press Check now, it asks GitHub's public API for the project's
+  list of releases. The request holds nothing about you or your data, though
+  GitHub sees your IP address, as any website does. Turn the daily check off
+  in Settings.
 
 ## Permissions on Android
 
 - **Notifications:** for the habit reminders you set. They are scheduled on
   the phone itself.
 - **Run at startup:** so reminders are set again after the phone restarts.
-- **Internet:** for Google Drive sync and the daily check for new versions.
+- **Internet:** for Google Drive sync, book name suggestions and the check for new versions.
 - **Health Connect (steps and exercise), only if you link a habit:** the app
   reads your daily step count or exercise minutes for the last 7 days and
   saves each day's total as a check-in for that habit. It reads nothing else,

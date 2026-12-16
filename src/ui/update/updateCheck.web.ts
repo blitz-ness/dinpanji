@@ -5,6 +5,10 @@
  */
 import type { AvailableUpdate } from '@/core/update/update';
 
+export function installed() {
+  return { version: '', build: null };
+}
+
 export function isCheckOn(): boolean {
   return false;
 }

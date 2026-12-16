@@ -24,7 +24,7 @@ import { useFocusFormat } from '@/ui/focus/format';
 import { AreaStrings } from '@/i18n/AreaStrings';
 import { useFormat } from '@/ui/format';
 import { tick } from '@/ui/motion';
-import { PetArt } from '@/ui/pet/PetArt';
+import { Pet } from '@/ui/pet/Pet';
 import { ProgressRing } from '@/ui/ProgressRing';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
@@ -78,7 +78,7 @@ export default function FocusScreen() {
   const inRound = blocksToday % 4;
 
   return (
-    <Screen back title={t('focus.title')}>
+    <Screen back title={t('focus.title')} scene={run ? undefined : 'focus'} say={t('focus.say')} info={t('focus.intro')}>
       {run ? (
         <>
           <View style={styles.ringWrap}>
@@ -102,9 +102,9 @@ export default function FocusScreen() {
               </Text>
               {petSettings.hidden ? null : (
                 <View style={styles.pet} importantForAccessibility="no-hide-descendants">
-                  <PetArt
+                  <Pet
                     stage={pet.stage}
-                    mood={run.pausedAt !== null ? pet.mood : 'napping'}
+                    mood={run.pausedAt !== null ? pet.mood : 'focusing'}
                     color={petSettings.color}
                     traits={[pet.trait, pet.secondTrait].filter((x) => x !== null)}
                     size={88}
@@ -117,6 +117,7 @@ export default function FocusScreen() {
             <View
               style={styles.dots}
               accessible
+              accessibilityRole="image"
               accessibilityLabel={t('focusSound.blocksToday', { count: blocksToday, n: f.number(blocksToday) })}
             >
               {[0, 1, 2, 3].map((i) => (
@@ -178,14 +179,14 @@ export default function FocusScreen() {
               />
             </Card>
           ) : null}
-          <Text style={[type.body, { color: colors.textMuted }]}>{t('focus.intro')}</Text>
           <Card>
             <Choice
               scroll
               label={t('focus.forLabel')}
+              info={t('focus.noMinutesHabits')}
               options={[
                 { value: '', label: t('focus.justFocus') },
-                ...minuteHabits.map((h) => ({ value: h.id, label: `${h.emoji} ${h.name}` })),
+                ...minuteHabits.map((h) => ({ value: h.id, emoji: h.emoji, label: h.name })),
               ]}
               value={habitId}
               onChange={(id) => {
@@ -195,9 +196,6 @@ export default function FocusScreen() {
                 setCustom(!(FOCUS_PRESETS as readonly number[]).includes(next));
               }}
             />
-            {minuteHabits.length === 0 ? (
-              <Text style={[type.caption, { color: colors.textMuted }]}>{t('focus.noMinutesHabits')}</Text>
-            ) : null}
             <Choice
               label={t('focus.length')}
               options={[
@@ -253,6 +251,7 @@ export default function FocusScreen() {
               key={w.weekStart}
               style={styles.barColumn}
               accessible
+              accessibilityRole="image"
               accessibilityLabel={t('focus.weekBar', { date: f.shortDate(w.weekStart), time: ff.duration(w.minutes) })}
             >
               <View style={[styles.barTrack, { backgroundColor: colors.surfaceMuted }]}>

@@ -49,7 +49,7 @@ function BreatheBody() {
     setStartedAt(null);
     if (minutes >= 1) {
       addMove(store, today, 'breath', minutes, Date.now());
-      celebrate();
+      celebrate({ kind: 'done', emoji: '🌬️', name: t('cheer.breathe') });
       setDone(minutes);
     }
   };
@@ -95,11 +95,18 @@ function BreatheBody() {
   const leftMinutes = Math.ceil((total - elapsed) / 60_000);
 
   return (
-    <Screen back title={t('body.breath.title')}>
+    <Screen
+      back
+      title={t('body.breath.title')}
+      scene={running ? undefined : 'breathe'}
+      say={done === null ? t('scene.breathe') : t('body.breath.done', { time: duration(done) })}
+      info={t('body.breath.intro')}
+    >
       {running ? (
         <View style={styles.stage}>
           <View
             accessible
+            accessibilityRole="image"
             accessibilityLiveRegion="polite"
             accessibilityLabel={t(`body.breath.phase.${step.phase}`)}
             style={[styles.circle, { backgroundColor: colors.accent, opacity: 0.25 + 0.5 * scale, transform: [{ scale }] }]}
@@ -111,20 +118,13 @@ function BreatheBody() {
         </View>
       ) : (
         <Card>
-          {done !== null ? (
-            <Text accessibilityLiveRegion="polite" style={[type.body, { color: colors.accent }]}>
-              {t('body.breath.done', { time: duration(done) })}
-            </Text>
-          ) : (
-            <Text style={[type.body, { color: colors.textMuted }]}>{t('body.breath.intro')}</Text>
-          )}
           <Choice<BreathPattern>
             label={t('body.breath.pattern')}
+            info={t(`body.breath.about.${pattern}`)}
             options={BREATH_PATTERN_KEYS.map((p) => ({ value: p, label: t(`body.breath.${p}`) }))}
             value={pattern}
             onChange={setPattern}
           />
-          <Text style={[type.caption, { color: colors.textMuted }]}>{t(`body.breath.about.${pattern}`)}</Text>
           <Choice<Length>
             label={t('body.breath.length')}
             options={LENGTHS.map((n) => ({ value: n, label: duration(n) }))}

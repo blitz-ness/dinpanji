@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text } from 'react-native';
 
 import { MAX_MONEY_TEXT, type MonthKey } from '@/core/money/money';
 import { setMoneyMonth } from '@/store/actions';
@@ -8,8 +7,6 @@ import { useAppStore, useMoneyMonths } from '@/store/hooks';
 
 import { Button, Field } from '../components';
 import { useFormat } from '../format';
-import { useColors } from '../theme';
-import { type } from '../tokens';
 
 /** "November 2026", in the person's language. */
 export function useMonthName(): (month: MonthKey) => string {
@@ -27,9 +24,7 @@ export function useMonthName(): (month: MonthKey) => string {
 /** The three questions for a month: what was worth it, what wasn't, and one change. */
 export function MonthLook({ month, onSaved }: { month: MonthKey; onSaved?: () => void }) {
   const { t } = useTranslation();
-  const colors = useColors();
   const store = useAppStore();
-  const monthName = useMonthName();
   const saved = useMoneyMonths().find((m) => m.month === month);
   const [well, setWell] = useState(saved?.well ?? '');
   const [regret, setRegret] = useState(saved?.regret ?? '');
@@ -43,11 +38,10 @@ export function MonthLook({ month, onSaved }: { month: MonthKey; onSaved?: () =>
 
   return (
     <>
-      <Text style={[type.heading, { color: colors.text }]}>{t('money.lookTitle', { month: monthName(month) })}</Text>
       <Field label={t('money.well')} value={well} onChangeText={setWell} maxLength={MAX_MONEY_TEXT} multiline />
       <Field label={t('money.regret')} value={regret} onChangeText={setRegret} maxLength={MAX_MONEY_TEXT} multiline />
       <Field label={t('money.change')} value={change} onChangeText={setChange} maxLength={MAX_MONEY_TEXT} multiline />
-      <Button label={saved ? t('money.update') : t('money.save')} disabled={!dirty} onPress={save} />
+      <Button kind="primary" label={saved ? t('money.update') : t('money.save')} disabled={!dirty} onPress={save} />
     </>
   );
 }

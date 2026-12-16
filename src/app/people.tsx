@@ -20,6 +20,7 @@ import { useAppStore, useContacts, usePeople, useToday } from '@/store/hooks';
 import { Button, Card, Choice, Field, Screen, SectionTitle, Toggle } from '@/ui/components';
 import { confirm } from '@/ui/confirm';
 import { useFormat } from '@/ui/format';
+import { celebrate } from '@/ui/motion';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
 
@@ -98,7 +99,10 @@ function PersonRow({ person, last }: { person: Person; last: string | undefined 
             kind="quiet"
             label={t(`people.kinds.${kind}`)}
             accessibilityHint={t('people.logHint', { kind: t(`people.kinds.${kind}`) })}
-            onPress={() => logContact(store, person.id, today, kind)}
+            onPress={() => {
+              logContact(store, person.id, today, kind);
+              celebrate({ kind: 'done', emoji: '🤝', name: person.name });
+            }}
           />
         ))}
       </View>
@@ -147,9 +151,7 @@ function PeopleScreenBody() {
   const week = peopleThisWeek(contacts, today);
   const recent = useMemo(() => [...contacts].reverse().slice(0, 15), [contacts]);
   return (
-    <Screen back title={t('people.title')}>
-      <Text style={[type.body, { color: colors.textMuted }]}>{t('people.intro')}</Text>
-
+    <Screen back title={t('people.title')} scene="people" say={t('scene.people')} info={t('people.intro')}>
       <Card>
         <Text style={[type.caption, { color: colors.textMuted }]}>{t('people.nightTitle')}</Text>
         <Text style={[type.body, { color: colors.text }]}>
@@ -160,13 +162,16 @@ function PeopleScreenBody() {
         </Text>
       </Card>
 
-      <SectionTitle>{t('people.list')}</SectionTitle>
-      <Card>
-        {sorted.length === 0 ? <Text style={[type.body, { color: colors.textMuted }]}>{t('people.none')}</Text> : null}
-        {sorted.map((p) => (
-          <PersonRow key={p.id} person={p} last={last.get(p.id)} />
-        ))}
-      </Card>
+      {sorted.length > 0 ? (
+        <>
+          <SectionTitle>{t('people.list')}</SectionTitle>
+          <Card>
+            {sorted.map((p) => (
+              <PersonRow key={p.id} person={p} last={last.get(p.id)} />
+            ))}
+          </Card>
+        </>
+      ) : null}
 
       <SectionTitle>{t('people.addTitle')}</SectionTitle>
       <AddPerson count={people.length} />

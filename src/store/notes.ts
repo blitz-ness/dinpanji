@@ -99,7 +99,12 @@ export function setChallenge(store: AnyStore, year: string, text: string, today:
   const id = singleId('challenge', year)!;
   const clean = cleanNoteText('challenge', text);
   if (!clean) store.delRow(TABLES.notes, id);
-  else store.setRow(TABLES.notes, id, noteToRow({ id, kind: 'challenge', day: today, text: clean, tag: year, done: store.getCell(TABLES.notes, id, 'done') === true }));
+  else
+    store.setRow(
+      TABLES.notes,
+      id,
+      noteToRow({ id, kind: 'challenge', day: today, text: clean, tag: year, done: store.getCell(TABLES.notes, id, 'done') === true }),
+    );
 }
 
 /** How strong the pull was today, 1 to 5. */

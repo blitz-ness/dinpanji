@@ -69,7 +69,11 @@ export function WidgetSync() {
           stale: t('widget.stale'),
           digits: i18n.language === 'bn' ? BANGLA_DIGITS : '',
         },
-        (n) => t('widget.more', { count: n, n: i18n.language === 'bn' ? String(n).replace(/\d/g, (c) => BANGLA_DIGITS.charAt(Number(c))) : String(n) }),
+        (n) =>
+          t('widget.more', {
+            count: n,
+            n: i18n.language === 'bn' ? String(n).replace(/\d/g, (c) => BANGLA_DIGITS.charAt(Number(c))) : String(n),
+          }),
       );
       const signature = JSON.stringify(props);
       if (plan.checkIns.length === 0 && signature === lastSent.current) return;

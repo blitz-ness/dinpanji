@@ -4,71 +4,105 @@
  */
 export const palette = {
   light: {
-    background: '#F2F4F9',
+    /** A pale lilac page under the scenes, so white cards stand out. */
+    background: '#EFECFB',
     surface: '#FFFFFF',
-    surfaceMuted: '#EEF0F6',
-    text: '#141B2D',
-    textMuted: '#5D667B',
-    /** Decorative lines only. Anything tappable uses `control`. */
-    border: '#E1E5EF',
-    control: '#7A8296',
-    /** Lilac: buttons, links and the Charge ring. */
-    accent: '#5B4BE0',
+    /** Fills: fields, tracks, round keys on a card. */
+    surfaceMuted: '#F1EEFB',
+    text: '#1D1A35',
+    textMuted: '#5B5675',
+    /** Hairlines only. Anything tappable uses `control`. */
+    border: '#DDD8F0',
+    control: '#837DA3',
+    /** Violet: links, picked options and second buttons. */
+    accent: '#5A45D6',
     accentText: '#FFFFFF',
-    /** The darker bottom edge that makes an accent button look like a key. */
-    accentEdge: '#4536B8',
-    accentSoft: '#E9E6FF',
-    key: '#DCE0EA',
-    /** Teal: a habit that is done, and the habits ring. */
-    done: '#0E9F89',
-    doneEdge: '#0B7A69',
-    doneSoft: '#D6F2EC',
+    accentSoft: '#E6E1FF',
+    /** Sun yellow: the one main button on a page, a chunky key. */
+    sun: '#FFD84D',
+    sunEdge: '#D9A21B',
+    onSun: '#33230A',
+    /** Green: a habit that is done, and the habits ring. */
+    done: '#1C8A50',
+    doneSoft: '#D8F3E2',
     onDone: '#FFFFFF',
-    /** Lilac for the Charge ring and dots; graphics only. */
-    charge: '#7565F2',
-    /** Graphics only, never text on a light background. The Now marker and celebrations. */
-    warm: '#E9971F',
-    warmSoft: '#FDEFD6',
-    warmText: '#8A5600',
+    /** The Charge ring and dots; graphics only. */
+    charge: '#7B66F0',
+    /** Graphics only, never text on a light background. */
+    warm: '#F28C1B',
+    warmSoft: '#FFEFD6',
+    warmText: '#8A4B00',
     /** Pulse and heart graphics. */
-    heart: '#F08A6E',
-    danger: '#B3261E',
-    sky1: '#CFE1FF',
-    sky2: '#FFEBD3',
-    skyMid: '#E8EEFF',
-    hill1: '#BDE7DE',
-    hill2: '#8FD3C5',
+    heart: '#F0437A',
+    danger: '#C22034',
   },
   dark: {
-    background: '#10141F',
-    surface: '#1A2030',
-    surfaceMuted: '#242B3D',
-    text: '#EEF1F8',
-    textMuted: '#A9B1C4',
-    border: '#2C3447',
-    control: '#6E7891',
-    accent: '#A99EFF',
-    accentText: '#15123A',
-    accentEdge: '#7A6CE0',
-    accentSoft: '#2A2552',
-    key: '#0B0E16',
-    done: '#3CCDB4',
-    doneEdge: '#259C88',
-    doneSoft: '#173A35',
-    onDone: '#0C2A24',
-    charge: '#A99EFF',
-    warm: '#F2B45A',
-    warmSoft: '#3A2C17',
-    warmText: '#F2B45A',
-    heart: '#F4A48C',
-    danger: '#F2B8B5',
-    sky1: '#1B2448',
-    sky2: '#3A2F5C',
-    skyMid: '#262A52',
-    hill1: '#1F4A44',
-    hill2: '#173A35',
+    background: '#120E2B',
+    surface: '#211B45',
+    surfaceMuted: '#2E2759',
+    text: '#F6F4FF',
+    textMuted: '#B8B1DA',
+    border: '#3B3369',
+    control: '#8D86B8',
+    accent: '#B7A8FF',
+    accentText: '#1A1240',
+    accentSoft: '#352B6B',
+    sun: '#FFD84D',
+    sunEdge: '#B98612',
+    onSun: '#33230A',
+    done: '#4FD68C',
+    doneSoft: '#173F38',
+    onDone: '#06281A',
+    charge: '#A594FF',
+    warm: '#FFB347',
+    warmSoft: '#43311E',
+    warmText: '#FFC46B',
+    heart: '#FF6F9C',
+    danger: '#FF9AA5',
   },
 } as const;
+
+/**
+ * Skies behind the scenes, top to bottom. The same in light and dark mode. White words sit on the
+ * upper half, so the first two colours stay deep enough for them (see tokens.test.ts).
+ */
+export const skies = {
+  dawn: ['#5140A6', '#9A52A8', '#FFB59A'],
+  day: ['#1B5CB8', '#2B73C6', '#9AD8FF'],
+  dusk: ['#3D2A8C', '#8A3F9E', '#FF9D8A'],
+  night: ['#17114A', '#3B2A86', '#8A5FD0'],
+  rest: ['#3A2F7D', '#6450AC', '#C6B5F2'],
+} as const;
+
+export type Sky = keyof typeof skies;
+
+/** The planet's ground, plants and what shines above it. */
+export const world = {
+  ground: '#5FD08A',
+  patch: '#49B877',
+  shade: '#2F7D55',
+  water: '#6BD6F2',
+  trunk: '#9A6440',
+  bud: '#C9F59B',
+  moon: '#FFE9B0',
+  crowns: ['#4FC96B', '#FFB3CF', '#8BE0C9', '#FFCF5A', '#B9A2FF'],
+  planets: ['#FF9D7A', '#7AD0FF', '#FFD76A', '#B79BFF', '#7DE3B4', '#FF9FC6'],
+} as const;
+
+/** Full colours for icon squares and celebrations. A white icon or large white text reads on each, in both modes. */
+export const tints = {
+  indigo: '#5351D0',
+  blue: '#0070E0',
+  teal: '#0B8494',
+  green: '#23913F',
+  orange: '#D96200',
+  red: '#D92D20',
+  pink: '#DB2460',
+  purple: '#9A3FC9',
+  grey: '#6E6E75',
+} as const;
+
+export type Tint = keyof typeof tints;
 
 export type ColorScheme = keyof typeof palette;
 export type Colors = (typeof palette)[ColorScheme];
@@ -76,30 +110,36 @@ export type Colors = (typeof palette)[ColorScheme];
 /** 4-point spacing scale. */
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 
-export const radius = { sm: 10, md: 16, lg: 20, xl: 24, xxl: 28, full: 999 } as const;
-
-/** System font only. No letter spacing or capitals transforms: both break Bangla conjuncts. */
-export const type = {
-  display: { fontSize: 34, lineHeight: 42, fontWeight: '800' },
-  clock: { fontSize: 56, lineHeight: 64, fontWeight: '800', fontVariant: ['tabular-nums'] },
-  title: { fontSize: 28, lineHeight: 36, fontWeight: '800' },
-  heading: { fontSize: 20, lineHeight: 28, fontWeight: '700' },
-  body: { fontSize: 16, lineHeight: 24, fontWeight: '400' },
-  bodyStrong: { fontSize: 16, lineHeight: 24, fontWeight: '700' },
-  label: { fontSize: 14, lineHeight: 20, fontWeight: '700' },
-  caption: { fontSize: 13, lineHeight: 18, fontWeight: '400' },
-} as const;
+export const radius = { sm: 12, md: 16, lg: 20, xl: 26, xxl: 34, full: 999 } as const;
 
 /**
- * Soft shadows for cards that sit on the page (`raised`) and for the floating tab bar (`float`).
- * Dark mode uses a hairline border instead, since shadows vanish on a dark page.
+ * The system's own rounded letters where it has them, else its normal ones, so Bangla always
+ * renders. No letter spacing or capitals transforms: both break Bangla conjuncts.
  */
-export function elevation(level: 'raised' | 'float', dark: boolean, border: string) {
-  if (dark) return { borderWidth: 1, borderColor: border };
-  return {
-    boxShadow: level === 'raised' ? '0 6px 16px rgba(74,52,20,0.10), 0 1px 2px rgba(74,52,20,0.08)' : '0 10px 28px rgba(60,40,10,0.18)',
-  };
-}
+const round =
+  process.env.EXPO_OS === 'web'
+    ? { fontFamily: 'ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' }
+    : process.env.EXPO_OS === 'ios'
+      ? { fontFamily: 'ui-rounded' }
+      : {};
+
+export const type = {
+  display: { ...round, fontSize: 34, lineHeight: 42, fontWeight: '800' },
+  clock: { ...round, fontSize: 60, lineHeight: 70, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  title: { ...round, fontSize: 28, lineHeight: 36, fontWeight: '800' },
+  heading: { ...round, fontSize: 20, lineHeight: 27, fontWeight: '700' },
+  section: { ...round, fontSize: 21, lineHeight: 28, fontWeight: '800' },
+  body: { ...round, fontSize: 17, lineHeight: 24, fontWeight: '500' },
+  bodyStrong: { ...round, fontSize: 17, lineHeight: 24, fontWeight: '700' },
+  label: { ...round, fontSize: 15, lineHeight: 21, fontWeight: '700' },
+  caption: { ...round, fontSize: 14, lineHeight: 20, fontWeight: '500' },
+} as const;
+
+/** The soft shadow under the floating tab bar, the one thing that hovers. Groups lie flat on the page. */
+export const floatShadow = '0 2px 8px rgba(29,26,53,0.10), 0 12px 32px rgba(29,26,53,0.22)';
+
+/** Pages stop growing here, so lines stay short and buttons stay in reach on tablets and desktops. */
+export const maxContentWidth = 640;
 
 /** Minimum touch target, in points (WCAG 2.2 target size). */
 export const minTouchTarget = 44;
@@ -109,14 +149,37 @@ export const minTouchTarget = 44;
  * its look; outlines use `ink` for contrast on both backgrounds.
  */
 export const petPalette = {
-  moss: { body: '#8DBF6A', shade: '#6E9E50', belly: '#EAF4DA', leaf: '#4E8A3A' },
-  sky: { body: '#86BDE8', shade: '#5F98C8', belly: '#E5F2FC', leaf: '#3F7FB5' },
-  sun: { body: '#F2C254', shade: '#D6A233', belly: '#FFF4D4', leaf: '#5E9E45' },
-  plum: { body: '#B994DC', shade: '#946EBD', belly: '#F3E9FB', leaf: '#5E9E45' },
+  moss: { body: '#7FC866', shade: '#559A45', belly: '#E9F8D9', leaf: '#3C8A4E' },
+  sky: { body: '#74B9F2', shade: '#4788C9', belly: '#E2F2FF', leaf: '#2F78B8' },
+  sun: { body: '#FFCB52', shade: '#DE9C22', belly: '#FFF5D2', leaf: '#4C9A5B' },
+  plum: { body: '#B891EC', shade: '#8C63C6', belly: '#F3E9FF', leaf: '#4C9A5B' },
   ink: '#2B2620',
-  cheek: '#F29A8E',
+  white: '#FFFFFF',
+  mouth: '#7A2E35',
+  cheek: '#F58F86',
   soil: '#8A6A4F',
-  shell: '#F6EEDC',
+  shell: '#F8F0DE',
+  shellShade: '#E0D2B4',
   gold: '#F0B429',
   glow: '#FFE9A8',
+} as const;
+
+/** Colours of the drawn habit icons (ui/icons). The same in light and dark mode, like the pet's. */
+export const emblemPalette = {
+  green: '#7FC866',
+  greenDark: '#3C8A4E',
+  yellow: '#FFCB52',
+  orange: '#F79A3E',
+  red: '#EE6460',
+  pink: '#F9A3AE',
+  purple: '#8F7FF2',
+  purpleDark: '#5B4BE0',
+  blue: '#74B9F2',
+  blueDark: '#4788C9',
+  brown: '#A06F49',
+  cream: '#FFEFD0',
+  paper: '#E4E8FB',
+  grey: '#AEB4CC',
+  ink: '#5F5888',
+  white: '#FFFFFF',
 } as const;

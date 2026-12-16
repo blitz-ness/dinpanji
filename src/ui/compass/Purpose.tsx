@@ -55,7 +55,6 @@ function Ikigai() {
   if (empty) {
     return (
       <Card>
-        <Text style={[type.caption, { color: colors.textMuted }]}>{t('purpose.ikigai.intro')}</Text>
         <Button label={t('purpose.ikigai.start')} onPress={() => setDraft(map)} />
       </Card>
     );
@@ -84,7 +83,7 @@ function Values() {
   return (
     <Card>
       <Chips
-        label={t('purpose.values.hint', { n: MAX_VALUES })}
+        label={t('purpose.values.pick', { n: MAX_VALUES })}
         options={VALUE_KEYS.filter((k) => !full || chosen.includes(k)).map((k) => ({ value: k, label: t(`purpose.values.key.${k}`) }))}
         selected={chosen}
         onToggle={(k) => toggleValue(store, k, today)}
@@ -139,7 +138,7 @@ function Challenge() {
           label={note.done ? t('compass.reopen') : t('purpose.challenge.did')}
           onPress={() => {
             toggleNoteDone(store, note.id);
-            if (!note.done) celebrate();
+            if (!note.done) celebrate({ kind: 'done', emoji: '🧭', name: note.text });
           }}
         />
         <Button kind="quiet" label={t('compass.change')} onPress={() => setDraft(note.text)} />
@@ -152,9 +151,9 @@ export function Purpose() {
   const { t } = useTranslation();
   return (
     <>
-      <SectionTitle>{t('purpose.ikigai.title')}</SectionTitle>
+      <SectionTitle info={t('purpose.ikigai.intro')}>{t('purpose.ikigai.title')}</SectionTitle>
       <Ikigai />
-      <SectionTitle>{t('purpose.values.title')}</SectionTitle>
+      <SectionTitle info={t('purpose.values.hint', { n: MAX_VALUES })}>{t('purpose.values.title')}</SectionTitle>
       <Values />
       <Challenge />
     </>
