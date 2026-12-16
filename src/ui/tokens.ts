@@ -17,8 +17,9 @@ export const palette = {
     accentText: '#FFFFFF',
     /** The darker bottom edge that makes an accent button look like a key. */
     accentEdge: '#4536B8',
+    /** Soft lilac: the second button on a page, round keys and picked chips. */
     accentSoft: '#E9E6FF',
-    key: '#DCE0EA',
+    accentSoftEdge: '#CFC9FA',
     /** Teal: a habit that is done, and the habits ring. */
     done: '#0E9F89',
     doneEdge: '#0B7A69',
@@ -51,7 +52,7 @@ export const palette = {
     accentText: '#15123A',
     accentEdge: '#7A6CE0',
     accentSoft: '#2A2552',
-    key: '#0B0E16',
+    accentSoftEdge: '#1C1840',
     done: '#3CCDB4',
     doneEdge: '#259C88',
     doneSoft: '#173A35',
@@ -84,6 +85,7 @@ export const type = {
   clock: { fontSize: 56, lineHeight: 64, fontWeight: '800', fontVariant: ['tabular-nums'] },
   title: { fontSize: 28, lineHeight: 36, fontWeight: '800' },
   heading: { fontSize: 20, lineHeight: 28, fontWeight: '700' },
+  section: { fontSize: 18, lineHeight: 26, fontWeight: '800' },
   body: { fontSize: 16, lineHeight: 24, fontWeight: '400' },
   bodyStrong: { fontSize: 16, lineHeight: 24, fontWeight: '700' },
   label: { fontSize: 14, lineHeight: 20, fontWeight: '700' },
@@ -97,9 +99,15 @@ export const type = {
 export function elevation(level: 'raised' | 'float', dark: boolean, border: string) {
   if (dark) return { borderWidth: 1, borderColor: border };
   return {
-    boxShadow: level === 'raised' ? '0 6px 16px rgba(74,52,20,0.10), 0 1px 2px rgba(74,52,20,0.08)' : '0 10px 28px rgba(60,40,10,0.18)',
+    boxShadow:
+      level === 'raised'
+        ? '0 1px 2px rgba(27,32,64,0.05), 0 6px 18px rgba(27,32,64,0.06)'
+        : '0 2px 6px rgba(27,32,64,0.08), 0 12px 32px rgba(27,32,64,0.16)',
   };
 }
+
+/** Pages stop growing here, so lines stay short and buttons stay in reach on tablets and desktops. */
+export const maxContentWidth = 640;
 
 /** Minimum touch target, in points (WCAG 2.2 target size). */
 export const minTouchTarget = 44;

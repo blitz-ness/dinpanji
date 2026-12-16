@@ -143,11 +143,20 @@ function HabitRowInner({ item, onTap, onTiny, nudge }: Props) {
         hitSlop={6}
         style={styles.checkTarget}
       >
-        <View style={[styles.edge, { backgroundColor: done ? colors.doneEdge : colors.key }]}>
+        <View
+          style={[
+            styles.edge,
+            { backgroundColor: done ? colors.doneEdge : habit.kind === 'count' ? colors.accentSoftEdge : 'transparent' },
+          ]}
+        >
           <Animated.View
             style={[
               styles.check,
-              done ? { backgroundColor: colors.done } : { backgroundColor: colors.surface, borderWidth: 2.5, borderColor: colors.control },
+              done
+                ? { backgroundColor: colors.done }
+                : habit.kind === 'count'
+                  ? { backgroundColor: colors.accentSoft }
+                  : { backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.control },
               key.face,
             ]}
           >
@@ -156,10 +165,10 @@ function HabitRowInner({ item, onTap, onTiny, nudge }: Props) {
             ) : null}
             {mark ? (
               <Animated.View style={{ transform: [{ scale }] }}>
-                <Svg width={24} height={24} viewBox="0 0 24 24">
+                <Svg width={22} height={22} viewBox="0 0 24 24">
                   <Path
                     d={mark}
-                    stroke={done ? colors.onDone : colors.text}
+                    stroke={done ? colors.onDone : colors.accent}
                     strokeWidth={3.2}
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -181,14 +190,13 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 22,
+    borderRadius: radius.lg,
     paddingLeft: space.md,
     paddingRight: space.xs,
     minHeight: 68,
   },
   body: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
   blob: { width: 44, height: 44, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  emoji: { fontSize: 24 },
   text: { flex: 1, gap: 2 },
   pips: { flexDirection: 'row', flexWrap: 'wrap', gap: 3, marginTop: 2 },
   pip: { width: 14, height: 5, borderRadius: radius.full },
@@ -204,8 +212,8 @@ const styles = StyleSheet.create({
   checkTarget: { width: 64, height: 64, alignItems: 'center', justifyContent: 'center' },
   edge: { borderRadius: radius.full, paddingBottom: 3 },
   check: {
-    width: 52,
-    height: 52,
+    width: 40,
+    height: 40,
     borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',

@@ -24,6 +24,7 @@ describe.each(['light', 'dark'] as const)('the %s palette', (mode) => {
     expect(contrast(c.accent, c.background)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(c.accentText, c.accent)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(c.accent, c.accentSoft)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(c.text, c.accentSoft)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(c.warmText, c.warmSoft)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(c.text, c.doneSoft)).toBeGreaterThanOrEqual(4.5);
   });

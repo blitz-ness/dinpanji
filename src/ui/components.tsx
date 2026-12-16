@@ -19,7 +19,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { usePressKey, useReducedMotion } from './motion';
 import { Path, Svg } from './pet/svg';
 import { useColors, useElevation } from './theme';
-import { minTouchTarget, radius, space, type } from './tokens';
+import { maxContentWidth, minTouchTarget, radius, space, type } from './tokens';
 import { Emblem } from '@/ui/icons/Emblem';
 
 /** A small drawn chevron, pointing right unless `back`. */
@@ -100,7 +100,8 @@ export function Screen({
 type ButtonKind = 'primary' | 'secondary' | 'quiet' | 'danger';
 
 /**
- * Primary and secondary buttons are keys: a face on a darker edge that sinks when pressed.
+ * Primary and secondary buttons are keys: a face on a darker edge that sinks when pressed. One
+ * primary button a page at most; the soft lilac secondary says "also possible".
  * Quiet and danger buttons are plain text.
  */
 export function Button({
@@ -122,7 +123,7 @@ export function Button({
   const key = usePressKey();
   const primary = kind === 'primary';
   const keyed = primary || kind === 'secondary';
-  const text = primary ? colors.accentText : kind === 'danger' ? colors.danger : colors.text;
+  const text = primary ? colors.accentText : kind === 'danger' ? colors.danger : colors.accent;
   return (
     <Pressable
       accessibilityRole="button"
@@ -134,7 +135,7 @@ export function Button({
       onPressOut={keyed ? key.onPressOut : undefined}
       style={({ pressed }) => [
         styles.key,
-        keyed && { paddingBottom: 4, backgroundColor: primary ? colors.accentEdge : colors.key },
+        keyed && { paddingBottom: 4, backgroundColor: primary ? colors.accentEdge : colors.accentSoftEdge },
         { opacity: disabled ? 0.5 : pressed && (!keyed || key.reduced) ? 0.85 : 1 },
         style,
       ]}
@@ -143,10 +144,8 @@ export function Button({
         style={[
           styles.face,
           keyed && {
-            minHeight: primary ? 48 : 44,
-            backgroundColor: primary ? colors.accent : colors.surface,
-            borderWidth: primary ? 0 : 2,
-            borderColor: colors.control,
+            minHeight: primary ? 50 : 46,
+            backgroundColor: primary ? colors.accent : colors.accentSoft,
           },
           keyed && key.face,
         ]}
@@ -181,7 +180,7 @@ export function SectionTitle({ children, icon }: { children: ReactNode; icon?: R
   return (
     <View style={styles.sectionRow}>
       {icon}
-      <Text accessibilityRole="header" style={[type.label, { color: colors.textMuted }]}>
+      <Text accessibilityRole="header" style={[type.section, { color: colors.text }]}>
         {children}
       </Text>
     </View>
@@ -193,7 +192,7 @@ export function Field({ label, hint, error, ...input }: TextInputProps & { label
   const [focused, setFocused] = useState(false);
   return (
     <View style={styles.field}>
-      <Text style={[type.caption, { color: colors.textMuted }]}>{label}</Text>
+      <Text style={[type.label, { color: colors.text }]}>{label}</Text>
       <TextInput
         accessibilityLabel={label}
         accessibilityHint={hint}
@@ -251,11 +250,11 @@ export function IconKey({
       hitSlop={4}
       style={({ pressed }) => [
         styles.iconButton,
-        primary ? { backgroundColor: colors.accent } : { backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.control },
+        primary ? { backgroundColor: colors.accent } : { backgroundColor: colors.accentSoft },
         { opacity: pressed ? 0.8 : 1 },
       ]}
     >
-      {children(primary ? colors.accentText : colors.text)}
+      {children(primary ? colors.accentText : colors.accent)}
     </Pressable>
   );
 }
@@ -334,6 +333,9 @@ export function Toggle({
   );
 }
 
+/** The longest label that fits a third of a narrow phone. */
+const SEGMENT_LETTERS = 11;
+
 /** A row of choices where exactly one is picked. */
 export function Choice<T extends string | number>({
   label,
@@ -348,7 +350,33 @@ export function Choice<T extends string | number>({
   onChange: (value: T) => void;
   scroll?: boolean;
 }) {
-  return <Chips label={label} options={options} selected={[value]} onToggle={onChange} radio scroll={scroll} />;
+  const colors = useColors();
+  // Two or three short options read best side by side in one track; longer ones wrap as chips.
+  if (options.length > 3 || scroll || options.some((o) => o.label.length > SEGMENT_LETTERS)) {
+    return <Chips label={label} options={options} selected={[value]} onToggle={onChange} radio scroll={scroll} />;
+  }
+  return (
+    <View style={styles.field}>
+      {label ? <Text style={[type.label, { color: colors.text }]}>{label}</Text> : null}
+      <View accessibilityRole="radiogroup" accessibilityLabel={label} style={[styles.segments, { backgroundColor: colors.border }]}>
+        {options.map((o) => {
+          const on = o.value === value;
+          return (
+            <Pressable
+              key={String(o.value)}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: on }}
+              accessibilityLabel={o.label}
+              onPress={() => onChange(o.value)}
+              style={[styles.segment, on ? { backgroundColor: colors.accent } : null]}
+            >
+              <Text style={[type.label, styles.buttonText, { color: on ? colors.accentText : colors.text }]}>{o.label}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
 }
 
 /** A wrapping row of chips, or one sideways-scrolling row with `scroll`; several can be on unless `radio`. */
@@ -375,7 +403,7 @@ export function Chips<T extends string | number>({
       <Pressable
         key={String(o.value)}
         accessibilityRole={radio ? 'radio' : 'checkbox'}
-        accessibilityState={radio ? { selected: on } : { checked: on }}
+        accessibilityState={{ checked: on }}
         accessibilityLabel={o.accessibilityLabel ?? o.label}
         onPress={() => onToggle(o.value)}
         style={[
@@ -383,8 +411,7 @@ export function Chips<T extends string | number>({
           o.emoji && !o.label ? styles.iconChip : null,
           {
             backgroundColor: on ? colors.accentSoft : colors.surface,
-            borderColor: on ? colors.accent : colors.control,
-            borderWidth: on ? 2 : 1.5,
+            borderColor: on ? colors.accent : colors.border,
           },
         ]}
       >
@@ -395,7 +422,7 @@ export function Chips<T extends string | number>({
   });
   return (
     <View style={styles.field}>
-      {label ? <Text style={[type.caption, { color: colors.textMuted }]}>{label}</Text> : null}
+      {label ? <Text style={[type.label, { color: colors.text }]}>{label}</Text> : null}
       {scroll ? (
         <ScrollView
           horizontal
@@ -436,7 +463,7 @@ export function Stepper({
   const set = (n: number) => onChange(Math.min(max, Math.max(min, n)));
   return (
     <View style={styles.field}>
-      <Text style={[type.caption, { color: colors.textMuted }]}>{label}</Text>
+      <Text style={[type.label, { color: colors.text }]}>{label}</Text>
       <View
         accessible
         accessibilityRole="adjustable"
@@ -444,13 +471,13 @@ export function Stepper({
         accessibilityValue={{ text: format(value) }}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={(e) => set(value + (e.nativeEvent.actionName === 'increment' ? step : -step))}
-        style={styles.stepper}
+        style={[styles.stepper, { backgroundColor: colors.surfaceMuted }]}
       >
         <Pressable
           accessibilityLabel={t('common.decrease')}
           disabled={value <= min}
           onPress={() => set(value - step)}
-          style={[styles.stepButton, { borderColor: colors.control, backgroundColor: colors.surface, opacity: value <= min ? 0.4 : 1 }]}
+          style={[styles.stepButton, { backgroundColor: colors.surface, opacity: value <= min ? 0.4 : 1 }]}
         >
           <Text style={[type.heading, { color: colors.text }]}>−</Text>
         </Pressable>
@@ -459,7 +486,7 @@ export function Stepper({
           accessibilityLabel={t('common.increase')}
           disabled={value >= max}
           onPress={() => set(value + step)}
-          style={[styles.stepButton, { borderColor: colors.control, backgroundColor: colors.surface, opacity: value >= max ? 0.4 : 1 }]}
+          style={[styles.stepButton, { backgroundColor: colors.surface, opacity: value >= max ? 0.4 : 1 }]}
         >
           <Text style={[type.heading, { color: colors.text }]}>+</Text>
         </Pressable>
@@ -487,6 +514,9 @@ export function ProgressBar({ value, label }: { value: number; label: string }) 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   header: {
+    width: '100%',
+    maxWidth: maxContentWidth,
+    alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.sm,
@@ -496,7 +526,14 @@ const styles = StyleSheet.create({
   },
   title: { flex: 1 },
   iconButton: { width: minTouchTarget, height: minTouchTarget, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
-  content: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl * 2 },
+  content: {
+    width: '100%',
+    maxWidth: maxContentWidth,
+    alignSelf: 'center',
+    padding: space.lg,
+    gap: space.lg,
+    paddingBottom: space.xxl * 2,
+  },
   key: { borderRadius: radius.md },
   face: { minHeight: minTouchTarget, paddingHorizontal: space.lg, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   buttonText: { textAlign: 'center' },
@@ -516,11 +553,21 @@ const styles = StyleSheet.create({
   toggleRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: minTouchTarget, paddingVertical: space.xs },
   track2: { width: 52, height: 32, borderRadius: radius.full, borderWidth: 1.5, padding: 2.5, justifyContent: 'center' },
   knob: { width: 24, height: 24, borderRadius: radius.full },
-  field: { gap: space.xs },
+  field: { gap: space.sm, paddingTop: space.xs },
   input: { minHeight: minTouchTarget + 4, borderRadius: radius.md, paddingHorizontal: space.md },
+  segments: { flexDirection: 'row', padding: space.xs, borderRadius: radius.md },
+  segment: {
+    flex: 1,
+    minHeight: minTouchTarget,
+    borderRadius: radius.sm + 2,
+    paddingHorizontal: space.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   chipRow: { gap: space.sm, paddingRight: space.lg },
   chip: {
+    borderWidth: 2,
     flexDirection: 'row',
     gap: space.sm,
     minHeight: minTouchTarget,
@@ -531,12 +578,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   iconChip: { width: 48, height: 48, paddingHorizontal: 0 },
-  stepper: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  stepper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs,
+    alignSelf: 'flex-start',
+    padding: space.xs,
+    borderRadius: radius.full,
+  },
   stepButton: {
     width: minTouchTarget,
     height: minTouchTarget,
     borderRadius: radius.full,
-    borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
