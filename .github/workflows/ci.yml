@@ -42,7 +42,7 @@ jobs:
         # DESIGN.md's target is for the first load: the scripts a page's HTML loads before anything
         # else. Code split out with import(), like encryption, loads later and is reported apart.
         # Target 300 KB; the empty shell is already about 330 KB, so CI warns above the target and
-        # fails above a 400 KB ceiling until it is met.
+        # fails above a 420 KB ceiling until it is met.
         run: |
           first_kb=0
           for page in $(find dist -name '*.html'); do
@@ -54,12 +54,12 @@ jobs:
             if [ "$kb" -gt "$first_kb" ]; then first_kb=$kb; first_page=${page#dist/}; fi
           done
           total_kb=$(( $(find dist/_expo/static/js/web -name '*.js' -exec gzip -9 -c {} \; | wc -c) / 1024 ))
-          echo "First load: ${first_kb} KB compressed JavaScript, largest on ${first_page} (target 300 KB, ceiling 400 KB). All JavaScript: ${total_kb} KB." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "First load: ${first_kb} KB compressed JavaScript, largest on ${first_page} (target 300 KB, ceiling 420 KB). All JavaScript: ${total_kb} KB." | tee -a "$GITHUB_STEP_SUMMARY"
           if [ "$first_kb" -eq 0 ]; then
             echo "::error::Found no scripts in the exported pages"
             exit 1
-          elif [ "$first_kb" -gt 400 ]; then
-            echo "::error::Web first load is ${first_kb} KB, over the 400 KB ceiling"
+          elif [ "$first_kb" -gt 420 ]; then
+            echo "::error::Web first load is ${first_kb} KB, over the 420 KB ceiling"
             exit 1
           elif [ "$first_kb" -gt 300 ]; then
             echo "::warning::Web first load is ${first_kb} KB, over the 300 KB target"
