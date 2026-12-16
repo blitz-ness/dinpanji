@@ -12,6 +12,7 @@ import { tapChange } from '@/core/habits/checkin';
 import { isOverLimit } from '@/core/habits/habit';
 import { currentOneThing, reviewDue } from '@/core/habits/review';
 import { buildToday, type TodayItem } from '@/core/habits/today';
+import { checkInAct } from '@/core/pet/acts';
 import { currentOrNext } from '@/core/pause/pause';
 import { AreaStrings } from '@/i18n/AreaStrings';
 import { applyCheckIn } from '@/store/actions';
@@ -45,6 +46,7 @@ import { TabIcon } from '@/ui/TabIcon';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
 import { FocusCard } from '@/ui/focus/FocusCard';
+import type { PetCue } from '@/ui/pet/PetArt';
 import { UpdateBanner } from '@/ui/update/UpdateBanner';
 
 // Cards that only show when something is due load on their own, so the app stays quick for everyone else.
@@ -108,12 +110,13 @@ export default function TodayScreen() {
   const evening = hour >= 21 || hour < 5;
 
   // The pet hops each time another habit is finished today.
-  const [celebrate, setCelebrate] = useState(0);
+  const [cue, setCue] = useState<PetCue>({ act: 'cheer', n: 0 });
+  const cheer = useCallback((allDone: boolean) => setCue((c) => ({ act: checkInAct(allDone), n: c.n + 1 })), []);
   const lastDone = useRef<number | null>(null);
   useEffect(() => {
-    if (lastDone.current !== null && view.doneCount > lastDone.current) setCelebrate((n) => n + 1);
+    if (lastDone.current !== null && view.doneCount > lastDone.current) cheer(view.doneCount >= view.dueCount);
     lastDone.current = view.doneCount;
-  }, [view.doneCount]);
+  }, [view.doneCount, view.dueCount, cheer]);
   const activeCount = habits.filter((h) => !h.archived).length;
 
   const onTap = useCallback(
@@ -152,7 +155,7 @@ export default function TodayScreen() {
         <PulseHero
           pet={pet}
           settings={petSettings}
-          celebrate={celebrate}
+          cue={cue}
           done={view.doneCount}
           due={view.dueCount}
           today={today}
@@ -197,7 +200,7 @@ export default function TodayScreen() {
         key={today}
         today={today}
         quarterAim={quarterAim && quarterAim.doneAt === 0 ? quarterAim.text : null}
-        onDone={() => setCelebrate((n) => n + 1)}
+        onDone={() => cheer(false)}
       />
 
       {adhdOn && activeCount > 0 ? (

@@ -48,7 +48,7 @@ export default function PetScreen() {
         }}
         style={[styles.stageCard, { backgroundColor: colors.sky2 }]}
       >
-        <PetArt stage={pet.stage} mood={pet.mood} color={settings.color} traits={traits} size={220} celebrate={pats} />
+        <PetArt stage={pet.stage} mood={pet.mood} color={settings.color} traits={traits} size={220} cue={{ act: 'giggle', n: pats }} />
         <Text style={[type.heading, { color: colors.text }]}>{text.stage}</Text>
         <Text style={[type.body, styles.center, { color: colors.textMuted }]}>{text.mood}</Text>
         <Text style={[type.caption, styles.center, { color: colors.textMuted }]}>{t('pet.tapToPat')}</Text>

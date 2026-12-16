@@ -1,6 +1,6 @@
 # 5. The pet is drawn in code for now
 
-Date: 2026-12-12. Status: accepted.
+Date: 2026-12-12. Status: accepted. Motion and the hatching day are updated by [0057](0057-animated-pet.md).
 
 ## Context
 

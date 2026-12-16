@@ -109,14 +109,17 @@ export const minTouchTarget = 44;
  * its look; outlines use `ink` for contrast on both backgrounds.
  */
 export const petPalette = {
-  moss: { body: '#8DBF6A', shade: '#6E9E50', belly: '#EAF4DA', leaf: '#4E8A3A' },
-  sky: { body: '#86BDE8', shade: '#5F98C8', belly: '#E5F2FC', leaf: '#3F7FB5' },
-  sun: { body: '#F2C254', shade: '#D6A233', belly: '#FFF4D4', leaf: '#5E9E45' },
-  plum: { body: '#B994DC', shade: '#946EBD', belly: '#F3E9FB', leaf: '#5E9E45' },
+  moss: { body: '#7FC866', shade: '#559A45', belly: '#E9F8D9', leaf: '#3C8A4E' },
+  sky: { body: '#74B9F2', shade: '#4788C9', belly: '#E2F2FF', leaf: '#2F78B8' },
+  sun: { body: '#FFCB52', shade: '#DE9C22', belly: '#FFF5D2', leaf: '#4C9A5B' },
+  plum: { body: '#B891EC', shade: '#8C63C6', belly: '#F3E9FF', leaf: '#4C9A5B' },
   ink: '#2B2620',
-  cheek: '#F29A8E',
+  white: '#FFFFFF',
+  mouth: '#7A2E35',
+  cheek: '#F58F86',
   soil: '#8A6A4F',
-  shell: '#F6EEDC',
+  shell: '#F8F0DE',
+  shellShade: '#E0D2B4',
   gold: '#F0B429',
   glow: '#FFE9A8',
 } as const;

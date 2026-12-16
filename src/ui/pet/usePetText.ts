@@ -11,7 +11,9 @@ export function usePetText(pet: PetState, name: string) {
   const displayName = name || t('pet.defaultName');
   const stage = t(`pet.${pet.stage}`);
   const mood = t(`pet.mood.${pet.mood}`, { name: displayName });
-  const next = pet.next
+  const next = pet.stage === 'seed'
+    ? t('pet.toHatch')
+    : pet.next
     ? t('pet.toNext', { days: f.number(pet.daysToNext), next: t(`pet.${pet.next}`) })
     : t('pet.final');
   const description = t('pet.description', {

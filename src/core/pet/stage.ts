@@ -3,12 +3,13 @@
  *
  * The pet grows with the number of *active days*: days on which the user
  * checked in at least one habit. Days are never subtracted, so the pet can
- * pause but never shrink or die. The thresholds follow the plan: about 66
+ * pause but never shrink or die. The very first check-in hatches it, so there
+ * is someone to meet on day one. The thresholds follow the plan: about 66
  * days to adulthood (Lally et al., 2009), with later stages for long-term use.
  */
 export const PET_STAGES = [
   { id: 'seed', minActiveDays: 0 },
-  { id: 'hatchling', minActiveDays: 7 },
+  { id: 'hatchling', minActiveDays: 1 },
   { id: 'sprout', minActiveDays: 21 },
   { id: 'young', minActiveDays: 66 },
   { id: 'adult', minActiveDays: 180 },

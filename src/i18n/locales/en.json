@@ -109,7 +109,8 @@
     "settings": "Name and colour",
     "tapToPat": "Tap to give a pat",
     "journalAll": "Show all {{n}} entries",
-    "journalLess": "Show the latest only"
+    "journalLess": "Show the latest only",
+    "toHatch": "Your first check-in hatches it."
   },
   "builder": {
     "newTitle": "New habit",

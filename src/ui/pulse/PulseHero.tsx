@@ -25,7 +25,7 @@ import { useSignals } from '@/store/signals';
 import { useVitals } from '@/store/vitals';
 
 import { useDuration, useFormat } from '../format';
-import { PetArt } from '../pet/PetArt';
+import { PetArt, type PetCue } from '../pet/PetArt';
 import { usePetText } from '../pet/usePetText';
 import { Circle, Defs, LinearGradient, Path, Rect, Stop, Svg } from '../pet/svg';
 import { ProgressRing } from '../ProgressRing';
@@ -63,7 +63,7 @@ export function skyFor(hour: number, level: Charge['level'] | null): SkyPart {
 export interface PulseHeroProps {
   pet: PetState;
   settings: PetSettings;
-  celebrate: number;
+  cue: PetCue;
   done: number;
   due: number;
   today: string;
@@ -74,7 +74,7 @@ export interface PulseHeroProps {
   onLevel?: (level: Charge['level'] | null) => void;
 }
 
-export function PulseHero({ pet, settings, celebrate, done, due, today, hour, counts, onLevel }: PulseHeroProps) {
+export function PulseHero({ pet, settings, cue, done, due, today, hour, counts, onLevel }: PulseHeroProps) {
   const { t } = useTranslation();
   const f = useFormat();
   const duration = useDuration();
@@ -159,10 +159,10 @@ export function PulseHero({ pet, settings, celebrate, done, due, today, hour, co
           <ProgressRing size={SMALL_OUTER} stroke={10} value={share} track={colors.surfaceMuted} tint={colors.done}>
             {charge ? (
               <ProgressRing size={SMALL_INNER} stroke={8} value={charge.score / 100} track={colors.surfaceMuted} tint={colors.charge}>
-                <Middle hidden={settings.hidden} pet={pet} settings={settings} celebrate={celebrate} share={share} size={SMALL_PET} />
+                <Middle hidden={settings.hidden} pet={pet} settings={settings} cue={cue} share={share} size={SMALL_PET} />
               </ProgressRing>
             ) : (
-              <Middle hidden={settings.hidden} pet={pet} settings={settings} celebrate={celebrate} share={share} size={SMALL_PET} />
+              <Middle hidden={settings.hidden} pet={pet} settings={settings} cue={cue} share={share} size={SMALL_PET} />
             )}
           </ProgressRing>
         </View>
@@ -242,10 +242,10 @@ export function PulseHero({ pet, settings, celebrate, done, due, today, hour, co
           <ProgressRing size={OUTER} stroke={16} value={share} track={track} tint={colors.done}>
             {charge ? (
               <ProgressRing size={INNER} stroke={12} value={charge.score / 100} track={track} tint={colors.charge}>
-                <Middle hidden={settings.hidden} pet={pet} settings={settings} celebrate={celebrate} share={share} />
+                <Middle hidden={settings.hidden} pet={pet} settings={settings} cue={cue} share={share} />
               </ProgressRing>
             ) : (
-              <Middle hidden={settings.hidden} pet={pet} settings={settings} celebrate={celebrate} share={share} />
+              <Middle hidden={settings.hidden} pet={pet} settings={settings} cue={cue} share={share} />
             )}
           </ProgressRing>
         </View>
@@ -306,14 +306,14 @@ function Middle({
   hidden,
   pet,
   settings,
-  celebrate,
+  cue,
   share,
   size = PET,
 }: {
   hidden: boolean;
   pet: PetState;
   settings: PetSettings;
-  celebrate: number;
+  cue: PetCue;
   share: number;
   size?: number;
 }) {
@@ -327,7 +327,7 @@ function Middle({
       color={settings.color}
       traits={[pet.trait, pet.secondTrait].filter((x) => x !== null)}
       size={size}
-      celebrate={celebrate}
+      cue={cue}
     />
   );
 }

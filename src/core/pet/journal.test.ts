@@ -16,8 +16,11 @@ describe('buildJournal', () => {
     expect(journalFor([])).toEqual([]);
   });
 
-  it('records the day the pet was planted', () => {
-    expect(journalFor([TODAY])).toEqual([{ kind: 'planted', day: TODAY }]);
+  it('records the day the pet was planted and hatched', () => {
+    expect(journalFor([TODAY])).toEqual([
+      { kind: 'stage', day: TODAY, stage: 'hatchling' },
+      { kind: 'planted', day: TODAY },
+    ]);
   });
 
   it('records each stage on the day its active day was reached, newest first', () => {
@@ -26,7 +29,7 @@ describe('buildJournal', () => {
     const stages = journal.filter((e) => e.kind === 'stage');
     expect(stages).toEqual([
       { kind: 'stage', day: TODAY, stage: 'sprout' },
-      { kind: 'stage', day: addDays(TODAY, -14), stage: 'hatchling' },
+      { kind: 'stage', day: addDays(TODAY, -20), stage: 'hatchling' },
     ]);
     expect(journal).toContainEqual({ kind: 'trait', day: TODAY, trait: 'reader', second: false });
     expect(journal.at(-1)).toEqual({ kind: 'planted', day: addDays(TODAY, -20) });

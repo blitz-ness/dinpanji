@@ -104,7 +104,7 @@ export default function FocusScreen() {
                 <View style={styles.pet} importantForAccessibility="no-hide-descendants">
                   <PetArt
                     stage={pet.stage}
-                    mood={run.pausedAt !== null ? pet.mood : 'napping'}
+                    mood={run.pausedAt !== null ? pet.mood : 'focusing'}
                     color={petSettings.color}
                     traits={[pet.trait, pet.secondTrait].filter((x) => x !== null)}
                     size={88}
