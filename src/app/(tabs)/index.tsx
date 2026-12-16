@@ -39,7 +39,7 @@ import { space } from '@/ui/tokens';
 import { UpdateBanner } from '@/ui/update/UpdateBanner';
 
 // The pet and everything it can say load on their own, so the habits show first.
-const PetHero = lazy(() => import('@/ui/today/chunk').then((m) => ({ default: m.PetHero })));
+const PetHero = lazy(() => import('@/ui/chunk').then((m) => ({ default: m.PetHero })));
 const NowCard = lazy(() => import('@/ui/adhd/area').then((m) => ({ default: m.NowCard })));
 
 /** Today in three parts: the pet and what it says, the next habit, then the rest. See ADR 58. */

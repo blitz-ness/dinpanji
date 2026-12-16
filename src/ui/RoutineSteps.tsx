@@ -66,7 +66,7 @@ export function RoutineSteps({ habit, day, done }: { habit: Habit; day: DayKey; 
           <Pressable
             key={i}
             accessibilityRole="checkbox"
-            accessibilityState={{ checked: on }}
+            aria-checked={on}
             accessibilityLabel={step}
             onPress={() => toggle(i)}
             style={styles.row}

@@ -23,7 +23,7 @@ export default function TabsLayout() {
     title,
     tabBarAccessibilityLabel: title,
     tabBarLabel: ({ focused, color }: { focused: boolean; color: ColorValue }) => (
-      <Text style={[styles.label, { color, fontWeight: focused ? '800' : '600' }]} numberOfLines={1}>
+      <Text style={[styles.label, { color, fontWeight: focused ? '800' : '600' }]} numberOfLines={1} maxFontSizeMultiplier={1.2}>
         {title}
       </Text>
     ),

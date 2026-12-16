@@ -4,7 +4,7 @@
  */
 import { lazy, Suspense } from 'react';
 
-const ProfileScreen = lazy(() => import('@/ui/today/chunk').then((m) => ({ default: m.ProfileScreen })));
+const ProfileScreen = lazy(() => import('@/ui/chunk').then((m) => ({ default: m.ProfileScreen })));
 
 export default function ProfileRoute() {
   return (

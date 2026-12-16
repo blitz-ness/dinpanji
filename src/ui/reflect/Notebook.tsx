@@ -68,12 +68,7 @@ function NoteRow({ note, toggle, extra }: { note: Note; toggle?: boolean; extra?
     <View style={styles.row}>
       <View style={styles.grow}>
         {toggle ? (
-          <Pressable
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: note.done }}
-            onPress={() => toggleNoteDone(store, note.id)}
-            hitSlop={6}
-          >
+          <Pressable accessibilityRole="checkbox" aria-checked={note.done} onPress={() => toggleNoteDone(store, note.id)} hitSlop={6}>
             {text}
           </Pressable>
         ) : (

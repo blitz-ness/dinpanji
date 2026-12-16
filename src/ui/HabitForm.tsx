@@ -151,7 +151,7 @@ export function HabitForm({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('form.icon', { emoji: value.emoji })}
-            accessibilityState={{ expanded: showIcons }}
+            aria-expanded={showIcons}
             onPress={() => setShowIcons((v) => !v)}
             style={[styles.icon, { backgroundColor: colors.warmSoft }]}
           >

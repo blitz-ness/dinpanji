@@ -109,7 +109,7 @@ export function PlanRow({
       <View style={styles.row}>
         <Pressable
           accessibilityRole="checkbox"
-          accessibilityState={{ checked: done }}
+          aria-checked={done}
           accessibilityLabel={item.text}
           onPress={toggle}
           hitSlop={10}

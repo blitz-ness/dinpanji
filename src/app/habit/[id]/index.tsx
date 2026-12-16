@@ -93,7 +93,7 @@ function HabitDetailScreen() {
   return (
     <Screen
       back
-      title={`${habit.emoji} ${habit.name}`}
+      title={habit.name}
       right={
         <Pressable
           accessibilityRole="button"

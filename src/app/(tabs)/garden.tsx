@@ -6,7 +6,7 @@ import { AreaStrings } from '@/i18n/AreaStrings';
 import { IconKey, Screen } from '@/ui/components';
 import { TabIcon } from '@/ui/TabIcon';
 
-const Garden = lazy(() => import('@/ui/nav/chunk').then((m) => ({ default: m.Garden })));
+const Garden = lazy(() => import('@/ui/chunk').then((m) => ({ default: m.Garden })));
 
 /** Life: three quick starts, every tool in a fixed spot, and the areas not yet on as seeds to plant. */
 export default function GardenScreen() {

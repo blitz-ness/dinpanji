@@ -34,7 +34,7 @@ export function CountsCard({ initial, onDone }: { initial: Count[] | null; onDon
             <Pressable
               key={c}
               accessibilityRole="checkbox"
-              accessibilityState={{ checked: on }}
+              aria-checked={on}
               accessibilityLabel={t(`counts.${c}`)}
               onPress={() => toggle(c)}
               style={[

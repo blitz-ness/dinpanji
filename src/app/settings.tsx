@@ -10,7 +10,7 @@ import { Card, Choice, Screen } from '@/ui/components';
 import { useColors } from '@/ui/theme';
 import { type } from '@/ui/tokens';
 
-const SettingsMenu = lazy(() => import('@/ui/nav/chunk').then((m) => ({ default: m.SettingsMenu })));
+const SettingsMenu = lazy(() => import('@/ui/chunk').then((m) => ({ default: m.SettingsMenu })));
 
 /** Settings sits behind a key on the You tab: language here, everything else on its own page. */
 export default function SettingsScreen() {

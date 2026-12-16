@@ -135,7 +135,7 @@ function HabitRowInner({ item, onTap, onTiny, nudge }: Props) {
 
       <Pressable
         accessibilityRole={habit.kind === 'count' ? 'button' : 'checkbox'}
-        accessibilityState={habit.kind === 'count' ? undefined : { checked: done }}
+        aria-checked={habit.kind === 'count' ? undefined : done}
         accessibilityLabel={actionLabel}
         onPress={press}
         onPressIn={key.onPressIn}

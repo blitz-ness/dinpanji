@@ -23,7 +23,7 @@ export function PersonaKeeper() {
   useEffect(() => {
     if (typeof raw !== 'string' || raw === '') return;
     let live = true;
-    void import('@/ui/today/chunk').then(({ dailyLearning }) =>
+    void import('@/ui/chunk').then(({ dailyLearning }) =>
       dailyLearning(store, { habits, checkIns, logs, sessions, dayLogs, moves, today }, () => live),
     );
     return () => {

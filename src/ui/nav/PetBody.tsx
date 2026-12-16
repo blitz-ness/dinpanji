@@ -53,7 +53,7 @@ export function PetBody() {
         style={[styles.stageCard, { backgroundColor: colors.sky2 }]}
       >
         <Pet stage={pet.stage} mood={pet.mood} color={settings.color} traits={traits} size={220} cue={{ act: 'giggle', n: pats }} />
-        <Text accessibilityRole="header" style={[type.title, { color: colors.text }]}>
+        <Text accessibilityRole="header" style={[type.title, styles.center, { color: colors.text }]}>
           {text.displayName}
         </Text>
         <Text style={[type.label, { color: colors.textMuted }]}>{text.stage}</Text>

@@ -6,7 +6,7 @@ import { AreaStrings } from '@/i18n/AreaStrings';
 import { IconKey, Screen } from '@/ui/components';
 import { TabIcon } from '@/ui/TabIcon';
 
-const PetBody = lazy(() => import('@/ui/nav/chunk').then((m) => ({ default: m.PetBody })));
+const PetBody = lazy(() => import('@/ui/chunk').then((m) => ({ default: m.PetBody })));
 
 /** Pet: your companion, its room and its journal, with your profile, health and settings beside it. */
 export default function PetTab() {

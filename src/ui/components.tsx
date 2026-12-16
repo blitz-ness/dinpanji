@@ -1,9 +1,10 @@
-import { router } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Animated,
   Easing,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -58,6 +59,11 @@ export function Screen({
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
+  // On the web the open page names the browser tab, also after going back to it.
+  const focused = useIsFocused();
+  useEffect(() => {
+    if (Platform.OS === 'web' && focused) document.title = title ? `${title} - Sirel` : 'Sirel';
+  }, [focused, title]);
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]} edges={['top', 'left', 'right']}>
       {(title || back || right) && (
@@ -127,7 +133,7 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled }}
+      aria-disabled={disabled}
       accessibilityHint={accessibilityHint}
       disabled={disabled}
       onPress={onPress}
@@ -311,7 +317,7 @@ export function Toggle({
       accessibilityRole="switch"
       accessibilityLabel={label}
       accessibilityHint={hint}
-      accessibilityState={{ checked: value }}
+      aria-checked={value}
       onPress={() => onChange(!value)}
       style={styles.toggleRow}
     >
@@ -365,7 +371,7 @@ export function Choice<T extends string | number>({
             <Pressable
               key={String(o.value)}
               accessibilityRole="radio"
-              accessibilityState={{ checked: on }}
+              aria-checked={on}
               accessibilityLabel={o.label}
               onPress={() => onChange(o.value)}
               style={[styles.segment, on ? { backgroundColor: colors.accent } : null]}
@@ -403,7 +409,7 @@ export function Chips<T extends string | number>({
       <Pressable
         key={String(o.value)}
         accessibilityRole={radio ? 'radio' : 'checkbox'}
-        accessibilityState={{ checked: on }}
+        aria-checked={on}
         accessibilityLabel={o.accessibilityLabel ?? o.label}
         onPress={() => onToggle(o.value)}
         style={[
@@ -535,7 +541,14 @@ const styles = StyleSheet.create({
     paddingBottom: space.xxl * 2,
   },
   key: { borderRadius: radius.md },
-  face: { minHeight: minTouchTarget, paddingHorizontal: space.lg, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  face: {
+    minHeight: minTouchTarget,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.xs,
+    borderRadius: radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   buttonText: { textAlign: 'center' },
   card: { padding: space.lg, borderRadius: radius.xl, gap: space.sm },
   sectionRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2, marginTop: space.xs },

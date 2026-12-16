@@ -11,13 +11,7 @@ export function Fold({ label, detail, children }: { label: string; detail?: stri
   const [open, setOpen] = useState(false);
   return (
     <View style={styles.wrap}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
-        accessibilityLabel={detail ? `${label}. ${detail}` : label}
-        onPress={() => setOpen((v) => !v)}
-        style={styles.row}
-      >
+      <Pressable accessibilityRole="button" aria-expanded={open} onPress={() => setOpen((v) => !v)} style={styles.row}>
         <View style={{ transform: [{ rotate: open ? '90deg' : '0deg' }] }}>
           <Chevron color={colors.textMuted} size={18} />
         </View>
