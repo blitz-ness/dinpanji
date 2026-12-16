@@ -10,6 +10,7 @@ import { celebrate, tick, usePressKey } from './motion';
 import { Path, Svg } from './pet/svg';
 import { useColors, useElevation } from './theme';
 import { minTouchTarget, radius, space, type } from './tokens';
+import { Emblem } from '@/ui/icons/Emblem';
 
 interface Props {
   item: TodayItem;
@@ -98,7 +99,7 @@ function HabitRowInner({ item, onTap, onTiny, nudge }: Props) {
           style={[styles.blob, { backgroundColor: done ? colors.surface : colors.surfaceMuted }]}
           importantForAccessibility="no-hide-descendants"
         >
-          <Text style={styles.emoji}>{habit.emoji}</Text>
+          <Emblem emoji={habit.emoji} size={30} />
         </View>
         <View style={styles.text}>
           <Text style={[type.bodyStrong, { color: colors.text }]} numberOfLines={2}>

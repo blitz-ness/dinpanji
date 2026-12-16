@@ -185,7 +185,7 @@ export default function FocusScreen() {
               label={t('focus.forLabel')}
               options={[
                 { value: '', label: t('focus.justFocus') },
-                ...minuteHabits.map((h) => ({ value: h.id, label: `${h.emoji} ${h.name}` })),
+                ...minuteHabits.map((h) => ({ value: h.id, emoji: h.emoji, label: h.name })),
               ]}
               value={habitId}
               onChange={(id) => {

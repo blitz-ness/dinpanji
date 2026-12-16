@@ -9,6 +9,7 @@ import { useProgressText } from '../HabitRow';
 import { celebrate, tick } from '../motion';
 import { useColors } from '../theme';
 import { minTouchTarget, radius, space, type } from '../tokens';
+import { Emblem } from '@/ui/icons/Emblem';
 
 /**
  * The one habit to do next, big enough to need no aiming: done, its tiny version, or not now.
@@ -69,7 +70,7 @@ export function NextCard({
         style={styles.habit}
       >
         <View style={[styles.blob, { backgroundColor: colors.warmSoft }]} importantForAccessibility="no-hide-descendants">
-          <Text style={styles.emoji}>{habit.emoji}</Text>
+          <Emblem emoji={habit.emoji} size={40} />
         </View>
         <View style={styles.grow}>
           <Text style={[type.heading, { color: colors.text }]} numberOfLines={3}>
@@ -120,7 +121,6 @@ const styles = StyleSheet.create({
   skip: { minHeight: minTouchTarget, justifyContent: 'center', paddingLeft: space.lg, marginVertical: -space.sm },
   habit: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginBottom: space.xs },
   blob: { width: 56, height: 56, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center' },
-  emoji: { fontSize: 30 },
   grow: { flex: 1, gap: 2 },
   tiny: {
     minHeight: minTouchTarget,

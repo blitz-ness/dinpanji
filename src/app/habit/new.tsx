@@ -95,7 +95,7 @@ function NewHabitBody() {
             <Chips
               scroll
               label={t('templates.title')}
-              options={ideas.map((h) => ({ value: h.name, label: `${h.emoji} ${h.name}` }))}
+              options={ideas.map((h) => ({ value: h.name, emoji: h.emoji, label: h.name }))}
               selected={picked ? [picked] : []}
               onToggle={(name) => setPicked(picked === name ? null : name)}
             />

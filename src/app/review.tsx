@@ -36,6 +36,7 @@ import { Button, Card, Field, Screen, SectionTitle } from '@/ui/components';
 import { useFormat, type Formatters } from '@/ui/format';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
+import { EmblemText } from '@/ui/icons/Emblem';
 
 type TFunction = ReturnType<typeof useTranslation>['t'];
 
@@ -162,9 +163,9 @@ function ReviewScreen() {
     const done = changed.has(item.habit.id);
     return (
       <View key={item.habit.id} style={{ gap: space.sm }}>
-        <Text style={body}>
-          {item.habit.emoji} {item.habit.name}: {changeText(item.habit, item.suggestion, t, f)}
-        </Text>
+        <EmblemText emoji={item.habit.emoji} style={body}>
+          {item.habit.name}: {changeText(item.habit, item.suggestion, t, f)}
+        </EmblemText>
         {item.suggestion.change === 'tiny' ? null : (
           <Button
             label={done ? t('reviewPage.changed') : label}
@@ -220,9 +221,9 @@ function ReviewScreen() {
           <Text style={body}>{t('reviewPage.noWins')}</Text>
         ) : (
           wins.map((item) => (
-            <Text key={item.habit.id} style={body}>
-              {item.habit.emoji} {item.habit.name}: {t('reviewPage.doneDays', { count: item.doneDays, n: f.number(item.doneDays) })}
-            </Text>
+            <EmblemText key={item.habit.id} emoji={item.habit.emoji} style={body}>
+              {item.habit.name}: {t('reviewPage.doneDays', { count: item.doneDays, n: f.number(item.doneDays) })}
+            </EmblemText>
           ))
         )}
       </Card>
@@ -255,9 +256,9 @@ function ReviewScreen() {
               item.suggestion ? (
                 suggestionRow(item, t('reviewPage.makeSmaller'))
               ) : (
-                <Text key={item.habit.id} style={body}>
-                  {item.habit.emoji} {item.habit.name}: {t('reviewPage.doneDays', { count: item.doneDays, n: f.number(item.doneDays) })}
-                </Text>
+                <EmblemText key={item.habit.id} emoji={item.habit.emoji} style={body}>
+                  {item.habit.name}: {t('reviewPage.doneDays', { count: item.doneDays, n: f.number(item.doneDays) })}
+                </EmblemText>
               ),
             )}
           </>

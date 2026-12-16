@@ -11,6 +11,7 @@ import { Button, Card, Chevron, ProgressBar, SectionTitle } from '@/ui/component
 import { useFormat } from '@/ui/format';
 import { useColors } from '@/ui/theme';
 import { minTouchTarget, space, type } from '@/ui/tokens';
+import { EmblemText } from '@/ui/icons/Emblem';
 
 const PatternsCard = lazy(() => import('@/ui/PatternsCard').then((m) => ({ default: m.PatternsCard })));
 
@@ -62,9 +63,9 @@ export function ProgressBody() {
               style={styles.strengthRow}
             >
               <View style={styles.strengthText}>
-                <Text style={[type.bodyStrong, styles.grow, { color: colors.text }]} numberOfLines={1}>
-                  {habit.emoji} {habit.name}
-                </Text>
+                <EmblemText emoji={habit.emoji} style={[type.bodyStrong, { color: colors.text }]} lines={1}>
+                  {habit.name}
+                </EmblemText>
                 <View style={styles.strengthEnd}>
                   <Text style={[type.bodyStrong, { color: colors.textMuted }]}>{f.percent(score)}</Text>
                   <Chevron color={colors.textMuted} />
@@ -87,9 +88,9 @@ export function ProgressBody() {
                 onPress={() => router.push({ pathname: '/habit/[id]', params: { id: habit.id } })}
                 style={styles.archivedRow}
               >
-                <Text style={[type.body, { color: colors.text }]}>
-                  {habit.emoji} {habit.name}
-                </Text>
+                <EmblemText emoji={habit.emoji} style={[type.body, { color: colors.text }]}>
+                  {habit.name}
+                </EmblemText>
               </Pressable>
             ))}
           </Card>

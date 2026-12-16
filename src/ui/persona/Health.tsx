@@ -44,6 +44,7 @@ import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
 
 import { applyPacks, missingHabits } from './packUi';
+import { EmblemText } from '@/ui/icons/Emblem';
 
 const EMOJI: Record<Check['id'], string> = {
   move: '🚶',
@@ -106,7 +107,11 @@ function CheckCard({ check }: { check: Check }) {
   return (
     <Card>
       <View style={styles.row}>
-        <Text style={[type.heading, styles.grow, { color: colors.text }]}>{`${EMOJI[check.id]} ${t(`checkup.${check.id}.title`)}`}</Text>
+        <View style={styles.grow}>
+          <EmblemText emoji={EMOJI[check.id]} style={[type.heading, { color: colors.text }]}>
+            {t(`checkup.${check.id}.title`)}
+          </EmblemText>
+        </View>
         <Text style={[type.caption, { color: tone }]}>{t(`checkup.status.${check.status}`)}</Text>
       </View>
       {check.status === 'unknown' ? (

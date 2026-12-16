@@ -1935,6 +1935,14 @@
     "perWeek_one": "Once a week",
     "perWeek_other": "{{n}} times a week",
     "perMonth_one": "Once a month",
-    "perMonth_other": "{{n}} times a month"
+    "perMonth_other": "{{n}} times a month",
+    "icons": {
+      "body": "Body",
+      "food": "Food and drink",
+      "mind": "Mind and hobbies",
+      "life": "Home and life",
+      "people": "People and meaning",
+      "less": "To cut down"
+    }
   }
 }

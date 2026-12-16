@@ -19,6 +19,7 @@ import { Button, Card, Screen, SectionTitle, Stepper } from '@/ui/components';
 import { useDuration, useFormat } from '@/ui/format';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
+import { EmblemText } from '@/ui/icons/Emblem';
 
 function MoveRow({ move }: { move: Move }) {
   const { t } = useTranslation();
@@ -78,7 +79,11 @@ function FoodHabits() {
         const have = names.has(name.toLowerCase());
         return (
           <View key={food.key} style={styles.row}>
-            <Text style={[type.body, styles.grow, { color: colors.text }]}>{`${food.emoji} ${name}`}</Text>
+            <View style={styles.grow}>
+              <EmblemText emoji={food.emoji} style={[type.body, { color: colors.text }]}>
+                {name}
+              </EmblemText>
+            </View>
             {have ? (
               <Text style={[type.caption, { color: colors.textMuted }]}>{t('body.foodAdded')}</Text>
             ) : (

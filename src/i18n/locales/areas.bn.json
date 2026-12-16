@@ -1935,6 +1935,14 @@
     "perWeek_one": "সপ্তাহে {{n}} বার",
     "perWeek_other": "সপ্তাহে {{n}} বার",
     "perMonth_one": "মাসে {{n}} বার",
-    "perMonth_other": "মাসে {{n}} বার"
+    "perMonth_other": "মাসে {{n}} বার",
+    "icons": {
+      "body": "শরীর",
+      "food": "খাবার ও পানীয়",
+      "mind": "মন ও শখ",
+      "life": "ঘর ও জীবন",
+      "people": "মানুষ ও বিশ্বাস",
+      "less": "যা কমাতে চান"
+    }
   }
 }

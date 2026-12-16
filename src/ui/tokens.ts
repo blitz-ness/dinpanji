@@ -123,3 +123,23 @@ export const petPalette = {
   gold: '#F0B429',
   glow: '#FFE9A8',
 } as const;
+
+/** Colours of the drawn habit icons (ui/icons). The same in light and dark mode, like the pet's. */
+export const emblemPalette = {
+  green: '#7FC866',
+  greenDark: '#3C8A4E',
+  yellow: '#FFCB52',
+  orange: '#F79A3E',
+  red: '#EE6460',
+  pink: '#F9A3AE',
+  purple: '#8F7FF2',
+  purpleDark: '#5B4BE0',
+  blue: '#74B9F2',
+  blueDark: '#4788C9',
+  brown: '#A06F49',
+  cream: '#FFEFD0',
+  paper: '#E4E8FB',
+  grey: '#AEB4CC',
+  ink: '#5F5888',
+  white: '#FFFFFF',
+} as const;

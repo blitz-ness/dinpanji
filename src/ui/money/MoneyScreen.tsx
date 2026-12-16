@@ -11,6 +11,7 @@ import { Button, Card, Choice, Screen, SectionTitle } from '@/ui/components';
 import { MonthLook, useMonthName } from './MonthLook';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
+import { EmblemText } from '@/ui/icons/Emblem';
 
 function MoneyHabits() {
   const { t } = useTranslation();
@@ -53,7 +54,9 @@ function MoneyHabits() {
         return (
           <View key={money.key} style={styles.row}>
             <View style={styles.grow}>
-              <Text style={[type.body, { color: colors.text }]}>{`${money.emoji} ${name}`}</Text>
+              <EmblemText emoji={money.emoji} style={[type.body, { color: colors.text }]}>
+                {name}
+              </EmblemText>
               <Text style={[type.caption, { color: colors.textMuted }]}>{t(`money.habitWhy.${money.key}`)}</Text>
             </View>
             {have ? (

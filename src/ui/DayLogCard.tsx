@@ -149,7 +149,8 @@ export function DayLogCard({ today }: { today: DayKey }) {
         radio
         options={LEVELS.map((n) => ({
           value: n,
-          label: MOOD_FACES[n - 1] ?? String(n),
+          emoji: MOOD_FACES[n - 1],
+          label: '',
           accessibilityLabel: t(`daylog.mood.${n}`),
         }))}
         selected={log.mood > 0 ? [log.mood] : []}

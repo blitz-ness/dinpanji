@@ -12,6 +12,7 @@ import { PetArt } from '@/ui/pet/PetArt';
 import { useJournalText, usePetText } from '@/ui/pet/usePetText';
 import { useColors } from '@/ui/theme';
 import { radius, space, type } from '@/ui/tokens';
+import { Emblem } from '@/ui/icons/Emblem';
 
 const JOURNAL_SHORT = 5;
 
@@ -88,7 +89,9 @@ export default function PetScreen() {
                 accessibilityLabel={t(item.doneToday ? 'pet.homeItemDone' : 'pet.homeItem', { name: item.name })}
                 style={[styles.item, { borderColor: colors.border, backgroundColor: item.doneToday ? colors.surface : 'transparent' }]}
               >
-                <Text style={[styles.itemEmoji, { opacity: item.doneToday ? 1 : 0.35 }]}>{item.emoji}</Text>
+                <View style={{ opacity: item.doneToday ? 1 : 0.35 }}>
+                  <Emblem emoji={item.emoji} size={36} />
+                </View>
               </View>
             ))}
           </View>

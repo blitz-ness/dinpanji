@@ -20,6 +20,7 @@ import { usePressKey, useReducedMotion } from './motion';
 import { Path, Svg } from './pet/svg';
 import { useColors, useElevation } from './theme';
 import { minTouchTarget, radius, space, type } from './tokens';
+import { Emblem } from '@/ui/icons/Emblem';
 
 /** A small drawn chevron, pointing right unless `back`. */
 export function Chevron({ color, back = false, size = 20 }: { color: string; back?: boolean; size?: number }) {
@@ -271,7 +272,7 @@ export function MenuRow({ title, detail, icon, onPress }: { title: string; detai
     >
       {icon ? (
         <View style={[styles.blob, { backgroundColor: colors.surfaceMuted }]} importantForAccessibility="no-hide-descendants">
-          {typeof icon === 'string' ? <Text style={styles.blobEmoji}>{icon}</Text> : icon}
+          {typeof icon === 'string' ? <Emblem emoji={icon} size={28} /> : icon}
         </View>
       ) : null}
       <View style={styles.menuText}>
@@ -360,7 +361,8 @@ export function Chips<T extends string | number>({
   scroll = false,
 }: {
   label?: string;
-  options: { value: T; label: string; accessibilityLabel?: string }[];
+  /** `emoji` draws an icon before the label; with an empty label it stands alone. */
+  options: { value: T; label: string; emoji?: string; accessibilityLabel?: string }[];
   selected: T[];
   onToggle: (value: T) => void;
   radio?: boolean;
@@ -378,6 +380,7 @@ export function Chips<T extends string | number>({
         onPress={() => onToggle(o.value)}
         style={[
           styles.chip,
+          o.emoji && !o.label ? styles.iconChip : null,
           {
             backgroundColor: on ? colors.accentSoft : colors.surface,
             borderColor: on ? colors.accent : colors.control,
@@ -385,7 +388,8 @@ export function Chips<T extends string | number>({
           },
         ]}
       >
-        <Text style={[on ? type.bodyStrong : type.body, { color: on ? colors.accent : colors.text }]}>{o.label}</Text>
+        {o.emoji ? <Emblem emoji={o.emoji} size={o.label ? 24 : 32} /> : null}
+        {o.label ? <Text style={[on ? type.bodyStrong : type.body, { color: on ? colors.accent : colors.text }]}>{o.label}</Text> : null}
       </Pressable>
     );
   });
@@ -509,7 +513,6 @@ const styles = StyleSheet.create({
   },
   menuText: { flex: 1, gap: 2 },
   blob: { width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
-  blobEmoji: { fontSize: 20 },
   toggleRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: minTouchTarget, paddingVertical: space.xs },
   track2: { width: 52, height: 32, borderRadius: radius.full, borderWidth: 1.5, padding: 2.5, justifyContent: 'center' },
   knob: { width: 24, height: 24, borderRadius: radius.full },
@@ -518,6 +521,8 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   chipRow: { gap: space.sm, paddingRight: space.lg },
   chip: {
+    flexDirection: 'row',
+    gap: space.sm,
     minHeight: minTouchTarget,
     minWidth: minTouchTarget,
     paddingHorizontal: space.lg,
@@ -525,6 +530,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  iconChip: { width: 48, height: 48, paddingHorizontal: 0 },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   stepButton: {
     width: minTouchTarget,

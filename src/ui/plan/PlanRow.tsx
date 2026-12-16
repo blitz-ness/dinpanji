@@ -180,7 +180,7 @@ export function PlanRow({
             <Chips
               label={t('compass.serves')}
               radio
-              options={areas.map((a) => ({ value: a.id, label: `${a.emoji} ${a.name}` }))}
+              options={areas.map((a) => ({ value: a.id, emoji: a.emoji, label: a.name }))}
               selected={areaId ? [areaId] : []}
               onToggle={(id) => setAreaId((cur) => (cur === id ? '' : id))}
             />

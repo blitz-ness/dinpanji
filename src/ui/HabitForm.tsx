@@ -14,10 +14,10 @@ import { useFormat } from './format';
 import { useColors } from './theme';
 import { Fold } from './today/Fold';
 import { radius, space, type } from './tokens';
+import { ICON_GROUPS } from '@/ui/icons/choices';
+import { Emblem } from '@/ui/icons/Emblem';
 
 export type HabitFormValue = Omit<Habit, 'id' | 'order'>;
-
-const EMOJIS = ['🌱', '📚', '💧', '🏃', '🧘', '✍️', '🥗', '😴', '🎸', '🧹', '🙏', '💪', '🚭', '📵', '🌅', '💡'];
 
 const SCHEDULE_TYPES: Schedule['type'][] = ['daily', 'weekdays', 'perWeek', 'perMonth', 'everyNDays'];
 
@@ -155,7 +155,7 @@ export function HabitForm({
             onPress={() => setShowIcons((v) => !v)}
             style={[styles.icon, { backgroundColor: colors.warmSoft }]}
           >
-            <Text style={styles.emoji}>{value.emoji}</Text>
+            <Emblem emoji={value.emoji} size={36} />
           </Pressable>
           <View style={styles.grow}>
             <Field
@@ -169,18 +169,21 @@ export function HabitForm({
             />
           </View>
         </View>
-        {showIcons ? (
-          <Chips
-            label={t('builder.emoji')}
-            options={EMOJIS.map((e) => ({ value: e, label: e, accessibilityLabel: e }))}
-            selected={[value.emoji]}
-            onToggle={(e) => {
-              set('emoji', e);
-              setShowIcons(false);
-            }}
-            radio
-          />
-        ) : null}
+        {showIcons
+          ? ICON_GROUPS.map((g) => (
+              <Chips
+                key={g.id}
+                label={t(`form.icons.${g.id}`)}
+                options={g.emojis.map((e) => ({ value: e, emoji: e, label: '', accessibilityLabel: e }))}
+                selected={[value.emoji]}
+                onToggle={(e) => {
+                  set('emoji', e);
+                  setShowIcons(false);
+                }}
+                radio
+              />
+            ))
+          : null}
       </Card>
 
       <Card>
@@ -447,7 +450,6 @@ const styles = StyleSheet.create({
   form: { gap: space.lg },
   name: { flexDirection: 'row', alignItems: 'flex-end', gap: space.md },
   icon: { width: 52, height: 52, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
-  emoji: { fontSize: 26 },
   grow: { flex: 1 },
   reminder: { gap: space.sm },
   step: { gap: space.xs },

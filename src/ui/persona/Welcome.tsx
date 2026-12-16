@@ -22,6 +22,7 @@ import { PetArt } from '../pet/PetArt';
 import { useColors } from '../theme';
 import { radius, space, type } from '../tokens';
 import { useClock } from './packUi';
+import { Emblem } from '@/ui/icons/Emblem';
 
 const GOAL_EMOJI: Record<Goal, string> = {
   focus: '🎯',
@@ -102,7 +103,7 @@ function WelcomeBody() {
                   { backgroundColor: colors.surface, borderColor: colors.border, transform: [{ translateY: pressed ? 2 : 0 }] },
                 ]}
               >
-                <Text style={styles.emoji}>{GOAL_EMOJI[g]}</Text>
+                <Emblem emoji={GOAL_EMOJI[g]} size={40} />
                 <Text style={[type.bodyStrong, styles.word, { color: colors.text }]}>{t(`profile.goal.${g}`)}</Text>
               </Pressable>
             ))}
@@ -112,7 +113,7 @@ function WelcomeBody() {
       ) : (
         <>
           <Card>
-            <Text style={styles.big}>{idea.emoji}</Text>
+            <Emblem emoji={idea.emoji} size={64} />
             <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[type.title, { color: colors.text }]}>
               {idea.name}
             </Text>
@@ -154,7 +155,5 @@ const styles = StyleSheet.create({
     gap: space.xs,
     padding: space.sm,
   },
-  emoji: { fontSize: 28 },
   word: { textAlign: 'center' },
-  big: { fontSize: 44 },
 });
