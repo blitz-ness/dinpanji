@@ -13,10 +13,7 @@ i18n.addResourceBundle('bn', 'translation', bn, true, false);
 
 export type AreaLanguage = 'en' | 'bn';
 
-export function areaStringsReady(_language: AreaLanguage): boolean {
-  return true;
-}
-
-export function loadAreaStrings(_language: AreaLanguage): Promise<void> {
-  return Promise.resolve();
+/** Nothing to wait for on phones. */
+export function loadAreaStrings(_language: AreaLanguage): Promise<void> | null {
+  return null;
 }
