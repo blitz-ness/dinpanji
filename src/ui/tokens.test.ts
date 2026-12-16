@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { palette, tints } from './tokens';
+import { palette, skies, tints } from './tokens';
 
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5]
@@ -23,6 +23,7 @@ describe.each(['light', 'dark'] as const)('the %s palette', (mode) => {
     }
     expect(contrast(c.accent, c.background)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(c.accentText, c.accent)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(c.onSun, c.sun)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(c.accent, c.accentSoft)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(c.text, c.accentSoft)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(c.warmText, c.warmSoft)).toBeGreaterThanOrEqual(4.5);
@@ -41,4 +42,9 @@ describe.each(['light', 'dark'] as const)('the %s palette', (mode) => {
 
 it.each(Object.entries(tints))('reads white icons and large text on %s (3:1)', (_, tint) => {
   expect(contrast('#FFFFFF', tint)).toBeGreaterThanOrEqual(3);
+});
+
+it.each(Object.entries(skies))('reads white words on the upper half of the %s sky (4.5:1)', (_, [top, middle]) => {
+  expect(contrast('#FFFFFF', top)).toBeGreaterThanOrEqual(4.5);
+  expect(contrast('#FFFFFF', middle)).toBeGreaterThanOrEqual(4.5);
 });

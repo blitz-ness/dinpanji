@@ -37,15 +37,15 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarActiveBackgroundColor: colors.surfaceMuted,
+        tabBarActiveBackgroundColor: colors.accentSoft,
         tabBarStyle: {
           position: 'absolute',
           left: side,
           right: side,
           bottom: 12 + insets.bottom,
-          height: 66,
+          height: 70,
           paddingBottom: 0,
-          borderRadius: 33,
+          borderRadius: 35,
           borderTopWidth: 0,
           backgroundColor: colors.surface,
           boxShadow: floatShadow,
@@ -64,5 +64,5 @@ export default function TabsLayout() {
 }
 
 const styles = StyleSheet.create({
-  label: { fontSize: 11, lineHeight: 16 },
+  label: { fontSize: 11, lineHeight: 18 },
 });

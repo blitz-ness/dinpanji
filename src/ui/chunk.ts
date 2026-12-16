@@ -4,12 +4,13 @@
  * file. On the web, anything two lazy chunks share lands in every page's first load; in one chunk
  * it stays out.
  */
-export { GardenBody as Garden } from './nav/Garden';
-export { PetBody } from './nav/PetBody';
+export { GardenBody as Garden, LifeSky } from './nav/Garden';
+export { PetBody, PetHome } from './nav/PetBody';
 export { SettingsMenu } from './nav/SettingsMenu';
 export { NewHabit } from './NewHabit';
 export { default as ProfileScreen, dailyLearning, HealthScreen } from './persona/ProfileScreen';
 export { default as Welcome } from './persona/Welcome';
 export { GuessLine } from './predict/Hints';
-export { PetHero } from './today/PetHero';
+export { TodayWorld } from './today/TodayWorld';
 export { CheerScreen } from './cheer/CheerScreen';
+export { Galaxy } from './world/Galaxy';

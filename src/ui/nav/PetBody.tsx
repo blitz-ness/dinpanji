@@ -11,12 +11,17 @@ import { tick } from '@/ui/motion';
 import { Pet } from '@/ui/pet/Pet';
 import { useJournalText, usePetText } from '@/ui/pet/usePetText';
 import { useColors } from '@/ui/theme';
-import { radius, space, type } from '@/ui/tokens';
+import { palette, radius, space, type, world } from '@/ui/tokens';
+import { Ellipse, Path, Svg } from '@/ui/pet/svg';
+import { Sheet } from '@/ui/world/Sheet';
+import { SkyBack } from '@/ui/world/SkyBack';
 import { Emblem } from '@/ui/icons/Emblem';
 
 import { Icon } from './Icon';
 
 const JOURNAL_SHORT = 5;
+/** More habits than this would push the pet off the first screen. */
+const SHELF = 10;
 
 const PLACES = [
   { icon: 'profile', tint: 'indigo', title: 'nav.profile', href: '/profile' },
@@ -36,39 +41,15 @@ export function PetBody() {
   const logs = useLogs();
   const days = useActiveDays();
   const today = useToday();
-  const text = usePetText(pet, settings.name);
   const journalText = useJournalText();
-  const [pats, setPats] = useState(0);
   const [allJournal, setAllJournal] = useState(false);
 
   const traits = [pet.trait, pet.secondTrait].filter((x) => x !== null);
-  const home = useMemo(() => homeItems(habits, logs, today), [habits, logs, today]);
   const journal = useMemo(() => buildJournal(habits, logs, days, today, reviews), [habits, logs, days, today, reviews]);
   const habitName = (id: string) => habits.find((h) => h.id === id)?.name ?? t('journal.oldHabit');
 
   return (
     <>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={text.description}
-        accessibilityHint={t('pet.patHint')}
-        onPress={() => {
-          tick();
-          setPats((n) => n + 1);
-        }}
-        style={[styles.stageCard, { backgroundColor: colors.surface }]}
-      >
-        <Pet stage={pet.stage} mood={pet.mood} color={settings.color} traits={traits} size={220} cue={{ act: 'giggle', n: pats }} />
-        <Text accessibilityRole="header" style={[type.title, styles.center, { color: colors.text }]}>
-          {text.displayName}
-        </Text>
-        <Text style={[type.label, { color: colors.textMuted }]}>{text.stage}</Text>
-        <View style={styles.growth}>
-          <ProgressBar value={pet.progress} label={text.next} />
-          <Text style={[type.label, styles.center, { color: colors.textMuted }]}>{text.next}</Text>
-        </View>
-      </Pressable>
-
       <List inset={ICON_INSET}>
         {PLACES.map((p) => (
           <MenuRow
@@ -83,29 +64,6 @@ export function PetBody() {
           />
         ))}
       </List>
-
-      <SectionTitle info={t('pet.homeHint')}>{t('pet.home')}</SectionTitle>
-      <Card>
-        {home.length === 0 ? (
-          <Text style={[type.body, { color: colors.textMuted }]}>{t('pet.homeEmpty')}</Text>
-        ) : (
-          <View style={styles.room}>
-            {home.map((item) => (
-              <View
-                key={item.habitId}
-                accessible
-                accessibilityRole="image"
-                accessibilityLabel={t(item.doneToday ? 'pet.homeItemDone' : 'pet.homeItem', { name: item.name })}
-                style={[styles.item, { backgroundColor: item.doneToday ? colors.doneSoft : colors.surfaceMuted }]}
-              >
-                <View style={{ opacity: item.doneToday ? 1 : 0.35 }}>
-                  <Emblem emoji={item.emoji} size={36} />
-                </View>
-              </View>
-            ))}
-          </View>
-        )}
-      </Card>
 
       <SectionTitle>{t('pet.journal')}</SectionTitle>
       <Card>
@@ -144,17 +102,98 @@ export function PetBody() {
   );
 }
 
+/** The pet at home: large on its own ground, with each habit's thing around it, lit once it is done today. */
+export function PetHome() {
+  const { t } = useTranslation();
+  const pet = usePet();
+  const settings = usePetSettings();
+  const habits = useHabits();
+  const logs = useLogs();
+  const today = useToday();
+  const text = usePetText(pet, settings.name);
+  const home = useMemo(() => homeItems(habits, logs, today).slice(0, SHELF), [habits, logs, today]);
+  const [pats, setPats] = useState(0);
+  return (
+    <View style={styles.home}>
+      <SkyBack sky="dusk" orb={false} />
+      <View style={styles.shelf}>
+        {home.map((item) => (
+          <View
+            key={item.habitId}
+            accessible
+            accessibilityRole="image"
+            accessibilityLabel={t(item.doneToday ? 'pet.homeItemDone' : 'pet.homeItem', { name: item.name })}
+            style={[styles.item, item.doneToday && styles.lit]}
+          >
+            <View style={{ opacity: item.doneToday ? 1 : 0.45 }}>
+              <Emblem emoji={item.emoji} size={30} />
+            </View>
+          </View>
+        ))}
+      </View>
+      <View style={styles.ground} pointerEvents="none">
+        <Svg width="100%" height={150} preserveAspectRatio="none" viewBox="0 0 100 150">
+          <Path d="M0 44Q50 -16 100 44V150H0Z" fill={world.ground} />
+          <Ellipse cx={16} cy={62} rx={9} ry={9} fill={world.patch} />
+          <Ellipse cx={84} cy={74} rx={11} ry={10} fill={world.patch} />
+        </Svg>
+      </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={text.description}
+        accessibilityHint={t('pet.patHint')}
+        onPress={() => {
+          tick();
+          setPats((n) => n + 1);
+        }}
+      >
+        <Pet
+          stage={pet.stage}
+          mood={pet.mood}
+          color={settings.color}
+          traits={[pet.trait, pet.secondTrait].filter((x) => x !== null)}
+          size={220}
+          cue={{ act: 'giggle', n: pats }}
+        />
+      </Pressable>
+      <View style={styles.plate}>
+        <Text accessibilityRole="header" style={[type.title, styles.center, styles.ink]}>
+          {text.displayName}
+        </Text>
+        <View style={styles.growth}>
+          <ProgressBar value={pet.progress} label={text.next} />
+        </View>
+        <Text style={[type.label, styles.center, styles.ink]}>{text.next}</Text>
+      </View>
+      <Sheet />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  stageCard: { alignItems: 'center', borderRadius: radius.xxl, padding: space.lg, gap: space.xs, minHeight: 300 },
-  center: { textAlign: 'center' },
-  growth: { alignSelf: 'stretch', gap: space.xs, marginTop: space.sm },
-  room: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  home: { alignItems: 'center', paddingBottom: 40, gap: space.sm },
+  shelf: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.sm, minHeight: 48, paddingHorizontal: space.lg },
   item: {
-    width: 52,
-    height: 52,
+    width: 48,
+    height: 48,
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.22)',
   },
+  lit: { backgroundColor: '#FFFFFF' },
+  ground: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  plate: {
+    width: '88%',
+    maxWidth: 420,
+    alignItems: 'center',
+    gap: space.sm,
+    padding: space.md,
+    borderRadius: radius.lg,
+    backgroundColor: 'rgba(255,255,255,0.94)',
+  },
+  ink: { color: palette.light.text },
+  center: { textAlign: 'center' },
+  growth: { alignSelf: 'stretch' },
   entry: { gap: 2 },
 });

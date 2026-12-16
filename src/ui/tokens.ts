@@ -4,55 +4,89 @@
  */
 export const palette = {
   light: {
-    /** The grey page that white groups sit on, as in iOS Settings and Health. */
-    background: '#F2F2F7',
+    /** A pale lilac page under the scenes, so white cards stand out. */
+    background: '#EFECFB',
     surface: '#FFFFFF',
-    /** Fills: fields, segmented tracks, round keys on a card. */
-    surfaceMuted: '#EDEDF2',
-    text: '#111114',
-    textMuted: '#636368',
+    /** Fills: fields, tracks, round keys on a card. */
+    surfaceMuted: '#F1EEFB',
+    text: '#1D1A35',
+    textMuted: '#5B5675',
     /** Hairlines only. Anything tappable uses `control`. */
-    border: '#D8D8DD',
-    control: '#85858B',
-    /** Indigo: buttons, links and picked options. */
-    accent: '#5351D0',
+    border: '#DDD8F0',
+    control: '#837DA3',
+    /** Violet: links, picked options and second buttons. */
+    accent: '#5A45D6',
     accentText: '#FFFFFF',
-    accentSoft: '#ECEBFB',
-    /** Green: a habit that is done, switches that are on, and the habits ring. */
-    done: '#23913F',
-    doneSoft: '#DDF3E2',
+    accentSoft: '#E6E1FF',
+    /** Sun yellow: the one main button on a page, a chunky key. */
+    sun: '#FFD84D',
+    sunEdge: '#D9A21B',
+    onSun: '#33230A',
+    /** Green: a habit that is done, and the habits ring. */
+    done: '#1C8A50',
+    doneSoft: '#D8F3E2',
     onDone: '#FFFFFF',
     /** The Charge ring and dots; graphics only. */
-    charge: '#7370EA',
+    charge: '#7B66F0',
     /** Graphics only, never text on a light background. */
-    warm: '#FF9500',
-    warmSoft: '#FFF0DB',
-    warmText: '#8F4E00',
+    warm: '#F28C1B',
+    warmSoft: '#FFEFD6',
+    warmText: '#8A4B00',
     /** Pulse and heart graphics. */
-    heart: '#FF2D55',
-    danger: '#C9000F',
+    heart: '#F0437A',
+    danger: '#C22034',
   },
   dark: {
-    background: '#000000',
-    surface: '#1C1C1E',
-    surfaceMuted: '#2C2C2E',
-    text: '#FFFFFF',
-    textMuted: '#A5A5AC',
-    border: '#38383A',
-    control: '#7C7C82',
-    accent: '#A3A1FF',
-    accentText: '#0E0D33',
-    accentSoft: '#26254A',
-    done: '#30D158',
-    doneSoft: '#12321B',
-    onDone: '#00210A',
-    charge: '#8F8DFF',
-    warm: '#FF9F0A',
-    warmSoft: '#3A2807',
-    warmText: '#FFB340',
-    heart: '#FF375F',
-    danger: '#FF8A80',
+    background: '#120E2B',
+    surface: '#211B45',
+    surfaceMuted: '#2E2759',
+    text: '#F6F4FF',
+    textMuted: '#B8B1DA',
+    border: '#3B3369',
+    control: '#8D86B8',
+    accent: '#B7A8FF',
+    accentText: '#1A1240',
+    accentSoft: '#352B6B',
+    sun: '#FFD84D',
+    sunEdge: '#B98612',
+    onSun: '#33230A',
+    done: '#4FD68C',
+    doneSoft: '#173F38',
+    onDone: '#06281A',
+    charge: '#A594FF',
+    warm: '#FFB347',
+    warmSoft: '#43311E',
+    warmText: '#FFC46B',
+    heart: '#FF6F9C',
+    danger: '#FF9AA5',
   },
+} as const;
+
+/**
+ * Skies behind the scenes, top to bottom. The same in light and dark mode. White words sit on the
+ * upper half, so the first two colours stay deep enough for them (see tokens.test.ts).
+ */
+export const skies = {
+  dawn: ['#5140A6', '#9A52A8', '#FFB59A'],
+  day: ['#1B5CB8', '#2B73C6', '#9AD8FF'],
+  dusk: ['#3D2A8C', '#8A3F9E', '#FF9D8A'],
+  night: ['#17114A', '#3B2A86', '#8A5FD0'],
+  rest: ['#3A2F7D', '#6450AC', '#C6B5F2'],
+} as const;
+
+export type Sky = keyof typeof skies;
+
+/** The planet's ground, plants and what shines above it. */
+export const world = {
+  ground: '#5FD08A',
+  patch: '#49B877',
+  shade: '#2F7D55',
+  water: '#6BD6F2',
+  trunk: '#9A6440',
+  bud: '#C9F59B',
+  moon: '#FFE9B0',
+  crowns: ['#4FC96B', '#FFB3CF', '#8BE0C9', '#FFCF5A', '#B9A2FF'],
+  planets: ['#FF9D7A', '#7AD0FF', '#FFD76A', '#B79BFF', '#7DE3B4', '#FF9FC6'],
 } as const;
 
 /** Full colours for icon squares and celebrations. A white icon or large white text reads on each, in both modes. */
@@ -76,23 +110,33 @@ export type Colors = (typeof palette)[ColorScheme];
 /** 4-point spacing scale. */
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 
-export const radius = { sm: 10, md: 14, lg: 18, xl: 24, xxl: 30, full: 999 } as const;
+export const radius = { sm: 12, md: 16, lg: 20, xl: 26, xxl: 34, full: 999 } as const;
 
-/** System font only. No letter spacing or capitals transforms: both break Bangla conjuncts. */
+/**
+ * The system's own rounded letters where it has them, else its normal ones, so Bangla always
+ * renders. No letter spacing or capitals transforms: both break Bangla conjuncts.
+ */
+const round =
+  process.env.EXPO_OS === 'web'
+    ? { fontFamily: 'ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' }
+    : process.env.EXPO_OS === 'ios'
+      ? { fontFamily: 'ui-rounded' }
+      : {};
+
 export const type = {
-  display: { fontSize: 34, lineHeight: 42, fontWeight: '700' },
-  clock: { fontSize: 60, lineHeight: 70, fontWeight: '600', fontVariant: ['tabular-nums'] },
-  title: { fontSize: 28, lineHeight: 36, fontWeight: '700' },
-  heading: { fontSize: 20, lineHeight: 27, fontWeight: '600' },
-  section: { fontSize: 21, lineHeight: 28, fontWeight: '700' },
-  body: { fontSize: 17, lineHeight: 24, fontWeight: '400' },
-  bodyStrong: { fontSize: 17, lineHeight: 24, fontWeight: '600' },
-  label: { fontSize: 15, lineHeight: 21, fontWeight: '600' },
-  caption: { fontSize: 13, lineHeight: 18, fontWeight: '400' },
+  display: { ...round, fontSize: 34, lineHeight: 42, fontWeight: '800' },
+  clock: { ...round, fontSize: 60, lineHeight: 70, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  title: { ...round, fontSize: 28, lineHeight: 36, fontWeight: '800' },
+  heading: { ...round, fontSize: 20, lineHeight: 27, fontWeight: '700' },
+  section: { ...round, fontSize: 21, lineHeight: 28, fontWeight: '800' },
+  body: { ...round, fontSize: 17, lineHeight: 24, fontWeight: '500' },
+  bodyStrong: { ...round, fontSize: 17, lineHeight: 24, fontWeight: '700' },
+  label: { ...round, fontSize: 15, lineHeight: 21, fontWeight: '700' },
+  caption: { ...round, fontSize: 14, lineHeight: 20, fontWeight: '500' },
 } as const;
 
 /** The soft shadow under the floating tab bar, the one thing that hovers. Groups lie flat on the page. */
-export const floatShadow = '0 2px 8px rgba(0,0,0,0.06), 0 10px 32px rgba(0,0,0,0.14)';
+export const floatShadow = '0 2px 8px rgba(29,26,53,0.10), 0 12px 32px rgba(29,26,53,0.22)';
 
 /** Pages stop growing here, so lines stay short and buttons stay in reach on tablets and desktops. */
 export const maxContentWidth = 640;

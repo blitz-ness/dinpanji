@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { nextCheer, type Cheer } from '@/core/cheer/cheer';
 import { AreaStrings } from '@/i18n/AreaStrings';
 
-import { onCheer } from '../motion';
+import { onCheer, setCheering } from '../motion';
 
 const CheerScreen = lazy(() => import('../chunk').then((m) => ({ default: m.CheerScreen })));
 
@@ -23,6 +23,8 @@ export function CheerHost() {
     });
     return () => onCheer(null);
   }, []);
+  const open = cheer !== null;
+  useEffect(() => setCheering(open), [open]);
   return (
     <View pointerEvents="box-none" accessibilityLiveRegion="polite" style={StyleSheet.absoluteFill}>
       {cheer ? (

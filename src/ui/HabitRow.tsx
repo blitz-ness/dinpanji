@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import type { TFunction } from 'i18next';
 import { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -21,9 +22,7 @@ interface Props {
 }
 
 /** The progress text under a habit's name on the Today screen. */
-export function useProgressText(item: TodayItem): string {
-  const { t } = useTranslation();
-  const f = useFormat();
+export function progressText(item: TodayItem, t: TFunction, f: ReturnType<typeof useFormat>): string {
   const { habit, total, period } = item;
   const amount = total?.amount ?? 0;
   if (item.rest) return t('today.restDay');
@@ -52,12 +51,13 @@ export function useProgressText(item: TodayItem): string {
 
 function HabitRowInner({ item, onTap, onTiny, nudge }: Props) {
   const { t } = useTranslation();
+  const f = useFormat();
   const colors = useColors();
   const key = usePress();
   const reduced = key.reduced;
   const [scale] = useState(() => new Animated.Value(1));
   const { habit, done, completion } = item;
-  const progress = useProgressText(item);
+  const progress = progressText(item, t, f);
 
   const press = () => {
     const willComplete = !done && (habit.kind !== 'count' || (item.total?.amount ?? 0) + 1 >= habit.target);

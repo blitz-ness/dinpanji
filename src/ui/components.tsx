@@ -15,14 +15,17 @@ import {
   type TextInputProps,
   type ViewStyle,
 } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { usePress, useReducedMotion } from './motion';
+import { useReducedMotion } from './motion';
 import { Circle, Path, Svg } from './pet/svg';
 import { useColors } from './theme';
-import { maxContentWidth, minTouchTarget, radius, space, tints, type, type Tint } from './tokens';
+import { maxContentWidth, minTouchTarget, radius, skies, space, tints, type, type Tint } from './tokens';
+import { placeSky, SCENE_HEIGHT, type Place } from './world/places';
 import { Emblem } from '@/ui/icons/Emblem';
 
+const Scene = lazy(() => import('./world/Scene'));
 const InfoSheet = lazy(() => import('./InfoSheet'));
 
 /** A small drawn chevron, pointing right unless `back`. */
@@ -45,7 +48,7 @@ export function Chevron({ color, back = false, size = 20 }: { color: string; bac
  * A small ⓘ that opens a sheet with the longer explanation. Pages show names, icons and numbers;
  * whatever needs a sentence (privacy, health, how something is worked out) waits in here.
  */
-export function Info({ title, text }: { title: string; text: string }) {
+export function Info({ title, text, color }: { title: string; text: string; color?: string }) {
   const colors = useColors();
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -58,8 +61,8 @@ export function Info({ title, text }: { title: string; text: string }) {
         style={styles.info}
       >
         <Svg width={21} height={21} viewBox="0 0 24 24">
-          <Circle cx={12} cy={12} r={9.2} stroke={colors.accent} strokeWidth={1.8} fill="none" />
-          <Path d="M12 11v5.5M12 7.6v.1" stroke={colors.accent} strokeWidth={2.2} strokeLinecap="round" fill="none" />
+          <Circle cx={12} cy={12} r={9.2} stroke={color ?? colors.accent} strokeWidth={1.8} fill="none" />
+          <Path d="M12 11v5.5M12 7.6v.1" stroke={color ?? colors.accent} strokeWidth={2.2} strokeLinecap="round" fill="none" />
         </Svg>
       </Pressable>
       {open ? (
@@ -72,9 +75,9 @@ export function Info({ title, text }: { title: string; text: string }) {
 }
 
 /**
- * A scrolling screen. `large` marks the tab pages: a big title on the left, and room at the bottom
- * for the floating tab bar. Other pages have a round back key and a small centred title, and
- * `info` puts an ⓘ beside it.
+ * A scrolling page. At its top is a piece of the pet's world: `scene` draws one of the named
+ * places, and a tab brings its own with `hero` over the sky colour `sky`. The header keeps that
+ * colour, and the page's cards start under the ground line. Without either it is a plain page.
  */
 export function Screen({
   title,
@@ -82,6 +85,10 @@ export function Screen({
   large = false,
   info,
   right,
+  scene,
+  say,
+  hero,
+  sky,
   children,
 }: {
   title?: string;
@@ -89,6 +96,11 @@ export function Screen({
   large?: boolean;
   info?: string;
   right?: ReactNode;
+  scene?: Place;
+  /** The pet's one short line in the scene. */
+  say?: string;
+  hero?: ReactNode;
+  sky?: string;
   children: ReactNode;
 }) {
   const colors = useColors();
@@ -99,15 +111,21 @@ export function Screen({
   useEffect(() => {
     if (Platform.OS === 'web' && focused) document.title = title ? `${title} - Sirel` : 'Sirel';
   }, [focused, title]);
-  const about = title && info ? <Info title={title} text={info} /> : null;
+  const top = sky ?? (scene ? skies[placeSky[scene]][0] : undefined);
+  const ink = top ? WHITE : colors.text;
   return (
-    <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]} edges={['top', 'left', 'right']}>
+    <SafeAreaView style={[styles.screen, { backgroundColor: top ?? colors.background }]} edges={['top', 'left', 'right']}>
+      {top && focused ? <StatusBar style="light" /> : null}
       {(title || back || right) && (
         <View style={styles.header}>
           {large ? null : (
             <View style={styles.side}>
               {back ? (
-                <IconKey label={t('common.back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}>
+                <IconKey
+                  onSky={top !== undefined}
+                  label={t('common.back')}
+                  onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+                >
                   {(color) => <Chevron color={color} back size={22} />}
                 </IconKey>
               ) : null}
@@ -116,31 +134,39 @@ export function Screen({
           <Text
             accessibilityRole={title ? 'header' : undefined}
             numberOfLines={1}
-            style={[large ? type.display : [type.bodyStrong, styles.centred], styles.title, { color: colors.text }]}
+            style={[large ? type.display : [type.heading, styles.centred], styles.title, { color: ink }]}
           >
             {title}
           </Text>
           <View style={[styles.side, styles.end]}>
-            {about}
+            {title && info ? <Info title={title} text={info} color={top ? WHITE : undefined} /> : null}
             {right}
           </View>
         </View>
       )}
-      <ScrollView
-        contentContainerStyle={[styles.content, large && { paddingBottom: 100 + insets.bottom }]}
-        keyboardShouldPersistTaps="handled"
-      >
-        {children}
+      <ScrollView style={{ backgroundColor: colors.background }} keyboardShouldPersistTaps="handled">
+        {hero ??
+          (scene ? (
+            <View style={[styles.scene, { backgroundColor: top }]}>
+              <Suspense fallback={null}>
+                <Scene place={scene} say={say} />
+              </Suspense>
+            </View>
+          ) : null)}
+        <View style={[styles.content, large && { paddingBottom: 100 + insets.bottom }]}>{children}</View>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
+const WHITE = '#FFFFFF';
+const KEY_DEPTH = 5;
+
 type ButtonKind = 'primary' | 'secondary' | 'quiet' | 'danger';
 
 /**
- * Capsule buttons: filled for the one main thing on a page, soft for what is also possible.
- * Quiet and danger buttons are plain text.
+ * The main button is a sun-yellow key that sinks when pressed; a page has one at most. The soft
+ * violet one is what is also possible. Quiet and danger buttons are plain text.
  */
 export function Button({
   label,
@@ -158,10 +184,9 @@ export function Button({
   style?: StyleProp<ViewStyle>;
 }) {
   const colors = useColors();
-  const press = usePress();
   const primary = kind === 'primary';
   const filled = primary || kind === 'secondary';
-  const text = primary ? colors.accentText : kind === 'danger' ? colors.danger : colors.accent;
+  const text = primary ? colors.onSun : kind === 'danger' ? colors.danger : colors.accent;
   return (
     <Pressable
       accessibilityRole="button"
@@ -169,15 +194,24 @@ export function Button({
       accessibilityHint={accessibilityHint}
       disabled={disabled}
       onPress={onPress}
-      onPressIn={press.onPressIn}
-      onPressOut={press.onPressOut}
-      style={({ pressed }) => [{ opacity: disabled ? 0.4 : pressed ? 0.8 : 1 }, style]}
+      style={({ pressed }) => [
+        styles.key,
+        primary && { backgroundColor: colors.sunEdge, paddingBottom: KEY_DEPTH },
+        { opacity: disabled ? 0.45 : pressed && !primary ? 0.7 : 1 },
+        style,
+      ]}
     >
-      <Animated.View
-        style={[styles.face, filled && { minHeight: 50, backgroundColor: primary ? colors.accent : colors.accentSoft }, press.face]}
-      >
-        <Text style={[type.bodyStrong, styles.buttonText, { color: text }]}>{label}</Text>
-      </Animated.View>
+      {({ pressed }) => (
+        <View
+          style={[
+            styles.face,
+            filled && { minHeight: primary ? 54 : 48, backgroundColor: primary ? colors.sun : colors.accentSoft },
+            primary && pressed && { transform: [{ translateY: KEY_DEPTH - 1 }] },
+          ]}
+        >
+          <Text style={[primary ? type.heading : type.bodyStrong, styles.buttonText, { color: text }]}>{label}</Text>
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -313,12 +347,15 @@ export function IconKey({
   onPress,
   primary = false,
   disabled = false,
+  onSky = false,
   children,
 }: {
   label: string;
   onPress: () => void;
   primary?: boolean;
   disabled?: boolean;
+  /** Over a scene: a see-through key with a white icon. */
+  onSky?: boolean;
   /** Draws the icon in the colour the key gives it. */
   children: (color: string) => ReactNode;
 }) {
@@ -333,11 +370,11 @@ export function IconKey({
       hitSlop={4}
       style={({ pressed }) => [
         styles.iconButton,
-        primary ? { backgroundColor: colors.accent } : { backgroundColor: colors.surface },
+        { backgroundColor: primary ? colors.sun : onSky ? 'rgba(255,255,255,0.22)' : colors.surface },
         { opacity: pressed ? 0.6 : 1 },
       ]}
     >
-      {children(primary ? colors.accentText : colors.text)}
+      {children(primary ? colors.onSun : onSky ? WHITE : colors.text)}
     </Pressable>
   );
 }
@@ -631,6 +668,8 @@ const styles = StyleSheet.create({
     gap: space.lg,
     paddingBottom: space.xxl * 2,
   },
+  key: { borderRadius: radius.full },
+  scene: { height: SCENE_HEIGHT },
   face: {
     minHeight: minTouchTarget,
     paddingHorizontal: space.xl,

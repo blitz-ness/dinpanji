@@ -2054,5 +2054,15 @@
     "go": "Continue",
     "grew": "{{name}} grew! New stage: {{stage}}",
     "hatched": "{{name}} has hatched!"
+  },
+  "world": {
+    "start": "Let's plant your first habit",
+    "done": "Your planet is alive!",
+    "galaxy": "See my galaxy",
+    "tiny": "Tiny version",
+    "planets_one": "{{n}} planet this month",
+    "planets_other": "{{n}} planets this month",
+    "noPlanets": "Every day with a habit done becomes a planet here.",
+    "day": "{{date}}: {{done}} done"
   }
 }

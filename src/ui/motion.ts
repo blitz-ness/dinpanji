@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { Cheer } from '@/core/cheer/cheer';
 import { AccessibilityInfo, Animated, Platform } from 'react-native';
 
@@ -21,6 +21,27 @@ export function useReducedMotion(): boolean {
 }
 
 let show: ((cheer: Cheer) => void) | null = null;
+
+const watchers = new Set<() => void>();
+let cheering = false;
+
+/** CheerHost says when a celebration covers the screen. */
+export function setCheering(on: boolean): void {
+  cheering = on;
+  watchers.forEach((tell) => tell());
+}
+
+/** True while a celebration covers the screen, so the planet can wait and grow in full view. */
+export function useCheering(): boolean {
+  return useSyncExternalStore(
+    (tell) => {
+      watchers.add(tell);
+      return () => watchers.delete(tell);
+    },
+    () => cheering,
+    () => false,
+  );
+}
 
 /** Who draws the celebrations: CheerHost, once, at the root. */
 export function onCheer(listener: typeof show): void {
