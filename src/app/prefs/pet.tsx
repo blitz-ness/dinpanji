@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { MAX_PET_NAME_LENGTH, PET_COLORS, type PetColor } from '@/core/pet';
+import { MAX_PET_NAME_LENGTH, PET_COLORS, type PetColor } from '@/core/pet/pet';
 import { setPetColor, setPetHidden, setPetName } from '@/store/actions';
 import { useAppStore, usePetSettings } from '@/store/hooks';
 import { Card, Choice, Field, Screen, Toggle } from '@/ui/components';

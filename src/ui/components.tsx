@@ -25,7 +25,7 @@ import { maxContentWidth, minTouchTarget, radius, skies, space, tints, type, typ
 import { placeSky, SCENE_HEIGHT, type Place } from './world/places';
 import { Emblem } from '@/ui/icons/Emblem';
 
-const Scene = lazy(() => import('./world/Scene'));
+const Scene = lazy(() => import('./chunk').then((m) => ({ default: m.Scene })));
 const InfoSheet = lazy(() => import('./InfoSheet'));
 
 /** A small drawn chevron, pointing right unless `back`. */

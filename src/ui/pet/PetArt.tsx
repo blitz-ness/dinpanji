@@ -10,7 +10,8 @@ import { useIsFocused } from 'expo-router';
 import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, StyleSheet, View, type ViewStyle } from 'react-native';
 
-import { faceFor, idleAct, isAsleep, type PetAct, type PetColor, type PetPose, type PetStageId, type PetTrait } from '@/core/pet';
+import type { PetColor, PetStageId, PetTrait } from '@/core/pet';
+import { faceFor, idleAct, isAsleep, type PetAct, type PetPose } from '@/core/pet/acts';
 
 import { useReducedMotion } from '../motion';
 import { petPalette as P } from '../tokens';

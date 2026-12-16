@@ -14,3 +14,4 @@ export { GuessLine } from './predict/Hints';
 export { TodayWorld } from './today/TodayWorld';
 export { CheerScreen } from './cheer/CheerScreen';
 export { Galaxy } from './world/Galaxy';
+export { default as Scene } from './world/Scene';

@@ -3,7 +3,8 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { buildJournal, homeItems } from '@/core/pet';
+import { buildJournal } from '@/core/pet/journal';
+import { homeItems } from '@/core/pet/pet';
 import { useActiveDays, useHabits, useLogs, usePet, usePetSettings, useReviews, useToday } from '@/store/hooks';
 import { Button, Card, ICON_INSET, IconSquare, List, MenuRow, ProgressBar, SectionTitle } from '@/ui/components';
 import { useFormat } from '@/ui/format';
