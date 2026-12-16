@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useValue } from 'tinybase/ui-react';
 
-import { nextUp, openItems, putOff } from '@/core/adhd/now';
+import { neighbour, onPlanet, partOfDay } from '@/core/adhd/now';
 import type { Charge } from '@/core/charge/charge';
 import { aimFor, quarterKey } from '@/core/compass/compass';
 import { tapChange } from '@/core/habits/checkin';
@@ -34,6 +34,7 @@ import { OneThingCard } from '@/ui/OneThingCard';
 import type { PetCue } from '@/ui/pet/PetArt';
 import { TabIcon } from '@/ui/TabIcon';
 import { Fold } from '@/ui/today/Fold';
+import { PartTitle } from '@/ui/today/PartTitle';
 import { skyFor } from '@/ui/today/sky';
 import { skies, space } from '@/ui/tokens';
 import { UpdateBanner } from '@/ui/update/UpdateBanner';
@@ -67,10 +68,17 @@ export default function TodayScreen() {
 
   // A low Charge makes it a gentle day, where tiny versions lead.
   const [level, setLevel] = useState<Charge['level'] | null>(null);
-  const [skipped, setSkipped] = useState<{ day: string; ids: string[] }>({ day: today, ids: [] });
-  const put = skipped.day === today ? skipped.ids : NONE;
-  const next = useMemo(() => nextUp(view, hour, put), [view, hour, put]);
-  const open = useMemo(() => openItems(view, hour), [view, hour]);
+  // The habit the person turned the planet to, for today only.
+  const [picked, setPicked] = useState<{ day: string; id: string } | null>(null);
+  const next = useMemo(() => onPlanet(view, hour, picked?.day === today ? picked.id : null), [view, hour, picked, today]);
+  const pick = (id: string) => setPicked({ day: today, id });
+  // Morning to evening, then any time. One habit alone is already on the planet.
+  const groups = useMemo(
+    () =>
+      view.sections.map((s) => ({ part: s.timeOfDay, items: s.items.filter((i) => !i.done && !i.rest) })).filter((s) => s.items.length > 0),
+    [view],
+  );
+  const alone = !adhdOn && next?.open === 1;
   const done = useMemo(() => view.sections.flatMap((s) => s.items.filter((i) => i.done)), [view]);
   const planned = useMemo(() => view.sections.flatMap((s) => s.items.filter((i) => !i.rest)), [view]);
   const later = useMemo(() => [...view.sections.flatMap((s) => s.items.filter((i) => i.rest && !i.done)), ...view.later], [view]);
@@ -99,7 +107,6 @@ export default function TodayScreen() {
       ))}
     </List>
   );
-  const rest = open.filter((i) => i.habit.id !== next?.item.habit.id);
 
   return (
     <Screen
@@ -116,7 +123,8 @@ export default function TodayScreen() {
             quiet={adhdOn && activeCount > 0}
             onTap={onTap}
             onTiny={onTiny}
-            onSkip={() => next && setSkipped({ day: today, ids: putOff(put, next.item.habit.id) })}
+            onPick={pick}
+            onStep={(step) => next && pick(neighbour(view, next.item.habit.id, step))}
             today={today}
             hour={hour}
             habits={activeCount}
@@ -163,7 +171,14 @@ export default function TodayScreen() {
 
       {!adhdOn || showList ? (
         <>
-          {rest.length > 0 ? rows(adhdOn ? open : rest) : null}
+          {alone
+            ? null
+            : groups.map((g) => (
+                <View key={g.part} style={styles.group}>
+                  <PartTitle part={g.part} now={g.part === partOfDay(hour)} />
+                  {rows(g.items)}
+                </View>
+              ))}
           {done.length > 0 ? <Fold label={t('today.doneFold', { count: done.length, n: f.number(done.length) })}>{rows(done)}</Fold> : null}
           {later.length > 0 ? (
             <Fold label={t('today.laterFold', { count: later.length, n: f.number(later.length) })}>{rows(later)}</Fold>
@@ -186,9 +201,8 @@ export default function TodayScreen() {
   );
 }
 
-const NONE: string[] = [];
-
 const styles = StyleSheet.create({
   keys: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  group: { gap: space.sm },
   heroSpace: { height: 560 },
 });

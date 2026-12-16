@@ -58,8 +58,6 @@
     "showList_other": "সব অভ্যাস দেখাও ({{n}})",
     "hideList": "তালিকাটা গুটিয়ে রাখো",
     "focusKey": "ফোকাস টাইমার",
-    "skip": "এখন থাক",
-    "skipLabel": "এখন থাক: {{name}} পরে হবে, আগে অন্যটা দেখাও",
     "done": "করে ফেলেছি",
     "one": "আরেকটা হলো",
     "heldBack": "নিজেকে সামলেছি",
@@ -69,7 +67,8 @@
     "doneFold_other": "আজ {{n}}টা শেষ",
     "laterFold_one": "{{n}}টা আজ লাগবে না",
     "laterFold_other": "{{n}}টা আজ লাগবে না",
-    "unitDefault": "বার"
+    "unitDefault": "বার",
+    "now": "এখন"
   },
   "garden": {
     "title": "জীবন",

@@ -4,6 +4,12 @@ All notable changes to Sirel (called Dinpanji before December 2026) are listed h
 [semantic versioning](https://semver.org); before 1.0, a minor version can
 change anything.
 
+## Unreleased
+
+- **Today in order:** habits are grouped into morning, afternoon, evening and any time, and follow the time of their first reminder.
+- **Turn the planet:** swipe left or right to spin it to another habit, or use the arrows beside it. This replaces Not now.
+- **Your health in pictures:** seven rings for the week, a drawn watch, phone and computer with their figures on the screen, charts for everything from Health Connect, and four drawn tiles for eating well.
+
 ## 0.2.0 (17 December 2026)
 
 - **A planet for your pet:** each habit on Today is a sprout on the pet's own little planet and becomes a tree when you do it. Trends opens on a galaxy with a planet for every day you did something.

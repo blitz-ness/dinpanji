@@ -58,8 +58,6 @@
     "showList_other": "Show all habits ({{n}})",
     "hideList": "Hide the full list",
     "focusKey": "Focus timer",
-    "skip": "Not now",
-    "skipLabel": "Not now: show another habit before {{name}}",
     "done": "Done",
     "one": "Add one",
     "heldBack": "I held back",
@@ -69,7 +67,8 @@
     "doneFold_other": "{{n}} done today",
     "laterFold_one": "{{n}} not due today",
     "laterFold_other": "{{n}} not due today",
-    "unitDefault": "times"
+    "unitDefault": "times",
+    "now": "Now"
   },
   "garden": {
     "title": "Life",

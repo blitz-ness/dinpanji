@@ -28,3 +28,28 @@ export function turnTo(now: number, angle: number, stop: number): number {
   const way = (((stop - angle - now) % 360) + 540) % 360;
   return now + way - 180;
 }
+
+/** A turn shorter than this falls back to where it was. */
+const MIN_SPIN = 9;
+
+/**
+ * Where the planet settles after the person spins it by `moved` degrees: the open habit closest to
+ * where the spin ends, never further back than the way it was spun. Null means back to `from`.
+ */
+export function settle(
+  spots: readonly Spot[],
+  open: ReadonlySet<string>,
+  from: string,
+  moved: number,
+): { id: string; turn: number } | null {
+  const start = spots.find((s) => s.id === from);
+  if (!start || Math.abs(moved) < MIN_SPIN) return null;
+  const way = Math.sign(moved);
+  let best: { id: string; turn: number } | null = null;
+  for (const spot of spots) {
+    if (spot.id === from || !open.has(spot.id)) continue;
+    const turn = way * (((((start.angle - spot.angle) * way) % 360) + 360) % 360);
+    if (best === null || Math.abs(turn - moved) < Math.abs(best.turn - moved)) best = { id: spot.id, turn };
+  }
+  return best;
+}

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { TodayItem, TodayView } from '../habits/today';
 import type { TimeOfDay } from '../habits/types';
-import { addReward, dayLeft, MAX_REWARDS, nextUp, parseRewards, partOfDay, putOff, rewardFor, timeOrder } from './now';
+import { addReward, dayLeft, MAX_REWARDS, neighbour, nextUp, onPlanet, parseRewards, partOfDay, putOff, rewardFor, timeOrder } from './now';
 
 function item(id: string, done = false, rest = false): TodayItem {
   return { habit: { id } as TodayItem['habit'], total: null, completion: done ? 1 : 0, done, rest, period: null, missedLast: false };
@@ -47,6 +47,35 @@ describe('nextUp', () => {
 
   it('is empty once everything is done or resting', () => {
     expect(nextUp(view([['anytime', [item('a', true), item('b', false, true)]]]), 10, [])).toBeNull();
+  });
+});
+
+describe('the habit on the planet', () => {
+  const at = (done: string[]) =>
+    view([
+      ['morning', [item('walk', done.includes('walk')), item('water', done.includes('water'))]],
+      ['evening', [item('journal', done.includes('journal')), item('off', false, true)]],
+    ]);
+  const id = (done: string[], picked: string | null) => onPlanet(at(done), 20, picked)?.item.habit.id;
+
+  it('is the one for now until the person turns to another', () => {
+    expect(id([], null)).toBe('journal');
+    expect(id([], 'walk')).toBe('walk');
+    expect(id([], 'gone')).toBe('journal');
+    expect(onPlanet(at(['walk']), 20, 'water')?.open).toBe(2);
+  });
+
+  it('moves on from a finished one to the next in the day, round the end', () => {
+    expect(id(['walk'], 'walk')).toBe('water');
+    expect(id(['walk', 'journal'], 'journal')).toBe('water');
+    expect(id(['walk', 'water', 'journal'], 'walk')).toBeUndefined();
+  });
+
+  it('steps both ways over finished and resting ones', () => {
+    expect(neighbour(at(['water']), 'walk', 1)).toBe('journal');
+    expect(neighbour(at(['water']), 'journal', 1)).toBe('walk');
+    expect(neighbour(at([]), 'walk', -1)).toBe('journal');
+    expect(neighbour(at([]), 'off', 1)).toBe('off');
   });
 });
 

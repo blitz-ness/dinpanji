@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { galaxyOf } from './galaxy';
-import { MAX_SPOTS, spotsFor, turnTo } from './planet';
+import { MAX_SPOTS, settle, spotsFor, turnTo } from './planet';
 
 const ids = (n: number) => Array.from({ length: n }, (_, i) => `h${i}`);
 
@@ -33,6 +33,28 @@ describe('turnTo', () => {
         expect(Math.abs(turned - now)).toBeLessThanOrEqual(180);
       }
     }
+  });
+});
+
+describe('settle', () => {
+  const spots = spotsFor(ids(4), null); // 0, 50, 100 and 150 degrees
+  const all = new Set(ids(4));
+
+  it('goes to the neighbour on a short swipe, left for the next and right for the one before', () => {
+    expect(settle(spots, all, 'h1', -15)).toEqual({ id: 'h2', turn: -50 });
+    expect(settle(spots, all, 'h1', 15)).toEqual({ id: 'h0', turn: 50 });
+  });
+
+  it('goes further on a long spin, skips finished habits and keeps going round at the end', () => {
+    expect(settle(spots, all, 'h0', -95)).toEqual({ id: 'h2', turn: -100 });
+    expect(settle(spots, new Set(['h0', 'h3']), 'h0', -15)).toEqual({ id: 'h3', turn: -150 });
+    expect(settle(spots, all, 'h3', -15)).toEqual({ id: 'h0', turn: -210 });
+  });
+
+  it('falls back after a nudge or with nowhere else to go', () => {
+    expect(settle(spots, all, 'h1', 5)).toBeNull();
+    expect(settle(spots, new Set(['h1']), 'h1', -60)).toBeNull();
+    expect(settle(spots, all, 'gone', -60)).toBeNull();
   });
 });
 

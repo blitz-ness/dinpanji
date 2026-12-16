@@ -43,13 +43,14 @@ import { progressText } from '../HabitRow';
 import { celebrate, tick } from '../motion';
 import { Pet } from '../pet/Pet';
 import type { PetCue } from '../pet/PetArt';
+import { Path, Svg } from '../pet/svg';
 import { usePetText } from '../pet/usePetText';
 import { useSlipHint } from '../predict/Hints';
 import { useCharge } from '../pulse/useCharge';
 import { useColors } from '../theme';
 import { maxContentWidth, minTouchTarget, palette, radius, space, type } from '../tokens';
 import { skyFor } from './sky';
-import { PET_ANGLE, Planet, type Plant } from '../world/Planet';
+import { PET_ANGLE, Planet, useSpin, type Plant } from '../world/Planet';
 import { Sheet } from '../world/Sheet';
 import { SkyBack } from '../world/SkyBack';
 
@@ -61,13 +62,16 @@ export interface TodayWorldProps {
   /** Every habit for today, each with its own spot on the planet. */
   items: TodayItem[];
   next: TodayItem | null;
-  /** Other habits are open too, so this one can wait. */
+  /** Other habits are open too, so the planet can be turned to them. */
   more: boolean;
   /** Focus support shows its own card, so the planet leaves out the buttons. */
   quiet: boolean;
   onTap: (item: TodayItem) => void;
   onTiny: (item: TodayItem) => void;
-  onSkip: () => void;
+  /** The person turned the planet to this habit. */
+  onPick: (id: string) => void;
+  /** The arrows: the habit before or after this one in the day. */
+  onStep: (step: 1 | -1) => void;
   today: string;
   hour: number;
   habits: number;
@@ -88,7 +92,8 @@ export function TodayWorld({
   quiet,
   onTap,
   onTiny,
-  onSkip,
+  onPick,
+  onStep,
   today,
   hour,
   habits,
@@ -221,6 +226,8 @@ export function TodayWorld({
   const nextProgress = next ? progressText(next, t, f) : '';
   const empty = habits === 0;
   const running = kind === 'focusRunning';
+  const canSpin = more && !quiet && !running;
+  const spin = useSpin({ plants, nextId: habit?.id ?? null, radius: radiusOf, canSpin, onTurn: () => setWalk((n) => n + 1), onPick });
   const title = empty ? t('world.start') : running ? said.text : habit ? habit.name : t('world.done');
   const finish = () => {
     if (!next) return;
@@ -248,10 +255,13 @@ export function TodayWorld({
   // Where the pet's feet touch the planet, a little to the left of the top.
   const lean = ((next || empty ? PET_ANGLE : 0) * Math.PI) / 180;
   const top = tall - radiusOf * 1.12;
+  // The arrows float just off the planet's edge, one on each side.
+  const edge = Math.min(width / 2 - space.sm, radiusOf + space.xl);
+  const shoulder = top + radiusOf - Math.sqrt(Math.max(0, (radiusOf + 46) ** 2 - (edge - TURN / 2) ** 2)) - TURN / 2;
 
   return (
     <View>
-      <View style={[styles.hero, { height: tall }]}>
+      <View style={[styles.hero, { height: tall }]} {...spin.handlers}>
         <SkyBack sky={sky} />
         <View style={styles.words}>
           <View style={styles.row}>
@@ -290,7 +300,7 @@ export function TodayWorld({
         </View>
 
         <View style={[styles.planet, { top, left: width / 2 - radiusOf }]}>
-          <Planet plants={plants} nextId={habit?.id ?? null} radius={radiusOf} onTurn={() => setWalk((n) => n + 1)} />
+          <Planet spin={spin} radius={radiusOf} />
         </View>
         {settings.hidden ? null : (
           <Pressable
@@ -321,6 +331,13 @@ export function TodayWorld({
           </Pressable>
         )}
 
+        {canSpin ? (
+          <>
+            <Turn label={t('world.previous')} left={width / 2 - edge} top={shoulder} onPress={() => onStep(-1)} />
+            <Turn flip label={t('world.next')} left={width / 2 + edge - TURN} top={shoulder} onPress={() => onStep(1)} />
+          </>
+        ) : null}
+
         {quiet ? null : (
           <View style={styles.keys}>
             <Button kind="primary" label={main.label} onPress={main.go} />
@@ -337,7 +354,6 @@ export function TodayWorld({
                     }}
                   />
                 ) : null}
-                {more ? <Small label={t('today.skip')} spoken={t('today.skipLabel', { name: next.habit.name })} onPress={onSkip} /> : null}
               </View>
             ) : null}
           </View>
@@ -363,12 +379,52 @@ export function TodayWorld({
   );
 }
 
-/** A white pill on the planet for what is also possible; `detail` is the smaller line under it. */
-function Small({ label, detail, spoken, onPress }: { label: string; detail?: string; spoken?: string; onPress: () => void }) {
+const TURN = 48;
+
+/** A round key with an arrow that bends along the planet: turns it one habit on. */
+function Turn({
+  label,
+  left,
+  top,
+  flip = false,
+  onPress,
+}: {
+  label: string;
+  left: number;
+  top: number;
+  flip?: boolean;
+  onPress: () => void;
+}) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={spoken ?? (detail ? `${label}: ${detail}` : label)}
+      accessibilityLabel={label}
+      onPress={() => {
+        tick();
+        onPress();
+      }}
+      style={({ pressed }) => [styles.turn, { left, top, opacity: pressed ? 0.6 : 1, transform: [{ scaleX: flip ? -1 : 1 }] }]}
+    >
+      <Svg width={26} height={26} viewBox="0 0 24 24">
+        <Path
+          d="M20 7Q10 6.5 5 17M4 9.5l.6 8 7.4-2.600"
+          stroke="#FFFFFF"
+          strokeWidth={2.8}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
+      </Svg>
+    </Pressable>
+  );
+}
+
+/** A white pill on the planet for what is also possible; `detail` is the smaller line under it. */
+function Small({ label, detail, onPress }: { label: string; detail?: string; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={detail ? `${label}: ${detail}` : label}
       onPress={onPress}
       style={({ pressed }) => [styles.small, { opacity: pressed ? 0.75 : 1 }]}
     >
@@ -405,6 +461,15 @@ const styles = StyleSheet.create({
   center: { textAlign: 'center' },
   grow: { flex: 1 },
   planet: { position: 'absolute' },
+  turn: {
+    position: 'absolute',
+    width: TURN,
+    height: TURN,
+    borderRadius: radius.full,
+    backgroundColor: 'rgba(0,0,0,0.28)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   pet: { position: 'absolute', width: PET, height: PET, transformOrigin: 'bottom' },
   keys: {
     position: 'absolute',
