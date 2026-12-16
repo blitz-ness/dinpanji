@@ -189,6 +189,8 @@ export function Button({
   const text = primary ? colors.onSun : kind === 'danger' ? colors.danger : colors.accent;
   return (
     <Pressable
+      // A fresh view for each kind: Android squares the corners of a view that gains its fill later.
+      key={kind}
       accessibilityRole="button"
       aria-disabled={disabled}
       accessibilityHint={accessibilityHint}
