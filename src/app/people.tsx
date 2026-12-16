@@ -20,6 +20,7 @@ import { useAppStore, useContacts, usePeople, useToday } from '@/store/hooks';
 import { Button, Card, Choice, Field, Screen, SectionTitle, Toggle } from '@/ui/components';
 import { confirm } from '@/ui/confirm';
 import { useFormat } from '@/ui/format';
+import { PetSays } from '@/ui/pet/PetSays';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
 
@@ -162,7 +163,7 @@ function PeopleScreenBody() {
 
       <SectionTitle>{t('people.list')}</SectionTitle>
       <Card>
-        {sorted.length === 0 ? <Text style={[type.body, { color: colors.textMuted }]}>{t('people.none')}</Text> : null}
+        {sorted.length === 0 ? <PetSays text={t('people.none')} /> : null}
         {sorted.map((p) => (
           <PersonRow key={p.id} person={p} last={last.get(p.id)} />
         ))}

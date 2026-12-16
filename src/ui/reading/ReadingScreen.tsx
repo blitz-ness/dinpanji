@@ -11,6 +11,7 @@ import { confirm } from '@/ui/confirm';
 import { useFormat } from '@/ui/format';
 import { HighlightForm } from './Highlight';
 import { ReadToday } from './ReadToday';
+import { PetSays } from '../pet/PetSays';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
 
@@ -125,7 +126,13 @@ function ReadingScreenBody() {
           <ReadToday books={shelf.reading} today={today} />
         </Card>
       ) : null}
-      {shelfOf(shelf.reading, t('reading.noneNow'))}
+      {shelf.reading.length > 0 ? (
+        shelfOf(shelf.reading, '')
+      ) : (
+        <Card>
+          <PetSays text={t('reading.noneNow')} />
+        </Card>
+      )}
 
       {shelf.reading.length > 0 ? (
         <>

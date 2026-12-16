@@ -5,3 +5,4 @@ export * from './pet';
 export * from './stage';
 export * from './traits';
 export * from './bubble';
+export * from './moment';

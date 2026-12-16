@@ -18,7 +18,7 @@ export default function TabsLayout() {
   const float = useElevation('float');
   const insets = useSafeAreaInsets();
   // On a wide window the bar stays as wide as the page it belongs to.
-  const side = Math.max(space.md, (useWindowDimensions().width - maxContentWidth) / 2 + space.md);
+  const side = Math.max(space.lg, (useWindowDimensions().width - maxContentWidth) / 2 + space.lg);
   const tab = (name: TabName, title: string) => ({
     title,
     tabBarAccessibilityLabel: title,

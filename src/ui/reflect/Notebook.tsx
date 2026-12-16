@@ -17,6 +17,7 @@ import { addEnergy, addFriction, addWin, addWorry, removeNote, setSeasonLookBack
 import { Button, Card, Chips, Field } from '@/ui/components';
 import { useFormat } from '@/ui/format';
 import { celebrate } from '@/ui/motion';
+import { PetSays } from '../pet/PetSays';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
 
@@ -110,7 +111,7 @@ export function Wins() {
           return ok;
         }}
       />
-      {wins.length === 0 ? <Empty text={t('notebook.wins.none')} /> : null}
+      {wins.length === 0 ? <PetSays text={t('notebook.wins.none')} /> : null}
       {wins.slice(0, 30).map((n) => (
         <NoteRow key={n.id} note={n} />
       ))}

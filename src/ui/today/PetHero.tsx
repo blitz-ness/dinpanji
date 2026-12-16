@@ -5,8 +5,8 @@
  *
  * Today loads this with import(), so on the web it stays out of the first load.
  */
-import { router, type Href } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { router, useIsFocused, type Href } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import { useValue } from 'tinybase/ui-react';
@@ -15,7 +15,7 @@ import type { Charge } from '@/core/charge/charge';
 import { parseCounts } from '@/core/charge/counts';
 import { forNowKind } from '@/core/charge/forNow';
 import { remainingMs } from '@/core/focus/focus';
-import { bubbleFor, type BubbleKind } from '@/core/pet';
+import { bubbleFor, momentFor, type BubbleKind, type MomentKind } from '@/core/pet';
 import { currentOrNext } from '@/core/pause/pause';
 import { askAboutDay } from '@/core/persona/setup';
 import { checkInTiny } from '@/store/actions';
@@ -39,6 +39,7 @@ import { useFocusFormat } from '../focus/format';
 import { useFormat } from '../format';
 import { celebrate, tick } from '../motion';
 import { Bubble } from '../pet/Bubble';
+import { Moment } from '../pet/Moment';
 import { PetArt, type PetCue } from '../pet/PetArt';
 import { Defs, LinearGradient, Rect, Stop, Svg } from '../pet/svg';
 import { usePetText } from '../pet/usePetText';
@@ -48,6 +49,7 @@ import { useColors } from '../theme';
 import { minTouchTarget, radius, space, type } from '../tokens';
 
 const PET = 136;
+const MOMENT_DELAY = 700;
 
 /** Light-mode skies, top to bottom, by the part of the day; a low Charge turns them to soft lilac. */
 const SKIES = {
@@ -108,6 +110,20 @@ export function PetHero({ today, hour, habits, done, due, reviewDue, predictOn, 
 
   const persona = usePersona();
   const dayAsked = useValue(VALUES.dayAsked) === true;
+
+  // A finished day or a new stage fills the screen, once, after the check-in itself has played.
+  const focused = useIsFocused();
+  const [moment, setMoment] = useState<MomentKind | null>(null);
+  const last = useRef({ done, due, stage: pet.stage });
+  const dayShown = useRef(false);
+  useEffect(() => {
+    const now = { done, due, stage: pet.stage };
+    const kind = momentFor(last.current, now);
+    last.current = now;
+    if (!kind || settings.hidden || (kind === 'dayDone' && dayShown.current)) return;
+    if (done >= due) dayShown.current = true;
+    setTimeout(() => setMoment(kind), MOMENT_DELAY);
+  }, [done, due, pet.stage, settings.hidden]);
 
   const [closed, setClosed] = useState<BubbleKind[]>([]);
 
@@ -184,6 +200,7 @@ export function PetHero({ today, hour, habits, done, due, reviewDue, predictOn, 
 
   return (
     <View style={styles.hero}>
+      {moment && focused ? <Moment kind={moment} pet={pet} settings={settings} done={done} onClose={() => setMoment(null)} /> : null}
       <View style={[StyleSheet.absoluteFill, styles.sky]} importantForAccessibility="no-hide-descendants" pointerEvents="none">
         <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100">
           <Defs>

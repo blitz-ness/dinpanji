@@ -1944,5 +1944,13 @@
       "people": "People and meaning",
       "less": "To cut down"
     }
+  },
+  "moment": {
+    "dayDone": "All done for today!",
+    "dayDoneBody_one": "The one habit you planned is done. {{name}} is proud of you. Enjoy the rest of your day.",
+    "dayDoneBody_other": "Everything you planned is done. {{name}} is proud of you. Enjoy the rest of your day.",
+    "hatched": "{{name}} has hatched!",
+    "grew": "{{name}} grew! New stage: {{stage}}",
+    "go": "Continue"
   }
 }

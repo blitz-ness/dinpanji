@@ -12,6 +12,7 @@ import { useFormat } from '@/ui/format';
 import { useColors } from '@/ui/theme';
 import { minTouchTarget, space, type } from '@/ui/tokens';
 import { EmblemText } from '@/ui/icons/Emblem';
+import { PetSays } from '@/ui/pet/PetSays';
 
 const PatternsCard = lazy(() => import('@/ui/PatternsCard').then((m) => ({ default: m.PatternsCard })));
 
@@ -37,7 +38,7 @@ export function ProgressBody() {
     <>
       {habits.length === 0 ? (
         <Card>
-          <Text style={[type.body, { color: colors.text }]}>{t('statsBody.emptyBody')}</Text>
+          <PetSays text={t('statsBody.emptyBody')} />
           <Button kind="primary" label={t('statsBody.start')} onPress={() => router.push('/habit/new')} />
         </Card>
       ) : null}
