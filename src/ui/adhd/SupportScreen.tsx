@@ -13,7 +13,7 @@ import { setAdhdOn, setAdhdRewards } from '@/store/actions';
 import { useAdhdOn, useAppStore } from '@/store/hooks';
 import { VALUES } from '@/store/rows';
 
-import { Button, Card, Field, Toggle } from '../components';
+import { SectionTitle, Button, Card, Field, Toggle } from '../components';
 import { useFormat } from '../format';
 import { useColors } from '../theme';
 import { space, type } from '../tokens';
@@ -41,8 +41,7 @@ export function SupportScreen() {
   return (
     <>
       <Card>
-        <Text style={[type.body, { color: colors.text }]}>{t('adhd.intro')}</Text>
-        <Toggle label={t('adhd.switch')} hint={t('adhd.switchHint')} value={on} onChange={(v) => setAdhdOn(store, v)} />
+        <Toggle label={t('adhd.switch')} hint={t('adhd.intro')} value={on} onChange={(v) => setAdhdOn(store, v)} />
         <View style={styles.list}>
           {CHANGES.map((c) => (
             <Text key={c} style={[type.body, { color: colors.text }]}>
@@ -53,8 +52,9 @@ export function SupportScreen() {
       </Card>
 
       <Card>
-        <Text style={[type.heading, { color: colors.text }]}>{t('adhd.rewardsTitle')}</Text>
-        <Text style={[type.caption, { color: colors.textMuted }]}>{t('adhd.rewardsHint')}</Text>
+        <SectionTitle inCard info={t('adhd.rewardsHint')}>
+          {t('adhd.rewardsTitle')}
+        </SectionTitle>
         {rewards.map((r) => (
           <View key={r} style={styles.reward}>
             <Text style={[type.body, styles.grow, { color: colors.text }]}>{r}</Text>

@@ -11,7 +11,7 @@ import { tick } from '@/ui/motion';
 import { Pet } from '@/ui/pet/Pet';
 import { useJournalText, usePetText } from '@/ui/pet/usePetText';
 import { useColors } from '@/ui/theme';
-import { palette, radius, space, type, world } from '@/ui/tokens';
+import { radius, space, type, world } from '@/ui/tokens';
 import { Ellipse, Path, Svg } from '@/ui/pet/svg';
 import { Sheet } from '@/ui/world/Sheet';
 import { SkyBack } from '@/ui/world/SkyBack';
@@ -105,6 +105,7 @@ export function PetBody() {
 /** The pet at home: large on its own ground, with each habit's thing around it, lit once it is done today. */
 export function PetHome() {
   const { t } = useTranslation();
+  const colors = useColors();
   const pet = usePet();
   const settings = usePetSettings();
   const habits = useHabits();
@@ -156,14 +157,14 @@ export function PetHome() {
           cue={{ act: 'giggle', n: pats }}
         />
       </Pressable>
-      <View style={styles.plate}>
-        <Text accessibilityRole="header" style={[type.title, styles.center, styles.ink]}>
+      <View style={[styles.plate, { backgroundColor: colors.surface }]}>
+        <Text accessibilityRole="header" style={[type.title, styles.center, { color: colors.text }]}>
           {text.displayName}
         </Text>
         <View style={styles.growth}>
           <ProgressBar value={pet.progress} label={text.next} />
         </View>
-        <Text style={[type.label, styles.center, styles.ink]}>{text.next}</Text>
+        <Text style={[type.label, styles.center, { color: colors.text }]}>{text.next}</Text>
       </View>
       <Sheet />
     </View>
@@ -190,9 +191,7 @@ const styles = StyleSheet.create({
     gap: space.sm,
     padding: space.md,
     borderRadius: radius.lg,
-    backgroundColor: 'rgba(255,255,255,0.94)',
   },
-  ink: { color: palette.light.text },
   center: { textAlign: 'center' },
   growth: { alignSelf: 'stretch' },
   entry: { gap: 2 },

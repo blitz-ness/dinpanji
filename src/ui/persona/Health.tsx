@@ -35,6 +35,7 @@ import {
 import { usePersona } from '@/store/persona';
 import { VALUES } from '@/store/rows';
 import { useSignals } from '@/store/signals';
+import { phoneUseSupported } from '@/phone/phoneUse';
 import { SignalsCard, signalsAvailable } from '@/ui/persona/Signals';
 import { VitalsCard, vitalsAvailable } from '@/ui/persona/Vitals';
 import { Button, Card, Screen, SectionTitle, Stepper } from '@/ui/components';
@@ -114,14 +115,12 @@ function CheckCard({ check }: { check: Check }) {
         </View>
         <Text style={[type.caption, { color: tone }]}>{t(`checkup.status.${check.status}`)}</Text>
       </View>
-      {check.status === 'unknown' ? (
-        <Text style={[type.caption, { color: colors.textMuted }]}>{t(`checkup.${check.id}.unknown`)}</Text>
-      ) : (
-        <Text style={[type.body, { color: colors.text }]}>{value}</Text>
+      {check.status === 'unknown' ? null : <Text style={[type.body, { color: colors.text }]}>{value}</Text>}
+      {check.status === 'good' ? null : (
+        <Text style={[type.caption, { color: colors.textMuted }]}>
+          {t(`checkup.${check.id}.${check.status === 'unknown' ? 'unknown' : 'change'}`)}
+        </Text>
       )}
-      <Text style={[type.caption, { color: colors.textMuted }]}>
-        {check.status === 'good' ? t(`checkup.${check.id}.good`) : t(`checkup.${check.id}.change`)}
-      </Text>
       {action && check.status !== 'good' ? <Button label={action.label} onPress={action.run} /> : null}
     </Card>
   );
@@ -142,7 +141,6 @@ function AboutYou() {
 
   return (
     <Card>
-      <Text style={[type.caption, { color: colors.textMuted }]}>{t('checkup.aboutHint')}</Text>
       {birthYear > 0 ? (
         <Stepper
           label={t('checkup.birthYear')}
@@ -237,13 +235,22 @@ function HealthBody() {
   const order = { gap: 0, unknown: 1, good: 2 } as const;
   const sorted = [...checks].sort((a, b) => order[a.status] - order[b.status]);
   const good = checks.filter((c) => c.status === 'good').length;
+  const signalsInfo = [
+    signalsAvailable ? t('checkup.signals.intro') : '',
+    phoneUseSupported ? t('checkup.signals.phoneHint') : '',
+    t('checkup.signals.computerHint'),
+  ]
+    .filter(Boolean)
+    .join('\n\n');
 
   return (
-    <Screen back title={t('checkup.title')}>
-      <Text style={[type.body, { color: colors.text }]}>{t('checkup.intro')}</Text>
-      <Text style={[type.caption, { color: colors.textMuted }]}>
-        {t('checkup.summary', { good: f.number(good), count: checks.length, total: f.number(checks.length) })}
-      </Text>
+    <Screen
+      back
+      title={t('checkup.title')}
+      scene="health"
+      say={t('checkup.summary', { good: f.number(good), count: checks.length, total: f.number(checks.length) })}
+      info={`${t('checkup.intro')}\n\n${t('checkup.sources')}`}
+    >
       {sorted.map((c) => (
         <CheckCard key={c.id} check={c} />
       ))}
@@ -255,18 +262,17 @@ function HealthBody() {
           </Text>
         ))}
       </Card>
-      <SectionTitle>{t(signalsAvailable ? 'checkup.signals.title' : 'checkup.signals.titleComputer')}</SectionTitle>
+      <SectionTitle info={signalsInfo}>{t(signalsAvailable ? 'checkup.signals.title' : 'checkup.signals.titleComputer')}</SectionTitle>
       <SignalsCard />
       {vitalsAvailable ? (
         <>
-          <SectionTitle>{t('checkup.vitals.title')}</SectionTitle>
+          <SectionTitle info={t('checkup.vitals.intro')}>{t('checkup.vitals.title')}</SectionTitle>
           <VitalsCard />
         </>
       ) : null}
 
-      <SectionTitle>{t('checkup.aboutTitle')}</SectionTitle>
+      <SectionTitle info={t('checkup.aboutHint')}>{t('checkup.aboutTitle')}</SectionTitle>
       <AboutYou />
-      <Text style={[type.caption, { color: colors.textMuted }]}>{t('checkup.sources')}</Text>
     </Screen>
   );
 }

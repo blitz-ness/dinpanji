@@ -89,9 +89,7 @@ function PlanScreenBody() {
   };
 
   return (
-    <Screen back title={t('plan.title')}>
-      <Text style={[type.body, { color: colors.textMuted }]}>{t('plan.intro')}</Text>
-
+    <Screen back title={t('plan.title')} scene="plan" say={t('scene.plan')} info={t('plan.intro')}>
       <SectionTitle>{t('plan.todayTitle')}</SectionTitle>
       <PlanCard today={today} />
 
@@ -117,7 +115,7 @@ function PlanScreenBody() {
 
       {day(tomorrowList, tomorrow, t('plan.tomorrowTitle'))}
 
-      <SectionTitle>{t('plan.settings')}</SectionTitle>
+      <SectionTitle info={t('plan.capHint')}>{t('plan.settings')}</SectionTitle>
       <Card>
         <Stepper
           label={t('plan.cap')}
@@ -128,7 +126,6 @@ function PlanScreenBody() {
           step={30}
           format={duration}
         />
-        <Text style={[type.caption, { color: colors.textMuted }]}>{t('plan.capHint')}</Text>
         <Text style={[type.caption, { color: colors.textMuted }]}>
           {best.learned
             ? t('plan.bestLearned', { time: clock(best.hour * 60) })

@@ -12,13 +12,11 @@ import { DEFAULT_PERSONA, GOALS, MAX_GOALS, type Goal } from '@/core/persona/per
 import { AreaStrings } from '@/i18n/AreaStrings';
 import { requestPermission } from '@/reminders/notify';
 import { createHabit } from '@/store/actions';
-import { useAppStore, usePet, usePetSettings, useToday } from '@/store/hooks';
+import { useAppStore, useToday } from '@/store/hooks';
 import { setPersona, usePersona } from '@/store/persona';
 
 import { Button, Card, Screen } from '../components';
 import { celebrate, tick } from '../motion';
-import { Bubble } from '../pet/Bubble';
-import { Pet } from '../pet/Pet';
 import { useColors } from '../theme';
 import { radius, space, type } from '../tokens';
 import { useClock } from './packUi';
@@ -41,8 +39,6 @@ function WelcomeBody() {
   const store = useAppStore();
   const today = useToday();
   const clock = useClock();
-  const pet = usePet();
-  const settings = usePetSettings();
   const saved = usePersona();
   const persona = saved ?? DEFAULT_PERSONA;
   const [goal, setGoal] = useState<Goal | null>(null);
@@ -66,18 +62,7 @@ function WelcomeBody() {
   };
 
   return (
-    <Screen back title={t('welcome.title')}>
-      <View style={styles.hello}>
-        {settings.hidden ? null : (
-          <View importantForAccessibility="no-hide-descendants">
-            <Pet stage={pet.stage} mood={pet.mood} color={settings.color} traits={[]} size={104} cue={{ act: 'wave', n: goal ? 1 : 0 }} />
-          </View>
-        )}
-        <View style={styles.grow}>
-          <Bubble text={t(goal ? 'welcome.idea' : 'welcome.goal')} tail={settings.hidden ? 'none' : 'left'} />
-        </View>
-      </View>
-
+    <Screen back title={t('welcome.title')} scene="welcome" say={t(goal ? 'welcome.idea' : 'welcome.goal')}>
       {goal === null || !idea ? (
         <>
           <View style={styles.goals}>
@@ -133,8 +118,6 @@ export default function Welcome() {
 }
 
 const styles = StyleSheet.create({
-  hello: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  grow: { flex: 1 },
   goals: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   goal: {
     flexGrow: 1,

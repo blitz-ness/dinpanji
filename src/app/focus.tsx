@@ -78,7 +78,7 @@ export default function FocusScreen() {
   const inRound = blocksToday % 4;
 
   return (
-    <Screen back title={t('focus.title')}>
+    <Screen back title={t('focus.title')} scene={run ? undefined : 'focus'} say={t('focus.say')} info={t('focus.intro')}>
       {run ? (
         <>
           <View style={styles.ringWrap}>
@@ -179,11 +179,11 @@ export default function FocusScreen() {
               />
             </Card>
           ) : null}
-          <Text style={[type.body, { color: colors.textMuted }]}>{t('focus.intro')}</Text>
           <Card>
             <Choice
               scroll
               label={t('focus.forLabel')}
+              info={t('focus.noMinutesHabits')}
               options={[
                 { value: '', label: t('focus.justFocus') },
                 ...minuteHabits.map((h) => ({ value: h.id, emoji: h.emoji, label: h.name })),
@@ -196,9 +196,6 @@ export default function FocusScreen() {
                 setCustom(!(FOCUS_PRESETS as readonly number[]).includes(next));
               }}
             />
-            {minuteHabits.length === 0 ? (
-              <Text style={[type.caption, { color: colors.textMuted }]}>{t('focus.noMinutesHabits')}</Text>
-            ) : null}
             <Choice
               label={t('focus.length')}
               options={[

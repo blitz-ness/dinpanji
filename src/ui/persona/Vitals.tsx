@@ -82,7 +82,6 @@ export function VitalsCard() {
   if (granted === 0) {
     return (
       <Card>
-        <Text style={[type.caption, { color: colors.textMuted }]}>{t('checkup.vitals.intro')}</Text>
         <Button label={t('checkup.vitals.on')} onPress={() => void turnOn()} />
         {note ? <Text style={[type.caption, { color: colors.textMuted }]}>{t('health.denied')}</Text> : null}
       </Card>

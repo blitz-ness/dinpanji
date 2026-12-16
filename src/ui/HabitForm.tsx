@@ -393,9 +393,8 @@ export function HabitForm({
           />
         </Card>
 
-        <SectionTitle>{t('builder.steps')}</SectionTitle>
+        <SectionTitle info={t('builder.stepsHint')}>{t('builder.steps')}</SectionTitle>
         <Card>
-          <Text style={[type.caption, { color: colors.textMuted }]}>{t('builder.stepsHint')}</Text>
           {value.steps.map((step, i) => (
             <View key={i} style={styles.step}>
               <Field

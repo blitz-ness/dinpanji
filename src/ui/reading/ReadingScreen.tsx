@@ -12,7 +12,6 @@ import { useFormat } from '@/ui/format';
 import { HighlightForm } from './Highlight';
 import { ReadToday } from './ReadToday';
 import { celebrate } from '@/ui/motion';
-import { PetSays } from '../pet/PetSays';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
 
@@ -111,9 +110,8 @@ function ReadingScreenBody() {
   const year = today.slice(0, 4);
   const doneThisYear = finishedIn(books, year);
 
-  const shelfOf = (list: Book[], empty: string) => (
+  const shelfOf = (list: Book[]) => (
     <Card>
-      {list.length === 0 ? <Text style={[type.body, { color: colors.textMuted }]}>{empty}</Text> : null}
       {list.map((b) => (
         <BookRow key={b.id} book={b} days={daysByBook.get(b.id) ?? 0} />
       ))}
@@ -121,28 +119,19 @@ function ReadingScreenBody() {
   );
 
   return (
-    <Screen back title={t('reading.title')}>
-      <Text style={[type.body, { color: colors.textMuted }]}>{t('reading.intro')}</Text>
-
-      <SectionTitle>{t('reading.now')}</SectionTitle>
+    <Screen back title={t('reading.title')} scene="reading" say={t('scene.reading')} info={t('reading.intro')}>
+      {shelf.reading.length > 0 ? <SectionTitle>{t('reading.now')}</SectionTitle> : null}
       {shelf.reading.length > 0 ? (
         <Card>
           <ReadToday books={shelf.reading} today={today} />
         </Card>
       ) : null}
-      {shelf.reading.length > 0 ? (
-        shelfOf(shelf.reading, '')
-      ) : (
-        <Card>
-          <PetSays text={t('reading.noneNow')} />
-        </Card>
-      )}
+      {shelf.reading.length > 0 ? shelfOf(shelf.reading) : null}
 
       {shelf.reading.length > 0 ? (
         <>
-          <SectionTitle>{t('reading.keepTitle')}</SectionTitle>
+          <SectionTitle info={t('reading.keepHint')}>{t('reading.keepTitle')}</SectionTitle>
           <Card>
-            <Text style={[type.caption, { color: colors.textMuted }]}>{t('reading.keepHint')}</Text>
             <HighlightForm books={shelf.reading} today={today} />
           </Card>
         </>
@@ -151,29 +140,36 @@ function ReadingScreenBody() {
       <SectionTitle>{t('reading.addTitle')}</SectionTitle>
       <AddBook />
 
-      <SectionTitle>{t('reading.later')}</SectionTitle>
-      {shelfOf(shelf.later, t('reading.noneLater'))}
+      {shelf.later.length > 0 ? <SectionTitle>{t('reading.later')}</SectionTitle> : null}
+      {shelf.later.length > 0 ? shelfOf(shelf.later) : null}
 
-      <SectionTitle>{t('reading.done')}</SectionTitle>
-      <Text style={[type.caption, { color: colors.textMuted }]}>
-        {t('reading.thisYear', { count: doneThisYear, n: f.number(doneThisYear), year: f.digits(Number(year)) })}
-      </Text>
-      {shelfOf(shelf.done, t('reading.noneDone'))}
+      {shelf.done.length > 0 ? (
+        <>
+          <SectionTitle>{t('reading.done')}</SectionTitle>
+          <Text style={[type.caption, { color: colors.textMuted }]}>
+            {t('reading.thisYear', { count: doneThisYear, n: f.number(doneThisYear), year: f.digits(Number(year)) })}
+          </Text>
+          {shelfOf(shelf.done)}
+        </>
+      ) : null}
 
-      <SectionTitle>{t('reading.highlights')}</SectionTitle>
-      <Card>
-        {recent.length === 0 ? <Text style={[type.body, { color: colors.textMuted }]}>{t('reading.noneHighlights')}</Text> : null}
-        {recent.map((h) => (
-          <View key={h.id} style={styles.book}>
-            <Text style={[type.caption, { color: colors.textMuted }]}>
-              {[f.shortDate(h.day), titles.get(h.bookId) ?? '', areaNames.get(h.areaId) ?? ''].filter(Boolean).join(' · ')}
-            </Text>
-            {h.text ? <Text style={[type.body, { color: colors.text }]}>{`“${h.text}”`}</Text> : null}
-            {h.note ? <Text style={[type.body, { color: colors.textMuted }]}>{h.note}</Text> : null}
-            <Button kind="quiet" label={t('common.remove')} onPress={() => removeHighlight(store, h.id)} />
-          </View>
-        ))}
-      </Card>
+      {recent.length > 0 ? (
+        <>
+          <SectionTitle>{t('reading.highlights')}</SectionTitle>
+          <Card>
+            {recent.map((h) => (
+              <View key={h.id} style={styles.book}>
+                <Text style={[type.caption, { color: colors.textMuted }]}>
+                  {[f.shortDate(h.day), titles.get(h.bookId) ?? '', areaNames.get(h.areaId) ?? ''].filter(Boolean).join(' · ')}
+                </Text>
+                {h.text ? <Text style={[type.body, { color: colors.text }]}>{`“${h.text}”`}</Text> : null}
+                {h.note ? <Text style={[type.body, { color: colors.textMuted }]}>{h.note}</Text> : null}
+                <Button kind="quiet" label={t('common.remove')} onPress={() => removeHighlight(store, h.id)} />
+              </View>
+            ))}
+          </Card>
+        </>
+      ) : null}
     </Screen>
   );
 }

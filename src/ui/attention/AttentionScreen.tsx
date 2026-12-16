@@ -32,16 +32,13 @@ function AttentionScreenBody() {
   const hasOffline = day !== undefined && day.offlineStart >= 0;
 
   return (
-    <Screen back title={t('attention.title')}>
-      <Text style={[type.body, { color: colors.textMuted }]}>{t('attention.intro')}</Text>
-
+    <Screen back title={t('attention.title')} scene="attention" say={t('scene.attention')} info={t('attention.intro')}>
       <Card>
         <Intention today={today} day={day} always />
       </Card>
 
-      <SectionTitle>{t('attention.offline')}</SectionTitle>
+      <SectionTitle info={t('attention.offlineHint')}>{t('attention.offline')}</SectionTitle>
       <Card>
-        <Text style={[type.caption, { color: colors.textMuted }]}>{t('attention.offlineHint')}</Text>
         <OfflineNow day={day} />
         {hasOffline ? (
           <>
@@ -73,39 +70,41 @@ function AttentionScreenBody() {
         )}
       </Card>
 
-      <SectionTitle>{t('reset.title')}</SectionTitle>
+      <SectionTitle info={t('reset.intro')}>{t('reset.title')}</SectionTitle>
       <Suspense fallback={null}>
         <ResetSection />
       </Suspense>
 
-      <SectionTitle>{t('attention.pulledTitle')}</SectionTitle>
+      <SectionTitle info={t('attention.pulledHint')}>{t('attention.pulledTitle')}</SectionTitle>
       <Card>
         <PullForm today={today} />
       </Card>
 
-      <SectionTitle>{t('attention.recent')}</SectionTitle>
-      <Card>
-        {counts.length > 0 ? (
-          <Text style={[type.body, { color: colors.text }]}>
-            {t('attention.most', {
-              list: counts
-                .slice(0, 3)
-                .map((c) => `${t(`attention.trigger.${c.trigger}`)} (${f.number(c.count)})`)
-                .join(', '),
-            })}
-          </Text>
-        ) : (
-          <Text style={[type.body, { color: colors.textMuted }]}>{t('attention.none')}</Text>
-        )}
-        {recent.slice(0, 20).map((d) => (
-          <View key={d.id} style={styles.row}>
-            <Text style={[type.body, styles.grow, { color: colors.text }]}>
-              {`${f.shortDate(d.day)} · ${t(`attention.trigger.${d.trigger}`)}${d.text ? ` · ${d.text}` : ''}`}
-            </Text>
-            <Button kind="quiet" label={t('common.remove')} onPress={() => removeDistraction(store, d.id)} />
-          </View>
-        ))}
-      </Card>
+      {recent.length > 0 ? (
+        <>
+          <SectionTitle>{t('attention.recent')}</SectionTitle>
+          <Card>
+            {counts.length > 0 ? (
+              <Text style={[type.body, { color: colors.text }]}>
+                {t('attention.most', {
+                  list: counts
+                    .slice(0, 3)
+                    .map((c) => `${t(`attention.trigger.${c.trigger}`)} (${f.number(c.count)})`)
+                    .join(', '),
+                })}
+              </Text>
+            ) : null}
+            {recent.slice(0, 20).map((d) => (
+              <View key={d.id} style={styles.row}>
+                <Text style={[type.body, styles.grow, { color: colors.text }]}>
+                  {`${f.shortDate(d.day)} · ${t(`attention.trigger.${d.trigger}`)}${d.text ? ` · ${d.text}` : ''}`}
+                </Text>
+                <Button kind="quiet" label={t('common.remove')} onPress={() => removeDistraction(store, d.id)} />
+              </View>
+            ))}
+          </Card>
+        </>
+      ) : null}
     </Screen>
   );
 }

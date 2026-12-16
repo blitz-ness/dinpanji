@@ -95,8 +95,9 @@ const styles = StyleSheet.create({
   pet: { position: 'absolute', left: '26%', bottom: 26 },
   bubble: {
     position: 'absolute',
-    top: space.xs,
-    left: '50%',
+    // Beside the pet's head, over the things on the right.
+    bottom: 92,
+    left: '49%',
     right: '4%',
     alignItems: 'flex-start',
     borderRadius: radius.lg,

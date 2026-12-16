@@ -277,10 +277,20 @@ export function IconSquare({ tint, size = 32, children }: { tint: Tint; size?: n
 }
 
 /** A heading over a group, with an optional icon before it and an optional ⓘ after it. */
-export function SectionTitle({ children, icon, info }: { children: string; icon?: ReactNode; info?: string }) {
+export function SectionTitle({
+  children,
+  icon,
+  info,
+  inCard,
+}: {
+  children: string;
+  icon?: ReactNode;
+  info?: string;
+  /** Lines up with the card's own content. */ inCard?: boolean;
+}) {
   const colors = useColors();
   return (
-    <View style={styles.sectionRow}>
+    <View style={[styles.sectionRow, inCard && styles.sectionInCard]}>
       {icon}
       <Text accessibilityRole="header" style={[type.section, styles.shrink, { color: colors.text }]}>
         {children}
@@ -311,7 +321,6 @@ export function Field({ label, hint, error, ...input }: TextInputProps & { label
       <Label text={label} info={hint} />
       <TextInput
         accessibilityLabel={label}
-        accessibilityHint={hint}
         placeholderTextColor={colors.textMuted}
         style={[
           type.body,
@@ -437,7 +446,6 @@ export function Toggle({
       <Pressable
         accessibilityRole="switch"
         accessibilityLabel={label}
-        accessibilityHint={hint}
         aria-checked={value}
         onPress={() => onChange(!value)}
         style={styles.switchTarget}
@@ -686,6 +694,7 @@ const styles = StyleSheet.create({
   shrink: { flexShrink: 1 },
   spacer: { flex: 1, minWidth: space.sm },
   sectionRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.sm, paddingHorizontal: space.xs },
+  sectionInCard: { marginTop: 0, paddingHorizontal: 0 },
   labelRow: { flexDirection: 'row', alignItems: 'center' },
   menuRow: { flexDirection: 'row', alignItems: 'center', gap: space.md + 2, minHeight: 52, paddingVertical: space.sm },
   menuText: { flex: 1 },

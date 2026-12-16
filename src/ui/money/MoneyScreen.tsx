@@ -83,7 +83,7 @@ function MoneyScreenBody() {
   const past = useMemo(() => [...months].reverse().slice(0, 12), [months]);
 
   return (
-    <Screen back title={t('money.title')} info={t('money.intro')}>
+    <Screen back title={t('money.title')} scene="money" say={t('scene.money')} info={t('money.intro')}>
       <SectionTitle>{t('money.habits')}</SectionTitle>
       <MoneyHabits />
 

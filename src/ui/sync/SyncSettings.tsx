@@ -38,7 +38,7 @@ export function SyncSettings() {
       <Card>
         <Text style={body}>{t('sync.offBody')}</Text>
         <ConnectDrive />
-        <Text style={muted}>{Platform.OS === 'web' ? t('sync.webHint') : t('sync.privacy')}</Text>
+        {Platform.OS === 'web' ? <Text style={muted}>{t('sync.webHint')}</Text> : null}
       </Card>
     );
   }
@@ -99,7 +99,6 @@ export function SyncSettings() {
             })
           }
         />
-        <Text style={muted}>{t('sync.privacy')}</Text>
       </Card>
       <EncryptionSettings encrypted={view.encrypted} locked={view.locked} />
     </>

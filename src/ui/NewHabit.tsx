@@ -81,7 +81,7 @@ function NewHabitBody() {
   };
 
   return (
-    <Screen back title={t('builder.newTitle')}>
+    <Screen back title={t('builder.newTitle')} scene="habit" say={t('scene.habit')}>
       {isOverLimit(active, limit) ? (
         <Card>
           <Text style={[type.body, { color: colors.text }]}>{t('builder.limitTitle', { limit: f.number(limit) })}</Text>

@@ -145,7 +145,6 @@ function ReviewScreen() {
   const [allGrowing, setAllGrowing] = useState(false);
 
   const body = [type.body, { color: colors.text }];
-  const muted = [type.caption, { color: colors.textMuted }];
   const wins = summary.habits.filter((h) => h.verdict === 'win');
   const misses = summary.habits.filter((h) => h.verdict === 'miss');
   const lighter = lighterWeek(summary);
@@ -187,11 +186,12 @@ function ReviewScreen() {
   };
 
   return (
-    <Screen back title={t('reviewPage.title')}>
-      <Text style={[type.body, { color: colors.textMuted }]}>
-        {t('reviewPage.week', { from: f.shortDate(week.start), to: f.shortDate(week.end) })}
-      </Text>
-
+    <Screen
+      back
+      title={t('reviewPage.title')}
+      scene="review"
+      say={t('reviewPage.week', { from: f.shortDate(week.start), to: f.shortDate(week.end) })}
+    >
       <Card>
         <Text style={body}>
           {summary.overall === null
@@ -232,9 +232,8 @@ function ReviewScreen() {
 
       {growing.length > 0 ? (
         <>
-          <SectionTitle>{t('reviewPage.growTitle')}</SectionTitle>
+          <SectionTitle info={t('reviewPage.growHint')}>{t('reviewPage.growTitle')}</SectionTitle>
           <Card>
-            <Text style={muted}>{t('reviewPage.growHint')}</Text>
             {(allGrowing ? growing : growing.slice(0, 1)).map((item) => suggestionRow(item, t('reviewPage.makeBigger')))}
             {!allGrowing && growing.length > 1 ? (
               <Button
@@ -247,13 +246,12 @@ function ReviewScreen() {
         </>
       ) : null}
 
-      <SectionTitle>{t('reviewPage.missesTitle')}</SectionTitle>
+      <SectionTitle info={t('reviewPage.missesHint')}>{t('reviewPage.missesTitle')}</SectionTitle>
       <Card>
         {misses.length === 0 ? (
           <Text style={body}>{t('reviewPage.noMisses')}</Text>
         ) : (
           <>
-            <Text style={muted}>{t('reviewPage.missesHint')}</Text>
             {misses.map((item) =>
               item.suggestion ? (
                 suggestionRow(item, t('reviewPage.makeSmaller'))
@@ -269,8 +267,9 @@ function ReviewScreen() {
 
       {lighter ? (
         <Card>
-          <Text style={[type.heading, { color: colors.text }]}>{t('reviewPage.lighterTitle')}</Text>
-          <Text style={muted}>{t('reviewPage.lighterHint')}</Text>
+          <SectionTitle inCard info={t('reviewPage.lighterHint')}>
+            {t('reviewPage.lighterTitle')}
+          </SectionTitle>
           <Button
             label={
               setAside

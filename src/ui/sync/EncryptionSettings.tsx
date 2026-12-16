@@ -71,7 +71,7 @@ export function EncryptionSettings({ encrypted, locked }: { encrypted: boolean; 
         <View style={{ gap: space.md }}>
           <Field
             label={t('encryption.passphrase')}
-            hint={joining ? undefined : t('encryption.hint', { n: MIN_LENGTH })}
+            hint={[joining ? '' : t('encryption.hint', { n: MIN_LENGTH }), t('encryption.explain')].filter(Boolean).join('\n\n')}
             value={first}
             onChangeText={setFirst}
             secureTextEntry
@@ -119,7 +119,6 @@ export function EncryptionSettings({ encrypted, locked }: { encrypted: boolean; 
       ) : (
         <Button label={t('encryption.start')} onPress={() => setOpen(true)} />
       )}
-      <Text style={muted}>{t('encryption.explain')}</Text>
     </Card>
   );
 }

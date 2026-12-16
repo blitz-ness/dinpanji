@@ -153,7 +153,6 @@ export function PullForm({ today }: { today: DayKey }) {
   return (
     <View style={styles.box}>
       <Text style={[type.heading, { color: colors.text }]}>{t('attention.pulledTitle')}</Text>
-      <Text style={[type.caption, { color: colors.textMuted }]}>{t('attention.pulledHint')}</Text>
       <Chips
         radio
         options={TRIGGERS.map((k) => ({ value: k, label: t(`attention.trigger.${k}`) }))}

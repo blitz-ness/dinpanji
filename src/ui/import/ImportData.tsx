@@ -84,7 +84,6 @@ export function ImportButtons() {
         {preview.first && preview.last
           ? body(t('import.span', { from: format.longDate(preview.first), to: format.longDate(preview.last) }))
           : null}
-        <Text style={[type.caption, { color: colors.textMuted }]}>{t('import.how')}</Text>
         <Button kind="primary" label={t('import.confirm')} onPress={() => save(state.flow, state.plan)} />
         <Button label={t('import.cancel')} onPress={() => setState({ step: 'idle' })} />
       </>
@@ -93,7 +92,6 @@ export function ImportButtons() {
 
   return (
     <>
-      {body(t('import.body'))}
       <Button
         label={state.step === 'reading' ? t('import.reading') : t('import.choose')}
         accessibilityHint={t('import.chooseHint')}

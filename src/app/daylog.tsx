@@ -20,7 +20,7 @@ function DayLogPage() {
   const { t } = useTranslation();
   const today = useToday();
   return (
-    <Screen back title={t('nav.dayLog')}>
+    <Screen back title={t('nav.dayLog')} scene="daylog" say={t('daylog.hint')}>
       <Suspense fallback={null}>
         <DayLogCard key={today} today={today} />
       </Suspense>

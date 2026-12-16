@@ -18,7 +18,7 @@ export default function EnergyRoute() {
 function EnergyPage() {
   const { t } = useTranslation();
   return (
-    <Screen back title={t('nav.energy')}>
+    <Screen back title={t('nav.energy')} scene="energy" say={t('scene.energy')}>
       <Suspense fallback={null}>
         <EnergyCard />
       </Suspense>

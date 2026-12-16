@@ -95,23 +95,20 @@ function HabitDetailScreen() {
     <Screen
       back
       title={habit.name}
+      scene="habit"
+      say={doneToday ? t('detail.doneLine') : undefined}
       right={
         <Pressable
           accessibilityRole="button"
           onPress={() => router.push({ pathname: '/habit/[id]/edit', params: { id: habit.id } })}
-          style={[styles.edit, { borderColor: colors.border }]}
+          style={styles.edit}
         >
-          <Text style={[type.caption, { color: colors.text }]}>{t('detail.edit')}</Text>
+          <Text style={[type.label, styles.editText]}>{t('detail.edit')}</Text>
         </Pressable>
       }
     >
       <SectionTitle>{t('detail.today')}</SectionTitle>
       <Card>
-        {doneToday ? (
-          <Text accessibilityLiveRegion="polite" style={[type.body, { color: colors.accent }]}>
-            {t('detail.doneLine')}
-          </Text>
-        ) : null}
         {habit.health ? (
           <Text style={[type.caption, { color: colors.textMuted }]}>{t(`${healthText}.linkedNote.${habit.health}`)}</Text>
         ) : null}
@@ -198,7 +195,7 @@ function HabitDetailScreen() {
         </>
       ) : null}
 
-      <SectionTitle>{t('detail.going')}</SectionTitle>
+      <SectionTitle info={t('detail.strengthHint')}>{t('detail.going')}</SectionTitle>
       <Card>
         <View style={styles.strengthHead}>
           <Text style={[type.title, { color: colors.accent }]}>{f.percent(data.strength)}</Text>
@@ -210,7 +207,6 @@ function HabitDetailScreen() {
             <View key={p.day} style={[styles.trendBar, { height: Math.max(2, p.score * 40), backgroundColor: colors.accent }]} />
           ))}
         </View>
-        <Text style={[type.caption, { color: colors.textMuted }]}>{t('detail.strengthHint')}</Text>
         <View style={[styles.stats, styles.statsTop, { borderTopColor: colors.border }]}>
           <Stat label={t('detail.last7')} value={pct(data.week)} />
           <Stat label={t('detail.last30')} value={pct(data.month)} />
@@ -241,7 +237,14 @@ function HabitDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  edit: { minHeight: minTouchTarget, paddingHorizontal: space.md, borderWidth: 1, borderRadius: radius.full, justifyContent: 'center' },
+  edit: {
+    minHeight: minTouchTarget,
+    paddingHorizontal: space.md,
+    borderRadius: radius.full,
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0,0,0,0.28)',
+  },
+  editText: { color: '#FFFFFF' },
   counter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
   counterValue: { flex: 1, textAlign: 'center', fontSize: 22 },
   round: { width: 52, height: 52, borderRadius: radius.full, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },

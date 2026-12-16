@@ -77,6 +77,8 @@ const Seasons = lazy(() => import('@/ui/books').then((m) => ({ default: m.Season
 
 const SECTIONS = ['tonight', 'wins', 'worries', 'energy', 'frictions', 'seasons', 'life'] as const;
 type Section = (typeof SECTIONS)[number];
+/** The parts with an explanation of their own, shown by the page's ⓘ. */
+const HINTED: ReadonlySet<Section> = new Set(['wins', 'worries', 'energy', 'frictions', 'seasons']);
 const isSection = (v: unknown): v is Section => (SECTIONS as readonly unknown[]).includes(v);
 
 function Tonight() {
@@ -98,16 +100,17 @@ function Tonight() {
       <Card>
         <Question today={today} />
       </Card>
-      <SectionTitle>{t('reflect.past')}</SectionTitle>
-      <Card>
-        {past.length === 0 ? <Text style={[type.body, { color: colors.textMuted }]}>{t('reflect.nonePast')}</Text> : null}
-        {past.map((r) => (
-          <View key={r.day} style={styles.past}>
-            <Text style={[type.caption, { color: colors.textMuted }]}>{`${f.longDate(r.day)} · ${t(`reflect.prompt.${r.prompt}`)}`}</Text>
-            <Text style={[type.body, { color: colors.text }]}>{r.text}</Text>
-          </View>
-        ))}
-      </Card>
+      {past.length > 0 ? <SectionTitle>{t('reflect.past')}</SectionTitle> : null}
+      {past.length > 0 ? (
+        <Card>
+          {past.map((r) => (
+            <View key={r.day} style={styles.past}>
+              <Text style={[type.caption, { color: colors.textMuted }]}>{`${f.longDate(r.day)} · ${t(`reflect.prompt.${r.prompt}`)}`}</Text>
+              <Text style={[type.body, { color: colors.text }]}>{r.text}</Text>
+            </View>
+          ))}
+        </Card>
+      ) : null}
     </>
   );
 }
@@ -124,7 +127,6 @@ function Life() {
   return (
     <>
       <Card>
-        <Text style={[type.caption, { color: colors.textMuted }]}>{t('reflect.undoneHint')}</Text>
         {undone.map((u) => (
           <View key={u.id} style={styles.row}>
             <Text style={[type.body, styles.grow, { color: colors.text }]}>{u.text}</Text>
@@ -133,6 +135,7 @@ function Life() {
         ))}
         <Field
           label={t('reflect.undoneAdd')}
+          hint={t('reflect.undoneHint')}
           value={draft}
           onChangeText={setDraft}
           maxLength={MAX_UNDONE_LENGTH}
@@ -143,9 +146,8 @@ function Life() {
         />
         {draft.trim() ? <Button kind="primary" label={t('reflect.undoneButton')} onPress={add} /> : null}
       </Card>
-      <SectionTitle>{t('reflect.weeks')}</SectionTitle>
+      <SectionTitle info={t('reflect.weeksHint')}>{t('reflect.weeks')}</SectionTitle>
       <Card>
-        <Text style={[type.caption, { color: colors.textMuted }]}>{t('reflect.weeksHint')}</Text>
         <LifeInWeeks />
       </Card>
     </>
@@ -154,20 +156,26 @@ function Life() {
 
 function ReflectScreenBody() {
   const { t } = useTranslation();
-  const colors = useColors();
   const params = useLocalSearchParams<{ section?: string }>();
   const [section, setSection] = useState<Section>(() => (isSection(params.section) ? params.section : 'tonight'));
 
   return (
-    <Screen back title={t('reflect.title')}>
-      <Text style={[type.body, { color: colors.textMuted }]}>{t('reflect.intro')}</Text>
+    <Screen
+      back
+      title={t('reflect.title')}
+      scene="reflect"
+      say={t('scene.reflect')}
+      info={t(HINTED.has(section) ? `notebook.${section}.hint` : 'reflect.intro')}
+    >
       {/* One part at a time keeps the screen short; each part is one tap away. */}
-      <Chips
-        radio
-        options={SECTIONS.map((s) => ({ value: s, label: t(`notebook.section.${s}`) }))}
-        selected={[section]}
-        onToggle={setSection}
-      />
+      <Card>
+        <Chips
+          radio
+          options={SECTIONS.map((s) => ({ value: s, label: t(`notebook.section.${s}`) }))}
+          selected={[section]}
+          onToggle={setSection}
+        />
+      </Card>
       {section === 'tonight' ? <Tonight /> : null}
       <Suspense fallback={null}>
         {section === 'wins' ? <Wins /> : null}

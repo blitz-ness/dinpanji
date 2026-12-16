@@ -31,7 +31,7 @@ import { askCalendar, calendarGranted, calendarSupported, phoneCalendars, type P
 import { appsOn, chosenCalendars, setAppsOn, setChosenCalendars } from '@/work/local';
 import { recentApps, workAppsSupported, type RecentApp } from '@/work/workApps';
 
-import { Button, Card, Chips, Choice, Stepper, Toggle } from '../components';
+import { SectionTitle, Button, Card, Chips, Choice, Stepper, Toggle } from '../components';
 import { useClock, useDuration, useFormat } from '../format';
 import { useColors } from '../theme';
 import { space, type } from '../tokens';
@@ -41,7 +41,6 @@ const KIND_OPTIONS: AppKind[] = ['work', 'both', 'personal'];
 
 export function WorkSettings() {
   const { t } = useTranslation();
-  const colors = useColors();
   const store = useAppStore();
   const on = useBalanceOn();
   const saved = useValue(VALUES.workHours);
@@ -54,8 +53,7 @@ export function WorkSettings() {
   return (
     <>
       <Card>
-        <Text style={[type.body, { color: colors.text }]}>{t('balance.intro')}</Text>
-        <Toggle label={t('balance.switch')} hint={t('balance.switchHint')} value={on} onChange={turn} />
+        <Toggle label={t('balance.switch')} hint={`${t('balance.intro')}\n\n${t('balance.privacy')}`} value={on} onChange={turn} />
         {on ? <Button kind="quiet" label={t('balance.openCheck')} onPress={() => router.push('/balance')} /> : null}
       </Card>
       {on ? (
@@ -67,9 +65,6 @@ export function WorkSettings() {
           {workAppsSupported ? <Apps /> : null}
         </>
       ) : null}
-      <Card muted>
-        <Text style={[type.caption, { color: colors.textMuted }]}>{t('balance.privacy')}</Text>
-      </Card>
     </>
   );
 }
@@ -109,7 +104,6 @@ export function Week() {
 
 function Hours() {
   const { t } = useTranslation();
-  const colors = useColors();
   const f = useFormat();
   const clock = useClock();
   const store = useAppStore();
@@ -123,8 +117,9 @@ function Hours() {
   const last = 24 * 60 - STEP;
   return (
     <Card>
-      <Text style={[type.heading, { color: colors.text }]}>{t('balance.hoursTitle')}</Text>
-      <Text style={[type.caption, { color: colors.textMuted }]}>{t('balance.hoursHint')}</Text>
+      <SectionTitle inCard info={t('balance.hoursHint')}>
+        {t('balance.hoursTitle')}
+      </SectionTitle>
       <Stepper
         label={t('balance.start')}
         value={hours.start}
@@ -239,8 +234,9 @@ function ExtraWorkCard() {
   const recent = extras.filter((e) => e.day >= addDays(today, -29)).reverse();
   return (
     <Card>
-      <Text style={[type.heading, { color: colors.text }]}>{t('balance.extraTitle')}</Text>
-      <Text style={[type.caption, { color: colors.textMuted }]}>{t('balance.extraHint')}</Text>
+      <SectionTitle inCard info={t('balance.extraHint')}>
+        {t('balance.extraTitle')}
+      </SectionTitle>
       {chosen ? (
         <>
           <Choice
@@ -333,8 +329,9 @@ function Calendars() {
 
   return (
     <Card>
-      <Text style={[type.heading, { color: colors.text }]}>{t('balance.calendarTitle')}</Text>
-      <Text style={[type.caption, { color: colors.textMuted }]}>{t('balance.calendarHint')}</Text>
+      <SectionTitle inCard info={t('balance.calendarHint')}>
+        {t('balance.calendarTitle')}
+      </SectionTitle>
       {granted === false ? (
         <Button label={t('balance.calendarAllow')} onPress={() => void allow()} />
       ) : calendars.length === 0 ? (

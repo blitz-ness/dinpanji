@@ -105,7 +105,6 @@ export function ExportButtons() {
 
   return (
     <>
-      <Text style={[type.body, { color: colors.text }]}>{t('export.body')}</Text>
       <Button
         label={busy === 'json' ? t('export.working') : t('export.json')}
         accessibilityHint={t('export.jsonHint')}

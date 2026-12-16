@@ -40,12 +40,14 @@ export default function HabitPrefs() {
       <Card>
         <MenuRow title={t('settings.season')} detail={t('settings.seasonHint')} onPress={() => router.push('/pause')} />
       </Card>
-      <SectionTitle>{t('settings.reminders')}</SectionTitle>
-      <Card>
-        <Text style={[type.body, { color: colors.text }]}>
-          {remindersSupported ? t('settings.remindersPhone') : t('settings.remindersWeb')}
-        </Text>
-      </Card>
+      <SectionTitle info={t(remindersSupported ? 'settings.remindersPhone' : 'settings.remindersWeb')}>
+        {t('settings.reminders')}
+      </SectionTitle>
+      {remindersSupported ? null : (
+        <Card>
+          <Text style={[type.body, { color: colors.text }]}>{t('settings.remindersOnlyPhone')}</Text>
+        </Card>
+      )}
       {remindersSupported ? (
         <Card>
           <Toggle

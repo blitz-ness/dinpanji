@@ -343,13 +343,12 @@ function ProfileView({ persona, onEdit }: { persona: Persona; onEdit: () => void
         <Button kind="quiet" label={t('profile.edit')} onPress={onEdit} />
       </Card>
 
-      <SectionTitle>{t('profile.noticed')}</SectionTitle>
+      <SectionTitle info={t('profile.noticedHint')}>{t('profile.noticed')}</SectionTitle>
       <Card>
         {insights.length === 0 ? (
           <Text style={[type.caption, { color: colors.textMuted }]}>{t('profile.noticedEmpty')}</Text>
         ) : (
           <>
-            <Text style={[type.caption, { color: colors.textMuted }]}>{t('profile.noticedHint')}</Text>
             {insights.map((i) => (
               <InsightRow key={i.id} insight={i} ignored={persona.ignored.includes(i.id)} habits={habits} />
             ))}
@@ -419,7 +418,7 @@ function ProfileBody() {
   const fresh = { ...DEFAULT_PERSONA, sleepNeed: needForAge(birthYear > 0 ? Number(today.slice(0, 4)) - birthYear : null) };
   const [editing, setEditing] = useState(params.edit === '1');
   return (
-    <Screen back title={t('profile.title')}>
+    <Screen back title={t('profile.title')} scene="profile" say={t('scene.profile')}>
       {!persona || editing ? (
         <Questions start={persona ?? fresh} onDone={() => setEditing(false)} />
       ) : (

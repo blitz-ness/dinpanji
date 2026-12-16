@@ -17,7 +17,6 @@ import { addEnergy, addFriction, addWin, addWorry, removeNote, setSeasonLookBack
 import { Button, Card, Chips, Field } from '@/ui/components';
 import { useFormat } from '@/ui/format';
 import { celebrate } from '@/ui/motion';
-import { PetSays } from '../pet/PetSays';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
 
@@ -89,13 +88,11 @@ function Empty({ text }: { text: string }) {
 
 export function Wins() {
   const { t } = useTranslation();
-  const colors = useColors();
   const store = useAppStore();
   const today = useToday();
   const wins = notesOf(useNotes(), 'win');
   return (
     <Card>
-      <Text style={[type.caption, { color: colors.textMuted }]}>{t('notebook.wins.hint')}</Text>
       <QuickAdd
         label={t('notebook.wins.add')}
         placeholder={t('notebook.wins.placeholder')}
@@ -106,7 +103,6 @@ export function Wins() {
           return ok;
         }}
       />
-      {wins.length === 0 ? <PetSays text={t('notebook.wins.none')} /> : null}
       {wins.slice(0, 30).map((n) => (
         <NoteRow key={n.id} note={n} />
       ))}
@@ -129,7 +125,6 @@ export function Worries() {
   };
   return (
     <Card>
-      <Text style={[type.caption, { color: colors.textMuted }]}>{t('notebook.worries.hint')}</Text>
       <Field label={t('notebook.worries.add')} value={draft} onChangeText={setDraft} maxLength={MAX_NOTE_TEXT} />
       <View style={styles.buttons}>
         <Button label={t('notebook.worries.mine')} disabled={!draft.trim()} onPress={() => sort('mine')} style={styles.grow} />
@@ -175,7 +170,6 @@ export function Energy() {
   const todays = notesOf(notes, 'energy').filter((n) => n.day === today);
   return (
     <Card>
-      <Text style={[type.caption, { color: colors.textMuted }]}>{t('notebook.energy.hint')}</Text>
       <Chips
         radio
         options={(['give', 'drain'] as const).map((s) => ({ value: s, label: t(`notebook.energy.${s}`) }))}
@@ -228,7 +222,6 @@ export function Frictions() {
   const fixed = all.filter((n) => n.done).slice(0, 10);
   return (
     <Card>
-      <Text style={[type.caption, { color: colors.textMuted }]}>{t('notebook.frictions.hint')}</Text>
       <QuickAdd
         label={t('notebook.frictions.add')}
         placeholder={t('notebook.frictions.placeholder')}

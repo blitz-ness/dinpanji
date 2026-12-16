@@ -85,20 +85,22 @@ function AimCard({ kind, areas }: { kind: AimKind; areas: LifeArea[] }) {
             onToggle={(id) => setAreaId((cur) => (cur === id ? '' : id))}
           />
         ) : null}
-        <View style={styles.buttons}>
-          <Button kind="primary" label={t('compass.save')} disabled={!draft.trim()} onPress={save} style={styles.grow} />
-          {editing ? <Button kind="quiet" label={t('common.cancel')} onPress={() => setEditing(false)} /> : null}
-          {editing && aim ? (
-            <Button
-              kind="quiet"
-              label={t('common.remove')}
-              onPress={() => {
-                setAim(store, period, '', '');
-                setEditing(false);
-              }}
-            />
-          ) : null}
-        </View>
+        {draft.trim() || editing ? (
+          <View style={styles.buttons}>
+            <Button kind="primary" label={t('compass.save')} disabled={!draft.trim()} onPress={save} style={styles.grow} />
+            {editing ? <Button kind="quiet" label={t('common.cancel')} onPress={() => setEditing(false)} /> : null}
+            {editing && aim ? (
+              <Button
+                kind="quiet"
+                label={t('common.remove')}
+                onPress={() => {
+                  setAim(store, period, '', '');
+                  setEditing(false);
+                }}
+              />
+            ) : null}
+          </View>
+        ) : null}
       </Card>
     );
   }
@@ -298,9 +300,7 @@ function CompassScreenBody() {
   const unlinked = habits.filter((h) => !h.archived && !areas.some((a) => a.id === links.get(h.id))).length;
 
   return (
-    <Screen back title={t('compass.title')}>
-      <Text style={[type.body, { color: colors.textMuted }]}>{t('compass.intro')}</Text>
-
+    <Screen back title={t('compass.title')} scene="compass" say={t('scene.compass')} info={t('compass.intro')}>
       <SectionTitle>{t('compass.aims')}</SectionTitle>
       <AimCard kind="year" areas={areas} />
       <AimCard kind="quarter" areas={areas} />
