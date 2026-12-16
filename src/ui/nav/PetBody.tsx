@@ -8,7 +8,7 @@ import { useActiveDays, useHabits, useLogs, usePet, usePetSettings, useReviews, 
 import { Button, Card, ProgressBar, SectionTitle } from '@/ui/components';
 import { useFormat } from '@/ui/format';
 import { tick } from '@/ui/motion';
-import { PetArt } from '@/ui/pet/PetArt';
+import { Pet } from '@/ui/pet/Pet';
 import { useJournalText, usePetText } from '@/ui/pet/usePetText';
 import { useColors } from '@/ui/theme';
 import { radius, space, type } from '@/ui/tokens';
@@ -52,7 +52,7 @@ export function PetBody() {
         }}
         style={[styles.stageCard, { backgroundColor: colors.sky2 }]}
       >
-        <PetArt stage={pet.stage} mood={pet.mood} color={settings.color} traits={traits} size={220} cue={{ act: 'giggle', n: pats }} />
+        <Pet stage={pet.stage} mood={pet.mood} color={settings.color} traits={traits} size={220} cue={{ act: 'giggle', n: pats }} />
         <Text accessibilityRole="header" style={[type.title, { color: colors.text }]}>
           {text.displayName}
         </Text>

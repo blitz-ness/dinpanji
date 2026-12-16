@@ -40,7 +40,8 @@ import { useFormat } from '../format';
 import { celebrate, tick, useReducedMotion } from '../motion';
 import { Bubble } from '../pet/Bubble';
 import { Moment } from '../pet/Moment';
-import { PetArt, type PetCue } from '../pet/PetArt';
+import { Pet } from '../pet/Pet';
+import type { PetCue } from '../pet/PetArt';
 import { Defs, LinearGradient, Rect, Stop, Svg } from '../pet/svg';
 import { usePetText } from '../pet/usePetText';
 import { useSlipHint } from '../predict/Hints';
@@ -229,7 +230,7 @@ export function PetHero({ today, hour, habits, done, due, reviewDue, predictOn, 
             }}
             style={styles.pet}
           >
-            <PetArt
+            <Pet
               stage={pet.stage}
               mood={run && run.pausedAt === null ? 'focusing' : pet.mood}
               color={settings.color}

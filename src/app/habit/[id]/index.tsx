@@ -134,7 +134,7 @@ function HabitDetailScreen() {
                 : t('today.countProgress', {
                     amount: f.number(amount),
                     target: f.number(habit.target),
-                    unit: habit.unit || t('builder.unitDefault'),
+                    unit: habit.unit || t('today.unitDefault'),
                   })}
             </Text>
             <Pressable

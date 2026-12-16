@@ -303,7 +303,6 @@
     "stretch": "Stretch and yoga",
     "stretchTitle": "Stretch and yoga",
     "stretchIntro": "Short, gentle routines. Move slowly, stop if anything hurts, and skip any pose that doesn't suit your body.",
-    "minutes": "{{time}}",
     "routine": {
       "desk": {
         "name": "Desk reset",
@@ -338,8 +337,6 @@
     "skip": "Next pose",
     "stop": "Stop",
     "done": "Done. {{time}} of stretching, logged as mobility.",
-    "again": "Choose another",
-    "start": "Start",
     "pose": {
       "neckStretch": {
         "name": "Neck stretch",
@@ -510,8 +507,6 @@
     "save": "Save",
     "saved": "Saved. Sleep well.",
     "edit": "Change it",
-    "evening": "Shows from 6 in the evening. You can answer now too.",
-    "answerNow": "Answer now",
     "past": "Past answers",
     "nonePast": "No answers yet.",
     "undone": "Leaving undone on purpose",
@@ -1495,7 +1490,6 @@
     "strength": "Habit strength",
     "strengthLabel": "Habit strength {{percent}}",
     "strengthHint": "Strength grows with each day done and fades slowly on a miss. It never resets to zero.",
-    "numbers": "Numbers",
     "last7": "Last 7 days",
     "last30": "Last 30 days",
     "totalDays": "Days done",
@@ -1896,14 +1890,8 @@
     }
   },
   "statsBody": {
-    "title": "Progress",
-    "week": "This week",
-    "dayBar": "{{date}}: {{done}} of {{planned}} done",
-    "month": "Last 30 days",
-    "monthDetail": "{{done}} of {{planned}} planned check-ins done",
     "strengths": "Habit strength",
     "strengthRow": "{{name}}, strength {{percent}}",
-    "none": "No habits yet.",
     "archived": "Archived",
     "patterns": "How your days go",
     "emptyBody": "Your progress shows here once you have a habit to check in.",
@@ -1952,5 +1940,115 @@
     "hatched": "{{name}} has hatched!",
     "grew": "{{name}} grew! New stage: {{stage}}",
     "go": "Continue"
+  },
+  "journal": {
+    "planted": "You planted {{name}} with your first check-in.",
+    "stage": "{{name}} grew into a {{stage}}.",
+    "trait": "{{name}} learned its first trait: {{trait}}.",
+    "secondTrait": "{{name}} learned a second trait: {{trait}}.",
+    "welcomeBack": "You came back after {{days}} quiet days, and {{name}} threw a party.",
+    "rooted": "{{habit}} took root.",
+    "strong": "{{habit}} grew strong.",
+    "oldHabit": "A deleted habit",
+    "review": "{{name}} wrote about your review of the week of {{week}}.",
+    "reviewWithOneThing": "{{name}} wrote about your review of the week of {{week}}. Next up: {{oneThing}}"
+  },
+  "trait": {
+    "reader": "a reader",
+    "mover": "a mover",
+    "calm": "calm",
+    "maker": "a maker",
+    "learner": "a learner",
+    "carer": "caring",
+    "explorer": "an explorer"
+  },
+  "traitLook": {
+    "reader": "wears reading glasses",
+    "mover": "wears a sports headband",
+    "calm": "glows softly",
+    "maker": "keeps a pencil handy",
+    "learner": "wears a graduation cap",
+    "carer": "carries a heart",
+    "explorer": "wears an explorer's scarf"
+  },
+  "health": {
+    "title": "Health Connect",
+    "link": {
+      "steps": "Fill in from my steps",
+      "exercise": "Fill in from my exercise minutes"
+    },
+    "hint": "Sirel can read this from Health Connect on your phone. It only reads, and the numbers stay on your devices.",
+    "linkedHint": "Filled in each time you open the app, for the last 7 days. Anything you add by hand counts on top.",
+    "unavailable": "Health Connect isn't on this phone. On Android 13 and older you can install it from the Play Store.",
+    "needsUpdate": "Health Connect needs an update from the Play Store first.",
+    "denied": "Sirel didn't get access. You can allow it later in Health Connect's settings.",
+    "stepsUnit": "steps",
+    "linkedNote": {
+      "steps": "Filled in from your steps in Health Connect.",
+      "exercise": "Filled in from your exercise minutes in Health Connect."
+    },
+    "openSettings": "Open Health Connect settings"
+  },
+  "appleHealth": {
+    "title": "Apple Health",
+    "hint": "Sirel can read this from Apple Health on your iPhone. It only reads, and the numbers stay on your devices.",
+    "linkedHint": "Filled in each time you open the app, for the last 7 days. Anything you add by hand counts on top. If nothing shows up, check that Sirel may read your data in the Health app.",
+    "unavailable": "Apple Health isn't on this device.",
+    "needsUpdate": "Apple Health needs an update first.",
+    "denied": "Apple Health didn't open. You can try again, or allow Sirel later in the Health app.",
+    "linkedNote": {
+      "steps": "Filled in from your steps in Apple Health.",
+      "exercise": "Filled in from your exercise minutes and workouts in Apple Health."
+    },
+    "openSettings": "Open the Health app"
+  },
+  "builder": {
+    "newTitle": "New habit",
+    "create": "Create habit",
+    "name": "Name",
+    "namePlaceholder": "Read",
+    "nameRequired": "Give the habit a name.",
+    "obvious": "Make it obvious",
+    "identity": "Who this helps you become",
+    "identityPlaceholder": "a reader",
+    "identityHint": "Each check-in is a vote for this person.",
+    "cue": "After I…",
+    "cuePlaceholder": "pour my morning tea",
+    "cueHint": "Tie it to something you already do every day.",
+    "place": "Where",
+    "placePlaceholder": "at the kitchen table",
+    "timeOfDay": "Time of day",
+    "easy": "Make it easy",
+    "tiny": "Tiny version",
+    "tinyPlaceholder": "read one page",
+    "tinyHint": "On a hard day, doing this still counts as done.",
+    "kind": "How you check in",
+    "target": "Daily goal",
+    "unit": "Unit",
+    "unitPlaceholder": "glasses",
+    "minutes": "Minutes a day",
+    "avoidHint": "Check in on days you held back. On the habit's page you can also log urges you let pass, slips and what set them off.",
+    "when": "When",
+    "whichDays": "Which days",
+    "timesPerWeek": "Times a week",
+    "timesPerMonth": "Times a month",
+    "everyNDays": "Once every this many days",
+    "reminders": "Reminders",
+    "noReminders": "No reminders. Add one if a gentle nudge helps.",
+    "addReminder": "Add a reminder",
+    "removeReminder": "Remove the {{time}} reminder",
+    "hour": "Hour",
+    "minute": "Minute",
+    "attractive": "Make it meaningful",
+    "reason": "Why it matters to you",
+    "reasonPlaceholder": "so I fall asleep calmer",
+    "limitTitle": "You're working on {{limit}} habits already.",
+    "limitBody": "Fewer habits, done well, beat many done half way. You can archive one, or raise your limit.",
+    "limitRaise": "Change the limit",
+    "steps": "Steps",
+    "stepsHint": "Optional. Give a routine a few steps to tick off each day; ticking the last one marks the habit done.",
+    "stepLabel": "Step {{n}}",
+    "removeStep": "Remove step {{n}}",
+    "addStep": "Add a step"
   }
 }

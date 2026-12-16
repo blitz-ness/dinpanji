@@ -26,7 +26,7 @@ import { tick } from './motion';
 import { useColors } from './theme';
 import { space, type } from './tokens';
 
-const GuessLine = lazy(() => import('./predict/Hints').then((m) => ({ default: m.GuessLine })));
+const GuessLine = lazy(() => import('./today/chunk').then((m) => ({ default: m.GuessLine })));
 const SleepDebtLine = lazy(() => import('./SleepDebtLine').then((m) => ({ default: m.SleepDebtLine })));
 
 const MOOD_FACES = ['😞', '🙁', '😐', '🙂', '😄'] as const;

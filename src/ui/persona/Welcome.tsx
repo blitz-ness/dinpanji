@@ -18,7 +18,7 @@ import { setPersona, usePersona } from '@/store/persona';
 import { Button, Card, Screen } from '../components';
 import { celebrate, tick } from '../motion';
 import { Bubble } from '../pet/Bubble';
-import { PetArt } from '../pet/PetArt';
+import { Pet } from '../pet/Pet';
 import { useColors } from '../theme';
 import { radius, space, type } from '../tokens';
 import { useClock } from './packUi';
@@ -70,14 +70,7 @@ function WelcomeBody() {
       <View style={styles.hello}>
         {settings.hidden ? null : (
           <View importantForAccessibility="no-hide-descendants">
-            <PetArt
-              stage={pet.stage}
-              mood={pet.mood}
-              color={settings.color}
-              traits={[]}
-              size={104}
-              cue={{ act: 'wave', n: goal ? 1 : 0 }}
-            />
+            <Pet stage={pet.stage} mood={pet.mood} color={settings.color} traits={[]} size={104} cue={{ act: 'wave', n: goal ? 1 : 0 }} />
           </View>
         )}
         <View style={styles.grow}>

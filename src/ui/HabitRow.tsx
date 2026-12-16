@@ -34,7 +34,7 @@ export function useProgressText(item: TodayItem): string {
   const parts: string[] = [];
   if (habit.kind === 'count') {
     parts.push(
-      t('today.countProgress', { amount: f.number(amount), target: f.number(habit.target), unit: habit.unit || t('builder.unitDefault') }),
+      t('today.countProgress', { amount: f.number(amount), target: f.number(habit.target), unit: habit.unit || t('today.unitDefault') }),
     );
   } else if (habit.kind === 'minutes') {
     parts.push(t('today.minutesProgress', { amount: f.number(amount), target: f.number(habit.target) }));

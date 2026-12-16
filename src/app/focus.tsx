@@ -24,7 +24,7 @@ import { useFocusFormat } from '@/ui/focus/format';
 import { AreaStrings } from '@/i18n/AreaStrings';
 import { useFormat } from '@/ui/format';
 import { tick } from '@/ui/motion';
-import { PetArt } from '@/ui/pet/PetArt';
+import { Pet } from '@/ui/pet/Pet';
 import { ProgressRing } from '@/ui/ProgressRing';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
@@ -102,7 +102,7 @@ export default function FocusScreen() {
               </Text>
               {petSettings.hidden ? null : (
                 <View style={styles.pet} importantForAccessibility="no-hide-descendants">
-                  <PetArt
+                  <Pet
                     stage={pet.stage}
                     mood={run.pausedAt !== null ? pet.mood : 'focusing'}
                     color={petSettings.color}

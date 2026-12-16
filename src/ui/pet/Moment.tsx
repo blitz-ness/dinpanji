@@ -13,7 +13,7 @@ import type { PetSettings } from '@/store/hooks';
 import { Button } from '../components';
 import { useColors } from '../theme';
 import { maxContentWidth, petPalette, space, type } from '../tokens';
-import { PetArt } from './PetArt';
+import { Pet } from './Pet';
 import { usePetText } from './usePetText';
 
 const DANCE = { act: 'dance', n: 1 } as const;
@@ -45,7 +45,7 @@ export function Moment({
       <SafeAreaView style={[styles.page, { backgroundColor: colors.sky1 }]}>
         {reduced ? null : <FallingLeaves />}
         <ScrollView contentContainerStyle={styles.content}>
-          <PetArt
+          <Pet
             stage={pet.stage}
             mood="happy"
             color={settings.color}

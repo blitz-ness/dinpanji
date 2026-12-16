@@ -4,7 +4,7 @@
  */
 import { lazy, Suspense } from 'react';
 
-const HealthScreen = lazy(() => import('@/ui/persona/ProfileScreen').then((m) => ({ default: m.HealthScreen })));
+const HealthScreen = lazy(() => import('@/ui/today/chunk').then((m) => ({ default: m.HealthScreen })));
 
 export default function HealthRoute() {
   return (

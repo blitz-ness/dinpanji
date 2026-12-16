@@ -1,5 +1,4 @@
 {
-  "appName": "Sirel",
   "common": {
     "back": "Back",
     "cancel": "Cancel",
@@ -70,7 +69,8 @@
     "doneFold_one": "{{n}} done today",
     "doneFold_other": "{{n}} done today",
     "laterFold_one": "{{n}} not due today",
-    "laterFold_other": "{{n}} not due today"
+    "laterFold_other": "{{n}} not due today",
+    "unitDefault": "times"
   },
   "garden": {
     "title": "Life",
@@ -120,56 +120,6 @@
     "journalLess": "Show the latest only",
     "toHatch": "Your first check-in hatches it."
   },
-  "builder": {
-    "newTitle": "New habit",
-    "create": "Create habit",
-    "name": "Name",
-    "namePlaceholder": "Read",
-    "nameRequired": "Give the habit a name.",
-    "obvious": "Make it obvious",
-    "identity": "Who this helps you become",
-    "identityPlaceholder": "a reader",
-    "identityHint": "Each check-in is a vote for this person.",
-    "cue": "After I…",
-    "cuePlaceholder": "pour my morning tea",
-    "cueHint": "Tie it to something you already do every day.",
-    "place": "Where",
-    "placePlaceholder": "at the kitchen table",
-    "timeOfDay": "Time of day",
-    "easy": "Make it easy",
-    "tiny": "Tiny version",
-    "tinyPlaceholder": "read one page",
-    "tinyHint": "On a hard day, doing this still counts as done.",
-    "kind": "How you check in",
-    "target": "Daily goal",
-    "unit": "Unit",
-    "unitPlaceholder": "glasses",
-    "unitDefault": "times",
-    "minutes": "Minutes a day",
-    "avoidHint": "Check in on days you held back. On the habit's page you can also log urges you let pass, slips and what set them off.",
-    "when": "When",
-    "whichDays": "Which days",
-    "timesPerWeek": "Times a week",
-    "timesPerMonth": "Times a month",
-    "everyNDays": "Once every this many days",
-    "reminders": "Reminders",
-    "noReminders": "No reminders. Add one if a gentle nudge helps.",
-    "addReminder": "Add a reminder",
-    "removeReminder": "Remove the {{time}} reminder",
-    "hour": "Hour",
-    "minute": "Minute",
-    "attractive": "Make it meaningful",
-    "reason": "Why it matters to you",
-    "reasonPlaceholder": "so I fall asleep calmer",
-    "limitTitle": "You're working on {{limit}} habits already.",
-    "limitBody": "Fewer habits, done well, beat many done half way. You can archive one, or raise your limit.",
-    "limitRaise": "Change the limit",
-    "steps": "Steps",
-    "stepsHint": "Optional. Give a routine a few steps to tick off each day; ticking the last one marks the habit done.",
-    "stepLabel": "Step {{n}}",
-    "removeStep": "Remove step {{n}}",
-    "addStep": "Add a step"
-  },
   "stats": {
     "tapCell": "Tap a day to see its numbers.",
     "cellValue": "{{date}}: {{percent}} done",
@@ -179,7 +129,6 @@
   "settings": {
     "title": "Settings",
     "language": "Language",
-    "focus": "Focus",
     "limit": "Habits at a time",
     "limitHint": "A gentle limit helps you do a few things well. Raise it whenever you're ready.",
     "reminders": "Reminders",
@@ -192,8 +141,6 @@
     "petName": "Name",
     "petColor": "Colour",
     "petShow": "On the Today screen",
-    "petShowOn": "Show it",
-    "petShowOff": "Hide it",
     "petHint": "Hiding it gives you a calm, tracker-only Today screen. It keeps growing either way.",
     "sync": "Sync",
     "help": "Help and feedback",
@@ -203,15 +150,10 @@
     "privacy": "Privacy policy",
     "updates": "Check for new versions",
     "updatesHint": "Once a day, the app asks the project's GitHub page whether a newer version is out.",
-    "updatesOn": "On",
-    "updatesOff": "Off",
     "areas": "Areas",
     "season": "Take a gentle season",
     "seasonHint": "For illness, travel or a hard stretch: your habits rest, keep their strength and stay quiet until you're back.",
-    "profile": "Your profile",
-    "profileBody": "A few answers about your day shape your reminders, starter packs and what Today shows. It keeps learning from what you do.",
     "health": "Your health",
-    "healthBody": "See how your week compares with health guidelines, from what you already log.",
     "adhd": "Focus support",
     "work": "Work-life balance",
     "habits": "Habits and reminders",
@@ -245,36 +187,6 @@
     "bodyWhy": "Remember why: {{reason}}. Start with {{tiny}}",
     "bodyNeverTwice": "Missed last time? That's fine. Just don't miss twice: {{tiny}}",
     "bodyStart": "Just start. Two minutes is enough: {{tiny}}"
-  },
-  "trait": {
-    "reader": "a reader",
-    "mover": "a mover",
-    "calm": "calm",
-    "maker": "a maker",
-    "learner": "a learner",
-    "carer": "caring",
-    "explorer": "an explorer"
-  },
-  "traitLook": {
-    "reader": "wears reading glasses",
-    "mover": "wears a sports headband",
-    "calm": "glows softly",
-    "maker": "keeps a pencil handy",
-    "learner": "wears a graduation cap",
-    "carer": "carries a heart",
-    "explorer": "wears an explorer's scarf"
-  },
-  "journal": {
-    "planted": "You planted {{name}} with your first check-in.",
-    "stage": "{{name}} grew into a {{stage}}.",
-    "trait": "{{name}} learned its first trait: {{trait}}.",
-    "secondTrait": "{{name}} learned a second trait: {{trait}}.",
-    "welcomeBack": "You came back after {{days}} quiet days, and {{name}} threw a party.",
-    "rooted": "{{habit}} took root.",
-    "strong": "{{habit}} grew strong.",
-    "oldHabit": "A deleted habit",
-    "review": "{{name}} wrote about your review of the week of {{week}}.",
-    "reviewWithOneThing": "{{name}} wrote about your review of the week of {{week}}. Next up: {{oneThing}}"
   },
   "petColor": {
     "moss": "Moss",
@@ -317,7 +229,6 @@
     "paused": "Paused",
     "leftLabel_one": "{{n}} minute left",
     "leftLabel_other": "{{n}} minutes left",
-    "progress": "Session progress",
     "pause": "Pause",
     "resume": "Resume",
     "finish": "Finish and save",
@@ -370,37 +281,6 @@
     "run_one": "{{n}} day in a row",
     "run_other": "{{n}} days in a row",
     "quarterAim": "This quarter: {{aim}}"
-  },
-  "health": {
-    "title": "Health Connect",
-    "link": {
-      "steps": "Fill in from my steps",
-      "exercise": "Fill in from my exercise minutes"
-    },
-    "hint": "Sirel can read this from Health Connect on your phone. It only reads, and the numbers stay on your devices.",
-    "linkedHint": "Filled in each time you open the app, for the last 7 days. Anything you add by hand counts on top.",
-    "unavailable": "Health Connect isn't on this phone. On Android 13 and older you can install it from the Play Store.",
-    "needsUpdate": "Health Connect needs an update from the Play Store first.",
-    "denied": "Sirel didn't get access. You can allow it later in Health Connect's settings.",
-    "stepsUnit": "steps",
-    "linkedNote": {
-      "steps": "Filled in from your steps in Health Connect.",
-      "exercise": "Filled in from your exercise minutes in Health Connect."
-    },
-    "openSettings": "Open Health Connect settings"
-  },
-  "appleHealth": {
-    "title": "Apple Health",
-    "hint": "Sirel can read this from Apple Health on your iPhone. It only reads, and the numbers stay on your devices.",
-    "linkedHint": "Filled in each time you open the app, for the last 7 days. Anything you add by hand counts on top. If nothing shows up, check that Sirel may read your data in the Health app.",
-    "unavailable": "Apple Health isn't on this device.",
-    "needsUpdate": "Apple Health needs an update first.",
-    "denied": "Apple Health didn't open. You can try again, or allow Sirel later in the Health app.",
-    "linkedNote": {
-      "steps": "Filled in from your steps in Apple Health.",
-      "exercise": "Filled in from your exercise minutes and workouts in Apple Health."
-    },
-    "openSettings": "Open the Health app"
   },
   "trends": {
     "title": "Trends"

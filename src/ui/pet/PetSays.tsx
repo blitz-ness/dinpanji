@@ -1,14 +1,10 @@
-import { lazy, Suspense } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { usePet, usePetSettings } from '@/store/hooks';
 
 import { useColors } from '../theme';
 import { space, type } from '../tokens';
-
-const PetArt = lazy(() => import('./PetArt').then((m) => ({ default: m.PetArt })));
-
-const SIZE = 112;
+import { Pet } from './Pet';
 
 /** An empty page's one line, with the pet beside it for company (unless it is hidden). */
 export function PetSays({ text }: { text: string }) {
@@ -18,11 +14,7 @@ export function PetSays({ text }: { text: string }) {
   if (settings.hidden) return <Text style={[type.body, { color: colors.textMuted }]}>{text}</Text>;
   return (
     <View style={styles.box}>
-      <View style={styles.pet}>
-        <Suspense fallback={null}>
-          <PetArt stage={pet.stage} mood={pet.mood} color={settings.color} traits={[]} size={SIZE} />
-        </Suspense>
-      </View>
+      <Pet stage={pet.stage} mood={pet.mood} color={settings.color} traits={[]} size={112} />
       <Text style={[type.body, styles.text, { color: colors.textMuted }]}>{text}</Text>
     </View>
   );
@@ -30,6 +22,5 @@ export function PetSays({ text }: { text: string }) {
 
 const styles = StyleSheet.create({
   box: { alignItems: 'center', gap: space.sm },
-  pet: { width: SIZE, height: SIZE },
   text: { textAlign: 'center' },
 });
