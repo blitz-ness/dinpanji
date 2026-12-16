@@ -80,8 +80,10 @@ function planOf(overrides: Partial<ImportPlan> = {}): ImportPlan {
       { id: 'k2', bookId: 'nobook', day: '2026-12-11', text: 'Lost', note: '', areaId: '' },
     ],
     readDays: [
-      { bookId: 'b1', day: '2026-12-11' },
+      { bookId: 'b1', day: '2026-12-11', minutes: 25 },
       { bookId: 'b1', day: '2026-12-14' },
+      { bookId: 'none', day: '2026-12-11', minutes: 10 },
+      { bookId: 'nobook', day: '2026-12-11' },
     ],
     pauses: [{ id: 'z1', from: '2026-11-20', to: '2026-11-24', reason: 'travel', note: '' }],
     people: [{ id: 'pp1', name: 'Rahim', every: 14, close: true, note: '', since: '2026-11-01' }],
@@ -161,7 +163,10 @@ describe('saving an import', () => {
     expect(tableToHighlights(store.getTable(TABLES.highlights))).toEqual([
       { id: 'k1', bookId: 'b1', day: '2026-12-11', text: 'Depth is rare', note: '', areaId: areas[1]?.id },
     ]);
-    expect(Object.keys(store.getTable(TABLES.readDays))).toEqual(['b1|2026-12-11']);
+    expect(store.getTable(TABLES.readDays)).toEqual({
+      'b1|2026-12-11': { bookId: 'b1', day: '2026-12-11', minutes: 25 },
+      'none|2026-12-11': { bookId: 'none', day: '2026-12-11', minutes: 10 },
+    });
   });
 
   it('changes nothing the second time the same file is imported', () => {

@@ -2,49 +2,39 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { finishedIn, MAX_AUTHOR, MAX_TITLE, shelves, type Book, type BookStatus } from '@/core/reading/reading';
+import { finishedIn, shelves, type Book, type BookStatus } from '@/core/reading/reading';
+import type { BookHit } from '@/core/reading/search';
 import { AreaStrings } from '@/i18n/AreaStrings';
 import { addBook, removeBook, removeHighlight, setBookStatus } from '@/store/actions';
 import { useAppStore, useAreas, useBooks, useHighlights, useReadDays, useToday } from '@/store/hooks';
-import { Button, Card, Choice, Field, Screen, SectionTitle } from '@/ui/components';
+import { Button, Card, Screen, SectionTitle } from '@/ui/components';
 import { confirm } from '@/ui/confirm';
 import { useFormat } from '@/ui/format';
 import { HighlightForm } from './Highlight';
-import { ReadToday } from './ReadToday';
+import { BookField } from './BookField';
+import { LogReading } from './LogReading';
 import { celebrate } from '@/ui/motion';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
 
 /** When a book is added, read outside render. */
 const stamp = () => Date.now();
+const NONE: BookHit = { title: '', author: '' };
 
+/** A book to read one day, or one already finished. Books being read come from logging. */
 function AddBook() {
   const { t } = useTranslation();
   const store = useAppStore();
   const today = useToday();
-  const [title, setTitle] = useState('');
-  const [author, setAuthor] = useState('');
-  const [status, setStatus] = useState<BookStatus>('reading');
-  const add = () => {
-    if (addBook(store, title, author, status, today, stamp())) {
-      setTitle('');
-      setAuthor('');
-    }
+  const [book, setBook] = useState<BookHit>(NONE);
+  const add = (status: BookStatus) => {
+    if (addBook(store, book.title, book.author, status, today, stamp())) setBook(NONE);
   };
   return (
     <Card>
-      <Field label={t('reading.title_')} value={title} onChangeText={setTitle} maxLength={MAX_TITLE} />
-      <Field label={t('reading.author')} value={author} onChangeText={setAuthor} maxLength={MAX_AUTHOR} onSubmitEditing={add} />
-      <Choice<BookStatus>
-        options={[
-          { value: 'reading', label: t('reading.status.reading') },
-          { value: 'later', label: t('reading.status.later') },
-          { value: 'done', label: t('reading.status.done') },
-        ]}
-        value={status}
-        onChange={setStatus}
-      />
-      <Button label={t('reading.addBook')} disabled={!title.trim()} onPress={add} />
+      <BookField label={t('reading.title_')} value={book} onChange={setBook} />
+      <Button label={t('reading.addLater')} disabled={!book.title.trim()} onPress={() => add('later')} />
+      <Button kind="quiet" label={t('reading.addDone')} disabled={!book.title.trim()} onPress={() => add('done')} />
     </Card>
   );
 }
@@ -94,6 +84,7 @@ function ReadingScreenBody() {
   const colors = useColors();
   const store = useAppStore();
   const today = useToday();
+  const [open, setOpen] = useState<'line' | 'book' | null>(null);
   const books = useBooks();
   const highlights = useHighlights();
   const readDays = useReadDays();
@@ -120,15 +111,12 @@ function ReadingScreenBody() {
 
   return (
     <Screen back title={t('reading.title')} scene="reading" say={t('scene.reading')} info={t('reading.intro')}>
+      <LogReading reading={shelf.reading} today={today} />
+
       {shelf.reading.length > 0 ? <SectionTitle>{t('reading.now')}</SectionTitle> : null}
-      {shelf.reading.length > 0 ? (
-        <Card>
-          <ReadToday books={shelf.reading} today={today} />
-        </Card>
-      ) : null}
       {shelf.reading.length > 0 ? shelfOf(shelf.reading) : null}
 
-      {shelf.reading.length > 0 ? (
+      {open === 'line' && shelf.reading.length > 0 ? (
         <>
           <SectionTitle info={t('reading.keepHint')}>{t('reading.keepTitle')}</SectionTitle>
           <Card>
@@ -136,9 +124,13 @@ function ReadingScreenBody() {
           </Card>
         </>
       ) : null}
-
-      <SectionTitle>{t('reading.addTitle')}</SectionTitle>
-      <AddBook />
+      {open === 'book' ? <AddBook /> : null}
+      <View style={styles.more}>
+        {shelf.reading.length > 0 && open !== 'line' ? (
+          <Button kind="quiet" label={t('reading.keepTitle')} onPress={() => setOpen('line')} />
+        ) : null}
+        {open !== 'book' ? <Button kind="quiet" label={t('reading.addTitle')} onPress={() => setOpen('book')} /> : null}
+      </View>
 
       {shelf.later.length > 0 ? <SectionTitle>{t('reading.later')}</SectionTitle> : null}
       {shelf.later.length > 0 ? shelfOf(shelf.later) : null}
@@ -177,6 +169,7 @@ function ReadingScreenBody() {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.sm },
   book: { gap: space.xs },
+  more: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.sm },
 });
 
 export function ReadingScreen() {

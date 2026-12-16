@@ -1,7 +1,9 @@
 import { createMergeableStore } from 'tinybase';
 import { describe, expect, it } from 'vitest';
 
-import { addBook, addHighlight, removeBook, setBookStatus, setMoneyMonth, setReadDay } from './actions';
+import { NO_BOOK, readMinutes } from '@/core/reading/reading';
+
+import { addBook, addHighlight, clearReading, logReading, removeBook, setBookStatus, setMoneyMonth, setReadDay } from './actions';
 import { TABLES, tableToBooks, tableToHighlights, tableToMoneyMonths, tableToReadDays } from './rows';
 
 const DAY = '2026-12-13';
@@ -58,5 +60,21 @@ describe('money and reading', () => {
     removeBook(store, id);
     expect(tableToHighlights(store.getTable(TABLES.highlights))).toEqual([]);
     expect(tableToReadDays(store.getTable(TABLES.readDays))).toEqual([{ bookId: other, day: DAY }]);
+  });
+
+  it('adds up minutes with or without a book, and a highlight leaves them alone', () => {
+    const store = createMergeableStore('a');
+    const id = addBook(store, 'Deep Work', '', 'reading', DAY, 1) ?? '';
+    logReading(store, id, DAY, 20);
+    logReading(store, id, DAY, 15);
+    logReading(store, NO_BOOK, DAY, 10);
+    logReading(store, NO_BOOK, '2026-12-12', 5);
+    addHighlight(store, id, DAY, 'Depth is rare', '', '');
+    const days = tableToReadDays(store.getTable(TABLES.readDays));
+    expect(days).toContainEqual({ bookId: id, day: DAY, minutes: 35 });
+    expect(readMinutes(days, DAY, DAY)).toBe(45);
+    expect(readMinutes(days, '2026-12-07', DAY)).toBe(50);
+    clearReading(store, DAY);
+    expect(tableToReadDays(store.getTable(TABLES.readDays))).toEqual([{ bookId: NO_BOOK, day: '2026-12-12', minutes: 5 }]);
   });
 });

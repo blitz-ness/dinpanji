@@ -33,10 +33,16 @@ export interface Highlight {
   areaId: string;
 }
 
+/** The book id of reading logged without naming a book. */
+export const NO_BOOK = 'none';
+const DAY_MINUTES = 24 * 60;
+
 /** A day you read a book; one row per book and day, keyed `bookId|day`. */
 export interface ReadDay {
   bookId: string;
   day: DayKey;
+  /** Minutes read, when they were logged. */
+  minutes?: number;
 }
 
 const clean = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
@@ -96,7 +102,19 @@ export function normaliseHighlight(id: unknown, row: Record<string, unknown>): H
 
 export function normaliseReadDay(row: Record<string, unknown>): ReadDay | null {
   if (typeof row.bookId !== 'string' || !row.bookId || !isDayKey(row.day)) return null;
-  return { bookId: row.bookId, day: row.day };
+  const minutes = cleanReadMinutes(row.minutes);
+  return { bookId: row.bookId, day: row.day, ...(minutes > 0 ? { minutes } : {}) };
+}
+
+export function cleanReadMinutes(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) ? Math.min(DAY_MINUTES, Math.max(0, Math.round(value))) : 0;
+}
+
+/** Minutes read between two days, both included. */
+export function readMinutes(days: Iterable<ReadDay>, from: DayKey, to: DayKey): number {
+  let sum = 0;
+  for (const d of days) if (d.day >= from && d.day <= to) sum += d.minutes ?? 0;
+  return sum;
 }
 
 /** Books by status, the ones you're reading first, then the newest. */

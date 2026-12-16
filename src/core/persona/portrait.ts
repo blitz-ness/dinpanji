@@ -85,7 +85,7 @@ export interface PortraitInput {
   burnout: readonly BurnoutCheck[];
   computers: readonly ComputerDay[];
   contacts: readonly { day: DayKey; personId: string }[];
-  readDays: readonly { day: DayKey }[];
+  readDays: readonly { day: DayKey; minutes?: number }[];
   books: readonly { status: string; finishedOn: string }[];
   /** 'HH:MM', as answered and refined by what was learned; null before the profile is set up. */
   wake: string | null;
@@ -288,6 +288,8 @@ export function portrait(input: PortraitInput): Portrait {
       { key: 'readDays', unit: 'number', value: days },
       { key: 'booksDone', unit: 'number', value: finished },
     ];
+    const minutes = recent(input.readDays).reduce((s, d) => s + (d.minutes ?? 0), 0);
+    if (minutes > 0) facts.push({ key: 'readWeek', unit: 'minutes', value: minutes / (PORTRAIT_DAYS / 7) });
     return { key: 'reading', score: null, note: 'reads', facts };
   }
 
