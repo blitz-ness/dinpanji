@@ -7,7 +7,7 @@ import type { DayKey } from '@/core/dates';
 import { setDailyDone, setDailyOne } from '@/store/actions';
 import { useAppStore, useDailies } from '@/store/hooks';
 
-import { Button, Card, Chips, Field } from './components';
+import { Button, Card, Chips, Field, MenuRow } from './components';
 import { useFormat } from './format';
 import { celebrate, tick } from './motion';
 import { useColors } from './theme';
@@ -18,10 +18,21 @@ function now(): number {
 }
 
 /**
- * Today's one thing at the top of Today: pick it, tag it as the frog, and
+ * Today's one thing, a single line on Today until tapped: pick it, tag it as the frog, and
  * mark it done. Yesterday's unfinished one can be carried over.
  */
-export function OneThingCard({ today, onDone, quarterAim }: { today: DayKey; onDone?: () => void; quarterAim?: string | null }) {
+export function OneThingCard({
+  today,
+  onDone,
+  quarterAim,
+  weekThing,
+}: {
+  today: DayKey;
+  onDone?: () => void;
+  quarterAim?: string | null;
+  /** The one thing picked in the weekly review, as a reminder while today's is open. */
+  weekThing?: string | null;
+}) {
   const { t } = useTranslation();
   const f = useFormat();
   const colors = useColors();
@@ -31,6 +42,7 @@ export function OneThingCard({ today, onDone, quarterAim }: { today: DayKey; onD
   const carry = useMemo(() => (item ? null : carryOver(dailies, today)), [dailies, item, today]);
   const stats = useMemo(() => dailyStats(dailies, today), [dailies, today]);
   const [editing, setEditing] = useState(false);
+  const [asked, setAsked] = useState(false);
   const [draft, setDraft] = useState('');
   const [frog, setFrog] = useState(false);
 
@@ -54,6 +66,19 @@ export function OneThingCard({ today, onDone, quarterAim }: { today: DayKey; onD
     setDailyDone(store, today, 0);
     tick();
   };
+
+  if (!item && !asked) {
+    const hint = carry
+      ? t('daily.carryOver', { text: carry.text, day: f.shortDate(carry.day) })
+      : weekThing
+        ? `${t('review.oneThingLabel')}: ${weekThing}`
+        : undefined;
+    return (
+      <Card muted>
+        <MenuRow icon="🎯" title={t('daily.title')} detail={hint} onPress={() => setAsked(true)} />
+      </Card>
+    );
+  }
 
   if (!item || editing) {
     return (

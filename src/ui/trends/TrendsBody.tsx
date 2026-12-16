@@ -11,6 +11,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useValue } from 'tinybase/ui-react';
 
 import { charge } from '@/core/charge/charge';
+import { parseCounts } from '@/core/charge/counts';
 import { addDays, type DayKey } from '@/core/dates';
 import { dailySummary } from '@/core/habits/stats';
 import { sleepNeedFromText } from '@/core/persona/sleepNeed';
@@ -20,9 +21,11 @@ import { VALUES } from '@/store/rows';
 import { useSignals } from '@/store/signals';
 import { useVitals } from '@/store/vitals';
 
-import { Card, Choice, Chevron, SectionTitle } from '../components';
+import { Button, Card, Choice, Chevron, SectionTitle } from '../components';
 import { useDuration, useFormat } from '../format';
 import { Path, Svg } from '../pet/svg';
+import { CountsCard } from '../pulse/Counts';
+import { DayTiles } from '../pulse/DayTiles';
 import { useColors } from '../theme';
 import { minTouchTarget, radius, space, type } from '../tokens';
 
@@ -43,6 +46,8 @@ export function TrendsBody() {
   const need = sleepNeedFromText(useValue(VALUES.persona));
   const [range, setRange] = useState<TrendRange>('week');
   const n = RANGE_DAYS[range];
+  const savedCounts = useValue(VALUES.pulseCounts);
+  const [countsOpen, setCountsOpen] = useState(false);
 
   const active = useMemo(() => habits.filter((h) => !h.archived), [habits]);
   const summary = useMemo(() => dailySummary(active, logs, today, 2 * n), [active, logs, today, n]);
@@ -83,6 +88,8 @@ export function TrendsBody() {
 
   return (
     <>
+      <DayTiles today={today} />
+
       <Choice
         options={(['week', 'month', 'year'] as const).map((r) => ({ value: r, label: t(`trendsBody.range.${r}`) }))}
         value={range}
@@ -181,6 +188,12 @@ export function TrendsBody() {
             <Text style={[type.caption, { color: colors.textMuted }]}>{t('trendsBody.healthNote')}</Text>
           </Card>
         </>
+      ) : null}
+
+      {countsOpen ? (
+        <CountsCard initial={parseCounts(savedCounts)} onDone={() => setCountsOpen(false)} />
+      ) : habits.length > 0 ? (
+        <Button kind="quiet" label={t('counts.title')} onPress={() => setCountsOpen(true)} />
       ) : null}
     </>
   );

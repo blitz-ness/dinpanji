@@ -15,10 +15,8 @@ interface Props {
   item: TodayItem;
   onTap: (item: TodayItem) => void;
   onTiny: (item: TodayItem) => void;
-  /** The habit to do next: an amber outline and a Now marker. */
-  now?: boolean;
-  /** On a low-Charge day, offer the tiny version first. */
-  tinyFirst?: boolean;
+  /** Offer the tiny version after a missed day. Off in lists, so they stay short. */
+  nudge?: boolean;
 }
 
 /** The progress text under a habit's name on the Today screen. */
@@ -51,7 +49,7 @@ export function useProgressText(item: TodayItem): string {
   return parts.join(' · ');
 }
 
-function HabitRowInner({ item, onTap, onTiny, now, tinyFirst }: Props) {
+function HabitRowInner({ item, onTap, onTiny, nudge }: Props) {
   const { t } = useTranslation();
   const colors = useColors();
   const raised = useElevation();
@@ -92,7 +90,6 @@ function HabitRowInner({ item, onTap, onTiny, now, tinyFirst }: Props) {
       style={[
         styles.row,
         done ? { backgroundColor: colors.doneSoft } : [raised, { backgroundColor: colors.surface }],
-        now && !done ? { borderWidth: 2, borderColor: colors.warm } : null,
       ]}
     >
       <Pressable
@@ -112,10 +109,8 @@ function HabitRowInner({ item, onTap, onTiny, now, tinyFirst }: Props) {
           <Text style={[type.bodyStrong, { color: colors.text }]} numberOfLines={2}>
             {habit.name}
           </Text>
-          {progress || (now && !done) ? (
+          {progress ? (
             <Text style={[type.caption, { color: colors.textMuted }]} numberOfLines={2}>
-              {now && !done ? <Text style={{ color: colors.warmText, fontWeight: '700' }}>{`● ${t('today.now')}`}</Text> : null}
-              {now && !done && progress ? ' · ' : ''}
               {progress}
             </Text>
           ) : null}
@@ -126,7 +121,7 @@ function HabitRowInner({ item, onTap, onTiny, now, tinyFirst }: Props) {
               ))}
             </View>
           ) : null}
-          {(item.missedLast || tinyFirst) && habit.tiny && !done ? (
+          {nudge && item.missedLast && habit.tiny && !done ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('today.tinyAction', { tiny: habit.tiny })}
@@ -137,7 +132,7 @@ function HabitRowInner({ item, onTap, onTiny, now, tinyFirst }: Props) {
               style={[styles.nudge, { backgroundColor: colors.warmSoft }]}
             >
               <Text style={[type.caption, { color: colors.warmText }]}>
-                {item.missedLast ? t('today.neverMissTwice', { tiny: habit.tiny }) : t('today.tinyFirst', { tiny: habit.tiny })}
+                {t('today.neverMissTwice', { tiny: habit.tiny })}
               </Text>
             </Pressable>
           ) : null}
@@ -224,28 +219,3 @@ const styles = StyleSheet.create({
   },
   partial: { position: 'absolute', bottom: 0, left: 0, right: 0, opacity: 0.3 },
 });
-
-const TIME_ICONS: Record<string, string> = {
-  morning: 'M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4',
-  afternoon: 'M12 3v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M18.4 5.6l-2.1 2.1',
-  evening: 'M18.5 14.5A7 7 0 0 1 9.5 5.5a7 7 0 1 0 9 9z',
-  anytime: 'M7 9a3 3 0 1 0 0 6c3 0 7-6 10-6a3 3 0 1 1 0 6c-3 0-7-6-10-6z',
-};
-
-/** A 16pt drawn icon for a time-of-day heading on Today. */
-export function TimeIcon({ time, color }: { time: string; color: string }) {
-  const sun = time === 'morning' || time === 'afternoon';
-  return (
-    <Svg width={16} height={16} viewBox="0 0 24 24">
-      {sun ? <Path d="M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z" fill={color} /> : null}
-      <Path
-        d={TIME_ICONS[time] ?? ''}
-        stroke={color}
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill={time === 'evening' ? color : 'none'}
-      />
-    </Svg>
-  );
-}

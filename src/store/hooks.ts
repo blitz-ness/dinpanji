@@ -320,11 +320,6 @@ export function useAdhdOn(): boolean {
   return useValue(VALUES.adhdOn) === true;
 }
 
-/** Whether the calm card shows on Today. Off until turned on. */
-export function useCalmOn(): boolean {
-  return useValue(VALUES.calmOn) === true;
-}
-
 /** Whether body and rest is in use. Off until turned on. */
 export function useBodyOn(): boolean {
   return useValue(VALUES.bodyOn) === true;

@@ -17,11 +17,11 @@ import { cleanAiText, slipPrompt, type SlipFacts } from '@/core/predict/aiWordin
 import { guessToday, type DayGuess } from '@/core/predict/dayGuess';
 import { SHARED } from '@/core/predict/shared';
 import { atRiskToday, slipModelFor, type SlipInput, type SlipModel } from '@/core/predict/slip';
-import { checkInTiny, setDayLogField } from '@/store/actions';
-import { useAppStore, useDayLogs, useDeviceId, useHabits, useLogs, usePausedDays } from '@/store/hooks';
+import { setDayLogField } from '@/store/actions';
+import { useAppStore, useDayLogs, useHabits, useLogs, usePausedDays } from '@/store/hooks';
 import { VALUES } from '@/store/rows';
 import { useSignals } from '@/store/signals';
-import { Button, Card } from '@/ui/components';
+import { Button } from '@/ui/components';
 import { useFormat } from '@/ui/format';
 import { tick } from '@/ui/motion';
 import { useColors } from '@/ui/theme';
@@ -62,66 +62,43 @@ function useAiWording(facts: SlipFacts | null): string | null {
   return answer?.key === key ? answer.line : (aiCache.get(key) ?? null);
 }
 
-export function SlipCard({ today }: { today: DayKey }) {
+export interface SlipHint {
+  habitId: string;
+  tiny: string;
+  text: string;
+  detail: string;
+}
+
+/** The habit most likely to slip today, in words for the pet's bubble, or null. `on` is off when predictions are. */
+export function useSlipHint(today: DayKey, on: boolean): SlipHint | null {
   const { t, i18n } = useTranslation();
   const aiOn = useValue(VALUES.aiOn) === true;
   const f = useFormat();
-  const colors = useColors();
-  const store = useAppStore();
-  const device = useDeviceId();
   const habits = useHabits();
   const logs = useLogs();
   const dayLogs = useDayLogs();
   const paused = usePausedDays();
   const signals = useSignals();
   const sleepNeed = sleepNeedFromText(useValue(VALUES.persona));
-  const [hidden, setHidden] = useState(false);
   const input = useMemo<SlipInput>(
     () => ({ habits, logs, dayLogs, paused, sleepNeed, signals, today }),
     [habits, logs, dayLogs, paused, sleepNeed, signals, today],
   );
-  const risk = useMemo(() => atRiskToday(input, slipModel(input)), [input]);
+  const risk = useMemo(() => (on ? atRiskToday(input, slipModel(input)) : null), [input, on]);
   const habit = risk ? habits.find((h) => h.id === risk.habitId) : undefined;
   const why = risk ? risk.reasons.map((r) => t(`predict.reason.${r}`, { day: f.weekdayName(risk.weekday) })).join(' ') : '';
   const aiText = useAiWording(
     aiOn && i18n.language.startsWith('en') && habit ? { name: habit.name, reasons: why ? [why] : [], tiny: habit.tiny } : null,
   );
-  if (hidden || !risk || !habit) return null;
-  return (
-    <Card muted>
-      <Text style={[type.body, { color: colors.text }]}>{t('predict.slip', { name: `${habit.emoji} ${habit.name}` })}</Text>
-      {aiText ? (
-        <>
-          <Text style={[type.body, { color: colors.text }]}>{aiText}</Text>
-          <Text style={[type.caption, { color: colors.textMuted }]}>{t('predict.byAi')}</Text>
-        </>
-      ) : (
-        <>
-          {why ? <Text style={[type.caption, { color: colors.textMuted }]}>{why}</Text> : null}
-          <Text style={[type.caption, { color: colors.textMuted }]}>
-            {habit.tiny ? t('predict.tiny', { tiny: habit.tiny }) : t('predict.small')}
-          </Text>
-        </>
-      )}
-      {risk.research ? (
-        <Text style={[type.caption, { color: colors.textMuted }]}>
-          {SHARED?.slip ? t('predict.fromShared', { people: SHARED.people }) : t('predict.fromResearch')}
-        </Text>
-      ) : null}
-      <View style={styles.row}>
-        {habit.tiny ? (
-          <Button
-            label={t('predict.doTiny')}
-            onPress={() => {
-              checkInTiny(store, habit.id, today, device, Date.now());
-              tick();
-            }}
-          />
-        ) : null}
-        <Button kind="quiet" label={t('predict.notNow')} onPress={() => setHidden(true)} />
-      </View>
-    </Card>
-  );
+  if (!risk || !habit) return null;
+  const small = habit.tiny ? t('predict.tiny', { tiny: habit.tiny }) : t('predict.small');
+  const source = risk.research ? (SHARED?.slip ? t('predict.fromShared', { people: SHARED.people }) : t('predict.fromResearch')) : '';
+  return {
+    habitId: habit.id,
+    tiny: habit.tiny,
+    text: t('predict.slip', { name: `${habit.emoji} ${habit.name}` }),
+    detail: (aiText ? [aiText, t('predict.byAi'), source] : [why, small, source]).filter(Boolean).join(' '),
+  };
 }
 
 /** The guess at the top of the open check-in; one tap fills in what is still empty. */

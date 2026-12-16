@@ -70,7 +70,7 @@ export function NowCard({ view, today, hour, onTap, onTiny }: Props) {
       <Text style={[type.caption, { color: colors.textMuted }]}>{t('adhd.title')}</Text>
       {next ? (
         <>
-          <HabitRow item={next.item} onTap={onTap} onTiny={onTiny} />
+          <HabitRow item={next.item} onTap={onTap} onTiny={onTiny} nudge />
           {reward ? <Text style={[type.body, { color: colors.text }]}>{t('adhd.reward', { reward })}</Text> : null}
           <View style={styles.row}>
             {run ? null : (

@@ -1,3 +1,2 @@
-/** One chunk for the calm area's Today card and the stretch screen, so nothing of them is in the first load. */
-export { CalmCard } from './CalmCard';
+/** The area's own chunk, loaded with import() after the first paint. */
 export { StretchScreen } from './StretchScreen';

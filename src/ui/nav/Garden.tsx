@@ -1,22 +1,24 @@
 import { router, type Href } from 'expo-router';
-import { useMemo } from 'react';
+import { lazy, Suspense, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { reviewDue } from '@/core/habits/review';
-import { useHabits, useReviews, useToday, useWeekStart } from '@/store/hooks';
+import { currentOrNext } from '@/core/pause/pause';
+import { useHabits, usePauses, useReviews, useToday, useWeekStart } from '@/store/hooks';
 
 import { SectionTitle } from '../components';
 import { useColors } from '../theme';
 import { radius, space, type } from '../tokens';
-import { useAreas, type Area, type Door } from './areas';
+import { useAreas, type Area, type AreaKey } from './areas';
 import { Icon } from './Icon';
 import { Tile, TileGrid } from './Tile';
 
-function go(door: Door) {
-  if ('href' in door) router.push(door.href);
-  else router.navigate({ pathname: '/', params: { bud: door.bud } });
-}
+// These show only when they have something for today, so they load after the tiles.
+const NotebookCard = lazy(() => import('@/ui/books').then((m) => ({ default: m.NotebookCard })));
+const ResetCard = lazy(() => import('@/ui/books').then((m) => ({ default: m.ResetCard })));
+const PeopleCard = lazy(() => import('@/ui/people/PeopleCard').then((m) => ({ default: m.PeopleCard })));
+const MoneyCard = lazy(() => import('@/ui/money/area').then((m) => ({ default: m.MoneyCard })));
 
 /** Asks before an area is turned on, with the few lines that say what it adds. */
 function askToPlant(title: string, body: string, yes: string, no: string): Promise<boolean> {
@@ -31,7 +33,7 @@ function askToPlant(title: string, body: string, yes: string, no: string): Promi
 
 /**
  * The Life tab: everything you can do, each in a fixed spot. Focus, Breathe and Stretch sit on top,
- * then a tile for each area that is on, then the areas that are off as seeds to plant.
+ * then anything due today, a tile for each area that is on, and the areas that are off as seeds to plant.
  */
 export function GardenBody() {
   const { t } = useTranslation();
@@ -42,6 +44,9 @@ export function GardenBody() {
   const today = useToday();
   const weekStart = useWeekStart();
   const due = useMemo(() => reviewDue(habits, reviews, today, weekStart), [habits, reviews, today, weekStart]);
+  const pauses = usePauses();
+  const resting = useMemo(() => currentOrNext(pauses, today) !== null, [pauses, today]);
+  const on = (key: AreaKey) => areas.some((a) => a.key === key && a.on);
   const seeds = areas.filter((a) => !a.on);
 
   const plant = async (area: Area) => {
@@ -70,26 +75,25 @@ export function GardenBody() {
         <QuickKey icon="stretch" label={t('life.quick.stretch')} onPress={() => router.push('/stretch')} />
       </View>
 
+      <Suspense fallback={null}>
+        {on('reflect') ? <NotebookCard today={today} /> : null}
+        {on('attention') ? <ResetCard today={today} /> : null}
+        {on('people') ? <PeopleCard today={today} /> : null}
+        {on('money') ? <MoneyCard today={today} /> : null}
+      </Suspense>
+
       <TileGrid>
         {areas
           .filter((a) => a.on)
-          .flatMap((a) =>
-            a.tiles.map((tile) => (
-              <Tile
-                key={tile.name}
-                icon={tile.icon}
-                label={t(`nav.${tile.name}`)}
-                tint={
-                  a.key === 'compass' || a.key === 'people' || a.key === 'money'
-                    ? 'warm'
-                    : a.tiles.length > 1 || a.key === 'reflect'
-                      ? 'sky'
-                      : 'green'
-                }
-                onPress={() => go(tile.door)}
-              />
-            )),
-          )}
+          .map((a) => (
+            <Tile
+              key={a.key}
+              icon={a.icon}
+              label={t(`nav.${a.key}`)}
+              tint={a.key === 'compass' || a.key === 'people' || a.key === 'money' ? 'warm' : a.key === 'reflect' ? 'sky' : 'green'}
+              onPress={() => router.push(a.href)}
+            />
+          ))}
         <Tile
           icon="review"
           label={t('nav.review')}
@@ -97,6 +101,7 @@ export function GardenBody() {
           dotLabel={t('nav.waiting', { name: t('nav.review') })}
           onPress={() => router.push('/review')}
         />
+        <Tile icon="rest" label={t('nav.rest')} tint="sky" dot={resting} dotLabel={t('pause.open')} onPress={() => router.push('/pause')} />
       </TileGrid>
 
       {seeds.length > 0 ? (

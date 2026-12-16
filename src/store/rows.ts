@@ -124,7 +124,6 @@ export const VALUES = {
   /** What counts on Today as a JSON array (sleep, steps, heart, calm, focus); see core/charge. */
   pulseCounts: 'pulseCounts',
   /** True while the person has asked, from Me, to change what counts; Today shows the card again. */
-  pulseCountsOpen: 'pulseCountsOpen',
 } as const;
 
 function parseJson(value: unknown): unknown {

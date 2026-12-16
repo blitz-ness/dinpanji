@@ -165,7 +165,6 @@
   },
   "plan": {
     "title": "Plan the day",
-    "today": "Plan for today",
     "intro": "Write things down the moment they come to you, then give each one a day. Keep the day to what fits, and put deep work where your focus is best.",
     "inbox": "Inbox",
     "capture": "Capture",
@@ -183,8 +182,6 @@
     "leftover_one": "{{n}} task left from earlier days.",
     "leftover_other": "{{n}} tasks left from earlier days.",
     "moveToToday": "Move to today",
-    "open": "Open the planner",
-    "openWithInbox": "Open the planner ({{n}} in the inbox)",
     "deep": "Deep work",
     "deepHint": "A long block with no interruptions, at the hour your focus is best. Start it with the focus timer.",
     "focus": "Focus",
@@ -303,9 +300,6 @@
     }
   },
   "calm": {
-    "title": "Calm and focus",
-    "body": "A minute of sighing breaths is the quickest reset. A short stretch helps when the body is tense or the mind is busy.",
-    "breathe": "Breathing",
     "stretch": "Stretch and yoga",
     "stretchTitle": "Stretch and yoga",
     "stretchIntro": "Short, gentle routines. Move slowly, stop if anything hurts, and skip any pose that doesn't suit your body.",
@@ -426,7 +420,7 @@
     }
   },
   "areaSettings": {
-    "areasBody": "Habits are always on. Turn on more areas when you want them; each gets a tile in Life, and a bud on Today when it has one.",
+    "areasBody": "Habits are always on. Turn on more areas when you want them; each gets a tile in Life.",
     "dayLog": "Daily check-in",
     "dayLogHint": "Ten seconds a day: mood, energy, last night's sleep and one word. It stays on your devices.",
     "areaOn": "On",
@@ -434,27 +428,24 @@
     "compass": "Life compass",
     "compassHint": "Up to six areas of life, one aim for the year and one for the quarter, and your habits linked to them. The quarter's aim shows above today's one thing.",
     "plan": "Plan the day",
-    "planHint": "An inbox for anything on your mind, today's tasks with times, deep work blocks that start the focus timer, and a limit on how full a day gets. Shows on Today.",
+    "planHint": "An inbox for anything on your mind, today's tasks with times, deep work blocks that start the focus timer, and a limit on how full a day gets.",
     "body": "Body and rest",
-    "bodyHint": "A weekly mix of endurance, strength and mobility, guided breathing, food habits to tick off and planned rest days. Health can fill in exercise. Shows on Today.",
+    "bodyHint": "A weekly mix of endurance, strength and mobility, guided breathing, food habits to tick off and planned rest days. Health can fill in exercise.",
     "attention": "Attention",
-    "attentionHint": "A daily phone-time intention you check off at night, an offline block, and a note of what you were avoiding when something pulled you away. Shows on Today.",
+    "attentionHint": "A daily phone-time intention you check off at night, an offline block, and a note of what you were avoiding when something pulled you away.",
     "reflect": "Reflection",
-    "reflectHint": "One evening question a day, a list of things you choose not to do, and your life in weeks. Shows on Today in the evening.",
+    "reflectHint": "One evening question a day, a list of things you choose not to do, and your life in weeks.",
     "reading": "Reading",
-    "readingHint": "The books you're reading, want to read and have finished, the days you read, and highlights with your own notes, linked to an area of life if you like. Shows on Today.",
+    "readingHint": "The books you're reading, want to read and have finished, the days you read, and highlights with your own notes, linked to an area of life if you like.",
     "money": "Money",
-    "moneyHint": "A few money habits to tick off and a short look back each month: what was worth it, what wasn't, and one change. No amounts and no bank linking. Shows on Today at the turn of the month.",
+    "moneyHint": "A few money habits to tick off and a short look back each month: what was worth it, what wasn't, and one change. No amounts and no bank linking.",
     "people": "People",
-    "peopleHint": "The people who matter, how often you'd like to be in touch, and a gentle note when someone has gone quiet. Names stay on your devices. Shows on Today when someone is due.",
+    "peopleHint": "The people who matter, how often you'd like to be in touch, and a gentle note when someone has gone quiet. Names stay on your devices.",
     "energy": "Energy through the day",
-    "energyHint": "Your likely peaks and dips from when you wake and go to bed: what each part of the day suits, and when to wind down. Shows on Today.",
-    "calm": "Calm and focus",
-    "calmHint": "Guided breathing and short yoga and stretch routines to settle your mind or get ready to focus. Shows on Today."
+    "energyHint": "Your likely peaks and dips from when you wake and go to bed: what each part of the day suits, and when to wind down."
   },
   "attention": {
     "title": "Attention",
-    "card": "Attention today",
     "intro": "Say how much phone time you mean to have, keep an hour offline, and when something pulls you away, note what you were avoiding. Nothing watches your phone; you say what you meant and how it went.",
     "limit": "Phone time I mean to have today",
     "setLimit": "Set an intention",
@@ -471,7 +462,6 @@
     "offlineStart": "Starts at",
     "offlineLength": "Lasts",
     "offlineClear": "No offline block",
-    "offlinePlanned": "Offline from {{start}} to {{end}}.",
     "offlineNow": "You're offline until {{end}}. {{left}} to go.",
     "pulled": "Something pulled me away",
     "pulledTitle": "What was I avoiding?",
@@ -491,12 +481,10 @@
     "cancel": "Cancel",
     "recent": "Recent pulls",
     "none": "Nothing noted in the last 30 days.",
-    "most": "Most often in the last 30 days: {{list}}.",
-    "open": "Open attention"
+    "most": "Most often in the last 30 days: {{list}}."
   },
   "reflect": {
     "title": "Reflection",
-    "card": "Tonight's question",
     "intro": "One question each evening, a list of what you are choosing not to do, and your life in weeks. Short, private and on your devices.",
     "prompt": {
       "0": "What went well today, and why?",
@@ -537,8 +525,7 @@
     "birthSave": "Show my weeks",
     "birthForget": "Forget the year",
     "weeksLived": "About {{lived}} weeks lived. Around {{left}} more, if you're given eighty years.",
-    "yearsA11y": "{{lived}} of {{total}} years lived",
-    "open": "Open reflection"
+    "yearsA11y": "{{lived}} of {{total}} years lived"
   },
   "money": {
     "title": "Money",
@@ -581,8 +568,6 @@
   "reading": {
     "title": "Reading",
     "intro": "Your books, the days you read, and what you want to keep from them. Write a note in your own words: that's what you'll remember.",
-    "card": "Reading",
-    "open": "Open reading",
     "now": "Reading now",
     "noneNow": "No book on the go. Add one in Reading.",
     "readToday": "Read today",
@@ -1367,7 +1352,6 @@
     "tiny": "The tiny version counts: {{tiny}}.",
     "small": "A small version still counts today.",
     "doTiny": "Do the tiny version",
-    "notNow": "Not now",
     "guess": "My guess for today: {{parts}}.",
     "guessMood": "mood {{mood}}",
     "guessEnergy": "energy {{n}} of {{max}}",
@@ -1668,8 +1652,6 @@
     "historyNone": "Your checks will show here.",
     "historyRow": "{{date}}: {{score}} ({{level}})",
     "settings": "Work hours and sources",
-    "cardDue": "Your weekly check is ready.",
-    "cardLast": "Work burnout {{score}} out of 100 ({{level}}) on {{date}}",
     "cbi": {
       "exhausting": "Is your work emotionally exhausting?",
       "burntOut": "Do you feel burnt out because of your work?",
@@ -1827,11 +1809,9 @@
     }
   },
   "forNow": {
-    "title": "For now",
     "close": "Not now",
     "windDown": {
       "title": "Wind down with one slow minute",
-      "body": "Breathing out longer than you breathe in helps the body settle for sleep.",
       "go": "Breathe 1 min"
     },
     "rest": {
@@ -1845,15 +1825,14 @@
     }
   },
   "counts": {
-    "title": "What counts today?",
-    "hint": "Pick what Today shows and what goes into your Charge. You can change this any time on the Me tab.",
+    "title": "What counts",
+    "hint": "Pick what goes into your Charge and shows at the top of Trends.",
     "save": "Save",
     "sleep": "Sleep",
     "steps": "Steps",
     "heart": "Heart",
     "calm": "Calm",
-    "focus": "Focus",
-    "change": "What counts today"
+    "focus": "Focus"
   },
   "reviewPage": {
     "title": "Weekly review",
@@ -1904,13 +1883,11 @@
   },
   "pulse": {
     "charge": "{{score}} Charge",
-    "habits": "{{done}}/{{total}} Habits",
     "level": {
       "high": "Charged",
       "mid": "Steady",
       "low": "Rest day"
     },
-    "windDown": "Wind down",
     "sleep": "Slept {{time}} last night",
     "restingHr": "Resting heart rate {{bpm}}",
     "steps": "{{steps}} steps today",
@@ -1940,5 +1917,11 @@
     "patterns": "How your days go",
     "emptyBody": "Your progress shows here once you have a habit to check in.",
     "start": "Add your first habit"
+  },
+  "bubble": {
+    "checkIn": "Check in",
+    "question": "Tonight's question is ready.",
+    "answer": "Answer it",
+    "ok": "OK"
   }
 }

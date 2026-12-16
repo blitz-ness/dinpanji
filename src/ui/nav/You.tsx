@@ -5,10 +5,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { reviewDue } from '@/core/habits/review';
 import { currentOrNext } from '@/core/pause/pause';
-import { useAppStore, useHabits, usePauses, usePet, usePetSettings, useReviews, useToday, useWeekStart } from '@/store/hooks';
-import { VALUES } from '@/store/rows';
+import { useHabits, usePauses, usePet, usePetSettings, useReviews, useToday, useWeekStart } from '@/store/hooks';
 
-import { Button, Card, Chevron, ProgressBar } from '../components';
+import { Card, Chevron, ProgressBar } from '../components';
 import { PetArt } from '../pet/PetArt';
 import { usePetText } from '../pet/usePetText';
 import { useColors } from '../theme';
@@ -22,7 +21,6 @@ import { Tile, TileGrid } from './Tile';
 export function YouTop() {
   const { t } = useTranslation();
   const colors = useColors();
-  const store = useAppStore();
   const pet = usePet();
   const settings = usePetSettings();
   const text = usePetText(pet, settings.name);
@@ -72,15 +70,6 @@ export function YouTop() {
         />
         <Tile icon="rest" label={t('nav.rest')} tint="sky" dot={resting} onPress={() => router.push('/pause')} />
       </TileGrid>
-
-      <Button
-        kind="quiet"
-        label={t('counts.change')}
-        onPress={() => {
-          store.setValue(VALUES.pulseCountsOpen, true);
-          router.navigate('/');
-        }}
-      />
     </>
   );
 }
