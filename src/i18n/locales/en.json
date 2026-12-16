@@ -77,7 +77,7 @@
     "chooseAreas": "Choose areas"
   },
   "you": {
-    "title": "Me"
+    "title": "Pet"
   },
   "pet": {
     "seed": "seed",
@@ -86,9 +86,11 @@
     "young": "young one",
     "adult": "grown companion",
     "sage": "sage",
-    "toNext": "{{days}} more active days until it becomes a {{next}}.",
+    "toNext_one": "{{days}} more active day until it becomes a {{next}}.",
+    "toNext_other": "{{days}} more active days until it becomes a {{next}}.",
     "final": "It has grown as far as it can, and keeps your story.",
-    "description": "{{name}}, a {{stage}}. {{mood}} {{days}} active days so far.",
+    "description_one": "{{name}}, a {{stage}}. {{mood}} {{days}} active day so far.",
+    "description_other": "{{name}}, a {{stage}}. {{mood}} {{days}} active days so far.",
     "defaultName": "Your companion",
     "mood": {
       "waiting": "{{name}} is waiting to see what you do today.",
@@ -98,14 +100,14 @@
       "welcomeBack": "Welcome back! {{name}} threw a little party for you.",
       "resting": "{{name}} is resting with you today. A quiet day is what's wanted."
     },
-    "activeDays": "{{days}} active days so far",
+    "activeDays_one": "{{days}} active day so far",
+    "activeDays_other": "{{days}} active days so far",
     "howItGrows": "It grows one step for each day you check in at least one habit. A quiet day only pauses it; it never shrinks or gets sick.",
     "patHint": "Gives your companion a pat",
     "traits": "What it has learned",
     "noTraits": "It learns its first trait as a sprout, from the habits you keep most.",
     "traitFirst": "It's becoming {{trait}}, so it {{look}}.",
     "traitSecond": "It's also becoming {{trait}}, so it {{look}}.",
-    "traitsHint": "Traits come from who each habit helps you become, so set that when you build a habit.",
     "home": "Its home",
     "homeEmpty": "Each habit you add becomes something in its room.",
     "homeItem": "{{name}}, not done yet today",
@@ -114,7 +116,6 @@
     "journal": "Its journal",
     "journalEmpty": "The journal starts on the day of your first check-in.",
     "settings": "Name and colour",
-    "tapToPat": "Tap to give a pat",
     "journalAll": "Show all {{n}} entries",
     "journalLess": "Show the latest only",
     "toHatch": "Your first check-in hatches it."

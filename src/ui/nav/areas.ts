@@ -37,8 +37,8 @@ export type Area = {
   key: AreaKey;
   icon: IconName;
   on: boolean;
-  /** Turns the area on. Work-life balance has no switch: it opens its own set-up page instead. */
-  plant: (() => void) | Href;
+  /** Turns the area on. Work-life balance has none: its own settings page sets it up. */
+  plant?: () => void;
   /** The area's page. */
   href: Href;
 };
@@ -63,6 +63,6 @@ export function useAreas(): Area[] {
     one('people', 'people', usePeopleOn(), () => setPeopleOn(store, true), '/people'),
     one('reflect', 'reflect', useReflectOn(), () => setReflectOn(store, true), '/reflect'),
     one('money', 'money', useMoneyOn(), () => setMoneyOn(store, true), '/money'),
-    one('balance', 'balance', balanceOn, '/prefs/work-life', '/balance'),
+    { key: 'balance', icon: 'balance', on: balanceOn, href: '/balance' },
   ];
 }

@@ -15,12 +15,13 @@ export function usePetText(pet: PetState, name: string) {
     pet.stage === 'seed'
       ? t('pet.toHatch')
       : pet.next
-        ? t('pet.toNext', { days: f.number(pet.daysToNext), next: t(`pet.${pet.next}`) })
+        ? t('pet.toNext', { count: pet.daysToNext, days: f.number(pet.daysToNext), next: t(`pet.${pet.next}`) })
         : t('pet.final');
   const description = t('pet.description', {
     name: displayName,
     stage,
     mood,
+    count: pet.activeDays,
     days: f.number(pet.activeDays),
   });
   return { displayName, stage, mood, next, description };

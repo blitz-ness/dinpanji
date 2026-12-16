@@ -1756,9 +1756,6 @@
     "rest": "Rest",
     "profile": "Profile",
     "health": "Health",
-    "seeds": "Seeds",
-    "plantTitle": "Plant {{name}}?",
-    "plant": "Plant it",
     "waiting": "{{name}}, waiting for you"
   },
   "trendsBody": {
@@ -1797,7 +1794,10 @@
       "focus": "Focus 25",
       "breathe": "Breathe 1 min",
       "stretch": "Stretch"
-    }
+    },
+    "offer": "Something new to try",
+    "turnOn": "Turn it on",
+    "another": "Show another"
   },
   "forNow": {
     "close": "Not now",

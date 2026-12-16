@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { Circle, Path, Svg } from './pet/svg';
 
-export type TabName = 'today' | 'trends' | 'garden' | 'you' | 'focus' | 'plus' | 'settings';
+export type TabName = 'today' | 'trends' | 'garden' | 'pet' | 'focus' | 'plus' | 'settings';
 
 /**
  * Small line icons for the tab bar and the round keys in a page's corner, drawn in code so no
@@ -44,10 +44,11 @@ export const TabIcon = memo(function TabIcon({
           <Path d="M13 15.5a2.5 2.5 0 0 1 2.5-2.5h2a2.5 2.5 0 0 1 2.5 2.5v2a2.5 2.5 0 0 1-2.5 2.5h-2a2.5 2.5 0 0 1-2.5-2.5z" {...soft} />
         </>
       ) : null}
-      {name === 'you' ? (
+      {name === 'pet' ? (
         <>
-          <Circle cx={12} cy={8} r={3.8} {...soft} />
-          <Path d="M4.5 20c0-4.2 3.3-6.8 7.5-6.8s7.5 2.6 7.5 6.8" {...stroke} />
+          <Path d="M12 8.5c-4.8 0-8 3.200-8 7 0 3.400 3.300 5 8 5s8-1.6 8-5c0-3.8-3.200-7-8-7z" {...soft} />
+          <Path d="M12 8.5V6.5c0-2.300 1.700-3.8 4.8-3.8 0 2.6-1.700 4-4.8 4" {...stroke} />
+          <Path d="M9 14v.1M15 14v.1" {...stroke} strokeWidth={2.6} />
         </>
       ) : null}
       {name === 'focus' ? (

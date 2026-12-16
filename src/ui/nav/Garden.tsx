@@ -1,16 +1,18 @@
-import { router, type Href } from 'expo-router';
-import { lazy, Suspense, useMemo } from 'react';
+import { router } from 'expo-router';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { reviewDue } from '@/core/habits/review';
 import { currentOrNext } from '@/core/pause/pause';
+import { areasFor } from '@/core/persona/setup';
 import { useHabits, usePauses, useReviews, useToday, useWeekStart } from '@/store/hooks';
+import { usePersona } from '@/store/persona';
 
-import { SectionTitle } from '../components';
+import { Button, Card, SectionTitle } from '../components';
 import { useColors } from '../theme';
 import { radius, space, type } from '../tokens';
-import { useAreas, type Area, type AreaKey } from './areas';
+import { useAreas, type AreaKey } from './areas';
 import { Icon } from './Icon';
 import { Tile, TileGrid } from './Tile';
 
@@ -20,20 +22,9 @@ const ResetCard = lazy(() => import('@/ui/books').then((m) => ({ default: m.Rese
 const PeopleCard = lazy(() => import('@/ui/people/PeopleCard').then((m) => ({ default: m.PeopleCard })));
 const MoneyCard = lazy(() => import('@/ui/money/area').then((m) => ({ default: m.MoneyCard })));
 
-/** Asks before an area is turned on, with the few lines that say what it adds. */
-function askToPlant(title: string, body: string, yes: string, no: string): Promise<boolean> {
-  if (Platform.OS === 'web') return Promise.resolve(typeof window !== 'undefined' && window.confirm(`${title}\n\n${body}`));
-  return new Promise((resolve) =>
-    Alert.alert(title, body, [
-      { text: no, style: 'cancel', onPress: () => resolve(false) },
-      { text: yes, onPress: () => resolve(true) },
-    ]),
-  );
-}
-
 /**
  * The Life tab: everything you can do, each in a fixed spot. Focus, Breathe and Stretch sit on top,
- * then anything due today, a tile for each area that is on, and the areas that are off as seeds to plant.
+ * then anything due today, a tile for each area that is on, and one new area to try.
  */
 export function GardenBody() {
   const { t } = useTranslation();
@@ -47,17 +38,14 @@ export function GardenBody() {
   const pauses = usePauses();
   const resting = useMemo(() => currentOrNext(pauses, today) !== null, [pauses, today]);
   const on = (key: AreaKey) => areas.some((a) => a.key === key && a.on);
-  const seeds = areas.filter((a) => !a.on);
+  const seeds = areas.filter((a) => !a.on && a.plant);
 
-  const plant = async (area: Area) => {
-    if (typeof area.plant !== 'function') {
-      router.push(area.plant as Href);
-      return;
-    }
-    const name = t(`areaSettings.${area.key}`);
-    const yes = await askToPlant(t('nav.plantTitle', { name }), t(`areaSettings.${area.key}Hint`), t('nav.plant'), t('common.cancel'));
-    if (yes) area.plant();
-  };
+  // One area is offered at a time, those that suit the person's goals first; the rest wait in Choose areas.
+  const persona = usePersona();
+  const [passed, setPassed] = useState(0);
+  const suits: readonly string[] = persona ? areasFor(persona) : [];
+  const offers = [...seeds.filter((a) => suits.includes(a.key)), ...seeds.filter((a) => !suits.includes(a.key))];
+  const offer = offers[passed % Math.max(1, offers.length)];
 
   return (
     <>
@@ -104,14 +92,26 @@ export function GardenBody() {
         <Tile icon="rest" label={t('nav.rest')} tint="sky" dot={resting} dotLabel={t('pause.open')} onPress={() => router.push('/pause')} />
       </TileGrid>
 
-      {seeds.length > 0 ? (
+      {offer ? (
         <>
-          <SectionTitle icon={<Icon name="sprout" color={colors.textMuted} size={18} />}>{t('nav.seeds')}</SectionTitle>
-          <TileGrid>
-            {seeds.map((a) => (
-              <Tile key={a.key} seed icon={a.icon} label={t(`nav.${a.key}`)} onPress={() => void plant(a)} />
-            ))}
-          </TileGrid>
+          <SectionTitle icon={<Icon name="sprout" color={colors.textMuted} size={18} />}>{t('life.offer')}</SectionTitle>
+          <Card>
+            <View style={styles.offer}>
+              <View style={[styles.offerBlob, { backgroundColor: colors.accentSoft }]}>
+                <Icon name={offer.icon} color={colors.accent} size={26} />
+              </View>
+              <Text accessibilityLiveRegion="polite" style={[type.heading, styles.grow, { color: colors.text }]}>
+                {t(`areaSettings.${offer.key}`)}
+              </Text>
+            </View>
+            <Text style={[type.body, { color: colors.textMuted }]}>{t(`areaSettings.${offer.key}Hint`)}</Text>
+            <Button label={t('life.turnOn')} onPress={() => offer.plant?.()} />
+            <Button
+              kind="quiet"
+              label={offers.length > 1 ? t('life.another') : t('garden.chooseAreas')}
+              onPress={() => (offers.length > 1 ? setPassed((n) => n + 1) : router.push('/prefs/areas'))}
+            />
+          </Card>
         </>
       ) : null}
     </>
@@ -138,4 +138,7 @@ const styles = StyleSheet.create({
   quickKey: { flex: 1, alignItems: 'center', gap: space.sm, paddingVertical: space.md, borderRadius: radius.xl },
   quickBlob: { width: 64, height: 64, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
   center: { textAlign: 'center' },
+  offer: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  offerBlob: { width: 48, height: 48, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  grow: { flex: 1 },
 });

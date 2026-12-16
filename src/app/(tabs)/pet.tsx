@@ -6,10 +6,10 @@ import { AreaStrings } from '@/i18n/AreaStrings';
 import { IconKey, Screen } from '@/ui/components';
 import { TabIcon } from '@/ui/TabIcon';
 
-const YouTop = lazy(() => import('@/ui/nav/chunk').then((m) => ({ default: m.YouTop })));
+const PetBody = lazy(() => import('@/ui/nav/chunk').then((m) => ({ default: m.PetBody })));
 
-/** Me: your companion, profile, health, weekly review and gentle season, with Settings behind a key. Trends has the numbers. */
-export default function YouScreen() {
+/** Pet: your companion, its room and its journal, with your profile, health and settings beside it. */
+export default function PetTab() {
   const { t } = useTranslation();
   return (
     <Screen
@@ -23,7 +23,7 @@ export default function YouScreen() {
     >
       <AreaStrings>
         <Suspense fallback={null}>
-          <YouTop />
+          <PetBody />
         </Suspense>
       </AreaStrings>
     </Screen>

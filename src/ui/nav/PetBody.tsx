@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { buildJournal, homeItems } from '@/core/pet';
 import { useActiveDays, useHabits, useLogs, usePet, usePetSettings, useReviews, useToday } from '@/store/hooks';
-import { Button, Card, ProgressBar, Screen, SectionTitle } from '@/ui/components';
+import { Button, Card, ProgressBar, SectionTitle } from '@/ui/components';
 import { useFormat } from '@/ui/format';
 import { tick } from '@/ui/motion';
 import { PetArt } from '@/ui/pet/PetArt';
@@ -14,9 +14,12 @@ import { useColors } from '@/ui/theme';
 import { radius, space, type } from '@/ui/tokens';
 import { Emblem } from '@/ui/icons/Emblem';
 
+import { Tile, TileGrid } from './Tile';
+
 const JOURNAL_SHORT = 5;
 
-export default function PetScreen() {
+/** Everything on the Pet tab, loaded on demand so the pet's drawing stays out of the web's first load. */
+export function PetBody() {
   const { t } = useTranslation();
   const f = useFormat();
   const colors = useColors();
@@ -38,7 +41,7 @@ export default function PetScreen() {
   const habitName = (id: string) => habits.find((h) => h.id === id)?.name ?? t('journal.oldHabit');
 
   return (
-    <Screen back title={text.displayName}>
+    <>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={text.description}
@@ -50,31 +53,25 @@ export default function PetScreen() {
         style={[styles.stageCard, { backgroundColor: colors.sky2 }]}
       >
         <PetArt stage={pet.stage} mood={pet.mood} color={settings.color} traits={traits} size={220} cue={{ act: 'giggle', n: pats }} />
-        <Text style={[type.heading, { color: colors.text }]}>{text.stage}</Text>
+        <Text accessibilityRole="header" style={[type.title, { color: colors.text }]}>
+          {text.displayName}
+        </Text>
+        <Text style={[type.label, { color: colors.textMuted }]}>{text.stage}</Text>
         <Text style={[type.body, styles.center, { color: colors.textMuted }]}>{text.mood}</Text>
-        <Text style={[type.caption, styles.center, { color: colors.textMuted }]}>{t('pet.tapToPat')}</Text>
         <View style={styles.growth}>
           <ProgressBar value={pet.progress} label={text.next} />
           <Text style={[type.caption, styles.center, { color: colors.text }]}>
-            {t('pet.activeDays', { days: f.number(pet.activeDays) })} · {text.next}
+            {t('pet.activeDays', { count: pet.activeDays, days: f.number(pet.activeDays) })}
           </Text>
+          <Text style={[type.caption, styles.center, { color: colors.text }]}>{text.next}</Text>
         </View>
       </Pressable>
-      <Text style={[type.caption, { color: colors.textMuted }]}>{t('pet.howItGrows')}</Text>
 
-      <SectionTitle>{t('pet.traits')}</SectionTitle>
-      <Card>
-        {traits.length === 0 ? (
-          <Text style={[type.body, { color: colors.textMuted }]}>{t('pet.noTraits')}</Text>
-        ) : (
-          traits.map((trait, i) => (
-            <Text key={trait} style={[type.body, { color: colors.text }]}>
-              {t(i === 0 ? 'pet.traitFirst' : 'pet.traitSecond', { trait: t(`trait.${trait}`), look: t(`traitLook.${trait}`) })}
-            </Text>
-          ))
-        )}
-        <Text style={[type.caption, { color: colors.textMuted }]}>{t('pet.traitsHint')}</Text>
-      </Card>
+      <TileGrid>
+        <Tile icon="profile" label={t('nav.profile')} tint="warm" onPress={() => router.push('/profile')} />
+        <Tile icon="health" label={t('nav.health')} tint="warm" onPress={() => router.push('/health')} />
+        <Tile icon="paw" label={t('pet.settings')} onPress={() => router.push('/prefs/pet')} />
+      </TileGrid>
 
       <SectionTitle>{t('pet.home')}</SectionTitle>
       <Card>
@@ -120,8 +117,20 @@ export default function PetScreen() {
         ) : null}
       </Card>
 
-      <Button kind="secondary" label={t('pet.settings')} onPress={() => router.push('/prefs/pet')} />
-    </Screen>
+      <SectionTitle>{t('pet.traits')}</SectionTitle>
+      <Card>
+        {traits.length === 0 ? (
+          <Text style={[type.body, { color: colors.textMuted }]}>{t('pet.noTraits')}</Text>
+        ) : (
+          traits.map((trait, i) => (
+            <Text key={trait} style={[type.body, { color: colors.text }]}>
+              {t(i === 0 ? 'pet.traitFirst' : 'pet.traitSecond', { trait: t(`trait.${trait}`), look: t(`traitLook.${trait}`) })}
+            </Text>
+          ))
+        )}
+        <Text style={[type.caption, { color: colors.textMuted }]}>{t('pet.howItGrows')}</Text>
+      </Card>
+    </>
   );
 }
 
@@ -138,6 +147,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  itemEmoji: { fontSize: 28 },
   entry: { gap: 2 },
 });
