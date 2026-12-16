@@ -168,10 +168,7 @@
     "stepsHint": "Optional. Give a routine a few steps to tick off each day; ticking the last one marks the habit done.",
     "stepLabel": "Step {{n}}",
     "removeStep": "Remove step {{n}}",
-    "addStep": "Add a step",
-    "detailsShow": "Add details that help it stick",
-    "detailsHide": "Hide the extra details",
-    "detailsHint": "Optional: who you want to be, the cue, a tiny version, steps and why it matters"
+    "addStep": "Add a step"
   },
   "stats": {
     "tapCell": "Tap a day to see its numbers.",

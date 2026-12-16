@@ -1,15 +1,17 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text } from 'react-native';
 
 import { DEFAULT_EMOJI, isOverLimit } from '@/core/habits/habit';
-import { HABIT_TEMPLATES, templateById, type HabitTemplate } from '@/core/habits/templates';
+import { firstHabits } from '@/core/habits/packs';
+import { HABIT_TEMPLATES, type HabitTemplate } from '@/core/habits/templates';
 import { AreaStrings } from '@/i18n/AreaStrings';
 import { requestPermission } from '@/reminders/notify';
 import { createHabit } from '@/store/actions';
 import { useAppStore, useHabitLimit, useHabits, useToday } from '@/store/hooks';
-import { Button, Card, Chips, Screen, SectionTitle } from '@/ui/components';
+import { usePersona } from '@/store/persona';
+import { Button, Card, Chips, Screen } from '@/ui/components';
 import { useFormat } from '@/ui/format';
 import type { HabitFormValue } from '@/ui/HabitForm';
 import { useColors } from '@/ui/theme';
@@ -27,8 +29,8 @@ function NewHabitBody() {
   const habits = useHabits();
   const limit = useHabitLimit();
   const active = habits.filter((h) => !h.archived).length;
-  const params = useLocalSearchParams<{ template?: string }>();
-  const [template, setTemplate] = useState<HabitTemplate | undefined>(() => templateById(params.template));
+  const persona = usePersona();
+  const [picked, setPicked] = useState<string | null>(null);
 
   const blank: HabitFormValue = {
     name: '',
@@ -64,7 +66,13 @@ function NewHabitBody() {
     schedule: tpl.schedule,
     reminders: [tpl.reminder],
   });
-  const initial = template ? fromTemplate(template) : blank;
+  // Ideas for the person's goals first, then the ready-made ones, without any they already have.
+  const have = new Set(habits.filter((h) => !h.archived).map((h) => h.name));
+  const goalIdeas = (persona?.goals ?? []).flatMap((g) => firstHabits(g, persona!, t, today));
+  const ideas = [...goalIdeas, ...HABIT_TEMPLATES.map(fromTemplate)].filter(
+    (h, i, all) => !have.has(h.name) && all.findIndex((x) => x.name === h.name) === i,
+  );
+  const initial = ideas.find((h) => h.name === picked) ?? blank;
 
   const save = (value: HabitFormValue) => {
     createHabit(store, value);
@@ -82,26 +90,18 @@ function NewHabitBody() {
         </Card>
       ) : (
         <>
-          {/* One tap on a ready-made habit fills the form below; another tap switches or clears it. */}
-          <Chips
-            label={t('templates.title')}
-            options={HABIT_TEMPLATES.map((tpl) => ({ value: tpl.id, label: `${tpl.emoji} ${t(`templates.${tpl.id}.name`)}` }))}
-            selected={template ? [template.id] : []}
-            onToggle={(id) => setTemplate(template?.id === id ? undefined : templateById(id))}
-          />
-          {template ? (
-            <Card muted>
-              <Text style={[type.caption, { color: colors.textMuted }]}>{t(`templates.${template.id}.about`)}</Text>
-              <Button kind="quiet" label={t('templates.blank')} onPress={() => setTemplate(undefined)} />
-            </Card>
-          ) : (
-            <>
-              <Button kind="quiet" label={t('templates.packs')} onPress={() => router.push('/profile')} />
-              <SectionTitle>{t('templates.own')}</SectionTitle>
-            </>
-          )}
+          {/* One tap on an idea fills the form below; another tap switches or clears it. */}
+          {ideas.length > 0 ? (
+            <Chips
+              scroll
+              label={t('templates.title')}
+              options={ideas.map((h) => ({ value: h.name, label: `${h.emoji} ${h.name}` }))}
+              selected={picked ? [picked] : []}
+              onToggle={(name) => setPicked(picked === name ? null : name)}
+            />
+          ) : null}
           <Suspense fallback={null}>
-            <HabitForm key={template?.id ?? 'blank'} focusName={false} initial={initial} onSave={save} saveLabel={t('builder.create')} />
+            <HabitForm key={picked ?? 'blank'} focusName={false} initial={initial} onSave={save} saveLabel={t('builder.create')} />
           </Suspense>
         </>
       )}

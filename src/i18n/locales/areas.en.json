@@ -706,12 +706,9 @@
     "note": "A note for yourself"
   },
   "templates": {
-    "title": "Ready-made",
-    "own": "Or make your own",
-    "blank": "Start blank instead",
+    "title": "Ideas",
     "shutdown": {
       "name": "Evening shutdown",
-      "about": "From Deep Work: close the workday with the same short checklist, so work stays at work and your evening is yours.",
       "identity": "someone who ends the workday on purpose",
       "cue": "when I finish my last task of the workday",
       "tiny": "write down tomorrow's first task",
@@ -723,7 +720,6 @@
     },
     "morning": {
       "name": "Slow morning",
-      "about": "From Ikigai and The Miracle Morning: start the day without hurry, with the same few small steps before the phone.",
       "identity": "someone who starts the day calmly",
       "cue": "when I get out of bed",
       "tiny": "drink a glass of water",
@@ -735,7 +731,6 @@
     },
     "hara": {
       "name": "Stop at 80% full",
-      "about": "From Ikigai: Okinawans say hara hachi bu and stop eating before they are full. Put the spoon down while you could still eat a little more.",
       "identity": "someone who eats with care",
       "cue": "when I sit down to my main meal",
       "tiny": "pause once halfway through the meal",
@@ -743,7 +738,6 @@
     },
     "outdoors": {
       "name": "Time outdoors",
-      "about": "From Ikigai and the research on forest bathing: a few minutes among trees or open sky, every day, without the phone.",
       "identity": "someone who stays close to nature",
       "cue": "after lunch",
       "tiny": "step outside and look at the sky for a minute",
@@ -751,13 +745,11 @@
     },
     "declutter": {
       "name": "Let go of one thing",
-      "about": "From Goodbye, Things and the kaizen idea of tiny steps: each day, give away, recycle or throw out one thing you don't need.",
       "identity": "someone who keeps only what matters",
       "cue": "before I go to bed",
       "tiny": "put one thing where it belongs",
       "reason": "A lighter home makes a lighter mind."
-    },
-    "packs": "Starter packs: several habits set up in one tap"
+    }
   },
   "purpose": {
     "ikigai": {
@@ -1935,5 +1927,14 @@
     "another": "Show another",
     "goals": "Pick something else",
     "own": "Make my own habit"
+  },
+  "form": {
+    "icon": "Icon {{emoji}}. Change it",
+    "more": "More options",
+    "everyNDays": "Every {{n}} days",
+    "perWeek_one": "Once a week",
+    "perWeek_other": "{{n}} times a week",
+    "perMonth_one": "Once a month",
+    "perMonth_other": "{{n}} times a month"
   }
 }
