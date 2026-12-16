@@ -63,7 +63,7 @@ export function GardenBody() {
               <Info title={t(`areaSettings.${offer.key}`)} text={t(`areaSettings.${offer.key}Hint`)} />
             </View>
             <View style={[styles.offer, styles.wrap]}>
-              <Button style={styles.grow} label={t('life.turnOn')} onPress={() => offer.plant?.()} />
+              <Button style={styles.fill} label={t('life.turnOn')} onPress={() => offer.plant?.()} />
               <Button
                 kind="quiet"
                 label={offers.length > 1 ? t('life.another') : t('garden.chooseAreas')}
@@ -149,4 +149,5 @@ const styles = StyleSheet.create({
   wrap: { flexWrap: 'wrap' },
   offer: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   grow: { flex: 1 },
+  fill: { flexGrow: 1 },
 });
