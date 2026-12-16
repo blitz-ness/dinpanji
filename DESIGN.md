@@ -12,13 +12,19 @@ Dinpanji should feel calm, warm and quick: as fast to use as a light switch, as 
 
 ## Visual language
 
-The look is called Pulse: a calm daily dashboard. Today opens with two rings, habits outside and Charge inside, with the pet in the middle over a sky that follows the hour. See ADR 52 (it replaces the garden look of ADR 49).
+The look is called Pulse: calm, with the pet as the one bold thing on the screen. Today has three parts: the pet under a sky that follows the hour, saying one thing in a speech bubble; the next habit as a large card; and the rest as a compact list. See ADR 58 (it replaces the two rings of ADR 52).
 
-- **Palette:** cool mist background, lilac accent for buttons and the Charge ring, teal for done habits and the habits ring, amber for the Now marker and celebrations, coral for the heart. Low states read as rest in lilac, never red. Full light and dark themes in `src/ui/tokens.ts`, with contrast checked by `src/ui/tokens.test.ts`.
-- **Type:** system fonts, so Bangla renders well everywhere. Display, title, heading, body and caption sizes, plus a large clock for the focus timer.
+- **One clear action.** Each screen has one filled button. Other actions are soft lilac or plain text.
+- **One thing at a time.** Hints take turns in the pet's bubble instead of stacking cards, and what rarely needs a look folds away.
+- **Celebrate, never scold.** A finished day and a new stage fill the screen once. No lost streaks, hearts or leagues.
+
+- **Palette:** cool mist background, lilac accent for buttons and the Charge score, teal for done habits and the day's progress, amber for the Now marker and celebrations, coral for the heart. Low states read as rest in lilac, never red. Full light and dark themes in `src/ui/tokens.ts`, with contrast checked by `src/ui/tokens.test.ts`.
+- **Type:** system fonts, so Bangla renders well everywhere. Display, title, section, heading, body and caption sizes, plus a large clock for the focus timer.
 - **Shape:** round corners (10 to 28 points), soft shadows in light mode and thin borders in dark mode, where shadows don't show.
-- **Controls:** buttons and check marks are keys with a darker edge under them that press down, so it's always clear what can be tapped. Inputs and switches have a 1.5 point outline that meets the 3:1 contrast rule.
-- **Motion:** a short press and spring on every key, one pop per check-in and a sliding switch, all with React Native's own animation on the native thread, and none when the system asks for less motion. Nothing loops forever outside the pet.
+- **Controls:** buttons and check marks are keys with a darker edge under them that press down, so it's always clear what can be tapped. Two or three short choices share one track; longer ones wrap as chips. Field labels are bold and sit above the control. Inputs and switches have a 1.5 point outline that meets the 3:1 contrast rule.
+- **Icons:** habits, moods and areas use the app's own drawings (`src/ui/icons`), in the pet's flat, rounded style. An emoji without a drawing shows as it is.
+- **Width:** pages and the tab bar stop at 640 points on wide windows.
+- **Motion:** a short press and spring on every key, one pop per check-in, leaves that fall once on a full-screen moment, and a sliding switch, all with React Native's own animation on the native thread, and none when the system asks for less motion. Nothing loops forever outside the pet.
 
 ## Accessibility
 
@@ -43,4 +49,4 @@ The look is called Pulse: a calm daily dashboard. Today opens with two rings, ha
 | Sync of a typical day's changes | Under 2 s on 4G | Integration test against a fake Drive |
 | Five years of daily data for 20 habits | Opens and charts without lag | Seeded performance test (`src/core/performance.test.ts`) |
 
-Measured on 2026-12-14 with the three-place tab bar (ADR 50), the largest web first load (Today) is about 398 KB with tree shaking on (ADR 19). Each optional area loads its Today card and its screen as one chunk, so the parts they share stay out of the first load (ADR 37). React, React DOM, React Native Web and Expo Router alone are about 297 KB of that, so the 300 KB target can't be met without changing the web stack. CI warns above 300 KB and fails above 400 KB.
+Measured on 2026-12-16 with the simpler Today (ADR 58), the largest web first load is about 397 KB with tree shaking on (ADR 19). Each optional area loads as one chunk, and so do the pet and the screens around it (`src/ui/chunk.ts`), so the parts they share stay out of the first load (ADR 37). React, React DOM, React Native Web and Expo Router alone are about 297 KB of that, so the 300 KB target can't be met without changing the web stack. CI warns above 300 KB and fails above 400 KB.

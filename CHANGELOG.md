@@ -4,6 +4,17 @@ All notable changes to Sirel (called Dinpanji before December 2026) are listed h
 [semantic versioning](https://semver.org); before 1.0, a minor version can
 change anything.
 
+## Unreleased
+
+- **A simpler Today:** your pet, the next habit and the rest of the day. Hints that used to be cards now take turns in the pet's speech bubble, and finished habits fold away.
+- **A livelier pet:** it breathes, blinks, looks around, waves, cheers and dances, and hatches on your first check-in. Finishing the day, or growing a stage, gets a screen of its own.
+- **Start in three taps:** pick one goal, take the suggested habit and go. The longer questions about your day can wait.
+- **A new habit in three taps:** pick an idea and save. Timing and details are there when you want them.
+- **Four clearer tabs:** Today, Trends, Life and Pet. Life offers one new area at a time.
+- **Own icons and logo:** 127 drawn habit icons, mood faces and a new logo with the pet.
+- **Refreshed controls:** softer buttons, segmented choices, clearer labels and section titles, and a sensible width on large screens.
+- **Accessibility on the web:** screen readers now hear whether a chip or switch is on, and each page has a title.
+
 ## 0.1.0 (16 December 2026)
 
 The first public beta. Everything below is new.
