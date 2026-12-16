@@ -5,7 +5,7 @@ import { addDays, dayRange } from '../dates';
 import { buildLogs } from '../habits/log';
 import type { CheckIn, Habit } from '../habits/types';
 import type { DaySignals } from '../signals/signals';
-import { ASPECTS, cardSides, chronotype, portrait, type AspectKey, type PortraitInput } from './portrait';
+import { ASPECTS, cardSides, chronotype, portrait, SHAPE, shapeParts, type AspectKey, type PortraitInput } from './portrait';
 
 const today = '2026-12-16';
 const last = (n: number) => dayRange(addDays(today, -(n - 1)), today);
@@ -114,6 +114,21 @@ describe('the persona card', () => {
       note('habits', 'steady'),
     ];
     expect(cardSides(many).strong).toEqual(['habits.steady', 'work.inside', 'mind.bright']);
+  });
+
+  it('draws the shape only once three of its parts are known, and copes with no parts at all', () => {
+    const part = (key: AspectKey, score: number | null) => ({ key, note: null, score, facts: [] });
+    expect(shapeParts([])).toBeNull();
+    expect(shapeParts(SHAPE.map((key, i) => part(key, i < 2 ? 0.5 : null)))).toBeNull();
+    const three = shapeParts([part('work', 0.5), part('sleep', 0), part('habits', 1)]);
+    expect(three?.map((p) => [p.key, p.score])).toEqual([
+      ['habits', 1],
+      ['sleep', 0],
+      ['movement', null],
+      ['focus', null],
+      ['mind', null],
+      ['work', 0.5],
+    ]);
   });
 });
 

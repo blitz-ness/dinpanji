@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { Goal } from '@/core/persona/persona';
-import { cardSides, portrait, SHAPE, type Aspect, type AspectKey, type Chronotype, type Fact } from '@/core/persona/portrait';
+import { cardSides, portrait, SHAPE, shapeParts, type Aspect, type AspectKey, type Chronotype, type Fact } from '@/core/persona/portrait';
 import type { DayPart } from '@/core/habits/stats';
 import {
   useBooks,
@@ -72,9 +72,8 @@ function Shape({ aspects }: { aspects: readonly Aspect[] }) {
   const { t } = useTranslation();
   const colors = useColors();
   const f = useFormat();
-  const parts = SHAPE.map((key) => aspects.find((a) => a.key === key)!);
-  const known = parts.filter((p) => p.score !== null);
-  if (known.length < 3) return null;
+  const parts = shapeParts(aspects);
+  if (!parts) return null;
   return (
     <View style={styles.part}>
       <Text style={[type.label, { color: colors.textMuted }]}>{t('portrait.shape')}</Text>

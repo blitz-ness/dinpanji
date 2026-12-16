@@ -310,6 +310,7 @@ const STRONG = [
 ];
 const HARD = ['sleep.short', 'work.long', 'mind.low', 'screens.late', 'work.spills', 'movement.light'];
 const SIDE_MAX = 3;
+const SHAPE_MIN = 3;
 
 /** The two lists on the persona card, as note ids ('sleep.short'), the most telling first. */
 export function cardSides(aspects: readonly Aspect[]): { strong: string[]; hard: string[] } {
@@ -318,6 +319,12 @@ export function cardSides(aspects: readonly Aspect[]): { strong: string[]; hard:
     strong: STRONG.filter((n) => notes.has(n)).slice(0, SIDE_MAX),
     hard: HARD.filter((n) => notes.has(n)).slice(0, SIDE_MAX),
   };
+}
+
+/** The parts the shape is drawn from, in order; null when too few are known, or none were given. */
+export function shapeParts(aspects: readonly Aspect[]): Aspect[] | null {
+  const parts = SHAPE.map((key) => aspects.find((a) => a.key === key) ?? empty(key));
+  return parts.filter((p) => p.score !== null).length < SHAPE_MIN ? null : parts;
 }
 
 function empty(key: AspectKey): Aspect {
