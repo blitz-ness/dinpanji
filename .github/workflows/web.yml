@@ -43,6 +43,11 @@ jobs:
         run: |
           cp dist/index.html dist/404.html
           touch dist/.nojekyll
+      - name: Add the privacy and terms pages
+        # Plain pages from PRIVACY.md and TERMS.md, for Google's sign-in setup (docs/web-app.md).
+        run: |
+          node scripts/legal-page.js PRIVACY.md dist/privacy/index.html
+          node scripts/legal-page.js TERMS.md dist/terms/index.html
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist

@@ -14,6 +14,7 @@ export default defineConfig({
       'src/sync/**/*.test.ts',
       'src/reminders/**/*.test.ts',
       'plugins/**/*.test.ts',
+      'scripts/**/*.test.ts',
       'src/ui/tokens.test.ts',
       'desktop/src/**/*.test.ts',
     ],
