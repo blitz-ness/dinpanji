@@ -5,6 +5,7 @@
  */
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { AppState } from 'react-native';
 
 import {
@@ -18,6 +19,8 @@ import {
   type FocusRun,
   type FocusSession,
 } from '@/core/focus/focus';
+import type { Cheer } from '@/core/cheer/cheer';
+import type { Habit } from '@/core/habits/types';
 import { cancelFocusEnd, requestPermission, scheduleFocusEnd } from '@/reminders/notify';
 import { logFocusSession } from '@/store/actions';
 import { useAppStore, useDeviceId, useHabits } from '@/store/hooks';
@@ -92,6 +95,11 @@ function endRun(store: ReturnType<typeof useAppStore>, device: string, at: numbe
   return session;
 }
 
+function focusCheer(session: FocusSession, habits: Habit[], t: TFunction): Cheer {
+  const habit = habits.find((h) => h.id === session.habitId);
+  return { kind: 'done', emoji: habit?.emoji ?? '⏰', name: habit?.name ?? t('focus.title') };
+}
+
 export function useFocusActions() {
   const { t } = useTranslation();
   const store = useAppStore();
@@ -139,7 +147,10 @@ export function useFocusActions() {
       ring(next, now);
     }, [ring]),
     /** Ends now and keeps the whole minutes focused so far. */
-    finishNow: useCallback(() => endRun(store, device, Date.now(), true), [store, device]),
+    finishNow: useCallback(() => {
+      const session = endRun(store, device, Date.now(), true);
+      if (session) celebrate(focusCheer(session, habits, t));
+    }, [store, device, habits, t]),
     /** Ends now and saves nothing. */
     discard: useCallback(() => endRun(store, device, Date.now(), false), [store, device]),
   };
@@ -150,12 +161,15 @@ export function useFocusActions() {
  * and when the app opens after a run ended while it was closed. Renders nothing.
  */
 export function FocusKeeper() {
+  const { t } = useTranslation();
+  const habits = useHabits();
   const store = useAppStore();
   const device = useDeviceId();
   const { run } = useFocusState();
   const now = useNow(run !== null && run.pausedAt === null);
   useEffect(() => {
-    if (run && isFinished(run, now) && endRun(store, device, now, true)) celebrate();
-  }, [run, now, store, device]);
+    const session = run && isFinished(run, now) ? endRun(store, device, now, true) : null;
+    if (session) celebrate(focusCheer(session, habits, t));
+  }, [run, now, store, device, habits, t]);
   return null;
 }

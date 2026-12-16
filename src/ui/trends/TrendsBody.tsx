@@ -211,7 +211,7 @@ function Arrow({ direction, color }: { direction: 'up' | 'down' | 'flat'; color:
 const styles = StyleSheet.create({
   headline: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   dot: { width: 10, height: 10, borderRadius: 5 },
-  big: { fontSize: 44, lineHeight: 52, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  big: { fontSize: 48, lineHeight: 56, fontWeight: '700', fontVariant: ['tabular-nums'] },
   chart: { flexDirection: 'row', alignItems: 'flex-end', gap: 3, marginTop: space.sm },
   column: { flex: 1, alignItems: 'center', gap: space.xs },
   track: { width: '100%', maxWidth: 28, borderRadius: radius.sm, justifyContent: 'flex-end', overflow: 'hidden' },

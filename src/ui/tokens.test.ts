@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { palette } from './tokens';
+import { palette, tints } from './tokens';
 
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5]
@@ -37,4 +37,8 @@ describe.each(['light', 'dark'] as const)('the %s palette', (mode) => {
     expect(contrast(c.onDone, c.done)).toBeGreaterThanOrEqual(3);
     expect(contrast(c.warm, c.surface)).toBeGreaterThanOrEqual(2);
   });
+});
+
+it.each(Object.entries(tints))('reads white icons and large text on %s (3:1)', (_, tint) => {
+  expect(contrast('#FFFFFF', tint)).toBeGreaterThanOrEqual(3);
 });

@@ -50,6 +50,10 @@ function makeValues() {
     squash: new Animated.Value(0),
     tilt: new Animated.Value(0),
     burst: new Animated.Value(0),
+    /** One full turn, head over heels. */
+    flip: new Animated.Value(0),
+    /** One full turn on the spot. */
+    twirl: new Animated.Value(0),
   };
 }
 
@@ -113,6 +117,53 @@ function move(v: Values, act: PetAct): Animated.CompositeAnimation {
         sequence([to(v.squash, -1.1, 110), settle(v.squash)]),
         sequence([...[0.4, -0.4, 0.4, -0.4].map((a) => to(v.tilt, a, 90)), settle(v.tilt)]),
       ]);
+    case 'flip':
+      return parallel([
+        burst,
+        sequence([
+          to(v.squash, -1, 120),
+          parallel([
+            to(v.armL, 1, 120),
+            to(v.armR, 1, 120),
+            to(v.squash, 0.4, 120),
+            sequence([to(v.hop, 2.6, 300, Easing.out(Easing.quad)), to(v.hop, 0, 280, Easing.in(Easing.quad))]),
+            to(v.flip, 1, 580),
+          ]),
+          to(v.squash, -1, 70),
+          parallel([settle(v.squash), delay(500)]),
+          parallel([settle(v.armL), settle(v.armR)]),
+        ]),
+      ]);
+    case 'twirl':
+      return parallel([
+        burst,
+        sequence([
+          parallel([to(v.armL, 0.6, 160), to(v.armR, 0.6, 160), to(v.squash, 0.5, 160)]),
+          parallel([to(v.twirl, 2, 900), sequence([to(v.hop, 0.5, 450), to(v.hop, 0, 450)])]),
+          parallel([to(v.armL, 1, 140), to(v.armR, 1, 140), settle(v.squash)]),
+          delay(300),
+          parallel([settle(v.armL), settle(v.armR)]),
+        ]),
+      ]);
+    case 'bounce':
+      return parallel([burst, sequence([jump(v, 0.5), jump(v, 1), jump(v, 1.7)])]);
+    case 'pump': {
+      const punch = (arm: Animated.Value, side: 1 | -1) =>
+        sequence([
+          parallel([to(arm, 1, 110), to(v.tilt, side * 0.5, 110), to(v.hop, 0.3, 110)]),
+          parallel([to(arm, 0.3, 130), to(v.hop, 0, 130)]),
+        ]);
+      return parallel([
+        burst,
+        sequence([
+          punch(v.armR, -1),
+          punch(v.armL, 1),
+          punch(v.armR, -1),
+          punch(v.armL, 1),
+          parallel([settle(v.armL), settle(v.armR), settle(v.tilt)]),
+        ]),
+      ]);
+    }
     case 'look':
       return sequence([
         parallel([to(v.lookX, -1, 180), to(v.tilt, -0.3, 260)]),
@@ -139,11 +190,11 @@ export const PetArt = memo(function PetArt({ stage, mood, color, traits, size, c
   const play = useCallback(
     (next: PetAct) => {
       playing.current?.stop();
-      for (const value of [v.armL, v.armR, v.hop, v.squash, v.tilt, v.lookX, v.burst]) value.setValue(0);
+      for (const value of [v.armL, v.armR, v.hop, v.squash, v.tilt, v.lookX, v.burst, v.flip, v.twirl]) value.setValue(0);
       setAct(next);
       if (reduced) {
         // A still pose for a moment, then back to rest.
-        const up = next === 'cheer' || next === 'dance' ? 1 : 0;
+        const up = faceFor(mood, next) === 'joy' ? 1 : 0;
         v.armL.setValue(up);
         v.armR.setValue(next === 'wave' ? 1 : up);
         const timer = setTimeout(() => {
@@ -160,7 +211,7 @@ export const PetArt = memo(function PetArt({ stage, mood, color, traits, size, c
         if (finished) setAct(null);
       });
     },
-    [reduced, v],
+    [reduced, mood, v],
   );
 
   useEffect(() => () => playing.current?.stop(), []);
@@ -236,7 +287,12 @@ export const PetArt = memo(function PetArt({ stage, mood, color, traits, size, c
           <Glow s={s} />
         </Layer>
       ) : null}
-      <Layer style={{ transformOrigin: foot, transform: [{ scaleX: v.hop.interpolate({ inputRange: [0, 1], outputRange: [1, 0.7] }) }] }}>
+      <Layer
+        style={{
+          transformOrigin: foot,
+          transform: [{ scaleX: v.hop.interpolate({ inputRange: [0, 1], outputRange: [1, 0.7], extrapolateRight: 'clamp' }) }],
+        }}
+      >
         <Ellipse cx={100} cy={GROUND + 5} rx={stage === 'seed' ? 66 : s.w * 1.02} ry={8} fill={P.ink} opacity={0.13} />
       </Layer>
 
@@ -257,54 +313,68 @@ export const PetArt = memo(function PetArt({ stage, mood, color, traits, size, c
         <Animated.View
           style={[
             StyleSheet.absoluteFill,
-            { transformOrigin: foot, transform: [{ scaleY: v.breath.interpolate({ inputRange: [0, 1], outputRange: [1, 1.03] }) }] },
+            {
+              // Turns go round the middle of the body, not the feet.
+              transformOrigin: `50% ${(s.top + GROUND) / 4}%`,
+              transform: [
+                { rotate: turn(v.flip, [0, 1], [0, -360]) },
+                { scaleX: v.twirl.interpolate({ inputRange: [0, 0.5, 1, 1.5, 2], outputRange: [1, -1, 1, -1, 1] }) },
+              ],
+            },
           ]}
         >
-          <Layer style={{ transformOrigin: `50% ${(s.top + 5) / 2}%`, transform: [{ rotate: turn(v.sway, [-1, 1], [-6, 6]) }] }}>
-            <Leaves s={s} color={color} hidden={cap || party} />
-          </Layer>
-          <Layer>
-            <Body s={s} color={color} traits={traits} />
-          </Layer>
-          {limbs
-            ? ([-1, 1] as const).map((side) => (
+          <Animated.View
+            style={[
+              StyleSheet.absoluteFill,
+              { transformOrigin: foot, transform: [{ scaleY: v.breath.interpolate({ inputRange: [0, 1], outputRange: [1, 1.03] }) }] },
+            ]}
+          >
+            <Layer style={{ transformOrigin: `50% ${(s.top + 5) / 2}%`, transform: [{ rotate: turn(v.sway, [-1, 1], [-6, 6]) }] }}>
+              <Leaves s={s} color={color} hidden={cap || party} />
+            </Layer>
+            <Layer>
+              <Body s={s} color={color} traits={traits} />
+            </Layer>
+            {limbs
+              ? ([-1, 1] as const).map((side) => (
+                  <Layer
+                    key={side}
+                    style={{
+                      transformOrigin: shoulder(side),
+                      transform: [{ rotate: turn(side === 1 ? v.armR : v.armL, [0, 1], [side * -16, side * -152]) }],
+                    }}
+                  >
+                    <Arm s={s} color={color} side={side} pencil={side === 1 && traits.includes('maker')} />
+                  </Layer>
+                ))
+              : null}
+            {face === 'calm' || face === 'glad' ? (
+              <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: `50% ${s.eyeY / 2}%`, transform: [{ scaleY: v.blink }] }]}>
+                <Layer>
+                  <EyeWhites s={s} />
+                </Layer>
                 <Layer
-                  key={side}
                   style={{
-                    transformOrigin: shoulder(side),
-                    transform: [{ rotate: turn(side === 1 ? v.armR : v.armL, [0, 1], [side * -16, side * -152]) }],
+                    transform: [
+                      { translateX: v.lookX.interpolate({ inputRange: [-1, 1], outputRange: [-lookUnit, lookUnit] }) },
+                      // While you focus it looks down, at its own work.
+                      { translateY: focusing ? lookUnit * 0.8 : 0 },
+                    ],
                   }}
                 >
-                  <Arm s={s} color={color} side={side} pencil={side === 1 && traits.includes('maker')} />
+                  <Pupils s={s} />
                 </Layer>
-              ))
-            : null}
-          {face === 'calm' || face === 'glad' ? (
-            <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: `50% ${s.eyeY / 2}%`, transform: [{ scaleY: v.blink }] }]}>
+              </Animated.View>
+            ) : (
               <Layer>
-                <EyeWhites s={s} />
+                <LineEyes s={s} up={face === 'joy'} />
               </Layer>
-              <Layer
-                style={{
-                  transform: [
-                    { translateX: v.lookX.interpolate({ inputRange: [-1, 1], outputRange: [-lookUnit, lookUnit] }) },
-                    // While you focus it looks down, at its own work.
-                    { translateY: focusing ? lookUnit * 0.8 : 0 },
-                  ],
-                }}
-              >
-                <Pupils s={s} />
-              </Layer>
-            </Animated.View>
-          ) : (
+            )}
             <Layer>
-              <LineEyes s={s} up={face === 'joy'} />
+              <FaceFront s={s} face={face} traits={traits} focusing={focusing} />
+              <Hat s={s} cap={cap} party={party} />
             </Layer>
-          )}
-          <Layer>
-            <FaceFront s={s} face={face} traits={traits} focusing={focusing} />
-            <Hat s={s} cap={cap} party={party} />
-          </Layer>
+          </Animated.View>
         </Animated.View>
       </Animated.View>
 
@@ -318,7 +388,7 @@ export const PetArt = memo(function PetArt({ stage, mood, color, traits, size, c
           <Zzz s={s} />
         </Layer>
       ) : null}
-      {!reduced && (act === 'cheer' || act === 'dance' || act === 'giggle') ? (
+      {!reduced && act !== null && faceFor(mood, act) === 'joy' ? (
         <Layer
           style={{
             opacity: v.burst.interpolate({ inputRange: [0, 0.15, 0.7, 1], outputRange: [0, 1, 1, 0] }),

@@ -11,6 +11,7 @@ import { confirm } from '@/ui/confirm';
 import { useFormat } from '@/ui/format';
 import { HighlightForm } from './Highlight';
 import { ReadToday } from './ReadToday';
+import { celebrate } from '@/ui/motion';
 import { PetSays } from '../pet/PetSays';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
@@ -55,7 +56,10 @@ function BookRow({ book, days }: { book: Book; days: number }) {
   const colors = useColors();
   const store = useAppStore();
   const today = useToday();
-  const move = (status: BookStatus) => setBookStatus(store, book.id, status, today);
+  const move = (status: BookStatus) => {
+    setBookStatus(store, book.id, status, today);
+    if (status === 'done') celebrate({ kind: 'done', emoji: '📚', name: book.title });
+  };
   const remove = async () => {
     const yes = await confirm(
       t('reading.removeTitle', { title: book.title }),

@@ -64,6 +64,7 @@ function useAiWording(facts: SlipFacts | null): string | null {
 
 export interface SlipHint {
   habitId: string;
+  emoji: string;
   tiny: string;
   text: string;
   detail: string;
@@ -95,6 +96,7 @@ export function useSlipHint(today: DayKey, on: boolean): SlipHint | null {
   const source = risk.research ? (SHARED?.slip ? t('predict.fromShared', { people: SHARED.people }) : t('predict.fromResearch')) : '';
   return {
     habitId: habit.id,
+    emoji: habit.emoji,
     tiny: habit.tiny,
     text: t('predict.slip', { name: `${habit.emoji} ${habit.name}` }),
     detail: (aiText ? [aiText, t('predict.byAi'), source] : [why, small, source]).filter(Boolean).join(' '),

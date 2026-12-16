@@ -139,7 +139,7 @@ function Challenge() {
           label={note.done ? t('compass.reopen') : t('purpose.challenge.did')}
           onPress={() => {
             toggleNoteDone(store, note.id);
-            if (!note.done) celebrate();
+            if (!note.done) celebrate({ kind: 'done', emoji: '🧭', name: note.text });
           }}
         />
         <Button kind="quiet" label={t('compass.change')} onPress={() => setDraft(note.text)} />

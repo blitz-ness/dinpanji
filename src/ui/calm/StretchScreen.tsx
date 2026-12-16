@@ -48,7 +48,7 @@ function StretchBody() {
     setRun(null);
     if (minutes >= 1) {
       addMove(store, today, 'mobility', minutes, at);
-      celebrate();
+      celebrate({ kind: 'done', emoji: '🧘', name: t('cheer.stretch') });
     }
     setDone(minutes);
   };

@@ -12,3 +12,4 @@ export { default as ProfileScreen, dailyLearning, HealthScreen } from './persona
 export { default as Welcome } from './persona/Welcome';
 export { GuessLine } from './predict/Hints';
 export { PetHero } from './today/PetHero';
+export { CheerScreen } from './cheer/CheerScreen';

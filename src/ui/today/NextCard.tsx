@@ -40,7 +40,7 @@ export function NextCard({
 
   const done = () => {
     const completes = habit.kind !== 'count' || (item.total?.amount ?? 0) + 1 >= habit.target;
-    if (completes) celebrate();
+    if (completes) celebrate({ kind: 'done', emoji: habit.emoji, name: habit.name });
     else tick();
     onTap(item);
   };
@@ -48,7 +48,7 @@ export function NextCard({
   return (
     <Card>
       <View style={styles.top}>
-        <Text accessibilityRole="header" style={[type.label, { color: colors.warmText }]}>
+        <Text accessibilityRole="header" style={[type.label, { color: colors.textMuted }]}>
           {t('today.next')}
         </Text>
         {more ? (
@@ -58,7 +58,7 @@ export function NextCard({
             onPress={onSkip}
             style={styles.skip}
           >
-            <Text style={[type.label, { color: colors.textMuted }]}>{t('today.skip')}</Text>
+            <Text style={[type.label, { color: colors.accent }]}>{t('today.skip')}</Text>
           </Pressable>
         ) : null}
       </View>
@@ -68,11 +68,9 @@ export function NextCard({
         onPress={() => router.push({ pathname: '/habit/[id]', params: { id: habit.id } })}
         style={styles.habit}
       >
-        <View style={[styles.blob, { backgroundColor: colors.warmSoft }]} importantForAccessibility="no-hide-descendants">
-          <Emblem emoji={habit.emoji} size={40} />
-        </View>
+        <Emblem emoji={habit.emoji} size={56} />
         <View style={styles.grow}>
-          <Text style={[type.heading, { color: colors.text }]} numberOfLines={3}>
+          <Text style={[type.title, { color: colors.text }]} numberOfLines={3}>
             {habit.name}
           </Text>
           {progress ? <Text style={[type.caption, { color: colors.textMuted }]}>{progress}</Text> : null}
@@ -96,7 +94,7 @@ export function NextCard({
         <Pressable
           accessibilityRole="button"
           onPress={() => {
-            celebrate();
+            celebrate({ kind: 'done', emoji: habit.emoji, name: habit.tiny });
             onTiny(item);
           }}
           style={({ pressed }) => [styles.tiny, { backgroundColor: colors.warmSoft, opacity: pressed ? 0.8 : 1 }]}
@@ -118,11 +116,10 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 28 },
   skip: { minHeight: minTouchTarget, justifyContent: 'center', paddingLeft: space.lg, marginVertical: -space.sm },
   habit: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginBottom: space.xs },
-  blob: { width: 56, height: 56, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center' },
   grow: { flex: 1, gap: 2 },
   tiny: {
     minHeight: minTouchTarget,
-    borderRadius: radius.md,
+    borderRadius: radius.full,
     paddingHorizontal: space.md,
     paddingVertical: space.sm,
     justifyContent: 'center',

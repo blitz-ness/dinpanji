@@ -34,6 +34,7 @@ import {
 } from '@/store/hooks';
 import { Button, Card, Field, Screen, SectionTitle } from '@/ui/components';
 import { useFormat, type Formatters } from '@/ui/format';
+import { celebrate } from '@/ui/motion';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
 import { EmblemText } from '@/ui/icons/Emblem';
@@ -180,6 +181,7 @@ function ReviewScreen() {
 
   const finish = () => {
     saveReview(store, { weekStart: week.start, day: today, oneThing: oneThing.trim(), note: note.trim() });
+    if (!existing) celebrate({ kind: 'done', emoji: '🏆', name: t('reviewPage.title') });
     if (router.canGoBack()) router.back();
     else router.replace('/');
   };

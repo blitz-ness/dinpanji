@@ -59,7 +59,7 @@ export function OneThingCard({
   };
   const markDone = () => {
     setDailyDone(store, today, now());
-    celebrate();
+    celebrate({ kind: 'done', emoji: '🎯', name: item?.text });
     onDone?.();
   };
   const undo = () => {

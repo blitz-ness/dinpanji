@@ -528,7 +528,6 @@
     "card": "Money: a look back",
     "open": "Open money",
     "habits": "Money habits",
-    "habitsHint": "Each one becomes an ordinary habit you tick off on Today.",
     "habit": {
       "track": "Write down what I spend",
       "wait": "Wait a day before buying",
@@ -536,26 +535,16 @@
       "review": "Look at my accounts",
       "save": "Pay myself first"
     },
-    "habitWhy": {
-      "track": "Seeing where money goes is the first step. Every evening.",
-      "wait": "Anything you don't need today waits until tomorrow.",
-      "nospend": "Two days a week with nothing bought.",
-      "review": "Once a week, a few minutes with your balances.",
-      "save": "Once a month, move savings out first, before you spend."
-    },
     "add": "Add",
     "added": "Added",
     "full": "You're at your habit limit. Finish or archive a habit to add another.",
     "look": "Monthly look back",
-    "lookHint": "Three short answers. They help you spend on what you value and less on what you don't.",
-    "lookTitle": "{{month}}",
-    "well": "What was money well spent?",
-    "regret": "What would you rather have back?",
-    "change": "One change for next month",
+    "well": "Well spent",
+    "regret": "Regretted",
+    "change": "Change next month",
     "save": "Save",
     "update": "Update",
     "past": "Past months",
-    "nonePast": "Your look backs will show here.",
     "wellShort": "Worth it: {{text}}",
     "regretShort": "Not worth it: {{text}}",
     "changeShort": "Change: {{text}}"
@@ -1933,14 +1922,6 @@
       "less": "To cut down"
     }
   },
-  "moment": {
-    "dayDone": "All done for today!",
-    "dayDoneBody_one": "The one habit you planned is done. {{name}} is proud of you. Enjoy the rest of your day.",
-    "dayDoneBody_other": "Everything you planned is done. {{name}} is proud of you. Enjoy the rest of your day.",
-    "hatched": "{{name}} has hatched!",
-    "grew": "{{name}} grew! New stage: {{stage}}",
-    "go": "Continue"
-  },
   "journal": {
     "planted": "You planted {{name}} with your first check-in.",
     "stage": "{{name}} grew into a {{stage}}.",
@@ -2050,5 +2031,28 @@
     "stepLabel": "Step {{n}}",
     "removeStep": "Remove step {{n}}",
     "addStep": "Add a step"
+  },
+  "cheer": {
+    "praise": {
+      "0": "Nice one!",
+      "1": "You did it!",
+      "2": "Well done!",
+      "3": "Brilliant!",
+      "4": "Way to go!",
+      "5": "That counts!",
+      "6": "Look at you go!",
+      "7": "Great job!",
+      "8": "Yes!"
+    },
+    "session": "Focus session",
+    "oneThing": "Your one thing",
+    "breathe": "Breathing",
+    "stretch": "Stretching",
+    "win": "A win, noted",
+    "urge": "Urge passed",
+    "dayDone": "Day complete!",
+    "go": "Continue",
+    "grew": "{{name}} grew! New stage: {{stage}}",
+    "hatched": "{{name}} has hatched!"
   }
 }

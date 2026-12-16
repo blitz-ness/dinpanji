@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text } from 'react-native';
 
@@ -10,6 +10,7 @@ import { useAppStore, useContacts, usePeople } from '@/store/hooks';
 
 import { Button, Card } from '../components';
 import { useFormat } from '../format';
+import { celebrate } from '../motion';
 import { useColors } from '../theme';
 import { type } from '../tokens';
 
@@ -21,13 +22,11 @@ export function PeopleCard({ today }: { today: DayKey }) {
   const store = useAppStore();
   const people = usePeople();
   const contacts = useContacts();
-  const [noted, setNoted] = useState(false);
   const first = useMemo(() => goneQuiet(people, contacts, today)[0], [people, contacts, today]);
-  if (!first && !noted) return null;
+  if (!first) return null;
   return (
     <Card>
       <Text style={[type.caption, { color: colors.textMuted }]}>{t('people.card')}</Text>
-      {noted ? <Text style={[type.body, { color: colors.accent }]}>{t('people.inTouchDone')}</Text> : null}
       {first ? (
         <>
           <Text style={[type.body, { color: colors.text }]}>
@@ -39,7 +38,7 @@ export function PeopleCard({ today }: { today: DayKey }) {
             label={t('people.inTouch')}
             onPress={() => {
               logContact(store, first.person.id, today, 'talked');
-              setNoted(true);
+              celebrate({ kind: 'done', emoji: '🤝', name: first.person.name });
             }}
           />
         </>

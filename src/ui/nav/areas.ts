@@ -28,6 +28,7 @@ import {
 } from '@/store/hooks';
 import { VALUES } from '@/store/rows';
 
+import type { Tint } from '../tokens';
 import type { IconName } from './Icon';
 
 export type AreaKey =
@@ -39,8 +40,24 @@ export type Area = {
   on: boolean;
   /** Turns the area on. Work-life balance has none: its own settings page sets it up. */
   plant?: () => void;
+  /** The colour of its icon, the same everywhere. */
+  tint: Tint;
   /** The area's page. */
   href: Href;
+};
+
+const TINT: Record<AreaKey, Tint> = {
+  dayLog: 'orange',
+  energy: 'green',
+  plan: 'blue',
+  body: 'pink',
+  attention: 'indigo',
+  reading: 'orange',
+  compass: 'teal',
+  people: 'purple',
+  reflect: 'indigo',
+  money: 'green',
+  balance: 'blue',
 };
 
 /**
@@ -51,7 +68,14 @@ export type Area = {
 export function useAreas(): Area[] {
   const store = useAppStore();
   const balanceOn = useValue(VALUES.balanceOn) === true;
-  const one = (key: AreaKey, icon: IconName, on: boolean, plant: Area['plant'], href: Href): Area => ({ key, icon, on, plant, href });
+  const one = (key: AreaKey, icon: IconName, on: boolean, plant: Area['plant'], href: Href): Area => ({
+    key,
+    icon,
+    on,
+    plant,
+    href,
+    tint: TINT[key],
+  });
   return [
     one('dayLog', 'daylog', useDayLogOn(), () => setDayLogOn(store, true), '/daylog'),
     one('energy', 'energy', useEnergyOn(), () => setEnergyOn(store, true), '/energy'),
@@ -63,6 +87,6 @@ export function useAreas(): Area[] {
     one('people', 'people', usePeopleOn(), () => setPeopleOn(store, true), '/people'),
     one('reflect', 'reflect', useReflectOn(), () => setReflectOn(store, true), '/reflect'),
     one('money', 'money', useMoneyOn(), () => setMoneyOn(store, true), '/money'),
-    { key: 'balance', icon: 'balance', on: balanceOn, href: '/balance' },
+    { key: 'balance', icon: 'balance', on: balanceOn, href: '/balance', tint: TINT.balance },
   ];
 }

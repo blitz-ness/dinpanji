@@ -5,7 +5,20 @@
  */
 import type { PetMood } from './mood';
 
-export const PET_ACTS = ['wave', 'cheer', 'dance', 'stretch', 'yawn', 'wiggle', 'giggle', 'look'] as const;
+export const PET_ACTS = [
+  'wave',
+  'cheer',
+  'dance',
+  'stretch',
+  'yawn',
+  'wiggle',
+  'giggle',
+  'look',
+  'flip',
+  'twirl',
+  'bounce',
+  'pump',
+] as const;
 export type PetAct = (typeof PET_ACTS)[number];
 
 /** The pet's mood, or keeping you company through a focus session. */
@@ -44,6 +57,10 @@ export function faceFor(pose: PetPose, act: PetAct | null): PetFace {
     case 'cheer':
     case 'dance':
     case 'giggle':
+    case 'flip':
+    case 'twirl':
+    case 'bounce':
+    case 'pump':
       return 'joy';
     case 'wave':
     case 'wiggle':

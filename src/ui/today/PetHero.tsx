@@ -5,7 +5,7 @@
  *
  * Today loads this with import(), so on the web it stays out of the first load.
  */
-import { router, useIsFocused, type Href } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, useColorScheme, View } from 'react-native';
@@ -15,7 +15,7 @@ import type { Charge } from '@/core/charge/charge';
 import { parseCounts } from '@/core/charge/counts';
 import { forNowKind } from '@/core/charge/forNow';
 import { remainingMs } from '@/core/focus/focus';
-import { bubbleFor, momentFor, type BubbleKind, type MomentKind } from '@/core/pet';
+import { bubbleFor, momentFor, type BubbleKind } from '@/core/pet';
 import { currentOrNext } from '@/core/pause/pause';
 import { askAboutDay } from '@/core/persona/setup';
 import { checkInTiny } from '@/store/actions';
@@ -37,9 +37,8 @@ import { Button } from '../components';
 import { useFocusState, useNow } from '../focus/focusRun';
 import { useFocusFormat } from '../focus/format';
 import { useFormat } from '../format';
-import { celebrate, tick, useReducedMotion } from '../motion';
+import { celebrate, tick } from '../motion';
 import { Bubble } from '../pet/Bubble';
-import { Moment } from '../pet/Moment';
 import { Pet } from '../pet/Pet';
 import type { PetCue } from '../pet/PetArt';
 import { Defs, LinearGradient, Rect, Stop, Svg } from '../pet/svg';
@@ -50,7 +49,6 @@ import { useColors } from '../theme';
 import { minTouchTarget, radius, space, type } from '../tokens';
 
 const PET = 136;
-const MOMENT_DELAY = 700;
 
 /** Light-mode skies, top to bottom, by the part of the day; a low Charge turns them to soft lilac. */
 const SKIES = {
@@ -60,6 +58,8 @@ const SKIES = {
   night: ['#B9B3F5', '#DCD3F7', '#F6E3EF'],
   rest: ['#DCD6FF', '#ECE8FF', '#F4F1FF'],
 } as const;
+
+const DARK_SKY = ['#1D2A5C', '#2B2858', '#40315F'] as const;
 
 function skyFor(hour: number, level: Charge['level'] | null): keyof typeof SKIES {
   if (hour >= 21 || hour < 5) return 'night';
@@ -112,19 +112,18 @@ export function PetHero({ today, hour, habits, done, due, reviewDue, predictOn, 
   const persona = usePersona();
   const dayAsked = useValue(VALUES.dayAsked) === true;
 
-  // A finished day or a new stage fills the screen, once, after the check-in itself has played.
-  const focused = useIsFocused();
-  const reduced = useReducedMotion();
-  const [moment, setMoment] = useState<MomentKind | null>(null);
+  // A finished day or a new stage takes over from the habit's own celebration, once.
   const last = useRef({ done, due, stage: pet.stage });
   const dayShown = useRef(false);
   useEffect(() => {
     const now = { done, due, stage: pet.stage };
-    const kind = momentFor(last.current, now);
+    const big = momentFor(last.current, now);
     last.current = now;
-    if (!kind || settings.hidden || (kind === 'dayDone' && dayShown.current)) return;
-    if (done >= due) dayShown.current = true;
-    setTimeout(() => setMoment(kind), MOMENT_DELAY);
+    if (big === 'grew' && !settings.hidden) celebrate({ kind: 'grew' });
+    if (big === 'dayDone' && !dayShown.current) {
+      dayShown.current = true;
+      celebrate({ kind: 'dayDone', done });
+    }
   }, [done, due, pet.stage, settings.hidden]);
 
   const [closed, setClosed] = useState<BubbleKind[]>([]);
@@ -173,7 +172,7 @@ export function PetHero({ today, hour, habits, done, due, reviewDue, predictOn, 
       go: slip?.tiny ? t('predict.doTiny') : undefined,
       onGo: () => {
         if (!slip) return;
-        celebrate();
+        celebrate({ kind: 'done', emoji: slip.emoji, name: slip.tiny });
         checkInTiny(store, slip.habitId, today, device, Date.now());
       },
     },
@@ -196,15 +195,12 @@ export function PetHero({ today, hour, habits, done, due, reviewDue, predictOn, 
   const said = say[kind];
 
   const sky = skyFor(hour, level);
-  const stops = dark ? [colors.sky1, colors.skyMid, colors.sky2] : SKIES[sky];
+  const stops = dark ? DARK_SKY : SKIES[sky];
   const share = due === 0 ? 0 : Math.min(1, done / due);
   const progress = t('today.summary', { done: f.number(done), total: f.number(due) });
 
   return (
     <View style={styles.hero}>
-      {moment && focused ? (
-        <Moment kind={moment} pet={pet} settings={settings} done={done} reduced={reduced} onClose={() => setMoment(null)} />
-      ) : null}
       <View style={[StyleSheet.absoluteFill, styles.sky]} importantForAccessibility="no-hide-descendants" pointerEvents="none">
         <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100">
           <Defs>

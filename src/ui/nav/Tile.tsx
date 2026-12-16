@@ -1,66 +1,82 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { IconSquare } from '../components';
 import { useColors } from '../theme';
-import { radius, space, type } from '../tokens';
+import { radius, space, tints, type, type Tint } from '../tokens';
 import { Icon, type IconName } from './Icon';
 
-export type Tint = 'green' | 'warm' | 'sky';
+const WHITE = '#FFFFFF';
 
 /**
- * One place in a grid of tiles: a drawn icon on a soft blob and one word under it.
- * A small dot on the blob means something there is waiting for you today.
+ * One place: a coloured icon with its name under it on a white tile. `fill` colours the whole tile,
+ * for the few things that start right away. A small dot means something there waits for you today.
  */
 export function Tile({
   icon,
   label,
   onPress,
-  tint = 'green',
+  tint,
+  fill = false,
   dot = false,
   dotLabel,
 }: {
   icon: IconName;
   label: string;
   onPress: () => void;
-  tint?: Tint;
+  tint: Tint;
+  fill?: boolean;
   dot?: boolean;
   /** What the screen reader says when the dot shows. */
   dotLabel?: string;
 }) {
   const colors = useColors();
-  const tints = {
-    green: { bg: colors.accentSoft, fg: colors.accent },
-    warm: { bg: colors.warmSoft, fg: colors.warmText },
-    sky: { bg: colors.sky1, fg: colors.text },
-  };
-  const look = tints[tint];
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={dot && dotLabel ? dotLabel : label}
       onPress={onPress}
-      style={({ pressed }) => [styles.tile, { opacity: pressed ? 0.75 : 1 }]}
+      style={({ pressed }) => [
+        styles.tile,
+        fill ? styles.third : styles.half,
+        { backgroundColor: fill ? tints[tint] : colors.surface, opacity: pressed ? 0.7 : 1 },
+      ]}
     >
-      <View style={[styles.blob, { backgroundColor: look.bg }]}>
-        <Icon name={icon} color={look.fg} size={28} />
-        {dot ? <View style={[styles.dot, { backgroundColor: colors.warm, borderColor: colors.surface }]} /> : null}
+      <View style={styles.top}>
+        {fill ? (
+          <Icon name={icon} color={WHITE} size={30} />
+        ) : (
+          <IconSquare tint={tint} size={36}>
+            <Icon name={icon} color={WHITE} size={23} />
+          </IconSquare>
+        )}
+        {dot ? <View style={[styles.dot, { backgroundColor: colors.heart }]} /> : null}
       </View>
-      <Text style={[type.label, styles.word, { color: colors.text }]} numberOfLines={2}>
+      <Text style={[type.label, { color: fill ? WHITE : colors.text }]} numberOfLines={2}>
         {label}
       </Text>
     </Pressable>
   );
 }
 
-/** Tiles in rows of three on a phone, more on a wider screen. */
+/** Tiles side by side, wrapping onto new rows. */
 export function TileGrid({ children }: { children: ReactNode }) {
   return <View style={styles.grid}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space.md },
-  tile: { width: '33.33%', minWidth: 92, maxWidth: 140, alignItems: 'center', gap: space.xs, paddingHorizontal: space.xs },
-  blob: { width: 60, height: 60, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center' },
-  word: { textAlign: 'center' },
-  dot: { position: 'absolute', top: -2, right: -2, width: 14, height: 14, borderRadius: 7, borderWidth: 2 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
+  tile: {
+    flexGrow: 1,
+    flexShrink: 1,
+    minHeight: 96,
+    borderRadius: radius.xl,
+    padding: space.md + 2,
+    justifyContent: 'space-between',
+    gap: space.md,
+  },
+  half: { flexBasis: '44%' },
+  third: { flexBasis: '28%' },
+  top: { flexDirection: 'row', justifyContent: 'space-between' },
+  dot: { width: 12, height: 12, borderRadius: 6 },
 });

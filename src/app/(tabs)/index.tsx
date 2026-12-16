@@ -27,7 +27,7 @@ import {
   useWeekStart,
 } from '@/store/hooks';
 import { VALUES } from '@/store/rows';
-import { Button, IconKey, Screen } from '@/ui/components';
+import { Button, IconKey, List, Screen } from '@/ui/components';
 import { useFormat } from '@/ui/format';
 import { HabitRow } from '@/ui/HabitRow';
 import { OneThingCard } from '@/ui/OneThingCard';
@@ -91,7 +91,13 @@ export default function TodayScreen() {
     (item: TodayItem) => applyCheckIn(store, item.habit.id, today, device, { type: 'tiny' }, Date.now()),
     [store, today, device],
   );
-  const rows = (items: TodayItem[]) => items.map((item) => <HabitRow key={item.habit.id} item={item} onTap={onTap} onTiny={onTiny} />);
+  const rows = (items: TodayItem[]) => (
+    <List inset={48}>
+      {items.map((item) => (
+        <HabitRow key={item.habit.id} item={item} onTap={onTap} onTiny={onTiny} />
+      ))}
+    </List>
+  );
   const rest = open.filter((i) => i.habit.id !== next?.item.habit.id);
 
   return (
@@ -156,7 +162,7 @@ export default function TodayScreen() {
 
       {!adhdOn || showList ? (
         <>
-          {rest.length > 0 ? <View style={styles.list}>{rows(adhdOn ? open : rest)}</View> : null}
+          {rest.length > 0 ? rows(adhdOn ? open : rest) : null}
           {done.length > 0 ? <Fold label={t('today.doneFold', { count: done.length, n: f.number(done.length) })}>{rows(done)}</Fold> : null}
           {later.length > 0 ? (
             <Fold label={t('today.laterFold', { count: later.length, n: f.number(later.length) })}>{rows(later)}</Fold>
@@ -183,6 +189,5 @@ const NONE: string[] = [];
 
 const styles = StyleSheet.create({
   keys: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  list: { gap: space.sm },
   heroSpace: { height: 218 },
 });

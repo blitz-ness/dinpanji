@@ -4,7 +4,9 @@
     "cancel": "বাতিল",
     "remove": "সরান",
     "increase": "বাড়ান",
-    "decrease": "কমান"
+    "decrease": "কমান",
+    "ok": "ঠিক আছে",
+    "about": "{{name}} সম্পর্কে"
   },
   "time": {
     "morning": "সকাল",

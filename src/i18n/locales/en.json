@@ -4,7 +4,9 @@
     "cancel": "Cancel",
     "remove": "Remove",
     "increase": "Increase",
-    "decrease": "Decrease"
+    "decrease": "Decrease",
+    "ok": "OK",
+    "about": "About {{name}}"
   },
   "time": {
     "morning": "Morning",

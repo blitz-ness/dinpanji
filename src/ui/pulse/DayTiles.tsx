@@ -17,7 +17,7 @@ import { useVitals } from '@/store/vitals';
 
 import { useDuration, useFormat } from '../format';
 import { Path, Svg } from '../pet/svg';
-import { useColors, useElevation } from '../theme';
+import { useColors } from '../theme';
 import { space } from '../tokens';
 import { useCharge } from './useCharge';
 
@@ -32,7 +32,6 @@ export function DayTiles({ today }: { today: string }) {
   const f = useFormat();
   const duration = useDuration();
   const colors = useColors();
-  const raised = useElevation();
   const charge = useCharge(today);
   const need = sleepNeedFromText(useValue(VALUES.persona));
   const counts = parseCounts(useValue(VALUES.pulseCounts));
@@ -89,7 +88,7 @@ export function DayTiles({ today }: { today: string }) {
           accessibilityLabel={tile.label}
           accessibilityHint={t('pulse.statsHint')}
           onPress={() => router.push('/health')}
-          style={[styles.tile, raised, { backgroundColor: colors.surface }]}
+          style={[styles.tile, { backgroundColor: colors.surface }]}
         >
           <View style={styles.top}>
             <Svg width={18} height={18} viewBox="0 0 24 24">
@@ -112,6 +111,6 @@ const styles = StyleSheet.create({
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   tile: { flexGrow: 1, flexBasis: 76, minHeight: 72, borderRadius: 22, padding: space.md, justifyContent: 'space-between', gap: space.sm },
   top: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 },
-  value: { fontSize: 17, lineHeight: 22, fontWeight: '800', flexShrink: 1 },
+  value: { fontSize: 17, lineHeight: 22, fontWeight: '700', flexShrink: 1 },
   bar: { height: 6, borderRadius: 3 },
 });

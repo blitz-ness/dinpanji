@@ -76,7 +76,7 @@ export function PlanRow({
       tick();
     } else {
       setPlanDone(store, item.id, Date.now());
-      celebrate();
+      celebrate({ kind: 'done', emoji: area?.emoji ?? '🎯', name: item.text });
     }
   };
   const save = () => {

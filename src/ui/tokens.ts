@@ -4,72 +4,71 @@
  */
 export const palette = {
   light: {
-    background: '#F2F4F9',
+    /** The grey page that white groups sit on, as in iOS Settings and Health. */
+    background: '#F2F2F7',
     surface: '#FFFFFF',
-    surfaceMuted: '#EEF0F6',
-    text: '#141B2D',
-    textMuted: '#5D667B',
-    /** Decorative lines only. Anything tappable uses `control`. */
-    border: '#E1E5EF',
-    control: '#7A8296',
-    /** Lilac: buttons, links and the Charge ring. */
-    accent: '#5B4BE0',
+    /** Fills: fields, segmented tracks, round keys on a card. */
+    surfaceMuted: '#EDEDF2',
+    text: '#111114',
+    textMuted: '#636368',
+    /** Hairlines only. Anything tappable uses `control`. */
+    border: '#D8D8DD',
+    control: '#85858B',
+    /** Indigo: buttons, links and picked options. */
+    accent: '#5351D0',
     accentText: '#FFFFFF',
-    /** The darker bottom edge that makes an accent button look like a key. */
-    accentEdge: '#4536B8',
-    /** Soft lilac: the second button on a page, round keys and picked chips. */
-    accentSoft: '#E9E6FF',
-    accentSoftEdge: '#CFC9FA',
-    /** Teal: a habit that is done, and the habits ring. */
-    done: '#0E9F89',
-    doneEdge: '#0B7A69',
-    doneSoft: '#D6F2EC',
+    accentSoft: '#ECEBFB',
+    /** Green: a habit that is done, switches that are on, and the habits ring. */
+    done: '#23913F',
+    doneSoft: '#DDF3E2',
     onDone: '#FFFFFF',
-    /** Lilac for the Charge ring and dots; graphics only. */
-    charge: '#7565F2',
-    /** Graphics only, never text on a light background. The Now marker and celebrations. */
-    warm: '#E9971F',
-    warmSoft: '#FDEFD6',
-    warmText: '#8A5600',
+    /** The Charge ring and dots; graphics only. */
+    charge: '#7370EA',
+    /** Graphics only, never text on a light background. */
+    warm: '#FF9500',
+    warmSoft: '#FFF0DB',
+    warmText: '#8F4E00',
     /** Pulse and heart graphics. */
-    heart: '#F08A6E',
-    danger: '#B3261E',
-    sky1: '#CFE1FF',
-    sky2: '#FFEBD3',
-    skyMid: '#E8EEFF',
-    hill1: '#BDE7DE',
-    hill2: '#8FD3C5',
+    heart: '#FF2D55',
+    danger: '#C9000F',
   },
   dark: {
-    background: '#10141F',
-    surface: '#1A2030',
-    surfaceMuted: '#242B3D',
-    text: '#EEF1F8',
-    textMuted: '#A9B1C4',
-    border: '#2C3447',
-    control: '#6E7891',
-    accent: '#A99EFF',
-    accentText: '#15123A',
-    accentEdge: '#7A6CE0',
-    accentSoft: '#2A2552',
-    accentSoftEdge: '#1C1840',
-    done: '#3CCDB4',
-    doneEdge: '#259C88',
-    doneSoft: '#173A35',
-    onDone: '#0C2A24',
-    charge: '#A99EFF',
-    warm: '#F2B45A',
-    warmSoft: '#3A2C17',
-    warmText: '#F2B45A',
-    heart: '#F4A48C',
-    danger: '#F2B8B5',
-    sky1: '#1B2448',
-    sky2: '#3A2F5C',
-    skyMid: '#262A52',
-    hill1: '#1F4A44',
-    hill2: '#173A35',
+    background: '#000000',
+    surface: '#1C1C1E',
+    surfaceMuted: '#2C2C2E',
+    text: '#FFFFFF',
+    textMuted: '#A5A5AC',
+    border: '#38383A',
+    control: '#7C7C82',
+    accent: '#A3A1FF',
+    accentText: '#0E0D33',
+    accentSoft: '#26254A',
+    done: '#30D158',
+    doneSoft: '#12321B',
+    onDone: '#00210A',
+    charge: '#8F8DFF',
+    warm: '#FF9F0A',
+    warmSoft: '#3A2807',
+    warmText: '#FFB340',
+    heart: '#FF375F',
+    danger: '#FF8A80',
   },
 } as const;
+
+/** Full colours for icon squares and celebrations. A white icon or large white text reads on each, in both modes. */
+export const tints = {
+  indigo: '#5351D0',
+  blue: '#0070E0',
+  teal: '#0B8494',
+  green: '#23913F',
+  orange: '#D96200',
+  red: '#D92D20',
+  pink: '#DB2460',
+  purple: '#9A3FC9',
+  grey: '#6E6E75',
+} as const;
+
+export type Tint = keyof typeof tints;
 
 export type ColorScheme = keyof typeof palette;
 export type Colors = (typeof palette)[ColorScheme];
@@ -77,34 +76,23 @@ export type Colors = (typeof palette)[ColorScheme];
 /** 4-point spacing scale. */
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 
-export const radius = { sm: 10, md: 16, lg: 20, xl: 24, xxl: 28, full: 999 } as const;
+export const radius = { sm: 10, md: 14, lg: 18, xl: 24, xxl: 30, full: 999 } as const;
 
 /** System font only. No letter spacing or capitals transforms: both break Bangla conjuncts. */
 export const type = {
-  display: { fontSize: 34, lineHeight: 42, fontWeight: '800' },
-  clock: { fontSize: 56, lineHeight: 64, fontWeight: '800', fontVariant: ['tabular-nums'] },
-  title: { fontSize: 28, lineHeight: 36, fontWeight: '800' },
-  heading: { fontSize: 20, lineHeight: 28, fontWeight: '700' },
-  section: { fontSize: 18, lineHeight: 26, fontWeight: '800' },
-  body: { fontSize: 16, lineHeight: 24, fontWeight: '400' },
-  bodyStrong: { fontSize: 16, lineHeight: 24, fontWeight: '700' },
-  label: { fontSize: 14, lineHeight: 20, fontWeight: '700' },
+  display: { fontSize: 34, lineHeight: 42, fontWeight: '700' },
+  clock: { fontSize: 60, lineHeight: 70, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  title: { fontSize: 28, lineHeight: 36, fontWeight: '700' },
+  heading: { fontSize: 20, lineHeight: 27, fontWeight: '600' },
+  section: { fontSize: 21, lineHeight: 28, fontWeight: '700' },
+  body: { fontSize: 17, lineHeight: 24, fontWeight: '400' },
+  bodyStrong: { fontSize: 17, lineHeight: 24, fontWeight: '600' },
+  label: { fontSize: 15, lineHeight: 21, fontWeight: '600' },
   caption: { fontSize: 13, lineHeight: 18, fontWeight: '400' },
 } as const;
 
-/**
- * Soft shadows for cards that sit on the page (`raised`) and for the floating tab bar (`float`).
- * Dark mode uses a hairline border instead, since shadows vanish on a dark page.
- */
-export function elevation(level: 'raised' | 'float', dark: boolean, border: string) {
-  if (dark) return { borderWidth: 1, borderColor: border };
-  return {
-    boxShadow:
-      level === 'raised'
-        ? '0 1px 2px rgba(27,32,64,0.05), 0 6px 18px rgba(27,32,64,0.06)'
-        : '0 2px 6px rgba(27,32,64,0.08), 0 12px 32px rgba(27,32,64,0.16)',
-  };
-}
+/** The soft shadow under the floating tab bar, the one thing that hovers. Groups lie flat on the page. */
+export const floatShadow = '0 2px 8px rgba(0,0,0,0.06), 0 10px 32px rgba(0,0,0,0.14)';
 
 /** Pages stop growing here, so lines stay short and buttons stay in reach on tablets and desktops. */
 export const maxContentWidth = 640;

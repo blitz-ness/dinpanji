@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { reviewDue } from '@/core/habits/review';
 import { currentOrNext } from '@/core/pause/pause';
@@ -9,9 +9,9 @@ import { areasFor } from '@/core/persona/setup';
 import { useHabits, usePauses, useReviews, useToday, useWeekStart } from '@/store/hooks';
 import { usePersona } from '@/store/persona';
 
-import { Button, Card, SectionTitle } from '../components';
+import { Button, Card, IconSquare, Info, SectionTitle } from '../components';
 import { useColors } from '../theme';
-import { radius, space, type } from '../tokens';
+import { space, type } from '../tokens';
 import { useAreas, type AreaKey } from './areas';
 import { Icon } from './Icon';
 import { Tile, TileGrid } from './Tile';
@@ -49,19 +49,23 @@ export function GardenBody() {
 
   return (
     <>
-      <View style={styles.quick}>
-        <QuickKey
+      <TileGrid>
+        <Tile
+          fill
           icon="focus"
+          tint="indigo"
           label={t('life.quick.focus')}
           onPress={() => router.push({ pathname: '/focus', params: { minutes: '25' } })}
         />
-        <QuickKey
+        <Tile
+          fill
           icon="calm"
+          tint="teal"
           label={t('life.quick.breathe')}
           onPress={() => router.push({ pathname: '/breathe', params: { minutes: '1' } })}
         />
-        <QuickKey icon="stretch" label={t('life.quick.stretch')} onPress={() => router.push('/stretch')} />
-      </View>
+        <Tile fill icon="stretch" tint="pink" label={t('life.quick.stretch')} onPress={() => router.push('/stretch')} />
+      </TileGrid>
 
       <Suspense fallback={null}>
         {on('reflect') ? <NotebookCard today={today} /> : null}
@@ -74,43 +78,47 @@ export function GardenBody() {
         {areas
           .filter((a) => a.on)
           .map((a) => (
-            <Tile
-              key={a.key}
-              icon={a.icon}
-              label={t(`nav.${a.key}`)}
-              tint={a.key === 'compass' || a.key === 'people' || a.key === 'money' ? 'warm' : a.key === 'reflect' ? 'sky' : 'green'}
-              onPress={() => router.push(a.href)}
-            />
+            <Tile key={a.key} icon={a.icon} label={t(`nav.${a.key}`)} tint={a.tint} onPress={() => router.push(a.href)} />
           ))}
         <Tile
           icon="review"
+          tint="red"
           label={t('nav.review')}
           dot={due !== null}
           dotLabel={t('nav.waiting', { name: t('nav.review') })}
           onPress={() => router.push('/review')}
         />
-        <Tile icon="rest" label={t('nav.rest')} tint="sky" dot={resting} dotLabel={t('pause.open')} onPress={() => router.push('/pause')} />
+        <Tile
+          icon="rest"
+          label={t('nav.rest')}
+          tint="teal"
+          dot={resting}
+          dotLabel={t('pause.open')}
+          onPress={() => router.push('/pause')}
+        />
       </TileGrid>
 
       {offer ? (
         <>
-          <SectionTitle icon={<Icon name="sprout" color={colors.textMuted} size={18} />}>{t('life.offer')}</SectionTitle>
+          <SectionTitle>{t('life.offer')}</SectionTitle>
           <Card>
             <View style={styles.offer}>
-              <View style={[styles.offerBlob, { backgroundColor: colors.accentSoft }]}>
-                <Icon name={offer.icon} color={colors.accent} size={26} />
-              </View>
+              <IconSquare tint={offer.tint} size={44}>
+                <Icon name={offer.icon} color="#FFFFFF" size={28} />
+              </IconSquare>
               <Text accessibilityLiveRegion="polite" style={[type.heading, styles.grow, { color: colors.text }]}>
                 {t(`areaSettings.${offer.key}`)}
               </Text>
+              <Info title={t(`areaSettings.${offer.key}`)} text={t(`areaSettings.${offer.key}Hint`)} />
             </View>
-            <Text style={[type.body, { color: colors.textMuted }]}>{t(`areaSettings.${offer.key}Hint`)}</Text>
-            <Button label={t('life.turnOn')} onPress={() => offer.plant?.()} />
-            <Button
-              kind="quiet"
-              label={offers.length > 1 ? t('life.another') : t('garden.chooseAreas')}
-              onPress={() => (offers.length > 1 ? setPassed((n) => n + 1) : router.push('/prefs/areas'))}
-            />
+            <View style={styles.offer}>
+              <Button style={styles.grow} label={t('life.turnOn')} onPress={() => offer.plant?.()} />
+              <Button
+                kind="quiet"
+                label={offers.length > 1 ? t('life.another') : t('garden.chooseAreas')}
+                onPress={() => (offers.length > 1 ? setPassed((n) => n + 1) : router.push('/prefs/areas'))}
+              />
+            </View>
           </Card>
         </>
       ) : null}
@@ -118,27 +126,7 @@ export function GardenBody() {
   );
 }
 
-/** A big round start key: Focus, Breathe or Stretch, straight from Life. */
-function QuickKey({ icon, label, onPress }: { icon: 'focus' | 'calm' | 'stretch'; label: string; onPress: () => void }) {
-  const colors = useColors();
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.quickKey}>
-      <View style={[styles.quickBlob, { backgroundColor: colors.accent }]}>
-        <Icon name={icon} color={colors.accentText} size={28} />
-      </View>
-      <Text style={[type.label, styles.center, { color: colors.text }]} numberOfLines={2}>
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
-  quick: { flexDirection: 'row', gap: space.md },
-  quickKey: { flex: 1, alignItems: 'center', gap: space.sm, paddingVertical: space.md, borderRadius: radius.xl },
-  quickBlob: { width: 64, height: 64, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
-  center: { textAlign: 'center' },
   offer: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  offerBlob: { width: 48, height: 48, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   grow: { flex: 1 },
 });

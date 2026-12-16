@@ -49,7 +49,7 @@ function BreatheBody() {
     setStartedAt(null);
     if (minutes >= 1) {
       addMove(store, today, 'breath', minutes, Date.now());
-      celebrate();
+      celebrate({ kind: 'done', emoji: '🌬️', name: t('cheer.breathe') });
       setDone(minutes);
     }
   };

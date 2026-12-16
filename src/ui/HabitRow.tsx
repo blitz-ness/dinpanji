@@ -6,9 +6,9 @@ import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { TodayItem } from '@/core/habits/today';
 
 import { useFormat } from './format';
-import { celebrate, tick, usePressKey } from './motion';
+import { celebrate, tick, usePress } from './motion';
 import { Path, Svg } from './pet/svg';
-import { useColors, useElevation } from './theme';
+import { useColors } from './theme';
 import { minTouchTarget, radius, space, type } from './tokens';
 import { Emblem } from '@/ui/icons/Emblem';
 
@@ -53,8 +53,7 @@ export function useProgressText(item: TodayItem): string {
 function HabitRowInner({ item, onTap, onTiny, nudge }: Props) {
   const { t } = useTranslation();
   const colors = useColors();
-  const raised = useElevation();
-  const key = usePressKey();
+  const key = usePress();
   const reduced = key.reduced;
   const [scale] = useState(() => new Animated.Value(1));
   const { habit, done, completion } = item;
@@ -63,7 +62,7 @@ function HabitRowInner({ item, onTap, onTiny, nudge }: Props) {
   const press = () => {
     const willComplete = !done && (habit.kind !== 'count' || (item.total?.amount ?? 0) + 1 >= habit.target);
     if (willComplete) {
-      celebrate();
+      celebrate({ kind: 'done', emoji: habit.emoji, name: habit.name });
       if (!reduced) {
         scale.setValue(0.6);
         Animated.spring(scale, { toValue: 1, friction: 4, tension: 200, useNativeDriver: true }).start();
@@ -87,7 +86,7 @@ function HabitRowInner({ item, onTap, onTiny, nudge }: Props) {
   const mark = done ? 'M5 12.5l4.5 4.5L19 7.5' : habit.kind === 'count' ? 'M12 6v12M6 12h12' : null;
 
   return (
-    <View style={[styles.row, done ? { backgroundColor: colors.doneSoft } : [raised, { backgroundColor: colors.surface }]]}>
+    <View style={styles.row}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={habit.name}
@@ -95,14 +94,11 @@ function HabitRowInner({ item, onTap, onTiny, nudge }: Props) {
         onPress={() => router.push({ pathname: '/habit/[id]', params: { id: habit.id } })}
         style={styles.body}
       >
-        <View
-          style={[styles.blob, { backgroundColor: done ? colors.surface : colors.surfaceMuted }]}
-          importantForAccessibility="no-hide-descendants"
-        >
-          <Emblem emoji={habit.emoji} size={30} />
+        <View style={styles.blob} importantForAccessibility="no-hide-descendants">
+          <Emblem emoji={habit.emoji} size={34} />
         </View>
         <View style={styles.text}>
-          <Text style={[type.bodyStrong, { color: colors.text }]} numberOfLines={2}>
+          <Text style={[type.body, { color: done ? colors.textMuted : colors.text }]} numberOfLines={2}>
             {habit.name}
           </Text>
           {progress ? (
@@ -122,7 +118,7 @@ function HabitRowInner({ item, onTap, onTiny, nudge }: Props) {
               accessibilityRole="button"
               accessibilityLabel={t('today.tinyAction', { tiny: habit.tiny })}
               onPress={() => {
-                celebrate();
+                celebrate({ kind: 'done', emoji: habit.emoji, name: habit.tiny });
                 onTiny(item);
               }}
               style={[styles.nudge, { backgroundColor: colors.warmSoft }]}
@@ -143,42 +139,35 @@ function HabitRowInner({ item, onTap, onTiny, nudge }: Props) {
         hitSlop={6}
         style={styles.checkTarget}
       >
-        <View
+        <Animated.View
           style={[
-            styles.edge,
-            { backgroundColor: done ? colors.doneEdge : habit.kind === 'count' ? colors.accentSoftEdge : 'transparent' },
+            styles.check,
+            done
+              ? { backgroundColor: colors.done }
+              : habit.kind === 'count'
+                ? { backgroundColor: colors.accentSoft }
+                : { borderWidth: 2, borderColor: colors.control },
+            key.face,
           ]}
         >
-          <Animated.View
-            style={[
-              styles.check,
-              done
-                ? { backgroundColor: colors.done }
-                : habit.kind === 'count'
-                  ? { backgroundColor: colors.accentSoft }
-                  : { backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.control },
-              key.face,
-            ]}
-          >
-            {!done && completion > 0 ? (
-              <View style={[styles.partial, { height: `${completion * 100}%`, backgroundColor: colors.done }]} />
-            ) : null}
-            {mark ? (
-              <Animated.View style={{ transform: [{ scale }] }}>
-                <Svg width={22} height={22} viewBox="0 0 24 24">
-                  <Path
-                    d={mark}
-                    stroke={done ? colors.onDone : colors.accent}
-                    strokeWidth={3.2}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    fill="none"
-                  />
-                </Svg>
-              </Animated.View>
-            ) : null}
-          </Animated.View>
-        </View>
+          {!done && completion > 0 ? (
+            <View style={[styles.partial, { height: `${completion * 100}%`, backgroundColor: colors.done }]} />
+          ) : null}
+          {mark ? (
+            <Animated.View style={{ transform: [{ scale }] }}>
+              <Svg width={20} height={20} viewBox="0 0 24 24">
+                <Path
+                  d={mark}
+                  stroke={done ? colors.onDone : colors.accent}
+                  strokeWidth={3}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  fill="none"
+                />
+              </Svg>
+            </Animated.View>
+          ) : null}
+        </Animated.View>
       </Pressable>
     </View>
   );
@@ -187,16 +176,9 @@ function HabitRowInner({ item, onTap, onTiny, nudge }: Props) {
 export const HabitRow = memo(HabitRowInner);
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderRadius: radius.lg,
-    paddingLeft: space.md,
-    paddingRight: space.xs,
-    minHeight: 68,
-  },
-  body: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
-  blob: { width: 44, height: 44, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', minHeight: 60 },
+  body: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm },
+  blob: { width: 36, alignItems: 'center' },
   text: { flex: 1, gap: 2 },
   pips: { flexDirection: 'row', flexWrap: 'wrap', gap: 3, marginTop: 2 },
   pip: { width: 14, height: 5, borderRadius: radius.full },
@@ -209,11 +191,10 @@ const styles = StyleSheet.create({
     minHeight: minTouchTarget,
     justifyContent: 'center',
   },
-  checkTarget: { width: 64, height: 64, alignItems: 'center', justifyContent: 'center' },
-  edge: { borderRadius: radius.full, paddingBottom: 3 },
+  checkTarget: { width: 48, minHeight: 56, alignItems: 'flex-end', justifyContent: 'center' },
   check: {
-    width: 40,
-    height: 40,
+    width: 32,
+    height: 32,
     borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',

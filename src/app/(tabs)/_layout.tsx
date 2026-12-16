@@ -4,8 +4,8 @@ import { StyleSheet, Text, useWindowDimensions, type ColorValue } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TabIcon, type TabName } from '@/ui/TabIcon';
-import { useColors, useElevation } from '@/ui/theme';
-import { maxContentWidth, space } from '@/ui/tokens';
+import { useColors } from '@/ui/theme';
+import { floatShadow, maxContentWidth, space } from '@/ui/tokens';
 
 /**
  * Four places, one tap away from anywhere: Today, Trends, Life (everything you can do) and Pet.
@@ -15,7 +15,6 @@ import { maxContentWidth, space } from '@/ui/tokens';
 export default function TabsLayout() {
   const { t } = useTranslation();
   const colors = useColors();
-  const float = useElevation('float');
   const insets = useSafeAreaInsets();
   // On a wide window the bar stays as wide as the page it belongs to.
   const side = Math.max(space.lg, (useWindowDimensions().width - maxContentWidth) / 2 + space.lg);
@@ -23,7 +22,7 @@ export default function TabsLayout() {
     title,
     tabBarAccessibilityLabel: title,
     tabBarLabel: ({ focused, color }: { focused: boolean; color: ColorValue }) => (
-      <Text style={[styles.label, { color, fontWeight: focused ? '800' : '600' }]} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+      <Text style={[styles.label, { color, fontWeight: '600' }]} numberOfLines={1} maxFontSizeMultiplier={1.2}>
         {title}
       </Text>
     ),
@@ -36,7 +35,7 @@ export default function TabsLayout() {
       safeAreaInsets={{ bottom: 0 }}
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.text,
+        tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarActiveBackgroundColor: colors.surfaceMuted,
         tabBarStyle: {
@@ -44,14 +43,14 @@ export default function TabsLayout() {
           left: side,
           right: side,
           bottom: 12 + insets.bottom,
-          height: 70,
+          height: 66,
           paddingBottom: 0,
-          borderRadius: 35,
+          borderRadius: 33,
           borderTopWidth: 0,
           backgroundColor: colors.surface,
-          ...float,
+          boxShadow: floatShadow,
         },
-        tabBarItemStyle: { borderRadius: 24, margin: 4, overflow: 'hidden', paddingVertical: 4 },
+        tabBarItemStyle: { borderRadius: 29, margin: 4, overflow: 'hidden', paddingVertical: 4 },
         tabBarLabelPosition: 'below-icon',
         sceneStyle: { backgroundColor: colors.background },
       }}
@@ -65,5 +64,5 @@ export default function TabsLayout() {
 }
 
 const styles = StyleSheet.create({
-  label: { fontSize: 12, lineHeight: 18 },
+  label: { fontSize: 11, lineHeight: 16 },
 });

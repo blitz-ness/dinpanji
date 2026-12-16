@@ -122,7 +122,7 @@ function AimCard({ kind, areas }: { kind: AimKind; areas: LifeArea[] }) {
             label={t('compass.markReached')}
             onPress={() => {
               setAimDone(store, period, Date.now());
-              celebrate();
+              celebrate({ kind: 'done', emoji: '🏆', name: aim.text });
             }}
           />
         )}

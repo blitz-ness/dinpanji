@@ -77,7 +77,8 @@ function HabitDetailScreen() {
   const inSeason = paused.has(today);
   const counted = habit.kind === 'count' || habit.kind === 'minutes';
   const change = (delta: number) => {
-    if (delta > 0 && amount < habit.target && amount + delta >= habit.target) celebrate();
+    if (delta > 0 && amount < habit.target && amount + delta >= habit.target)
+      celebrate({ kind: 'done', emoji: habit.emoji, name: habit.name });
     else tick();
     applyCheckIn(store, habit.id, today, device, { type: 'add', amount: delta }, Date.now());
   };
@@ -151,7 +152,7 @@ function HabitDetailScreen() {
             kind={doneToday ? 'secondary' : 'primary'}
             label={doneToday ? t('detail.undoToday') : habit.kind === 'avoid' ? t('detail.heldBack') : t('detail.doneToday')}
             onPress={() => {
-              if (!doneToday) celebrate();
+              if (!doneToday) celebrate({ kind: 'done', emoji: habit.emoji, name: habit.name });
               applyCheckIn(store, habit.id, today, device, doneToday ? { type: 'clear' } : { type: 'add', amount: 1 }, Date.now());
             }}
           />
@@ -160,7 +161,7 @@ function HabitDetailScreen() {
           <Button
             label={t('detail.tinyDone', { tiny: habit.tiny })}
             onPress={() => {
-              celebrate();
+              celebrate({ kind: 'done', emoji: habit.emoji, name: habit.tiny });
               applyCheckIn(store, habit.id, today, device, { type: 'tiny' }, Date.now());
             }}
           />

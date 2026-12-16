@@ -20,6 +20,7 @@ import { useAppStore, useContacts, usePeople, useToday } from '@/store/hooks';
 import { Button, Card, Choice, Field, Screen, SectionTitle, Toggle } from '@/ui/components';
 import { confirm } from '@/ui/confirm';
 import { useFormat } from '@/ui/format';
+import { celebrate } from '@/ui/motion';
 import { PetSays } from '@/ui/pet/PetSays';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
@@ -99,7 +100,10 @@ function PersonRow({ person, last }: { person: Person; last: string | undefined 
             kind="quiet"
             label={t(`people.kinds.${kind}`)}
             accessibilityHint={t('people.logHint', { kind: t(`people.kinds.${kind}`) })}
-            onPress={() => logContact(store, person.id, today, kind)}
+            onPress={() => {
+              logContact(store, person.id, today, kind);
+              celebrate({ kind: 'done', emoji: '🤝', name: person.name });
+            }}
           />
         ))}
       </View>

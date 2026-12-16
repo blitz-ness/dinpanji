@@ -102,7 +102,7 @@ export function Wins() {
         max={MAX_NOTE_TEXT}
         onAdd={(text) => {
           const ok = addWin(store, text, today) !== null;
-          if (ok) celebrate();
+          if (ok) celebrate({ kind: 'done', emoji: '🏆', name: text });
           return ok;
         }}
       />
