@@ -8,7 +8,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "app.dinpanji"
+      "bundleIdentifier": "app.sirel"
     },
     "android": {
       "adaptiveIcon": {
@@ -18,7 +18,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "app.dinpanji",
+      "package": "app.sirel",
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.READ_EXTERNAL_STORAGE",
@@ -112,7 +112,7 @@
     ],
     "scheme": [
       "dinpanji",
-      "app.dinpanji"
+      "app.sirel"
     ],
     "experiments": {
       "typedRoutes": true

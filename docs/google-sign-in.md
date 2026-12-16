@@ -17,11 +17,11 @@ need Google's verification review.
 ## 2. Android client id
 
 1. In **Clients**, create an OAuth client of type **Android**.
-2. Package name: `app.dinpanji`.
+2. Package name: `app.sirel`. (Before December 2026 the package was `app.dinpanji`; a client made for that name does not work with the new APKs.)
 3. SHA-1 certificate fingerprint of the key that signs the APK. The test APKs from GitHub Actions use React Native's shared debug key:
    `5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25`
    APKs signed with Sirel's own key ([releasing.md](releasing.md)) need that key's SHA-1 as a second Android client. Each Android build prints it in its "Show the signing certificate" step.
-4. Under **Advanced settings**, turn on **Enable custom URI scheme**. The app returns from sign-in through `app.dinpanji:/oauthredirect`.
+4. Under **Advanced settings**, turn on **Enable custom URI scheme**. The app returns from sign-in through `app.sirel:/oauthredirect`.
 
 ## 3. Web client id (for the web app)
 

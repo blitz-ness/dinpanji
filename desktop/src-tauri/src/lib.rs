@@ -313,6 +313,20 @@ fn build_tray(handle: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
+/// The app's id changed from app.dinpanji.desktop to app.sirel.desktop, and
+/// the data folder is named after it. On the first start after the change,
+/// move the old folder to the new name so nothing is lost.
+fn move_old_data(dir: &std::path::Path) {
+    if dir.exists() {
+        return;
+    }
+    let Some(parent) = dir.parent() else { return };
+    let old = parent.join("app.dinpanji.desktop");
+    if old.is_dir() {
+        let _ = std::fs::rename(&old, dir);
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -325,6 +339,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             let dir = app.path().app_data_dir()?;
+            move_old_data(&dir);
             let activity_path = dir.join("activity.json");
             let activity = Activity::load(&activity_path);
             let _ = activity.save(&activity_path);
