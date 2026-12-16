@@ -4,14 +4,14 @@ All notable changes to Sirel (called Dinpanji before December 2026) are listed h
 [semantic versioning](https://semver.org); before 1.0, a minor version can
 change anything.
 
-## Unreleased
+## 0.2.0 (16 December 2026)
 
 - **A planet for your pet:** each habit on Today is a sprout on the pet's own little planet and becomes a tree when you do it. Trends opens on a galaxy with a planet for every day you did something.
 - **Every page is a place:** the pet stands in a scene that fits the page and says one short line. Longer explanations wait behind an ⓘ.
 - **A celebration for everything you finish:** habits, tasks, focus blocks, breathing and the daily check-in fill the screen for a moment, with the pet doing a different trick each time.
 - **Bangla that sounds like a friend:** every Bangla text is rewritten in everyday spoken Bangla.
-- **A simpler Today:** your pet, the next habit and the rest of the day. Hints that used to be cards now take turns in the pet's speech bubble, and finished habits fold away.
-- **A livelier pet:** it breathes, blinks, looks around, waves, cheers and dances, and hatches on your first check-in. Finishing the day, or growing a stage, gets a screen of its own.
+- **A simpler Today:** your pet, the next habit and the rest of the day. Hints that used to be cards now take turns on one, and finished habits fold away.
+- **A livelier pet:** it breathes, blinks, looks around, waves, cheers and dances, and hatches on your first check-in.
 - **Start in three taps:** pick one goal, take the suggested habit and go. The longer questions about your day can wait.
 - **A new habit in three taps:** pick an idea and save. Timing and details are there when you want them.
 - **Four clearer tabs:** Today, Trends, Life and Pet. Life offers one new area at a time.
