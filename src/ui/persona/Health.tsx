@@ -7,7 +7,7 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useValue } from 'tinybase/ui-react';
 
 import { needForAge } from '@/core/daylog/sleepDebt';
@@ -42,10 +42,13 @@ import { Button, Card, Screen, SectionTitle, Stepper } from '@/ui/components';
 import { useDuration, useFormat } from '@/ui/format';
 import { celebrate } from '@/ui/motion';
 import { useColors } from '@/ui/theme';
-import { space, type } from '@/ui/tokens';
+import { radius, space, type } from '@/ui/tokens';
 
 import { applyPacks, missingHabits } from './packUi';
-import { EmblemText } from '@/ui/icons/Emblem';
+import { Emblem } from '@/ui/icons/Emblem';
+import { Path, Svg } from '@/ui/pet/svg';
+import { ProgressRing } from '@/ui/ProgressRing';
+import { Food } from './Food';
 
 const EMOJI: Record<Check['id'], string> = {
   move: '🚶',
@@ -62,7 +65,86 @@ function ageOf(birthYear: number, today: string): number | null {
   return birthYear > 0 ? Number(today.slice(0, 4)) - birthYear : null;
 }
 
-function CheckCard({ check }: { check: Check }) {
+/** How full a check's ring is. For sleep debt less is better, so it empties as the debt grows. */
+function share(c: Check): number {
+  if (c.status === 'unknown') return 0;
+  if (c.status === 'good') return 1;
+  return c.id === 'sleep' ? c.goal / Math.max(1, c.value) : c.value / Math.max(1, c.goal);
+}
+
+/** Every check as a ring; the picked one opens under them with one small step. */
+function Checks({ checks, first }: { checks: Check[]; first: Check }) {
+  const { t } = useTranslation();
+  const colors = useColors();
+  const [picked, setPicked] = useState(first.id);
+  const open = checks.find((c) => c.id === picked) ?? first;
+  return (
+    <Card>
+      <View style={styles.rings}>
+        {checks.map((c) => {
+          const on = c.id === open.id;
+          const title = t(`checkup.${c.id}.title`);
+          return (
+            <Pressable
+              key={c.id}
+              accessibilityRole="button"
+              accessibilityLabel={`${title}: ${t(`checkup.status.${c.status}`)}`}
+              accessibilityState={{ selected: on }}
+              aria-pressed={on}
+              onPress={() => setPicked(c.id)}
+              style={({ pressed }) => [
+                styles.ring,
+                { backgroundColor: on ? colors.accentSoft : colors.surface, opacity: pressed ? 0.6 : 1 },
+              ]}
+            >
+              <View>
+                <ProgressRing
+                  size={62}
+                  stroke={8}
+                  value={share(c)}
+                  tint={c.status === 'good' ? colors.done : colors.warm}
+                  track={colors.border}
+                >
+                  <View style={{ opacity: c.status === 'unknown' ? 0.45 : 1 }}>
+                    <Emblem emoji={EMOJI[c.id]} size={28} />
+                  </View>
+                </ProgressRing>
+                {c.status === 'gap' ? null : (
+                  <View
+                    style={[
+                      styles.badge,
+                      {
+                        backgroundColor: c.status === 'good' ? colors.done : colors.control,
+                        borderColor: on ? colors.accentSoft : colors.surface,
+                      },
+                    ]}
+                  >
+                    <Svg width={12} height={12} viewBox="0 0 24 24">
+                      <Path
+                        d={c.status === 'good' ? 'M4 12.5l5.5 5.5L20 7' : 'M8 8.5a4 4 0 1 1 5.5 3.7c-1 .5-1.5 1.2-1.5 2.3M12 19v.2'}
+                        stroke={c.status === 'good' ? colors.onDone : colors.surface}
+                        strokeWidth={4}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        fill="none"
+                      />
+                    </Svg>
+                  </View>
+                )}
+              </View>
+              <Text numberOfLines={3} style={[type.caption, styles.ringName, { color: colors.text }]}>
+                {title}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <CheckDetail check={open} />
+    </Card>
+  );
+}
+
+function CheckDetail({ check }: { check: Check }) {
   const { t } = useTranslation();
   const colors = useColors();
   const f = useFormat();
@@ -76,7 +158,6 @@ function CheckCard({ check }: { check: Check }) {
   const dayLogOn = useDayLogOn();
   const birthYear = useBirthYear();
 
-  const tone = check.status === 'good' ? colors.accent : check.status === 'gap' ? colors.warm : colors.textMuted;
   const value =
     check.id === 'move'
       ? t('checkup.value.minutes', { done: f.number(check.value), goal: f.number(check.goal) })
@@ -106,23 +187,13 @@ function CheckCard({ check }: { check: Check }) {
   }
 
   return (
-    <Card>
-      <View style={styles.row}>
-        <View style={styles.grow}>
-          <EmblemText emoji={EMOJI[check.id]} style={[type.heading, { color: colors.text }]}>
-            {t(`checkup.${check.id}.title`)}
-          </EmblemText>
-        </View>
-        <Text style={[type.caption, { color: tone }]}>{t(`checkup.status.${check.status}`)}</Text>
-      </View>
-      {check.status === 'unknown' ? null : <Text style={[type.body, { color: colors.text }]}>{value}</Text>}
-      {check.status === 'good' ? null : (
-        <Text style={[type.caption, { color: colors.textMuted }]}>
-          {t(`checkup.${check.id}.${check.status === 'unknown' ? 'unknown' : 'change'}`)}
-        </Text>
-      )}
+    <View accessibilityLiveRegion="polite" style={[styles.detail, { borderColor: colors.border }]}>
+      <Text style={[type.heading, { color: colors.text }]}>{check.status === 'unknown' ? t(`checkup.${check.id}.title`) : value}</Text>
+      <Text style={[type.body, { color: colors.textMuted }]}>
+        {t(`checkup.${check.id}.${check.status === 'unknown' ? 'unknown' : check.status === 'good' ? 'good' : 'change'}`)}
+      </Text>
       {action && check.status !== 'good' ? <Button label={action.label} onPress={action.run} /> : null}
-    </Card>
+    </View>
   );
 }
 
@@ -198,7 +269,6 @@ function AboutYou() {
 
 function HealthBody() {
   const { t } = useTranslation();
-  const colors = useColors();
   const f = useFormat();
   const today = useToday();
   const habits = useHabits();
@@ -251,25 +321,14 @@ function HealthBody() {
       say={t('checkup.summary', { good: f.number(good), count: checks.length, total: f.number(checks.length) })}
       info={`${t('checkup.intro')}\n\n${t('checkup.sources')}`}
     >
-      {sorted.map((c) => (
-        <CheckCard key={c.id} check={c} />
-      ))}
-      <SectionTitle>{t('checkup.foodTitle')}</SectionTitle>
-      <Card>
-        {(['plants', 'salt', 'sugar', 'water'] as const).map((k) => (
-          <Text key={k} style={[type.body, { color: colors.text }]}>
-            {t(`checkup.food.${k}`)}
-          </Text>
-        ))}
-      </Card>
+      <Checks checks={checks} first={sorted[0]!} />
       <SectionTitle info={signalsInfo}>{t(signalsAvailable ? 'checkup.signals.title' : 'checkup.signals.titleComputer')}</SectionTitle>
       <SignalsCard />
-      {vitalsAvailable ? (
-        <>
-          <SectionTitle info={t('checkup.vitals.intro')}>{t('checkup.vitals.title')}</SectionTitle>
-          <VitalsCard />
-        </>
-      ) : null}
+      {vitalsAvailable ? <VitalsCard /> : null}
+      <SectionTitle info={(['plants', 'water', 'salt', 'sugar'] as const).map((k) => t(`checkup.food.${k}`)).join('\n\n')}>
+        {t('checkup.foodTitle')}
+      </SectionTitle>
+      <Food />
 
       <SectionTitle info={t('checkup.aboutHint')}>{t('checkup.aboutTitle')}</SectionTitle>
       <AboutYou />
@@ -286,6 +345,19 @@ export function HealthScreen() {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  grow: { flex: 1 },
+  rings: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', rowGap: space.sm },
+  ring: { width: '25%', minWidth: 80, alignItems: 'center', gap: space.xs, paddingVertical: space.sm, borderRadius: radius.lg },
+  ringName: { textAlign: 'center' },
+  badge: {
+    position: 'absolute',
+    right: -4,
+    bottom: -2,
+    width: 24,
+    height: 24,
+    borderRadius: radius.full,
+    borderWidth: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  detail: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: space.md, gap: space.sm },
 });

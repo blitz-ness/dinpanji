@@ -1247,34 +1247,36 @@
       "title": "Watch, phone and computer",
       "intro": "Optional. Read on this phone and used only to sharpen your predictions, your check-in guess and this check-up.",
       "heartOn": "Read heart rate and sleep stages from {{store}}",
-      "heart": "Resting heart rate today: {{n}} bpm.",
-      "heartUsual": "Resting heart rate today: {{n}} bpm (usually {{usual}}).",
-      "hrv": "Heart rate variability: {{n}} ms.",
-      "hrvUsual": "Heart rate variability: {{n}} ms (usually {{usual}}).",
-      "stages": "Last night: {{deep}} deep sleep and {{rem}} REM.",
-      "heartNone": "Nothing from your watch for today yet. It shows here once your watch app saves to Health Connect.",
       "easyDay": "Your HRV is well under your usual, which often means your body is recovering. A lighter day may suit you.",
       "phoneOn": "Allow usage access for screen time",
       "phoneHint": "Android opens its usage access list; turn it on for Sirel. Only when your screen was on and how often you unlocked are read, never which apps you used.",
-      "phone_one": "Screen time today: {{time}}, {{n}} unlock.",
-      "phone_other": "Screen time today: {{time}}, {{n}} unlocks.",
-      "late": "{{time}} on the phone after 11 PM last night.",
-      "phoneNone": "No screen time read for today yet.",
       "titleComputer": "Your computer",
-      "computer": "At your computer today: {{time}}.",
-      "computerLate": "{{time}} of it after 11 PM last night.",
-      "computerNone": "Nothing from your computer for today yet.",
       "computerStretch": "Your longest stretch without a break today was {{time}}. A short walk every hour or so helps your back and eyes.",
-      "computerFrom": "From {{names}}.",
       "computerHint": "Sirel for Windows, Mac and Linux adds time at your computer and late nights at it. It notes only when you use the computer, never what you do on it, and syncs through your Drive.",
-      "computerGet": "Get Sirel for your computer"
+      "computerGet": "Get Sirel for your computer",
+      "board": {
+        "watch": "Watch",
+        "phone": "Phone",
+        "computer": "Computer",
+        "connect": "Turn on",
+        "get": "Get it",
+        "resting": "Resting heart rate",
+        "hrv": "Heart rate variability",
+        "usual": "usually {{n}}",
+        "deep": "Deep sleep",
+        "rem": "REM sleep",
+        "week": "Screens this week",
+        "opened_one": "{{n}} unlock",
+        "opened_other": "{{n}} unlocks",
+        "nights": "After 11 PM last night: {{time}}",
+        "noneYet": "Nothing yet today"
+      }
     },
     "vitals": {
       "title": "Health Connect",
       "intro": "Optional. Reads steps, distance, calories, heart rate, weight, water, food, oxygen, breathing, blood pressure, blood sugar, VO2 max and temperature from Health Connect, which also holds what Google Fit, Samsung Health and your watch or scale save. Read on this phone only. Cycle tracking and sexual activity are never read.",
       "on": "Read all my health data",
       "none": "Nothing in Health Connect for the last 30 days yet. Figures show here once your apps save to it.",
-      "week": "7-day average {{n}}",
       "background": "Sirel reads again about every hour, even when it's closed.",
       "foreground": "Sirel reads again each time you open it and every half hour while it's open. Allow reading in the background in Health Connect to keep it fresh while closed.",
       "manage": "Choose what Health Connect shares",
@@ -1299,7 +1301,27 @@
         "glucose": "Blood sugar",
         "vo2max": "VO2 max",
         "temp": "Body temperature"
+      },
+      "board": {
+        "goal": "Goal {{n}}",
+        "average": "7-day average {{n}}",
+        "range": "{{low}} to {{high}} today",
+        "rangeOn": "{{low}} to {{high}} on {{date}}",
+        "pressure": "Blood pressure",
+        "km": "km",
+        "litre": "L"
       }
+    },
+    "eat": {
+      "plants": "5 handfuls",
+      "plantsWhat": "of fruit and vegetables a day, or more",
+      "water": "2 to 2.5 litres",
+      "waterWhat": "of water a day, more in hot weather",
+      "waterSoFar": "of water a day. {{n}} L so far today.",
+      "salt": "1 teaspoon",
+      "saltWhat": "of salt a day at most, cooking included",
+      "sugar": "Under a tenth",
+      "sugarWhat": "of what you eat from added sugar"
     }
   },
   "predict": {
@@ -2051,7 +2073,9 @@
     "planets_one": "{{n}} planet this month",
     "planets_other": "{{n}} planets this month",
     "noPlanets": "Every day with a habit done becomes a planet here.",
-    "day": "{{date}}: {{done}} done"
+    "day": "{{date}}: {{done}} done",
+    "next": "Next habit",
+    "previous": "Previous habit"
   },
   "scene": {
     "money": "What was worth it this month?",
