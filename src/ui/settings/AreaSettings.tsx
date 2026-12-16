@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { requestPermission } from '@/reminders/notify';
 import {
   setAttentionOn,
   setBodyOn,
@@ -31,12 +32,23 @@ import { Toggle } from '../components';
 import { useColors } from '../theme';
 import { space, type } from '../tokens';
 
+const allow = () => void requestPermission().catch(() => undefined);
+
 /** One optional area: a switch with what it adds. Once on, the area has its own tile in the Garden. */
 function AreaSwitch({ name, on, onChange }: { name: string; on: boolean; onChange: (on: boolean) => void }) {
   const { t } = useTranslation();
   return (
     <View style={styles.area}>
-      <Toggle label={t(`areaSettings.${name}`)} hint={t(`areaSettings.${name}Hint`)} value={on} onChange={onChange} />
+      <Toggle
+        label={t(`areaSettings.${name}`)}
+        hint={t(`areaSettings.${name}Hint`)}
+        value={on}
+        onChange={(v) => {
+          onChange(v);
+          // The area is asked about at a fitting time, so this is the moment to ask for notifications.
+          if (v) allow();
+        }}
+      />
     </View>
   );
 }

@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import type { TFunction } from 'i18next';
 import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -13,6 +14,7 @@ import { useAppStore, useCheckIns, useDeviceId, useHabits, useLogs, usePausedDay
 import { VALUES } from '@/store/rows';
 
 import { learnedReminder, loadLearning, saveLearning, updateLearning } from './learning';
+import { lifeHref } from './lifeNow';
 import { configure, onResponse, scheduleAll, snooze, supported } from './notify';
 
 /** The reminder's text in the chosen wording; the default is the cue line when there's a cue. */
@@ -105,23 +107,26 @@ export function ReminderSync() {
 
   useEffect(
     () =>
-      onResponse((response) => {
-        if (response.action === 'snooze') {
-          void snooze(response.habitId, response.content).catch(() => undefined);
-          return;
-        }
-        if (response.action !== 'done') return;
-        const { habits: current, logs: currentLogs, today: day } = latest.current;
-        const habit = current.find((h) => h.id === response.habitId);
-        if (!habit) return;
-        const log = logFor(currentLogs, habit.id);
-        if (isDoneOn(habit, log, day)) return;
-        const change =
-          habit.kind === 'count'
-            ? { type: 'add' as const, amount: Math.max(1, habit.target - (log.totals.get(day)?.amount ?? 0)) }
-            : tapChange(habit, log.totals.get(day) ?? null);
-        applyCheckIn(store, habit.id, day, device, change, Date.now());
-      }),
+      onResponse(
+        (response) => {
+          if (response.action === 'snooze') {
+            void snooze(response.habitId, response.content).catch(() => undefined);
+            return;
+          }
+          if (response.action !== 'done') return;
+          const { habits: current, logs: currentLogs, today: day } = latest.current;
+          const habit = current.find((h) => h.id === response.habitId);
+          if (!habit) return;
+          const log = logFor(currentLogs, habit.id);
+          if (isDoneOn(habit, log, day)) return;
+          const change =
+            habit.kind === 'count'
+              ? { type: 'add' as const, amount: Math.max(1, habit.target - (log.totals.get(day)?.amount ?? 0)) }
+              : tapChange(habit, log.totals.get(day) ?? null);
+          applyCheckIn(store, habit.id, day, device, change, Date.now());
+        },
+        (key) => router.navigate(lifeHref(key)),
+      ),
     [store, device],
   );
 

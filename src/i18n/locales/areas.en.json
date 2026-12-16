@@ -2272,5 +2272,63 @@
     "charge": "Energy {{score}}",
     "longestRun": "most days in a row",
     "weekdays": "Which days it lands on"
+  },
+  "asks": {
+    "channel": "Life questions",
+    "title": "Questions at the right time",
+    "on": "Ask me about these",
+    "onHint": "At most three a day, when it fits your day.",
+    "howPhone": "The app starts with a sensible time and moves to when you usually log, with working days and days off apart. It waits until a meeting or focus session is over. Ignore a question and it comes less often; log something and it picks up again. It learns on this device only.",
+    "howWeb": "Questions show on Today while the app is open. On a phone they also come as notifications. The app moves each one to when you usually log, with working days and days off apart, and learns on this device only.",
+    "allow": "Allow notifications",
+    "learned": "Learned from you",
+    "guess": "First guess",
+    "go": "Let's go",
+    "dayLog": {
+      "title": "How are you today?",
+      "body": "Ten seconds: mood, energy and sleep."
+    },
+    "plan": {
+      "title": "What's on for today?",
+      "body": "Two or three tasks is plenty."
+    },
+    "intention": {
+      "name": "Phone time goal",
+      "title": "How much phone time today?",
+      "body": "Pick a number. I'll ask tonight how it went."
+    },
+    "body": {
+      "title": "Did you move today?",
+      "body": "A short walk counts."
+    },
+    "attention": {
+      "name": "How phone time went",
+      "title": "Did you keep to your phone time?",
+      "body": "Yes or no, one tap."
+    },
+    "reading": {
+      "title": "Read anything today?",
+      "body": "Even a few minutes count."
+    },
+    "people": {
+      "title": "Someone to catch up with?",
+      "body": "A short message is enough."
+    },
+    "reflect": {
+      "title": "Tonight's question is ready.",
+      "body": "One line is enough."
+    },
+    "money": {
+      "title": "How did the month go with money?",
+      "body": "A short look back, no amounts."
+    },
+    "compass": {
+      "title": "What's your aim for this quarter?",
+      "body": "One sentence will do."
+    },
+    "balance": {
+      "title": "How is work treating you?",
+      "body": "A few quick questions."
+    }
   }
 }

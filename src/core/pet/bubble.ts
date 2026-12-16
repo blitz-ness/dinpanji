@@ -12,6 +12,7 @@ export type BubbleKind =
   | 'windDown'
   | 'rest'
   | 'slip'
+  | 'log'
   | 'checkIn'
   | 'focus'
   | 'question'
@@ -31,6 +32,8 @@ export interface BubbleFacts {
   forNow: ForNowKind | null;
   /** A habit the model thinks is likely to slip today. */
   slip: boolean;
+  /** Now is a good moment to log something in one of the other Life areas. */
+  logDue: boolean;
   /** The daily check-in is on and has no mood for today yet. */
   checkInDue: boolean;
   /** The evening question is on and has no answer yet. */
@@ -51,6 +54,7 @@ export function bubbleFor(x: BubbleFacts, closed: readonly BubbleKind[] = []): B
     ['windDown', x.forNow === 'windDown'],
     ['rest', x.forNow === 'rest'],
     ['slip', x.slip],
+    ['log', x.logDue],
     ['checkIn', x.checkInDue && x.hour >= 5],
     ['focus', x.forNow === 'focus'],
     ['question', x.questionDue && x.hour >= 18],

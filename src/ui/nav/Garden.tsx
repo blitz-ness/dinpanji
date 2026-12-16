@@ -6,6 +6,8 @@ import { StyleSheet, Text, View } from 'react-native';
 import { reviewDue } from '@/core/habits/review';
 import { currentOrNext } from '@/core/pause/pause';
 import { areasFor } from '@/core/persona/setup';
+import { lifeArea, useLifeNow } from '@/reminders/lifeNow';
+import { requestPermission } from '@/reminders/notify';
 import { useHabits, usePauses, useReviews, useToday, useWeekStart } from '@/store/hooks';
 import { usePersona } from '@/store/persona';
 
@@ -63,7 +65,14 @@ export function GardenBody() {
               <Info title={t(`areaSettings.${offer.key}`)} text={t(`areaSettings.${offer.key}Hint`)} />
             </View>
             <View style={[styles.offer, styles.wrap]}>
-              <Button style={styles.fill} label={t('life.turnOn')} onPress={() => offer.plant?.()} />
+              <Button
+                style={styles.fill}
+                label={t('life.turnOn')}
+                onPress={() => {
+                  offer.plant?.();
+                  void requestPermission().catch(() => undefined);
+                }}
+              />
               <Button
                 kind="quiet"
                 label={offers.length > 1 ? t('life.another') : t('garden.chooseAreas')}
@@ -81,6 +90,7 @@ export function GardenBody() {
 export function LifeSky() {
   const { t } = useTranslation();
   const areas = useAreas();
+  const { ask } = useLifeNow();
   const habits = useHabits();
   const reviews = useReviews();
   const today = useToday();
@@ -111,7 +121,15 @@ export function LifeSky() {
         {areas
           .filter((a) => a.on)
           .map((a) => (
-            <Orb key={a.key} icon={a.icon} label={t(`nav.${a.key}`)} tint={a.tint} onPress={() => router.push(a.href)} />
+            <Orb
+              key={a.key}
+              icon={a.icon}
+              label={t(`nav.${a.key}`)}
+              tint={a.tint}
+              waiting={ask !== null && lifeArea(ask) === a.key}
+              waitingLabel={t('nav.waiting', { name: t(`nav.${a.key}`) })}
+              onPress={() => router.push(a.href)}
+            />
           ))}
         <Orb
           icon="review"

@@ -109,6 +109,8 @@ export const VALUES = {
   aiOn: 'aiOn',
   /** True when reminders keep to the set time and wording instead of learning. */
   learnRemindersOff: 'learnRemindersOff',
+  /** True when the app doesn't ask about the Life areas; see core/reminders/life. */
+  lifeAsksOff: 'lifeAsksOff',
   /** True when focus support shows one habit at a time on Today; see core/adhd. */
   adhdOn: 'adhdOn',
   /** The person's reward menu for focus support, as a JSON array of text. */

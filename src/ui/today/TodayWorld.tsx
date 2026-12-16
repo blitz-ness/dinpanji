@@ -20,6 +20,7 @@ import { bubbleFor, type BubbleKind } from '@/core/pet/bubble';
 import { momentFor } from '@/core/pet/moment';
 import { currentOrNext } from '@/core/pause/pause';
 import { askAboutDay } from '@/core/persona/setup';
+import { lifeHref, useLifeNow } from '@/reminders/lifeNow';
 import { checkInTiny } from '@/store/actions';
 import {
   useAppStore,
@@ -118,6 +119,9 @@ export function TodayWorld({
   const level = charge?.level ?? null;
   useEffect(() => onLevel(level), [onLevel, level]);
 
+  // The check-in and the evening question have their own turn on the card.
+  const asked = useLifeNow().ask;
+  const log = asked === 'dayLog' || asked === 'reflect' ? null : asked;
   const slip = useSlipHint(today, predictOn);
   const { run } = useFocusState();
   const now = useNow(run !== null && run.pausedAt === null);
@@ -147,6 +151,8 @@ export function TodayWorld({
   }, [done, due, pet.stage, settings.hidden]);
 
   const [closed, setClosed] = useState<BubbleKind[]>([]);
+  // Closing one area's question leaves room for the next area's, later in the day.
+  const [logClosed, setLogClosed] = useState<typeof log>(null);
 
   const kind = bubbleFor(
     {
@@ -157,6 +163,7 @@ export function TodayWorld({
       welcomeBack: pet.mood === 'welcomeBack',
       forNow: forNowClosed ? null : forNowKind(hour, level, parseCounts(savedCounts)),
       slip: slip !== null,
+      logDue: log !== null && log !== logClosed,
       checkInDue: dayLogOn && mood === 0,
       questionDue: reflectOn && !answered,
       reviewDue,
@@ -167,7 +174,8 @@ export function TodayWorld({
     closed,
   );
   const close = () => {
-    setClosed((c) => [...c, kind]);
+    if (kind === 'log') setLogClosed(log);
+    else setClosed((c) => [...c, kind]);
     // A closed suggestion stays closed for the day, also after the app restarts.
     if (kind === 'yourDay') store.setValue(VALUES.dayAsked, true);
     if (kind === 'windDown' || kind === 'rest' || kind === 'focus') store.setValue(VALUES.forNowClosed, today);
@@ -196,6 +204,7 @@ export function TodayWorld({
         checkInTiny(store, slip.habitId, today, device, clock());
       },
     },
+    log: log ? { text: t(`asks.${log}.title`), detail: t(`asks.${log}.body`), go: t('asks.go'), onGo: open(lifeHref(log)) } : { text: '' },
     checkIn: { text: t('daylog.title'), detail: t('daylog.hint'), go: t('bubble.checkIn'), onGo: open('/daylog') },
     focus: { text: t('forNow.focus.title'), detail: t('forNow.focus.body'), go: t('forNow.focus.go'), onGo: open('/focus?minutes=25') },
     question: { text: t('bubble.question'), go: t('bubble.answer'), onGo: open('/reflect') },
