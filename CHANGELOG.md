@@ -4,7 +4,7 @@ All notable changes to Sirel (called Dinpanji before December 2026) are listed h
 [semantic versioning](https://semver.org); before 1.0, a minor version can
 change anything.
 
-## 0.2.0 (16 December 2026)
+## 0.2.0 (17 December 2026)
 
 - **A planet for your pet:** each habit on Today is a sprout on the pet's own little planet and becomes a tree when you do it. Trends opens on a galaxy with a planet for every day you did something.
 - **Every page is a place:** the pet stands in a scene that fits the page and says one short line. Longer explanations wait behind an ⓘ.
