@@ -1,5 +1,5 @@
 /**
- * Today's Charge, last night's sleep, resting heart rate and steps as small tiles at the top of
+ * Today's Charge, last night's sleep, resting heart rate and steps as rings at the top of
  * Trends, for the parts the phone has read and the person counts. They open the health page.
  */
 import { router } from 'expo-router';
@@ -18,7 +18,8 @@ import { useVitals } from '@/store/vitals';
 import { useDuration, useFormat } from '../format';
 import { Path, Svg } from '../pet/svg';
 import { useColors } from '../theme';
-import { space } from '../tokens';
+import { ProgressRing } from '../ProgressRing';
+import { radius, space, type } from '../tokens';
 import { useCharge } from './useCharge';
 
 const BOLT = 'M13 2L4.5 13.5H11L10 22l9-12h-6.5z';
@@ -80,7 +81,7 @@ export function DayTiles({ today }: { today: string }) {
   if (tiles.length === 0) return null;
 
   return (
-    <View style={styles.tiles}>
+    <View style={[styles.rings, { backgroundColor: colors.surface }]}>
       {tiles.map((tile) => (
         <Pressable
           key={tile.key}
@@ -88,19 +89,18 @@ export function DayTiles({ today }: { today: string }) {
           accessibilityLabel={tile.label}
           accessibilityHint={t('pulse.statsHint')}
           onPress={() => router.push('/health')}
-          style={[styles.tile, { backgroundColor: colors.surface }]}
+          style={({ pressed }) => [styles.ring, { opacity: pressed ? 0.5 : 1 }]}
         >
-          <View style={styles.top}>
-            <Svg width={18} height={18} viewBox="0 0 24 24">
+          {/* No fill means there's no usual to set it beside yet: an empty ring. */}
+          <ProgressRing size={60} stroke={8} value={tile.fill ?? 0} tint={tile.tint}>
+            <Svg width={22} height={22} viewBox="0 0 24 24">
               <Path d={tile.icon} fill={tile.tint} />
             </Svg>
-            <Text style={[styles.value, { color: colors.text }]}>{tile.value}</Text>
+          </ProgressRing>
+          <View>
+            <Text style={[type.label, styles.value, { color: colors.text }]}>{tile.value}</Text>
+            <Text style={[type.caption, styles.value, { color: colors.textMuted }]}>{t(`pulse.ring.${tile.key}`)}</Text>
           </View>
-          {tile.fill !== null ? (
-            <View style={[styles.bar, { backgroundColor: colors.surfaceMuted }]}>
-              <View style={[styles.bar, { width: `${Math.round(Math.max(0.04, tile.fill) * 100)}%`, backgroundColor: tile.tint }]} />
-            </View>
-          ) : null}
         </Pressable>
       ))}
     </View>
@@ -108,9 +108,7 @@ export function DayTiles({ today }: { today: string }) {
 }
 
 const styles = StyleSheet.create({
-  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  tile: { flexGrow: 1, flexBasis: 76, minHeight: 72, borderRadius: 22, padding: space.md, justifyContent: 'space-between', gap: space.sm },
-  top: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 },
-  value: { fontSize: 17, lineHeight: 22, fontWeight: '700', flexShrink: 1 },
-  bar: { height: 6, borderRadius: 3 },
+  rings: { flexDirection: 'row', borderRadius: radius.lg, paddingVertical: space.lg, paddingHorizontal: space.xs },
+  ring: { flex: 1, alignItems: 'center', gap: space.sm },
+  value: { textAlign: 'center' },
 });

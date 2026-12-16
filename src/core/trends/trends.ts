@@ -65,6 +65,8 @@ export interface HealthTrend {
   /** The average of the last 90 days with a reading. */
   usual: number;
   direction: Direction;
+  /** The last 30 days' readings, oldest first, for a small line. */
+  series: number[];
 }
 
 /** How far from usual, as a share, still counts as no change. */
@@ -79,17 +81,19 @@ const mean = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0) / xs.lengt
 export function healthTrend(field: HealthTrend['field'], byDay: ReadonlyMap<DayKey, number>, today: DayKey): HealthTrend | null {
   const recent: number[] = [];
   const usual: number[] = [];
+  const series: number[] = [];
   for (let i = 0; i < 90; i++) {
     const v = byDay.get(addDays(today, -i)) ?? 0;
     if (v <= 0) continue;
     usual.push(v);
     if (i < 7) recent.push(v);
+    if (i < 30) series.unshift(v);
   }
   if (recent.length < 3 || usual.length < 10) return null;
   const r = mean(recent);
   const u = mean(usual);
   const share = (r - u) / u;
-  return { field, recent: r, usual: u, direction: Math.abs(share) <= FLAT[field] ? 'flat' : share > 0 ? 'up' : 'down' };
+  return { field, recent: r, usual: u, direction: Math.abs(share) <= FLAT[field] ? 'flat' : share > 0 ? 'up' : 'down', series };
 }
 
 /** One Charge value per bar: the day's score for a week or month, the average over four weeks for a year. */

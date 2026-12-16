@@ -7,8 +7,8 @@ import { Screen } from '@/ui/components';
 import { skies } from '@/ui/tokens';
 
 const Galaxy = lazy(() => import('@/ui/chunk').then((m) => ({ default: m.Galaxy })));
-const ProgressBody = lazy(() => import('@/ui/progress/ProgressBody').then((m) => ({ default: m.ProgressBody })));
-const TrendsBody = lazy(() => import('@/ui/trends/TrendsBody').then((m) => ({ default: m.TrendsBody })));
+const ProgressBody = lazy(() => import('@/ui/trends/area').then((m) => ({ default: m.ProgressBody })));
+const TrendsBody = lazy(() => import('@/ui/trends/area').then((m) => ({ default: m.TrendsBody })));
 
 /** Trends: your days as a galaxy, then habits and Charge over the week, month or year, the body against its usual, then patterns and habit strength. */
 export default function TrendsScreen() {

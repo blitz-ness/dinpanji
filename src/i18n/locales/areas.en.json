@@ -550,9 +550,6 @@
     "title": "Reading",
     "intro": "Your books, the days you read, and what you want to keep from them. Write a note in your own words: that's what you'll remember.",
     "now": "Reading now",
-    "readToday": "Read today",
-    "readDone": "Read today ✓",
-    "readUndoHint": "Clears today's reading for this book",
     "whichBook": "Book",
     "highlight": "A line worth keeping",
     "note": "Your note",
@@ -563,15 +560,8 @@
     "kept": "Kept, and today counts as a reading day.",
     "keepTitle": "Keep a highlight",
     "keepHint": "A highlight also marks today as a reading day for that book.",
-    "addTitle": "Add a book",
+    "addTitle": "Add a book for later",
     "title_": "Title",
-    "author": "Author",
-    "status": {
-      "reading": "Reading",
-      "later": "Want to read",
-      "done": "Finished"
-    },
-    "addBook": "Add book",
     "later": "Want to read",
     "done": "Finished",
     "thisYear_one": "{{n}} book finished in {{year}}.",
@@ -584,7 +574,17 @@
     "toLater": "Later",
     "removeTitle": "Remove {{title}}?",
     "removeBody": "Its highlights and reading days go too. This can't be undone.",
-    "highlights": "Highlights"
+    "highlights": "Highlights",
+    "what": "What are you reading?",
+    "optional": "Book name (optional)",
+    "minutes": "How long",
+    "log": "Log reading",
+    "total": "Today {{today}}. Last 7 days {{week}}.",
+    "clear": "Clear today",
+    "suggestions": "Suggested books",
+    "source": "Suggestions come from Open Library. Only what you type here is sent.",
+    "addLater": "Want to read",
+    "addDone": "I've finished it"
   },
   "pause": {
     "title": "Gentle season",
@@ -1852,7 +1852,13 @@
     "sleep": "Slept {{time}} last night",
     "restingHr": "Resting heart rate {{bpm}}",
     "steps": "{{steps}} steps today",
-    "statsHint": "Opens your health details"
+    "statsHint": "Opens your health details",
+    "ring": {
+      "charge": "Charge",
+      "sleep": "Sleep",
+      "heart": "Heart rate",
+      "steps": "Steps"
+    }
   },
   "focusSound": {
     "blocksToday_one": "{{n}} focus block today",
@@ -1866,8 +1872,6 @@
     }
   },
   "statsBody": {
-    "strengths": "Habit strength",
-    "strengthRow": "{{name}}, strength {{percent}}",
     "archived": "Archived",
     "patterns": "How your days go",
     "emptyBody": "Add a habit to see your progress.",
@@ -2194,7 +2198,8 @@
       "contacts": "times in touch",
       "peopleSeen": "people",
       "readDays": "reading days out of 28",
-      "booksDone": "books finished"
+      "booksDone": "books finished",
+      "readWeek": "reading a week"
     },
     "from": {
       "habits": "Add a habit",
@@ -2207,7 +2212,7 @@
       "mind": "Log how you feel",
       "screens": "Let Sirel read screen time",
       "people": "Add someone you care about",
-      "reading": "Add a book"
+      "reading": "Log what you read"
     },
     "you": "You",
     "name": "Your name",
@@ -2216,5 +2221,25 @@
     "strong": "What you're good at",
     "hard": "What's hard right now",
     "known": "What I've learned about you"
+  },
+  "insights": {
+    "done": "check-offs",
+    "fullDays": "days with all done",
+    "bestRun": "of those in a row, at best",
+    "bestWeekday": "your best day",
+    "rhythm": "When you get things done",
+    "busiest": "Mostly {{day}}, {{part}}",
+    "habits": "Habit by habit",
+    "habitsInfo": "The percentage is how much of what you planned got done. The line is the habit's strength over the last two months.",
+    "up": "{{points}} up",
+    "down": "{{points}} down",
+    "map": "Day by day",
+    "tapBar": "Tap a bar to see the day.",
+    "span": "{{from}} to {{to}}",
+    "doneOf": "{{done}} of {{planned}} done",
+    "nothingPlanned": "Nothing planned",
+    "charge": "Charge {{score}}",
+    "longestRun": "most days in a row",
+    "weekdays": "Which days it lands on"
   }
 }

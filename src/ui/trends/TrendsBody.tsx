@@ -1,5 +1,5 @@
 /**
- * The Trends tab: the habits rate for the week, month or year with the change
+ * The Trends tab (the highlights, rhythm, habits and day map are in Insights.tsx): the habits rate for the week, month or year with the change
  * from the one before, bars for each day (or four weeks), the Charge as dots
  * under them with a crown on great days, and sleep, steps, resting heart rate
  * and weight against their 90-day average. See ADR 53.
@@ -7,7 +7,7 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useValue } from 'tinybase/ui-react';
 
 import { charge } from '@/core/charge/charge';
@@ -15,7 +15,17 @@ import { parseCounts } from '@/core/charge/counts';
 import { addDays, type DayKey } from '@/core/dates';
 import { dailySummary } from '@/core/habits/stats';
 import { sleepNeedFromText } from '@/core/persona/sleepNeed';
-import { chargeDots, CROWN, habitBars, healthTrend, RANGE_DAYS, rangeRate, type HealthTrend, type TrendRange } from '@/core/trends/trends';
+import {
+  chargeDots,
+  CROWN,
+  habitBars,
+  healthTrend,
+  RANGE_DAYS,
+  rangeRate,
+  type HealthTrend,
+  type TrendBar,
+  type TrendRange,
+} from '@/core/trends/trends';
 import { useDayLogs, useHabits, useLogs, useToday } from '@/store/hooks';
 import { VALUES } from '@/store/rows';
 import { useSignals } from '@/store/signals';
@@ -26,6 +36,8 @@ import { useDuration, useFormat } from '../format';
 import { Path, Svg } from '../pet/svg';
 import { CountsCard } from '../pulse/Counts';
 import { DayTiles } from '../pulse/DayTiles';
+import { Area } from './charts';
+import { DayMap, HabitRows, Highlights, NARROW, Rhythm } from './Insights';
 import { useColors } from '../theme';
 import { minTouchTarget, radius, space, type } from '../tokens';
 
@@ -44,14 +56,18 @@ export function TrendsBody() {
   const signals = useSignals();
   const vitals = useVitals();
   const need = sleepNeedFromText(useValue(VALUES.persona));
+  const narrow = useWindowDimensions().width < NARROW;
   const [range, setRange] = useState<TrendRange>('week');
+  const [picked, setPicked] = useState<DayKey | null>(null);
   const n = RANGE_DAYS[range];
   const savedCounts = useValue(VALUES.pulseCounts);
   const [countsOpen, setCountsOpen] = useState(false);
 
   const active = useMemo(() => habits.filter((h) => !h.archived), [habits]);
   const summary = useMemo(() => dailySummary(active, logs, today, 2 * n), [active, logs, today, n]);
-  const bars = useMemo(() => habitBars(summary.slice(-n), range), [summary, n, range]);
+  const inRange = useMemo(() => summary.slice(-n), [summary, n]);
+  const bars = useMemo(() => habitBars(inRange, range), [inRange, range]);
+  const pickedBar = bars.find((b) => b.day === picked);
   const rate = useMemo(() => rangeRate(summary, range), [summary, range]);
   const dots = useMemo(() => {
     const scores = Array.from({ length: n }, (_, i) => {
@@ -78,6 +94,16 @@ export function TrendsBody() {
       : h.field === 'weight'
         ? t('trendsBody.kg', { kg: f.number(Math.round(v * 10) / 10) })
         : f.number(Math.round(v));
+  const describe = (bar: TrendBar, score: number | null) => {
+    const end = addDays(bar.day, 27);
+    const when =
+      range === 'year'
+        ? t('insights.span', { from: f.shortDate(bar.day), to: f.shortDate(end > today ? today : end) })
+        : f.shortDate(bar.day);
+    const doneText =
+      bar.planned === 0 ? t('insights.nothingPlanned') : t('insights.doneOf', { done: f.number(bar.done), planned: f.number(bar.planned) });
+    return [when, doneText, score === null ? '' : t('insights.charge', { score: f.number(score) })].filter(Boolean).join('. ');
+  };
   const changeText =
     rate.change === null
       ? null
@@ -93,7 +119,10 @@ export function TrendsBody() {
       <Choice
         options={(['week', 'month', 'year'] as const).map((r) => ({ value: r, label: t(`trendsBody.range.${r}`) }))}
         value={range}
-        onChange={setRange}
+        onChange={(r) => {
+          setRange(r);
+          setPicked(null);
+        }}
       />
 
       <Card>
@@ -104,13 +133,23 @@ export function TrendsBody() {
         <Text style={[styles.big, { color: colors.text }]}>{rate.rate === null ? '–' : f.percent(rate.rate)}</Text>
         {changeText ? <Text style={[type.caption, { color: colors.textMuted }]}>{changeText}</Text> : null}
 
-        <View style={styles.chart} accessible accessibilityLabel={t('trendsBody.chartLabel', { range: t(`trendsBody.range.${range}`) })}>
+        <View style={styles.chart} accessibilityLabel={t('trendsBody.chartLabel', { range: t(`trendsBody.range.${range}`) })}>
+          {rate.rate !== null ? (
+            <View pointerEvents="none" style={[styles.average, { top: (1 - rate.rate) * BAR_HEIGHT, borderColor: colors.textMuted }]} />
+          ) : null}
           {bars.map((bar, i) => {
             const share = bar.rate ?? 0;
             const score = dots[i] ?? null;
             const last = i === bars.length - 1;
             return (
-              <View key={bar.day} style={styles.column}>
+              <Pressable
+                key={bar.day}
+                accessibilityRole="button"
+                accessibilityLabel={describe(bar, score)}
+                accessibilityState={{ selected: picked === bar.day }}
+                onPress={() => setPicked(picked === bar.day ? null : bar.day)}
+                style={[styles.column, picked && picked !== bar.day ? styles.faded : null]}
+              >
                 <View
                   style={[
                     styles.track,
@@ -145,14 +184,26 @@ export function TrendsBody() {
                   </View>
                 ) : null}
                 {range === 'week' ? (
-                  <Text style={[type.caption, { color: last ? colors.text : colors.textMuted, fontWeight: last ? '700' : '400' }]}>
+                  <Text
+                    numberOfLines={1}
+                    style={[type.caption, styles.day, { color: last ? colors.text : colors.textMuted, fontWeight: last ? '700' : '400' }]}
+                  >
                     {f.weekdayName(new Date(`${bar.day}T12:00:00`).getDay())}
                   </Text>
                 ) : null}
-              </View>
+              </Pressable>
             );
           })}
         </View>
+        {range === 'week' || !bars[0] ? null : (
+          <View style={styles.ends}>
+            <Text style={[type.caption, { color: colors.textMuted }]}>{f.shortDate(bars[0].day)}</Text>
+            <Text style={[type.caption, { color: colors.textMuted }]}>{f.shortDate(today)}</Text>
+          </View>
+        )}
+        <Text accessibilityLiveRegion="polite" style={[type.label, { color: pickedBar ? colors.text : colors.textMuted }]}>
+          {pickedBar ? describe(pickedBar, dots[bars.indexOf(pickedBar)] ?? null) : t('insights.tapBar')}
+        </Text>
         {hasCharge ? (
           <View style={styles.headline}>
             <View style={[styles.dot, { backgroundColor: colors.charge }]} />
@@ -160,6 +211,11 @@ export function TrendsBody() {
           </View>
         ) : null}
       </Card>
+
+      <Highlights days={inRange} />
+      <HabitRows habits={active} logs={logs} today={today} range={range} />
+      <Rhythm today={today} range={range} />
+      <DayMap habits={active} logs={logs} today={today} />
 
       {health.length > 0 ? (
         <>
@@ -178,6 +234,12 @@ export function TrendsBody() {
                 style={styles.row}
               >
                 <Text style={[type.body, styles.grow, { color: colors.text }]}>{t(`trendsBody.field.${h.field}`)}</Text>
+                <Area
+                  values={h.series}
+                  width={narrow ? 40 : 72}
+                  height={30}
+                  color={h.field === 'restingHr' ? colors.heart : colors.charge}
+                />
                 <View style={styles.rowEnd}>
                   <Text style={[type.bodyStrong, { color: colors.text }]}>{value(h, h.recent)}</Text>
                   <Arrow direction={h.direction} color={h.direction === 'flat' ? colors.textMuted : colors.accent} />
@@ -212,7 +274,11 @@ const styles = StyleSheet.create({
   headline: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   dot: { width: 10, height: 10, borderRadius: 5 },
   big: { fontSize: 48, lineHeight: 56, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  chart: { flexDirection: 'row', alignItems: 'flex-end', gap: 3, marginTop: space.sm },
+  chart: { flexDirection: 'row', alignItems: 'flex-start', gap: 3, marginTop: space.sm },
+  average: { position: 'absolute', left: 0, right: 0, borderTopWidth: 1, borderStyle: 'dashed', zIndex: 1 },
+  day: { fontSize: 12 },
+  ends: { flexDirection: 'row', justifyContent: 'space-between' },
+  faded: { opacity: 0.45 },
   column: { flex: 1, alignItems: 'center', gap: space.xs },
   track: { width: '100%', maxWidth: 28, borderRadius: radius.sm, justifyContent: 'flex-end', overflow: 'hidden' },
   thin: { borderRadius: 3 },

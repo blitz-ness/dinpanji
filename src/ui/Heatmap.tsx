@@ -1,22 +1,25 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import type { HeatCell } from '@/core/habits/stats';
 
 import { useFormat } from './format';
 import { useColors } from './theme';
-import { radius, space, type } from './tokens';
+import { maxContentWidth, radius, space, type } from './tokens';
 
 /**
  * Weeks as columns, days as rows. One hue at four strengths, so it reads in
- * every kind of colour vision; tapping a day shows its exact numbers.
+ * every kind of colour vision; tapping a day shows its exact numbers. Shows the newest weeks that fit.
  */
 export function Heatmap({ weeks, weekStart }: { weeks: HeatCell[][]; weekStart: number }) {
   const colors = useColors();
   const { t } = useTranslation();
   const f = useFormat();
   const [selected, setSelected] = useState<HeatCell | null>(null);
+
+  const room = Math.min(useWindowDimensions().width, maxContentWidth) - 4 * space.lg - LABEL;
+  const shown = weeks.slice(-Math.max(1, Math.floor(room / (CELL + GAP))));
 
   const levelOpacity = (v: number) => (v >= 1 ? 1 : v >= 0.5 ? 0.6 : v > 0 ? 0.3 : 0);
 
@@ -31,12 +34,17 @@ export function Heatmap({ weeks, weekStart }: { weeks: HeatCell[][]; weekStart: 
       <View style={styles.grid}>
         <View style={styles.column}>
           {Array.from({ length: 7 }, (_, i) => (
-            <Text key={i} style={[styles.label, type.caption, { color: colors.textMuted }]} importantForAccessibility="no">
+            <Text
+              key={i}
+              style={[type.caption, styles.label, { color: colors.textMuted }]}
+              importantForAccessibility="no"
+              numberOfLines={1}
+            >
               {i % 2 === 0 ? f.weekdayName((weekStart + i) % 7).slice(0, 2) : ''}
             </Text>
           ))}
         </View>
-        {weeks.map((week) => (
+        {shown.map((week) => (
           <View key={week[0]!.day} style={styles.column}>
             {week.map((c) => (
               <Pressable
@@ -74,11 +82,13 @@ export function Heatmap({ weeks, weekStart }: { weeks: HeatCell[][]; weekStart: 
 }
 
 const CELL = 14;
+const GAP = 3;
+const LABEL = 24;
 
 const styles = StyleSheet.create({
   wrap: { gap: space.sm },
-  grid: { flexDirection: 'row', gap: 3 },
-  column: { gap: 3 },
-  label: { height: CELL, lineHeight: CELL, fontSize: 10, width: 18 },
+  grid: { flexDirection: 'row', gap: GAP },
+  column: { gap: GAP },
+  label: { height: CELL, lineHeight: CELL, fontSize: 10, width: LABEL },
   cell: { width: CELL, height: CELL, borderRadius: radius.sm / 2, borderWidth: 1 },
 });
