@@ -1,5 +1,5 @@
 {
-  "appName": "Dinpanji",
+  "appName": "Sirel",
   "common": {
     "back": "Back",
     "cancel": "Cancel",
@@ -185,10 +185,10 @@
     "limitHint": "A gentle limit helps you do a few things well. Raise it whenever you're ready.",
     "reminders": "Reminders",
     "remindersPhone": "Reminders are set per habit and stay on this phone. You can mark a habit done or snooze it from the reminder.",
-    "remindersWeb": "Reminders work in the phone app. Browsers can't send them while the page is closed without a server, and Dinpanji has none.",
+    "remindersWeb": "Reminders work in the phone app. Browsers can't send them while the page is closed without a server, and Sirel has none.",
     "data": "Your data",
     "dataBody": "Everything is saved on this device. No account, no ads, no tracking. Turn on sync below to keep it the same on your other devices.",
-    "about": "Dinpanji {{version}} · Free and open source under Apache 2.0",
+    "about": "Sirel {{version}} · Free and open source under Apache 2.0",
     "pet": "Your companion",
     "petName": "Name",
     "petColor": "Colour",
@@ -291,13 +291,13 @@
   "widget": {
     "title": "Today",
     "allDone": "All done for today",
-    "empty": "Nothing planned today. Tap to open Dinpanji.",
-    "stale": "Open Dinpanji to see today's habits.",
+    "empty": "Nothing planned today. Tap to open Sirel.",
+    "stale": "Open Sirel to see today's habits.",
     "more_one": "+{{n}} more in the app",
     "more_other": "+{{n}} more in the app"
   },
   "update": {
-    "title": "Dinpanji {{version}} is ready",
+    "title": "Sirel {{version}} is ready",
     "body": "Download it from the releases page and install it over this version. Your data stays.",
     "download": "Download",
     "later": "Not now"
@@ -378,11 +378,11 @@
       "steps": "Fill in from my steps",
       "exercise": "Fill in from my exercise minutes"
     },
-    "hint": "Dinpanji can read this from Health Connect on your phone. It only reads, and the numbers stay on your devices.",
+    "hint": "Sirel can read this from Health Connect on your phone. It only reads, and the numbers stay on your devices.",
     "linkedHint": "Filled in each time you open the app, for the last 7 days. Anything you add by hand counts on top.",
     "unavailable": "Health Connect isn't on this phone. On Android 13 and older you can install it from the Play Store.",
     "needsUpdate": "Health Connect needs an update from the Play Store first.",
-    "denied": "Dinpanji didn't get access. You can allow it later in Health Connect's settings.",
+    "denied": "Sirel didn't get access. You can allow it later in Health Connect's settings.",
     "stepsUnit": "steps",
     "linkedNote": {
       "steps": "Filled in from your steps in Health Connect.",
@@ -392,11 +392,11 @@
   },
   "appleHealth": {
     "title": "Apple Health",
-    "hint": "Dinpanji can read this from Apple Health on your iPhone. It only reads, and the numbers stay on your devices.",
-    "linkedHint": "Filled in each time you open the app, for the last 7 days. Anything you add by hand counts on top. If nothing shows up, check that Dinpanji may read your data in the Health app.",
+    "hint": "Sirel can read this from Apple Health on your iPhone. It only reads, and the numbers stay on your devices.",
+    "linkedHint": "Filled in each time you open the app, for the last 7 days. Anything you add by hand counts on top. If nothing shows up, check that Sirel may read your data in the Health app.",
     "unavailable": "Apple Health isn't on this device.",
     "needsUpdate": "Apple Health needs an update first.",
-    "denied": "Apple Health didn't open. You can try again, or allow Dinpanji later in the Health app.",
+    "denied": "Apple Health didn't open. You can try again, or allow Sirel later in the Health app.",
     "linkedNote": {
       "steps": "Filled in from your steps in Apple Health.",
       "exercise": "Filled in from your exercise minutes and workouts in Apple Health."

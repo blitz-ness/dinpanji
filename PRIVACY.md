@@ -2,7 +2,7 @@
 
 Last updated: 13 December 2026.
 
-Dinpanji is a habit tracker that keeps your data on your own devices. The
+Sirel is a habit tracker that keeps your data on your own devices. The
 project runs no server, so there is nowhere for us to collect, store or sell
 your data.
 
@@ -92,8 +92,8 @@ The app does not ask for your location, contacts, camera, microphone or files.
   daily totals as a CSV file.
 - **Delete:** uninstalling the app, or clearing the site's data in your
   browser, deletes what is on that device. To delete the synced copy, delete
-  the Dinpanji folder in your Google Drive. To stop the app reaching your
-  Drive, turn off sync, or remove Dinpanji from your Google account's
+  the Sirel folder in your Google Drive (named Dinpanji if you started syncing before the app was renamed). To stop the app reaching your
+  Drive, turn off sync, or remove Sirel from your Google account's
   third-party access page.
 
 ## Reporting problems
@@ -110,6 +110,6 @@ and listed in the [changelog](CHANGELOG.md).
 ## Contact
 
 Open an issue on the project's
-[GitHub page](https://github.com/blitz-ness/dinpanji/issues), or for anything
+[GitHub page](https://github.com/blitz-ness/sirel/issues), or for anything
 private, use GitHub's private vulnerability reporting described in
 [SECURITY.md](SECURITY.md).

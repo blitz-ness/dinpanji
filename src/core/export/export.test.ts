@@ -120,7 +120,7 @@ describe('CSV export', () => {
 
 describe('file names', () => {
   it('use the day and the kind', () => {
-    expect(exportFileName('json', TODAY)).toBe('dinpanji-2026-12-12.json');
-    expect(exportFileName('csv', TODAY)).toBe('dinpanji-2026-12-12.csv');
+    expect(exportFileName('json', TODAY)).toBe('sirel-2026-12-12.json');
+    expect(exportFileName('csv', TODAY)).toBe('sirel-2026-12-12.csv');
   });
 });

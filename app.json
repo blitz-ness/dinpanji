@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Dinpanji",
+    "name": "Sirel",
     "slug": "dinpanji",
     "version": "0.1.0",
     "orientation": "portrait",
@@ -69,7 +69,7 @@
           "widgets": [
             {
               "name": "DinpanjiToday",
-              "displayName": "Dinpanji: today",
+              "displayName": "Sirel: today",
               "description": "Check off today's habits from your home screen",
               "ios": null,
               "android": {
@@ -87,7 +87,7 @@
       [
         "expo-calendar",
         {
-          "calendarPermission": "Dinpanji reads when your meetings start and end, to see how full your work days are and warn you before a heavy week. It never reads titles, notes or guests, and never changes your calendar.",
+          "calendarPermission": "Sirel reads when your meetings start and end, to see how full your work days are and warn you before a heavy week. It never reads titles, notes or guests, and never changes your calendar.",
           "remindersPermission": false
         }
       ],
@@ -95,7 +95,7 @@
       [
         "@kingstinct/react-native-healthkit",
         {
-          "NSHealthShareUsageDescription": "Dinpanji reads your steps, exercise minutes, workouts and sleep to fill in the habits you link to them and your daily check-in. It never writes to Apple Health.",
+          "NSHealthShareUsageDescription": "Sirel reads your steps, exercise minutes, workouts and sleep to fill in the habits you link to them and your daily check-in. It never writes to Apple Health.",
           "NSHealthUpdateUsageDescription": false,
           "background": false
         }

@@ -111,10 +111,10 @@ const TodayWidget = (props: WidgetProps, environment: WidgetEnvironment) => {
 // written out here so this file stays self-contained for the widget's own build.
 export default createWidget<WidgetProps>('DinpanjiToday', TodayWidget, {
   day: '',
-  title: 'Dinpanji',
+  title: 'Sirel',
   allDone: '',
   empty: '',
-  stale: 'Open Dinpanji to set up this widget.',
+  stale: 'Open Sirel to set up this widget.',
   more: '',
   digits: '',
   items: [],

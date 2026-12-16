@@ -2,7 +2,7 @@
 
 The web app is a set of static files, so GitHub Pages can serve it for free,
 with no server. It is published to `https://<owner>.github.io/<repo>/`, for
-this repository https://blitz-ness.github.io/dinpanji/, on every push to main.
+this repository https://blitz-ness.github.io/sirel/, on every push to main.
 
 ## Turn it on (once)
 
@@ -21,7 +21,7 @@ Drive sync on the web needs the web client id from
 same web client:
 
 - Authorised JavaScript origin: `https://blitz-ness.github.io`
-- Authorised redirect URI: `https://blitz-ness.github.io/dinpanji/settings`
+- Authorised redirect URI: `https://blitz-ness.github.io/sirel/settings`
 
 ## What the web app can't do
 

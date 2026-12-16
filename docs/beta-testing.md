@@ -1,13 +1,13 @@
-# Testing the Dinpanji beta
+# Testing the Sirel beta
 
-Thank you for trying Dinpanji before it is finished. The beta runs for about
+Thank you for trying Sirel before it is finished. The beta runs for about
 two weeks. Use it for your real habits, and tell us what breaks, what
 confuses you and what you miss.
 
 ## Install on Android
 
 1. On your phone, open the project's
-   [releases page](https://github.com/blitz-ness/dinpanji/releases) and
+   [releases page](https://github.com/blitz-ness/sirel/releases) and
    download the `.apk` file from the newest release.
 2. Open the downloaded file. Android asks you to allow your browser to install
    apps; allow it for this one install, then tap **Install**.
@@ -19,7 +19,7 @@ the last several years.
 
 ## Use it in a browser
 
-Open https://blitz-ness.github.io/dinpanji/ on a computer or any phone. It
+Open https://blitz-ness.github.io/sirel/ on a computer or any phone. It
 works without installing anything; reminders and the home-screen widget need
 the Android app. To use both, turn on sync in Settings on each.
 

@@ -10,7 +10,7 @@ describe('feedback links', () => {
 
   it('open the bug form with only the version and language filled in', () => {
     const url = new URL(bugReportUrl({ version: '0.2.0', build: '24', language: 'bn' }));
-    expect(url.origin + url.pathname).toBe('https://github.com/blitz-ness/dinpanji/issues/new');
+    expect(url.origin + url.pathname).toBe('https://github.com/blitz-ness/sirel/issues/new');
     expect(Object.fromEntries(url.searchParams)).toEqual({
       template: 'bug_report.yml',
       version: '0.2.0 (build 24)',

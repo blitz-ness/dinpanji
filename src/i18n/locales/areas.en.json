@@ -1305,7 +1305,7 @@
       "heartNone": "Nothing from your watch for today yet. It shows here once your watch app saves to Health Connect.",
       "easyDay": "Your HRV is well under your usual, which often means your body is recovering. A lighter day may suit you.",
       "phoneOn": "Allow usage access for screen time",
-      "phoneHint": "Android opens its usage access list; turn it on for Dinpanji. Only when your screen was on and how often you unlocked are read, never which apps you used.",
+      "phoneHint": "Android opens its usage access list; turn it on for Sirel. Only when your screen was on and how often you unlocked are read, never which apps you used.",
       "phone_one": "Screen time today: {{time}}, {{n}} unlock.",
       "phone_other": "Screen time today: {{time}}, {{n}} unlocks.",
       "late": "{{time}} on the phone after 11 PM last night.",
@@ -1316,8 +1316,8 @@
       "computerNone": "Nothing from your computer for today yet.",
       "computerStretch": "Your longest stretch without a break today was {{time}}. A short walk every hour or so helps your back and eyes.",
       "computerFrom": "From {{names}}.",
-      "computerHint": "Dinpanji for Windows, Mac and Linux adds time at your computer and late nights at it. It notes only when you use the computer, never what you do on it, and syncs through your Drive.",
-      "computerGet": "Get Dinpanji for your computer"
+      "computerHint": "Sirel for Windows, Mac and Linux adds time at your computer and late nights at it. It notes only when you use the computer, never what you do on it, and syncs through your Drive.",
+      "computerGet": "Get Sirel for your computer"
     },
     "vitals": {
       "title": "Health Connect",
@@ -1325,8 +1325,8 @@
       "on": "Read all my health data",
       "none": "Nothing in Health Connect for the last 30 days yet. Figures show here once your apps save to it.",
       "week": "7-day average {{n}}",
-      "background": "Dinpanji reads again about every hour, even when it's closed.",
-      "foreground": "Dinpanji reads again each time you open it and every half hour while it's open. Allow reading in the background in Health Connect to keep it fresh while closed.",
+      "background": "Sirel reads again about every hour, even when it's closed.",
+      "foreground": "Sirel reads again each time you open it and every half hour while it's open. Allow reading in the background in Health Connect to keep it fresh while closed.",
       "manage": "Choose what Health Connect shares",
       "field": {
         "steps": "Steps",
@@ -1390,7 +1390,7 @@
     "fromShared": "Based on research and a public study of {{people}} people for now. It tunes itself to you as your history grows."
   },
   "import": {
-    "body": "Bring in your history from another habit app or from a Dinpanji export. Works with Loop Habit Tracker's zip file, Habitify's CSV, and most CSV or JSON files with a date and a habit.",
+    "body": "Bring in your history from another habit app or from a Sirel export. Works with Loop Habit Tracker's zip file, Habitify's CSV, and most CSV or JSON files with a date and a habit.",
     "choose": "Choose a file to import",
     "chooseHint": "Opens your files. Nothing is saved until you check what was found",
     "reading": "Reading the file…",
@@ -1408,14 +1408,14 @@
     "done": "Added {{habits}} and {{days}} of history.",
     "kept_one": "{{days}} day you already had stayed as it was.",
     "kept_other": "{{days}} days you already had, or days after today, stayed as they were.",
-    "fromDinpanji": "a Dinpanji export",
+    "fromDinpanji": "a Sirel export",
     "fromLoop": "Loop Habit Tracker's export",
     "fromHabitify": "Habitify's export",
     "fromJson": "the JSON file",
     "fromCsv": "the CSV file",
     "problem": {
-      "unknown": "Dinpanji couldn't find habit history in this file. Try a CSV or JSON export, or Loop's zip file.",
-      "newer": "This file comes from a newer version of Dinpanji. Update the app, then try again.",
+      "unknown": "Sirel couldn't find habit history in this file. Try a CSV or JSON export, or Loop's zip file.",
+      "newer": "This file comes from a newer version of Sirel. Update the app, then try again.",
       "scores": "This is Loop's Scores file. Choose Loop's zip file or its Checkmarks.csv instead.",
       "tooBig": "This file is too big to import.",
       "unreadable": "The file couldn't be opened. Please try again."
@@ -1428,7 +1428,7 @@
     "repeat": "Type it again",
     "hint": "At least {{n}} characters. A few unrelated words work well.",
     "mismatch": "The two passphrases are different.",
-    "warning": "If you forget this passphrase, nobody can recover it, not even Dinpanji. Your data stays safe on your devices, but encrypted files can't be read.",
+    "warning": "If you forget this passphrase, nobody can recover it, not even Sirel. Your data stays safe on your devices, but encrypted files can't be read.",
     "turnOn": "Encrypt",
     "unlock": "Unlock",
     "working": "Checking the passphrase. This takes a few seconds…",
@@ -1447,7 +1447,7 @@
   "backups": {
     "open": "Earlier copies of your data",
     "title": "Earlier copies",
-    "intro": "Each day, the first time you open Dinpanji, this device saves a copy of your data. It keeps the last 14 days, so you can go back after a mistake, even one that sync already copied to your other devices.",
+    "intro": "Each day, the first time you open Sirel, this device saves a copy of your data. It keeps the last 14 days, so you can go back after a mistake, even one that sync already copied to your other devices.",
     "none": "No copies yet. The first one is saved the next time you open the app after adding a habit.",
     "holds": "{{habits}}, {{checkIns}}. Saved at {{time}}.",
     "habits_one": "{{n}} habit",
@@ -1485,8 +1485,8 @@
     "disconnect": "Stop syncing",
     "disconnectTitle": "Stop syncing with Google Drive?",
     "disconnectBody": "Your data stays on this device and in your Drive folder. Other devices keep their copies.",
-    "privacy": "Dinpanji can only see the files it made in a Dinpanji folder in your Drive. There is no Dinpanji server.",
-    "webHint": "In a browser, you sign in again after about an hour and each time you open Dinpanji. The phone app stays signed in."
+    "privacy": "Sirel can only see the files it made in a Sirel folder in your Drive. There is no Sirel server.",
+    "webHint": "In a browser, you sign in again after about an hour and each time you open Sirel. The phone app stays signed in."
   },
   "export": {
     "body": "Save a copy of your data. JSON keeps everything; CSV opens in any spreadsheet. Both are plain text, not encrypted.",
@@ -1495,7 +1495,7 @@
     "csv": "Export daily totals (CSV)",
     "csvHint": "Saves one row for each habit on each day, for spreadsheets",
     "working": "Preparing the file…",
-    "shareTitle": "Save your Dinpanji data",
+    "shareTitle": "Save your Sirel data",
     "failed": "The file could not be saved. Please try again."
   },
   "detail": {
@@ -1584,10 +1584,10 @@
     }
   },
   "balance": {
-    "intro": "Dinpanji can read how full your work days are, so it can spot a heavy stretch before it wears you down. It reads meeting times from your calendar and minutes in the apps you use for work, as daily totals.",
+    "intro": "Sirel can read how full your work days are, so it can spot a heavy stretch before it wears you down. It reads meeting times from your calendar and minutes in the apps you use for work, as daily totals.",
     "switch": "Watch my work load",
     "switchHint": "Reads meeting times and work-app minutes on this device",
-    "privacy": "Only times and totals are kept: never meeting titles, guests, messages or what you do inside an app. They sync between your devices like the rest of your data, and nowhere else. On iPhone only the calendar can be read. On a computer, the Dinpanji companion can count minutes in apps you mark as work.",
+    "privacy": "Only times and totals are kept: never meeting titles, guests, messages or what you do inside an app. They sync between your devices like the rest of your data, and nowhere else. On iPhone only the calendar can be read. On a computer, the Sirel companion can count minutes in apps you mark as work.",
     "weekTitle": "The last 7 days",
     "weekNone": "Nothing read yet. Choose your work calendars or turn on work apps below.",
     "weekMeetings": "Meetings: {{time}}",
@@ -1627,7 +1627,7 @@
       "personal": "Not work"
     },
     "screenTitle": "Work-life balance",
-    "screenIntro": "A short weekly check of how work is wearing on you, next to how full your work days are. Over a few weeks Dinpanji learns your own pattern.",
+    "screenIntro": "A short weekly check of how work is wearing on you, next to how full your work days are. Over a few weeks Sirel learns your own pattern.",
     "openCheck": "Open the weekly check",
     "open": "Open",
     "checkTitle": "Weekly check",

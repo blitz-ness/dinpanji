@@ -1,4 +1,4 @@
-# Dinpanji (দিনপঞ্জি)
+# Sirel
 
 A free, open-source habit tracker with a digital companion that grows with you.
 
@@ -59,14 +59,14 @@ Every push to `main` builds an installable APK. Open the latest run of the **And
 2. **Core tracker, offline:** habit builder, schedules, Today screen, check-ins, strength score, reminders, stats.
 3. **The pet:** growth stages, moods, traits, home and journal, drawn in code until the Rive art is ready.
 4. **Sync:** Drive synchronizer and per-device files (done; set up Google sign-in with [these steps](docs/google-sign-in.md)), opt-in passphrase encryption and daily snapshots (done).
-5. **Widgets, weekly review and polish:** the weekly review, the Android home-screen widget, export to JSON and CSV, and import from Loop, Habitify, Dinpanji and any CSV or JSON are done ([docs/importing.md](docs/importing.md)).
+5. **Widgets, weekly review and polish:** the weekly review, the Android home-screen widget, export to JSON and CSV, and import from Loop, Habitify, Sirel and any CSV or JSON are done ([docs/importing.md](docs/importing.md)).
 6. **Public beta:** signed Android builds and draft releases ([releasing.md](docs/releasing.md)), then the web app and a tester guide.
 7. **Version 1.x:** a focus timer with a deep-hours scoreboard and an evening shutdown routine (done), break-a-habit mode with urges, slips and what sets them off, a daily one thing with a frog tag, and steps and exercise minutes from Health Connect on Android and Apple Health on iPhone (done).
 8. **Beyond habits:** optional areas drawn from productivity and health books, each off until you turn it on. A daily check-in for mood, energy, sleep and one word (done), patterns worked out on the phone (done), a life compass (done), a day planner (done), body and rest (done), attention and reflection (done), money and reading (done), gentle seasons and people (done), and notes from the books: ikigai, values, wins, worries, energy, a fix list, six seasons, dopamine resets and flow (done), starter packs with a profile that learns from what you do, sleep debt and a health check-up (done), and slip prediction with a one-tap check-in guess, starting from research and a public study and learned on the phone, an experimental on-phone AI switch for Android, and watch and phone signals (done).
 
 ## Beta
 
-The [beta testing guide](docs/beta-testing.md) covers installing, updating and reporting problems. The web app is at https://blitz-ness.github.io/dinpanji/ once it is turned on, as [docs/web-app.md](docs/web-app.md) explains. The [privacy policy](PRIVACY.md) says what the app stores and where.
+The [beta testing guide](docs/beta-testing.md) covers installing, updating and reporting problems. The web app is at https://blitz-ness.github.io/sirel/ once it is turned on, as [docs/web-app.md](docs/web-app.md) explains. The [privacy policy](PRIVACY.md) says what the app stores and where.
 
 ## Contributing
 
@@ -78,4 +78,4 @@ Code: [Apache License 2.0](LICENSE). Pet art in `assets/pet/`: CC BY-SA 4.0.
 The shared prediction weights in `src/core/predict/sharedWeights.ts` are learned from the
 [LifeSnaps dataset](https://doi.org/10.5281/zenodo.6826682) by Yfantidou et al. (2022), CC BY 4.0;
 no LifeSnaps data ships with the app.
-The name Dinpanji and its logo are not covered by these licences.
+The name Sirel and its logo are not covered by these licences.

@@ -1,5 +1,5 @@
 /** Links from the app to the project's public pages on GitHub. */
-export const REPO_URL = 'https://github.com/blitz-ness/dinpanji';
+export const REPO_URL = 'https://github.com/blitz-ness/sirel';
 export const PRIVACY_URL = `${REPO_URL}/blob/main/PRIVACY.md`;
 export const BETA_GUIDE_URL = `${REPO_URL}/blob/main/docs/beta-testing.md`;
 
