@@ -86,12 +86,7 @@ function HabitRowInner({ item, onTap, onTiny, nudge }: Props) {
   const mark = done ? 'M5 12.5l4.5 4.5L19 7.5' : habit.kind === 'count' ? 'M12 6v12M6 12h12' : null;
 
   return (
-    <View
-      style={[
-        styles.row,
-        done ? { backgroundColor: colors.doneSoft } : [raised, { backgroundColor: colors.surface }],
-      ]}
-    >
+    <View style={[styles.row, done ? { backgroundColor: colors.doneSoft } : [raised, { backgroundColor: colors.surface }]]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={habit.name}
@@ -131,9 +126,7 @@ function HabitRowInner({ item, onTap, onTiny, nudge }: Props) {
               }}
               style={[styles.nudge, { backgroundColor: colors.warmSoft }]}
             >
-              <Text style={[type.caption, { color: colors.warmText }]}>
-                {t('today.neverMissTwice', { tiny: habit.tiny })}
-              </Text>
+              <Text style={[type.caption, { color: colors.warmText }]}>{t('today.neverMissTwice', { tiny: habit.tiny })}</Text>
             </Pressable>
           ) : null}
         </View>

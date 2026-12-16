@@ -5,9 +5,7 @@ import { legalPage, linkTarget, markdownToHtml, readMarkdown } from './legal-pag
 describe('the privacy and terms pages', () => {
   it('turns headings, paragraphs and lists into HTML', () => {
     const html = markdownToHtml('# Title\n\nOne line\nand the next.\n\n- **First:** a\n  b\n- Second');
-    expect(html).toBe(
-      '<h1>Title</h1>\n<p>One line and the next.</p>\n<ul>\n<li><strong>First:</strong> a b</li>\n<li>Second</li>\n</ul>',
-    );
+    expect(html).toBe('<h1>Title</h1>\n<p>One line and the next.</p>\n<ul>\n<li><strong>First:</strong> a b</li>\n<li>Second</li>\n</ul>');
   });
 
   it('keeps code as text and escapes HTML', () => {

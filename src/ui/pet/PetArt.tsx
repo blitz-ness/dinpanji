@@ -225,7 +225,12 @@ export const PetArt = memo(function PetArt({ stage, mood, color, traits, size, c
   const limbs = stage !== 'seed';
 
   return (
-    <View style={{ width: size, height: size }} pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+    <View
+      style={{ width: size, height: size }}
+      pointerEvents="none"
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+    >
       {stage === 'sage' || traits.includes('calm') ? (
         <Layer>
           <Glow s={s} />
@@ -275,9 +280,7 @@ export const PetArt = memo(function PetArt({ stage, mood, color, traits, size, c
               ))
             : null}
           {face === 'calm' || face === 'glad' ? (
-            <Animated.View
-              style={[StyleSheet.absoluteFill, { transformOrigin: `50% ${s.eyeY / 2}%`, transform: [{ scaleY: v.blink }] }]}
-            >
+            <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: `50% ${s.eyeY / 2}%`, transform: [{ scaleY: v.blink }] }]}>
               <Layer>
                 <EyeWhites s={s} />
               </Layer>

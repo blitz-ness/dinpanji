@@ -1,17 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  addDays,
-  dateOf,
-  dayKey,
-  dayRange,
-  daysBetween,
-  daysInMonth,
-  isDayKey,
-  startOfMonth,
-  startOfWeek,
-  weekday,
-} from './dates';
+import { addDays, dateOf, dayKey, dayRange, daysBetween, daysInMonth, isDayKey, startOfMonth, startOfWeek, weekday } from './dates';
 
 describe('dates', () => {
   it('formats a local day', () => {

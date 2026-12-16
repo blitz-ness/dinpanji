@@ -39,6 +39,7 @@ Every push to `main` builds an installable APK. Open the latest run of the **And
 | Command | What it does |
 | --- | --- |
 | `npm run lint` | ESLint with Expo's rules |
+| `npm run format` | Prettier, in place; CI runs `npm run format:check` |
 | `npm run typecheck` | TypeScript in strict mode |
 | `npm test` | Unit tests for `src/core` and `src/sync` (Vitest) |
 | `npm run build:web` | Static web build in `dist/` (CI also sets the tree-shaking flags from ADR 19) |

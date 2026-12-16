@@ -5,7 +5,17 @@
  * referenced (see the `'widget'` directive in the expo-widgets docs).
  */
 import { Column, Row, Spacer, Text } from '@expo/ui/jetpack-compose';
-import { background, clickable, cornerRadius, fillMaxSize, fillMaxWidth, height, openURL, padding, width } from '@expo/ui/jetpack-compose/modifiers';
+import {
+  background,
+  clickable,
+  cornerRadius,
+  fillMaxSize,
+  fillMaxWidth,
+  height,
+  openURL,
+  padding,
+  width,
+} from '@expo/ui/jetpack-compose/modifiers';
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
 
 import type { WidgetProps } from '@/core/widget/today';
