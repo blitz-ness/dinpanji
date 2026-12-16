@@ -13,6 +13,7 @@ const quiet: BubbleFacts = {
   checkInDue: false,
   questionDue: false,
   reviewDue: false,
+  dayUnknown: false,
   due: 3,
   done: 1,
 };
@@ -32,15 +33,25 @@ describe('bubbleFor', () => {
   });
 
   it('moves to the next thing in line as each is closed, and ends on the mood', () => {
-    const busy = { ...quiet, hour: 19, forNow: 'rest', slip: true, checkInDue: true, questionDue: true, reviewDue: true, done: 3 } as const;
+    const busy = {
+      ...quiet,
+      hour: 19,
+      forNow: 'rest',
+      slip: true,
+      checkInDue: true,
+      questionDue: true,
+      reviewDue: true,
+      dayUnknown: true,
+      done: 3,
+    } as const;
     const closed: BubbleKind[] = [];
     const said: BubbleKind[] = [];
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 8; i++) {
       const kind = bubbleFor(busy, closed);
       said.push(kind);
       closed.push(kind);
     }
-    expect(said).toEqual(['rest', 'slip', 'checkIn', 'question', 'review', 'allDone', 'mood']);
+    expect(said).toEqual(['rest', 'slip', 'checkIn', 'question', 'review', 'yourDay', 'allDone', 'mood']);
   });
 
   it('keeps the evening question for the evening, and lets you sleep', () => {

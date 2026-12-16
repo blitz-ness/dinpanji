@@ -17,6 +17,7 @@ import { forNowKind } from '@/core/charge/forNow';
 import { remainingMs } from '@/core/focus/focus';
 import { bubbleFor, type BubbleKind } from '@/core/pet';
 import { currentOrNext } from '@/core/pause/pause';
+import { askAboutDay } from '@/core/persona/setup';
 import { checkInTiny } from '@/store/actions';
 import {
   useAppStore,
@@ -29,6 +30,7 @@ import {
   useReflectOn,
   useReflections,
 } from '@/store/hooks';
+import { usePersona } from '@/store/persona';
 import { VALUES } from '@/store/rows';
 
 import { Button } from '../components';
@@ -104,6 +106,9 @@ export function PetHero({ today, hour, habits, done, due, reviewDue, predictOn, 
   const forNowClosed = useValue(VALUES.forNowClosed) === today;
   const savedCounts = useValue(VALUES.pulseCounts);
 
+  const persona = usePersona();
+  const dayAsked = useValue(VALUES.dayAsked) === true;
+
   const [closed, setClosed] = useState<BubbleKind[]>([]);
 
   const kind = bubbleFor(
@@ -118,6 +123,7 @@ export function PetHero({ today, hour, habits, done, due, reviewDue, predictOn, 
       checkInDue: dayLogOn && mood === 0,
       questionDue: reflectOn && !answered,
       reviewDue,
+      dayUnknown: !dayAsked && askAboutDay(persona, today),
       due,
       done,
     },
@@ -126,6 +132,7 @@ export function PetHero({ today, hour, habits, done, due, reviewDue, predictOn, 
   const close = () => {
     setClosed((c) => [...c, kind]);
     // A closed suggestion stays closed for the day, also after the app restarts.
+    if (kind === 'yourDay') store.setValue(VALUES.dayAsked, true);
     if (kind === 'windDown' || kind === 'rest' || kind === 'focus') store.setValue(VALUES.forNowClosed, today);
   };
   const open = (href: Href) => () => router.push(href);
@@ -138,7 +145,7 @@ export function PetHero({ today, hour, habits, done, due, reviewDue, predictOn, 
       stay: true,
     },
     season: { text: t('pause.cardBody'), go: t('pause.open'), onGo: open('/pause'), stay: true },
-    start: { text: t('today.empty'), go: t('today.setUp'), onGo: open('/profile'), stay: true },
+    start: { text: t('today.empty'), go: t('today.setUp'), onGo: open('/welcome'), stay: true },
     welcomeBack: { text: words.mood },
     windDown: { text: t('forNow.windDown.title'), go: t('forNow.windDown.go'), onGo: open('/breathe?minutes=1') },
     rest: { text: t('forNow.rest.title'), detail: t('forNow.rest.body') },
@@ -156,6 +163,15 @@ export function PetHero({ today, hour, habits, done, due, reviewDue, predictOn, 
     focus: { text: t('forNow.focus.title'), detail: t('forNow.focus.body'), go: t('forNow.focus.go'), onGo: open('/focus?minutes=25') },
     question: { text: t('bubble.question'), go: t('bubble.answer'), onGo: open('/reflect') },
     review: { text: t('review.due'), go: t('review.start'), onGo: open('/review') },
+    yourDay: {
+      text: t('bubble.yourDay'),
+      detail: t('bubble.yourDayWhy'),
+      go: t('bubble.answer'),
+      onGo: () => {
+        store.setValue(VALUES.dayAsked, true);
+        router.push('/profile?edit=1');
+      },
+    },
     allDone: { text: t('today.allDone'), stay: true },
     mood: { text: pet.stage === 'seed' ? t('pet.toHatch') : words.mood, stay: true },
   };

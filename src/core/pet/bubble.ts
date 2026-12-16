@@ -16,6 +16,7 @@ export type BubbleKind =
   | 'focus'
   | 'question'
   | 'review'
+  | 'yourDay'
   | 'allDone'
   | 'mood';
 
@@ -35,6 +36,8 @@ export interface BubbleFacts {
   /** The evening question is on and has no answer yet. */
   questionDue: boolean;
   reviewDue: boolean;
+  /** The day's start and end are still guesses, and it is time to ask. */
+  dayUnknown: boolean;
   due: number;
   done: number;
 }
@@ -52,6 +55,7 @@ export function bubbleFor(x: BubbleFacts, closed: readonly BubbleKind[] = []): B
     ['focus', x.forNow === 'focus'],
     ['question', x.questionDue && x.hour >= 18],
     ['review', x.reviewDue],
+    ['yourDay', x.dayUnknown],
     ['allDone', x.due > 0 && x.done >= x.due],
   ];
   return line.find(([kind, fits]) => fits && !closed.includes(kind))?.[0] ?? 'mood';

@@ -194,6 +194,29 @@ export function suggestedPacks(persona: Persona): StarterPack[] {
 /** Looks up a translation; tests pass a stand-in. */
 export type Translate = (key: string) => string;
 
+/** The easiest habits to start each goal with, best first, by template id or pack habit key. */
+const FIRST_HABITS: Record<Goal, readonly string[]> = {
+  focus: ['onething', 'deepblock', 'shutdown'],
+  health: ['walk', 'water', 'veg'],
+  calm: ['breathe', 'journal', 'morning'],
+  sleep: ['screensoff', 'daylight', 'samewake'],
+  learn: ['read', 'recall', 'study'],
+  money: ['wait', 'moneyweek'],
+  people: ['reachout'],
+  quit: ['nophonebed', 'firsthour'],
+};
+
+/** Habits to offer one at a time in first set-up. All are due on the day they are added, so the first check-in can follow at once. */
+export function firstHabits(goal: Goal, persona: Persona, t: Translate, today: DayKey): Omit<Habit, 'id' | 'order'>[] {
+  return FIRST_HABITS[goal].flatMap((id) => {
+    const pack = STARTER_PACKS.find((p) => p.habits.some((h) => (h.key ?? h.template) === id));
+    if (!pack) return [];
+    const [habit] = packHabits({ ...pack, habits: pack.habits.filter((h) => (h.key ?? h.template) === id) }, persona, t, today);
+    if (!habit) return [];
+    return [habit.schedule.type === 'weekdays' ? { ...habit, schedule: DAILY } : habit];
+  });
+}
+
 function timeOfDayFor(time: string): TimeOfDay {
   const h = Number(time.slice(0, 2));
   if (h >= 4 && h < 12) return 'morning';

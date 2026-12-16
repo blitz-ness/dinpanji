@@ -25,7 +25,7 @@ import {
   SLEEP_NEED_STEP,
   type Persona,
 } from '@/core/persona/persona';
-import { areasFor, limitFor, SLEEP_TIMES, WAKE_TIMES } from '@/core/persona/setup';
+import { limitFor, SLEEP_TIMES, WAKE_TIMES } from '@/core/persona/setup';
 import { AreaStrings } from '@/i18n/AreaStrings';
 import { setHabitLimit, updateHabit } from '@/store/actions';
 import {
@@ -47,7 +47,7 @@ import { AiSwitch } from '@/ui/predict/AiSwitch';
 import { Button, Card, Chips, Screen, SectionTitle, Toggle } from '@/ui/components';
 import { useDuration, useFormat } from '@/ui/format';
 import { celebrate } from '@/ui/motion';
-import { applyPacks, AREA_SETTERS, missingHabits, PackCard, useClock } from '@/ui/persona/packUi';
+import { applyPacks, missingHabits, PackCard, useClock } from '@/ui/persona/packUi';
 import { useLearning } from '@/ui/persona/useLearning';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
@@ -68,14 +68,13 @@ function Questions({ start, onDone }: { start: Persona; onDone: () => void }) {
   const first = start.setOn === '';
   const suggested = useMemo(() => suggestedPacks(answers), [answers]);
   const [chosen, setChosen] = useState<string[] | null>(null);
-  const picked = chosen ?? suggested.map((p) => p.id);
-  const areas = areasFor(answers);
+  // Changing an answer later never adds habits unless a pack is picked.
+  const picked = chosen ?? (first ? suggested.map((p) => p.id) : []);
   const set = (change: Partial<Persona>) => setAnswers((a) => ({ ...a, ...change }));
 
   const finish = () => {
     const persona = { ...answers, setOn: today };
     setPersona(store, persona);
-    for (const area of areas) AREA_SETTERS[area](store, true);
     const active = habits.filter((h) => !h.archived).length;
     if (first && active <= limitFor(persona.pace)) setHabitLimit(store, limitFor(persona.pace));
     const packs = suggested.filter((p) => picked.includes(p.id));
@@ -165,11 +164,6 @@ function Questions({ start, onDone }: { start: Persona; onDone: () => void }) {
         <>
           <Card>
             <Text style={[type.title, { color: colors.text }]}>{t('profile.result.title')}</Text>
-            {areas.length > 0 ? (
-              <Text style={[type.body, { color: colors.text }]}>
-                {t('profile.result.areas', { list: areas.map((a) => t(`areaSettings.${a}`)).join(', ') })}
-              </Text>
-            ) : null}
             <Text style={[type.caption, { color: colors.textMuted }]}>{t('profile.result.later')}</Text>
           </Card>
           {suggested.length > 0 ? <SectionTitle>{t('profile.result.packs')}</SectionTitle> : null}

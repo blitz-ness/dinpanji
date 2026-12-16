@@ -119,11 +119,12 @@ export const VALUES = {
   workHours: 'workHours',
   /** The focus timer's sound scene: rain, forest, waves or off; see ui/focus/sound. */
   focusSound: 'focusSound',
-  /** The day the person closed Today's For now card. */
+  /** The day the person closed the pet's suggestion. */
   forNowClosed: 'forNowClosed',
   /** What counts on Today as a JSON array (sleep, steps, heart, calm, focus); see core/charge. */
   pulseCounts: 'pulseCounts',
-  /** True while the person has asked, from Me, to change what counts; Today shows the card again. */
+  /** True once the pet has asked when the day starts and ends; it asks once. */
+  dayAsked: 'dayAsked',
 } as const;
 
 function parseJson(value: unknown): unknown {

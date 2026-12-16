@@ -1122,7 +1122,6 @@
     },
     "result": {
       "title": "Here's what I'll set up",
-      "areas": "Turned on: {{list}}.",
       "later": "Everything can be changed or turned off later in Settings.",
       "packs": "Starter packs that fit"
     },
@@ -1922,6 +1921,19 @@
     "checkIn": "Check in",
     "question": "Tonight's question is ready.",
     "answer": "Answer it",
-    "ok": "OK"
+    "ok": "OK",
+    "yourDay": "When does your day start and end?",
+    "yourDayWhy": "Reminders and tips will fit it better."
+  },
+  "welcome": {
+    "title": "Your first habit",
+    "goal": "What shall we work on first?",
+    "idea": "How about this one?",
+    "tiny": "On a hard day, just this: {{tiny}}",
+    "reminder": "I can remind you at {{time}}.",
+    "start": "Start with this",
+    "another": "Show another",
+    "goals": "Pick something else",
+    "own": "Make my own habit"
   }
 }

@@ -4,7 +4,8 @@
  * areas worth turning on. Only the profile screen and the starter packs use
  * it, so it stays out of the code every screen loads.
  */
-import type { Goal, Pace, Persona } from './persona';
+import { addDays, type DayKey } from '../dates';
+import { DEFAULT_PERSONA, type Goal, type Pace, type Persona } from './persona';
 
 /** The wake-up and bed times offered as choices. */
 export const WAKE_TIMES = ['05:00', '05:30', '06:00', '06:30', '07:00', '07:30', '08:00', '09:00'] as const;
@@ -18,6 +19,15 @@ export function toMinutes(time: string): number {
 export function fromMinutes(minutes: number): string {
   const m = ((Math.round(minutes) % 1440) + 1440) % 1440;
   return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+}
+
+/** Days to settle in before the pet asks when the day starts and ends. */
+const ASK_AFTER_DAYS = 3;
+
+/** First set-up leaves the day at its defaults; true once it is time to ask about them. */
+export function askAboutDay(p: Persona | null, today: DayKey): boolean {
+  if (!p || p.setOn === '' || today < addDays(p.setOn, ASK_AFTER_DAYS)) return false;
+  return p.wake === DEFAULT_PERSONA.wake && p.sleep === DEFAULT_PERSONA.sleep && p.best === DEFAULT_PERSONA.best;
 }
 
 /** Points in the day a reminder can be tied to. */

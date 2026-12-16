@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_PERSONA } from '../persona/persona';
+import { DEFAULT_PERSONA, GOALS } from '../persona/persona';
 import { TODAY } from '../test/fixtures';
-import { packById, packHabits, packsFor, STARTER_PACKS, suggestedPacks } from './packs';
+import { firstHabits, packById, packHabits, packsFor, STARTER_PACKS, suggestedPacks } from './packs';
 import { templateById } from './templates';
 
 const t = (key: string) => key;
@@ -60,5 +60,24 @@ describe('suggestedPacks with no goals', () => {
 
   it('adds nothing unasked when an existing profile is edited', () => {
     expect(suggestedPacks({ ...DEFAULT_PERSONA, goals: [], setOn: TODAY })).toEqual([]);
+  });
+});
+
+describe('firstHabits', () => {
+  it('has real ideas for every goal, each due on the day it is added', () => {
+    for (const goal of GOALS) {
+      const ideas = firstHabits(goal, DEFAULT_PERSONA, t, TODAY);
+      expect(ideas.length, goal).toBeGreaterThan(0);
+      expect(new Set(ideas.map((h) => h.name)).size).toBe(ideas.length);
+      for (const h of ideas) expect(h.schedule.type, h.name).not.toBe('weekdays');
+    }
+    expect(firstHabits('quit', DEFAULT_PERSONA, t, TODAY).map((h) => h.name)).toEqual([
+      'packs.habit.nophonebed.name',
+      'packs.habit.firsthour.name',
+    ]);
+  });
+
+  it('finds every idea it names', () => {
+    expect(GOALS.map((g) => firstHabits(g, DEFAULT_PERSONA, t, TODAY).length)).toEqual([3, 3, 3, 3, 3, 2, 1, 2]);
   });
 });
