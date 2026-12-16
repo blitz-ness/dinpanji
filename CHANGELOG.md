@@ -4,7 +4,7 @@ All notable changes to Sirel (called Dinpanji before December 2026) are listed h
 [semantic versioning](https://semver.org); before 1.0, a minor version can
 change anything.
 
-## Unreleased
+## 0.1.0 (16 December 2026)
 
 The first public beta. Everything below is new.
 
