@@ -28,6 +28,7 @@ function Tile({ s }: { s: VitalSummary }) {
   return (
     <View
       accessible
+      accessibilityRole="image"
       accessibilityLabel={`${t(`checkup.vitals.field.${s.field}`)}: ${f.number(s.latest)} ${unit}`}
       style={[styles.tile, { backgroundColor: colors.surfaceMuted }]}
     >

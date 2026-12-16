@@ -64,7 +64,6 @@ export function NextCard({
       </View>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={habit.name}
         accessibilityHint={t('today.openHint')}
         onPress={() => router.push({ pathname: '/habit/[id]', params: { id: habit.id } })}
         style={styles.habit}
@@ -96,7 +95,6 @@ export function NextCard({
       {habit.tiny ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={t('today.tinyAction', { tiny: habit.tiny })}
           onPress={() => {
             celebrate();
             onTiny(item);

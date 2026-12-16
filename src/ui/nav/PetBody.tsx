@@ -83,6 +83,7 @@ export function PetBody() {
               <View
                 key={item.habitId}
                 accessible
+                accessibilityRole="image"
                 accessibilityLabel={t(item.doneToday ? 'pet.homeItemDone' : 'pet.homeItem', { name: item.name })}
                 style={[styles.item, { borderColor: colors.border, backgroundColor: item.doneToday ? colors.surface : 'transparent' }]}
               >

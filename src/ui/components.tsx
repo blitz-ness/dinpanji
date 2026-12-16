@@ -474,12 +474,16 @@ export function Stepper({
         accessible
         accessibilityRole="adjustable"
         accessibilityLabel={label}
-        accessibilityValue={{ text: format(value) }}
+        aria-valuemin={min}
+        aria-valuemax={max}
+        aria-valuenow={value}
+        aria-valuetext={format(value)}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={(e) => set(value + (e.nativeEvent.actionName === 'increment' ? step : -step))}
         style={[styles.stepper, { backgroundColor: colors.surfaceMuted }]}
       >
         <Pressable
+          accessibilityRole="button"
           accessibilityLabel={t('common.decrease')}
           disabled={value <= min}
           onPress={() => set(value - step)}
@@ -489,6 +493,7 @@ export function Stepper({
         </Pressable>
         <Text style={[type.heading, styles.stepValue, { color: colors.text }]}>{format(value)}</Text>
         <Pressable
+          accessibilityRole="button"
           accessibilityLabel={t('common.increase')}
           disabled={value >= max}
           onPress={() => set(value + step)}
@@ -509,7 +514,9 @@ export function ProgressBar({ value, label }: { value: number; label: string }) 
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel={label}
-      accessibilityValue={{ min: 0, max: 100, now: Math.round(clamped * 100) }}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(clamped * 100)}
       style={[styles.track, { backgroundColor: colors.surfaceMuted }]}
     >
       <View style={[styles.fill, { width: `${clamped * 100}%`, backgroundColor: colors.accent }]} />

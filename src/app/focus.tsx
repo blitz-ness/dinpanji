@@ -117,6 +117,7 @@ export default function FocusScreen() {
             <View
               style={styles.dots}
               accessible
+              accessibilityRole="image"
               accessibilityLabel={t('focusSound.blocksToday', { count: blocksToday, n: f.number(blocksToday) })}
             >
               {[0, 1, 2, 3].map((i) => (
@@ -253,6 +254,7 @@ export default function FocusScreen() {
               key={w.weekStart}
               style={styles.barColumn}
               accessible
+              accessibilityRole="image"
               accessibilityLabel={t('focus.weekBar', { date: f.shortDate(w.weekStart), time: ff.duration(w.minutes) })}
             >
               <View style={[styles.barTrack, { backgroundColor: colors.surfaceMuted }]}>

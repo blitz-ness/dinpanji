@@ -100,6 +100,7 @@ function BreatheBody() {
         <View style={styles.stage}>
           <View
             accessible
+            accessibilityRole="image"
             accessibilityLiveRegion="polite"
             accessibilityLabel={t(`body.breath.phase.${step.phase}`)}
             style={[styles.circle, { backgroundColor: colors.accent, opacity: 0.25 + 0.5 * scale, transform: [{ scale }] }]}

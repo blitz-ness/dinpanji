@@ -260,7 +260,9 @@ export function PetHero({ today, hour, habits, done, due, reviewDue, predictOn, 
             accessible
             accessibilityRole="progressbar"
             accessibilityLabel={progress}
-            accessibilityValue={{ min: 0, max: 100, now: Math.round(share * 100) }}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(share * 100)}
             style={[styles.track, { backgroundColor: dark ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.75)' }]}
           >
             <View style={[styles.fill, { width: `${share * 100}%`, backgroundColor: colors.done }]} />
