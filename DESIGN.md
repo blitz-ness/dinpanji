@@ -12,11 +12,14 @@ Dinpanji should feel calm, warm and quick: as fast to use as a light switch, as 
 
 ## Visual language
 
-The look is called Pulse: calm, with the pet as the one bold thing on the screen. Today has three parts: the pet under a sky that follows the hour, saying one thing in a speech bubble; the next habit as a large card; and the rest as a compact list. See ADR 58 (it replaces the two rings of ADR 52).
+The app is the pet's world, and the world is the bold thing on every screen; the controls around it stay quiet. Today is a small planet under a sky that follows the hour, where each habit is a sprout that becomes a tree when it's done, with the rest of the day as a compact list. Trends opens on a galaxy with a planet for each day something got done. See ADR 59, which builds on ADR 58.
+
+- **Every page is a scene.** The pet stands among things that belong to the page and says one short line. Settings stay plain.
+- **One short line.** Anything longer waits behind an ⓘ. An empty list leaves the page instead of describing itself.
 
 - **One clear action.** Each screen has one filled button. Other actions are soft lilac or plain text.
-- **One thing at a time.** Hints take turns in the pet's bubble instead of stacking cards, and what rarely needs a look folds away.
-- **Celebrate, never scold.** A finished day and a new stage fill the screen once. No lost streaks, hearts or leagues.
+- **One thing at a time.** Hints take turns on one card instead of stacking, and what rarely needs a look folds away.
+- **Celebrate, never scold.** Everything finished fills the screen for about two seconds, with the pet doing a different trick each time. A finished day and a new stage wait for a tap. No lost streaks, hearts or leagues.
 
 - **Palette:** cool mist background, lilac accent for buttons and the Charge score, teal for done habits and the day's progress, amber for the Now marker and celebrations, coral for the heart. Low states read as rest in lilac, never red. Full light and dark themes in `src/ui/tokens.ts`, with contrast checked by `src/ui/tokens.test.ts`.
 - **Type:** system fonts, so Bangla renders well everywhere. Display, title, section, heading, body and caption sizes, plus a large clock for the focus timer.
@@ -24,7 +27,13 @@ The look is called Pulse: calm, with the pet as the one bold thing on the screen
 - **Controls:** buttons and check marks are keys with a darker edge under them that press down, so it's always clear what can be tapped. Two or three short choices share one track; longer ones wrap as chips. Field labels are bold and sit above the control. Inputs and switches have a 1.5 point outline that meets the 3:1 contrast rule.
 - **Icons:** habits, moods and areas use the app's own drawings (`src/ui/icons`), in the pet's flat, rounded style. An emoji without a drawing shows as it is.
 - **Width:** pages and the tab bar stop at 640 points on wide windows.
-- **Motion:** a short press and spring on every key, one pop per check-in, leaves that fall once on a full-screen moment, and a sliding switch, all with React Native's own animation on the native thread, and none when the system asks for less motion. Nothing loops forever outside the pet.
+- **Motion:** a short press and spring on every key, one pop per check-in, a shower that falls once in a celebration, and a sliding switch, all with React Native's own animation on the native thread, and none when the system asks for less motion. Nothing loops forever outside the pet.
+
+## Words
+
+- Plain, short and kind, from the person's side. Say what to do, not how the app works.
+- **Bangla** is written as a friend talks: "তুমি", everyday spoken words, never a word-for-word translation. Use করো, একটা and আর, not করুন, একটি and এবং. A common English word people really say (রিমাইন্ডার, সিঙ্ক) beats a formal Bangla one.
+- Don't glue a Bangla ending onto a name that gets filled in (`{{name}}`); it breaks with some names.
 
 ## Accessibility
 
@@ -49,4 +58,4 @@ The look is called Pulse: calm, with the pet as the one bold thing on the screen
 | Sync of a typical day's changes | Under 2 s on 4G | Integration test against a fake Drive |
 | Five years of daily data for 20 habits | Opens and charts without lag | Seeded performance test (`src/core/performance.test.ts`) |
 
-Measured on 2026-12-16 with the simpler Today (ADR 58), the largest web first load is about 398 KB with tree shaking on (ADR 19). Each optional area loads as one chunk, and so do the pet and the screens around it (`src/ui/chunk.ts`), so the parts they share stay out of the first load (ADR 37). React, React DOM, React Native Web and Expo Router alone are about 297 KB of that, so the 300 KB target can't be met without changing the web stack. CI warns above 300 KB and fails above 400 KB.
+Measured on 2026-12-16 with the pet's world (ADR 59), the largest web first load is about 399 KB with tree shaking on (ADR 19). Each optional area loads as one chunk, and so do the pet and the screens around it (`src/ui/chunk.ts`), so the parts they share stay out of the first load (ADR 37). React, React DOM, React Native Web and Expo Router alone are about 297 KB of that, so the 300 KB target can't be met without changing the web stack. CI warns above 300 KB and fails above 400 KB.
