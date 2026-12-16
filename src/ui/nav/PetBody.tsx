@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { buildJournal } from '@/core/pet/journal';
 import { homeItems } from '@/core/pet/pet';
 import { useActiveDays, useHabits, useLogs, usePet, usePetSettings, useReviews, useToday } from '@/store/hooks';
+import { Avatar } from '@/ui/avatar/Avatar';
 import { Button, Card, ICON_INSET, IconSquare, List, MenuRow, ProgressBar, SectionTitle } from '@/ui/components';
 import { useFormat } from '@/ui/format';
 import { tick } from '@/ui/motion';
@@ -56,9 +57,13 @@ export function PetBody() {
           <MenuRow
             key={p.title}
             icon={
-              <IconSquare tint={p.tint}>
-                <Icon name={p.icon} color="#FFFFFF" size={21} />
-              </IconSquare>
+              p.icon === 'profile' ? (
+                <Avatar size={32} />
+              ) : (
+                <IconSquare tint={p.tint}>
+                  <Icon name={p.icon} color="#FFFFFF" size={21} />
+                </IconSquare>
+              )
             }
             title={t(p.title)}
             onPress={() => router.push(p.href)}

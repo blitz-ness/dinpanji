@@ -1,6 +1,6 @@
 /**
- * Your profile: five quick questions on first open, then what the app has
- * noticed since, the reminders it moved and the starter packs that suit you.
+ * Your profile: five quick questions on first open, then your picture and the portrait drawn from
+ * everything you use here, what the app has noticed since, the reminders it moved and the starter packs that suit you.
  * Everything stays on your devices and in your encrypted sync.
  */
 import { router, useLocalSearchParams } from 'expo-router';
@@ -48,6 +48,7 @@ import { Button, Card, Chips, Screen, SectionTitle, Toggle } from '@/ui/componen
 import { useDuration, useFormat } from '@/ui/format';
 import { celebrate } from '@/ui/motion';
 import { applyPacks, missingHabits, PackCard, useClock } from '@/ui/persona/packUi';
+import { PersonaCard, Portrait } from '@/ui/persona/Portrait';
 import { useLearning } from '@/ui/persona/useLearning';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
@@ -322,6 +323,9 @@ function ProfileView({ persona, onEdit }: { persona: Persona; onEdit: () => void
 
   return (
     <>
+      <Portrait wake={refined.wake} sleep={refined.sleep} sleepNeed={refined.sleepNeed} goals={refined.goals} />
+
+      <SectionTitle>{t('profile.answers')}</SectionTitle>
       <Card>
         <Text style={[type.body, { color: colors.text }]}>
           {t('profile.summary.day', { wake: clock(refined.wake), sleep: clock(refined.sleep) })}
@@ -413,14 +417,20 @@ function ProfileBody() {
   const persona = usePersona();
   const birthYear = useBirthYear();
   const today = useToday();
+  const hasHabits = useHabits().length > 0;
   const params = useLocalSearchParams<{ edit?: string }>();
   // A first guess at the sleep need from age, when the year of birth is known.
   const fresh = { ...DEFAULT_PERSONA, sleepNeed: needForAge(birthYear > 0 ? Number(today.slice(0, 4)) - birthYear : null) };
   const [editing, setEditing] = useState(params.edit === '1');
+  const asking = !persona || editing;
   return (
-    <Screen back title={t('profile.title')} scene="profile" say={t('scene.profile')}>
-      {!persona || editing ? (
-        <Questions start={persona ?? fresh} onDone={() => setEditing(false)} />
+    <Screen back title={t('profile.title')} scene={asking ? 'profile' : undefined} say={asking ? t('scene.profile') : undefined}>
+      {asking ? (
+        <>
+          {persona || hasHabits ? null : <PersonaCard />}
+          <Questions start={persona ?? fresh} onDone={() => setEditing(false)} />
+          {!persona && hasHabits ? <Portrait wake={null} sleep={null} sleepNeed={fresh.sleepNeed} /> : null}
+        </>
       ) : (
         <ProfileView persona={persona} onEdit={() => setEditing(true)} />
       )}

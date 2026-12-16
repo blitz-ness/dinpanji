@@ -4,6 +4,7 @@
  * file. On the web, anything two lazy chunks share lands in every page's first load; in one chunk
  * it stays out.
  */
+export { forgetGooglePhoto, loadGooglePhoto } from './avatar/store';
 export { GardenBody as Garden, LifeSky } from './nav/Garden';
 export { PetBody, PetHome } from './nav/PetBody';
 export { SettingsMenu } from './nav/SettingsMenu';

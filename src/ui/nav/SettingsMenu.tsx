@@ -2,6 +2,9 @@ import { router, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { ICON_INSET, IconSquare, List, MenuRow } from '../components';
+import { useSync } from '@/store/SyncProvider';
+
+import { Avatar } from '../avatar/Avatar';
 import type { Tint } from '../tokens';
 import { Icon, type IconName } from './Icon';
 
@@ -14,11 +17,18 @@ const ROWS: { icon: IconName; tint: Tint; title: string; href: Href }[] = [
   { icon: 'help', tint: 'grey', title: 'settings.help', href: '/prefs/help' },
 ];
 
-/** The settings pages, one drawn icon and a short name each. */
+/** The person first, then the settings pages, one drawn icon and a short name each. */
 export function SettingsMenu() {
   const { t } = useTranslation();
+  const { view } = useSync();
   return (
     <List inset={ICON_INSET}>
+      <MenuRow
+        icon={<Avatar size={32} />}
+        title={t('settings.profile')}
+        detail={'email' in view ? view.email : undefined}
+        onPress={() => router.push('/profile')}
+      />
       {ROWS.map((row) => (
         <MenuRow
           key={row.title}

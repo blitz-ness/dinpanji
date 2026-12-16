@@ -175,7 +175,8 @@
       "neverTwice": "Don't miss twice",
       "start": "Just start"
     },
-    "remindersOnlyPhone": "Reminders work in the phone app."
+    "remindersOnlyPhone": "Reminders work in the phone app.",
+    "profile": "Your persona"
   },
   "reminders": {
     "channel": "Habit reminders",

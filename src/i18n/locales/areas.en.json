@@ -1041,7 +1041,7 @@
     }
   },
   "profile": {
-    "title": "Your profile",
+    "title": "Your persona",
     "step": "{{n}} of {{total}}",
     "q": {
       "day": "When does your day start and end?",
@@ -1158,7 +1158,8 @@
     "ai": "On-phone AI (experimental)",
     "aiHint": "Lets your phone's own AI model (Gemini Nano) put the prediction into a friendlier sentence, in English for now. It runs only on the phone and only rewords what the app already knows. Off by default.",
     "ai_downloading": "Your phone is downloading its AI model. This can take a few minutes on Wi-Fi.",
-    "ai_failed": "The model couldn't be downloaded just now. The app keeps using its own words."
+    "ai_failed": "The model couldn't be downloaded just now. The app keeps using its own words.",
+    "answers": "What you told me"
   },
   "checkup": {
     "title": "Your health",
@@ -1723,7 +1724,7 @@
     "balance": "Work-life",
     "review": "Review",
     "rest": "Rest",
-    "profile": "Profile",
+    "profile": "Your persona",
     "health": "Health",
     "waiting": "{{name}}, waiting for you"
   },
@@ -2064,5 +2065,156 @@
     "pause": "Rest as long as you need.",
     "habit": "Start small. It grows.",
     "profile": "Tell me about you."
+  },
+  "avatar": {
+    "change": "Change picture",
+    "google": "Google photo",
+    "own": "My photo",
+    "drawing": "Drawing {{n}}",
+    "upload": "Choose a photo",
+    "failed": "That picture couldn't be opened. Try a JPG or PNG.",
+    "stays": "Your picture stays on this device."
+  },
+  "portrait": {
+    "kind": "{{type}} and {{trait}}",
+    "done": "Done",
+    "shape": "The shape of your days",
+    "type": {
+      "early": "Early bird",
+      "day": "Day person",
+      "night": "Night owl"
+    },
+    "outOf5": "{{n}} of 5",
+    "bpm": "{{n}} bpm",
+    "ms": "{{n}} ms",
+    "unknown": "Still getting to know",
+    "unknownInfo": "These fill in once there are a few days to go on. Everything is worked out on your device from the last four weeks, and none of it is medical advice.",
+    "part": {
+      "habits": "Habits",
+      "rhythm": "Daily rhythm",
+      "sleep": "Sleep",
+      "movement": "Movement",
+      "work": "Work",
+      "health": "Body signs",
+      "focus": "Focus",
+      "mind": "Mood and energy",
+      "screens": "Phone and computer",
+      "people": "People",
+      "reading": "Reading"
+    },
+    "note": {
+      "habits": {
+        "steady": "You do what you plan.",
+        "building": "You're building it day by day.",
+        "gentle": "You go at a gentle pace."
+      },
+      "rhythm": {
+        "morning": "Mornings are when you get things done.",
+        "afternoon": "Afternoons are when you get things done.",
+        "evening": "Evenings are when you get things done.",
+        "night": "You get things done late at night."
+      },
+      "sleep": {
+        "enough": "You get about the sleep you need.",
+        "short": "You sleep less than you need."
+      },
+      "movement": {
+        "active": "You move a lot.",
+        "some": "You move a fair bit.",
+        "light": "Your weeks are light on movement."
+      },
+      "work": {
+        "inside": "Work stays inside its hours.",
+        "spills": "Work spills over a little.",
+        "long": "Work runs well past its hours.",
+        "checked": "This is from your work check."
+      },
+      "health": {
+        "usual": "Your resting heart rate is at its usual.",
+        "higher": "Your resting heart rate is above its usual this week.",
+        "lower": "Your resting heart rate is below its usual this week.",
+        "measured": "This is what was measured this week."
+      },
+      "focus": {
+        "long": "You like long, deep stretches.",
+        "short": "You work best in short bursts."
+      },
+      "mind": {
+        "bright": "Most days feel good.",
+        "even": "Your days are fairly even.",
+        "low": "It's been a heavy few weeks. Go easy on yourself."
+      },
+      "screens": {
+        "late": "Screens keep you up at night.",
+        "calm": "You put screens away at night.",
+        "read": "This is how much you use them."
+      },
+      "people": {
+        "close": "You keep in touch."
+      },
+      "reading": {
+        "reads": "You make time for books."
+      }
+    },
+    "fact": {
+      "habitsRate": "done of planned",
+      "habitsStrongest": "strongest habit",
+      "habitsTiny": "done the small way",
+      "busyPart": "busiest time",
+      "busyDay": "busiest day",
+      "activeDays": "days here out of 28",
+      "sleepAverage": "a night",
+      "sleepNeed": "what you need",
+      "sleepVaries": "change from night to night",
+      "sleepDebt": "sleep debt",
+      "deep": "deep sleep",
+      "rem": "dream sleep",
+      "moveWeek": "cardio this week",
+      "moveUsual": "cardio in a usual week",
+      "strengthDays": "strength days this week",
+      "steps": "steps a day",
+      "workApps": "in work apps a day",
+      "meetings": "in meetings a day",
+      "afterHours": "after hours a day",
+      "burnout": "work strain, out of 100",
+      "restingHr": "resting heart rate",
+      "hrv": "heart rate variability",
+      "weight": "weight",
+      "focusWeek": "a week",
+      "focusSession": "a usual session",
+      "focusPart": "best time",
+      "flow": "flow",
+      "mood": "mood",
+      "energy": "energy",
+      "word": "your word most often",
+      "screen": "phone a day",
+      "unlocks": "unlocks a day",
+      "computer": "computer a day",
+      "late": "after 11 at night",
+      "contacts": "times in touch",
+      "peopleSeen": "people",
+      "readDays": "reading days out of 28",
+      "booksDone": "books finished"
+    },
+    "from": {
+      "habits": "Add a habit",
+      "rhythm": "Check in for a few days",
+      "sleep": "Log your sleep",
+      "movement": "Log a walk or a workout",
+      "work": "Connect your work day",
+      "health": "Connect a watch or health app",
+      "focus": "Do three focus sessions",
+      "mind": "Log how you feel",
+      "screens": "Let Sirel read screen time",
+      "people": "Add someone you care about",
+      "reading": "Add a book"
+    },
+    "you": "You",
+    "name": "Your name",
+    "edit": "Change name or picture",
+    "goals": "What you want",
+    "strong": "What you're good at",
+    "hard": "What's hard right now",
+    "known": "What I've learned about you"
   }
 }
