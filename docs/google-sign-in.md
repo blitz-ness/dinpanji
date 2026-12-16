@@ -12,7 +12,7 @@ need Google's verification review.
 
 1. Open the Google Cloud console and create a project (any name, for example "Sirel").
 2. In **APIs & Services > Library**, enable the **Google Drive API**.
-3. In **Google Auth Platform** (OAuth consent screen), choose **External**, fill in the app name and your support email, and add the scope `.../auth/drive.file`. While the app is in **Testing**, add every Google account that will sign in under **Test users**, or publish the app.
+3. In **Google Auth Platform** (OAuth consent screen), choose **External**, fill in the app name and your support email, and add the scope `.../auth/drive.file`. While the app is in **Testing**, add every Google account that will sign in under **Test users**. To publish it for everyone, Branding needs a home page, privacy policy and terms links; [web-app.md](web-app.md) lists them.
 
 ## 2. Android client id
 

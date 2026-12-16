@@ -23,6 +23,19 @@ same web client:
 - Authorised JavaScript origin: `https://blitz-ness.github.io`
 - Authorised redirect URI: `https://blitz-ness.github.io/sirel/settings`
 
+## Privacy and terms pages
+
+Each publish also turns PRIVACY.md and TERMS.md into plain pages
+(`scripts/legal-page.js`):
+
+- Privacy policy: https://blitz-ness.github.io/sirel/privacy/
+- Terms of service: https://blitz-ness.github.io/sirel/terms/
+
+Use these two addresses, with https://blitz-ness.github.io/sirel/ as the home
+page, on the Branding page of Google Auth Platform, and add
+`blitz-ness.github.io` under Authorised domains. Google asks for them before
+the app can leave Testing.
+
 ## What the web app can't do
 
 Reminders and the home-screen widget need the phone app. Everything else,

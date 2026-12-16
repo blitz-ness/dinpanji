@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: 13 December 2026.
+Last updated: 16 December 2026.
 
 Sirel is a habit tracker that keeps your data on your own devices. The
 project runs no server, so there is nowhere for us to collect, store or sell
@@ -12,6 +12,17 @@ your data.
   you log for habits you're breaking, your daily one things, your daily check-ins (mood, energy, sleep and a word),
   your life areas and the aims for the year and quarter, your planned tasks and inbox, the movement and breathing you log and your planned rest days, your phone-time intentions and the notes on what pulled you away, your evening answers and the list of things you leave undone, your year of birth if you give it, your monthly money look backs (with no amounts), your books, reading days and highlights, your gentle seasons, your book notes (ikigai answers, values, a yearly challenge, wins, worries, energy notes, frictions and season look backs), your dopamine resets with the daily pull you note, the flow rating of focus sessions, your profile (the answers about your day, goals, pace and sleep need, what the app has noticed from your own logs, the insights you marked as not right and the reminder times it moved), your height and weight if you give them, the watch and phone readings you turn on (resting heart rate, heart rate variability, deep and REM sleep, screen time, unlocks and late-night phone use, for the last 60 days), the names of the people you add with how often you'd like to be in touch and the days you noted being in touch, the pet's name and colour, and your settings. On phones they are in the app's
   private storage; in the web app, in your browser's storage for the site.
+- **Work load and health, only if you turn them on:** daily totals of your
+  meetings from the phone's calendar (minutes, how many, the longest run of
+  them and the time outside your working hours, never titles, notes, places
+  or guests), minutes in the apps you mark as work apps, time at your
+  computer from Sirel for your computer, your working hours and any days you
+  worked when you were meant to be off, and one row a day, for the last 120
+  days, of readings from Health Connect: steps, distance, energy burned,
+  floors, exercise, water and food energy; the day's average, lowest and
+  highest heart rate and average blood pressure; and the day's last weight,
+  body fat, blood oxygen, breathing rate, blood sugar, VO2 max and body
+  temperature. They are stored and synced like the rest of your data.
 - **In your Google Drive, only if you turn on sync:** a folder of sync files
   and daily snapshots holding the same data, so your devices stay the same.
   The app asks Google for the `drive.file` permission only, which lets it see
@@ -62,10 +73,23 @@ your data.
   stages), only if you turn them on in Your health:** the app reads the last
   7 days and keeps one value per day for each, plus the minutes of deep and
   REM sleep. It never writes to Health Connect.
+- **Health Connect (more readings), only if you turn on health data in Your
+  health:** one button asks for the readings listed above, plus Health
+  Connect's permissions to read in the background and to read history. The
+  app then reads about once an hour, even when it is closed, and keeps one
+  value per day. It never asks for cycle tracking, sexual activity or other
+  reproductive records, and never writes to Health Connect. Narrow or turn
+  off access at any time in Health Connect's settings.
+- **Calendar, only if you turn on work load:** the app reads when meetings
+  start and end, and whether they are all-day or busy, to work out how full
+  your days are. It never reads titles, notes, places or guests, and never
+  changes your calendar.
 - **Usage access, only if you turn it on in the phone's settings:** the app
   reads when the screen was on and when the phone was unlocked, and keeps only
   each day's screen time, number of unlocks and minutes of use after 11 PM.
-  It never reads which apps you used.
+  If you mark apps as work apps, it also reads when those apps were in front
+  and keeps only each day's minutes in them. To help you choose, it shows the
+  apps you used lately on the phone itself; that list is not kept or sent.
 - **Vibration:** for a small tap when you check in.
 
 The app does not ask for your location, contacts, camera, microphone or files.
@@ -85,6 +109,21 @@ The app does not ask for your location, contacts, camera, microphone or files.
 - **Apple Health (exercise for body and rest), only if you press Fill in:**
   the app reads your exercise minutes for the last 7 days and saves one total
   per day as endurance. It never writes to Apple Health.
+
+- **Calendar, only if you turn on work load:** the same as on Android: meeting
+  start and end times only, never titles, notes, places or guests, and the
+  app never changes your calendar.
+
+## Sirel for your computer
+
+The computer app, for Windows, Mac and Linux, notes only when the computer is
+in use, by checking every 30 seconds whether the keyboard or mouse was used.
+It keeps each day's minutes in use, minutes from 11 PM to 4 AM and the
+longest stretch without a break. If you turn on work apps, it notes which app
+is in front, by its name only, never window titles or what is inside, and
+shares only the minutes in apps you mark as work. It never sees what is on
+your screen. It syncs through your own Google Drive like a phone, and keeps
+its sign-in in the system's keychain.
 
 ## Your control
 

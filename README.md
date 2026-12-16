@@ -66,7 +66,7 @@ Every push to `main` builds an installable APK. Open the latest run of the **And
 
 ## Beta
 
-The [beta testing guide](docs/beta-testing.md) covers installing, updating and reporting problems. The web app is at https://blitz-ness.github.io/sirel/ once it is turned on, as [docs/web-app.md](docs/web-app.md) explains. The [privacy policy](PRIVACY.md) says what the app stores and where.
+The [beta testing guide](docs/beta-testing.md) covers installing, updating and reporting problems. The web app is at https://blitz-ness.github.io/sirel/ once it is turned on, as [docs/web-app.md](docs/web-app.md) explains. The [privacy policy](PRIVACY.md) says what the app stores and where, and the [terms of service](TERMS.md) cover using it.
 
 ## Contributing
 
