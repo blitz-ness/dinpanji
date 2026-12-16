@@ -13,7 +13,7 @@ import { Sheet } from './Sheet';
 import { SkyBack } from './SkyBack';
 
 const THINGS: Record<Place, [string, string, string]> = {
-  money: ['🐷', '💰', '🧾'],
+  money: ['💳', '💰', '🧾'],
   reading: ['📚', '☕', '📖'],
   attention: ['💡', '📵', '🎯'],
   body: ['🏃', '💪', '🚲'],

@@ -187,8 +187,8 @@ const FOR_EMOJI: Record<string, Drawing> = {
   '☔': 'rain',
   '🔋': 'battery',
   '💳': 'card',
-  '🐷': 'piggy',
-  '🐖': 'piggy',
+  // An older habit may still carry this one; it shows as a coin.
+  '🐷': 'coin',
   '📈': 'chart',
   '📊': 'chart',
   '🐸': 'frog',
