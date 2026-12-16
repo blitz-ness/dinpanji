@@ -84,6 +84,12 @@ jobs:
         if: runner.os == 'Linux'
         working-directory: desktop/src-tauri
         run: cargo test --locked
+      # The cache keeps target/, including installers from earlier builds and
+      # the AppImage tools. Start each build with an empty bundle folder so only
+      # this build's installers are collected.
+      - name: Clear old installers
+        shell: bash
+        run: find desktop/src-tauri/target -type d -path '*/release/bundle' -prune -exec rm -rf {} + 2>/dev/null || true
       - name: Build
         working-directory: desktop
         shell: bash
@@ -94,6 +100,7 @@ jobs:
           mkdir -p out
           find desktop/src-tauri/target -path '*/release/bundle/*' -type f \
             \( -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' -o -name '*.dmg' -o -name '*.msi' -o -name '*-setup.exe' \) \
+            ! -name 'linuxdeploy*' \
             -exec cp {} out/ \;
           ls -l out
           test -n "$(ls out)"
