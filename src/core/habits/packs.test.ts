@@ -39,7 +39,7 @@ describe('starter packs', () => {
     expect(packsFor(p)[0]!.id).toBe('student');
     expect(suggestedPacks(p).map((x) => x.id)).toEqual(['student', 'sleep']);
     expect(packsFor({ ...p, day: 'home' })[0]!.id).toBe('sleep');
-    expect(suggestedPacks({ ...DEFAULT_PERSONA, day: 'home' })).toEqual([]);
+    expect(suggestedPacks({ ...DEFAULT_PERSONA, day: 'home' }).map((x) => x.id)).toEqual(['morning']);
     expect(packsFor(null)).toHaveLength(STARTER_PACKS.length);
   });
 
@@ -48,5 +48,17 @@ describe('starter packs', () => {
     const habits = packHabits(food, DEFAULT_PERSONA, (k) => k, TODAY);
     expect(habits.map((h) => h.emoji)).toEqual(['🥦', '🍎', '💧', '🥤', '🧂']);
     expect(habits.find((h) => h.emoji === '🥤')!.kind).toBe('avoid');
+  });
+});
+
+describe('suggestedPacks with no goals', () => {
+  it('still offers one pack on first set-up, so nobody finishes with no habits', () => {
+    for (const day of ['study', 'work', 'home', 'mixed'] as const) {
+      expect(suggestedPacks({ ...DEFAULT_PERSONA, goals: [], day })).toHaveLength(1);
+    }
+  });
+
+  it('adds nothing unasked when an existing profile is edited', () => {
+    expect(suggestedPacks({ ...DEFAULT_PERSONA, goals: [], setOn: TODAY })).toEqual([]);
   });
 });

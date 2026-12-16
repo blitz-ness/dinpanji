@@ -180,11 +180,14 @@ export function packsFor(persona: Persona | null): StarterPack[] {
     .map((x) => x.pack);
 }
 
-/** The packs worth suggesting first: those that match at least one answer, at most two. */
+/**
+ * The packs worth suggesting first: those that match at least one answer, at most two. First set-up
+ * always gets one, so nobody finishes it with no habits; editing a profile never adds one unasked.
+ */
 export function suggestedPacks(persona: Persona): StarterPack[] {
-  const matched = packsFor(persona).filter(
-    (p) => p.goals.some((g) => persona.goals.includes(g)) || (p.id === 'student' && persona.day === 'study'),
-  );
+  const ranked = packsFor(persona);
+  const matched = ranked.filter((p) => p.goals.some((g) => persona.goals.includes(g)) || (p.id === 'student' && persona.day === 'study'));
+  if (matched.length === 0 && persona.setOn === '') return ranked.slice(0, 1);
   return matched.slice(0, 2);
 }
 

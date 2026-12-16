@@ -57,12 +57,6 @@
     "tinyAction": "Do the tiny version: {{tiny}}",
     "setUp": "Set things up for me",
     "ownHabit": "Make my own habit",
-    "greet": {
-      "morning": "Good morning",
-      "afternoon": "Good afternoon",
-      "evening": "Good evening",
-      "night": "Good night"
-    },
     "petHint": "Opens your companion",
     "showList_one": "Show all habits ({{n}})",
     "showList_other": "Show all habits ({{n}})",
