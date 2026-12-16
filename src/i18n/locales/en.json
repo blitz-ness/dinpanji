@@ -98,6 +98,11 @@
       "welcomeBack": "Welcome back! {{name}} threw a little party for you.",
       "resting": "{{name}} is resting with you today. A quiet day is what's wanted."
     },
+    "with": {
+      "lively": "Full of energy today, just like you.",
+      "tired": "Taking it slow today, to keep you company.",
+      "tender": "Staying close to you today."
+    },
     "activeDays_one": "{{days}} active day so far",
     "activeDays_other": "{{days}} active days so far",
     "howItGrows": "One step for each day you check in. A quiet day only pauses it.",

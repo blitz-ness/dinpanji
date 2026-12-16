@@ -9,6 +9,7 @@ change anything.
 - **Today in order:** habits are grouped into morning, afternoon, evening and any time, and follow the time of their first reminder.
 - **Turn the planet:** swipe left or right to spin it to another habit, or use the arrows beside it. This replaces Not now.
 - **Your health in pictures:** seven rings for the week, a drawn watch, phone and computer with their figures on the screen, charts for everything from Health Connect, and four drawn tiles for eating well.
+- **A pet that's always up to something:** it shifts about, greets you on every page and does what fits there, like jogging on Body or reading on Reading. It also moves the way you feel: bouncy when you have energy, slow and yawning when you're tired, and close by with a hug when your mood is low.
 - **Work or personal:** mark each calendar on your phone as work or personal. Only work ones are read, and the figures change right away.
 - **Fixed:** on Android, the app kept asking for calendar access after you allowed it, so meetings were never read.
 

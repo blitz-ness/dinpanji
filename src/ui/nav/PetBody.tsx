@@ -11,6 +11,7 @@ import { Button, Card, ICON_INSET, IconSquare, List, MenuRow, ProgressBar, Secti
 import { useFormat } from '@/ui/format';
 import { tick } from '@/ui/motion';
 import { Pet } from '@/ui/pet/Pet';
+import { usePetCondition } from '@/ui/pet/usePetCondition';
 import { useJournalText, usePetText } from '@/ui/pet/usePetText';
 import { useColors } from '@/ui/theme';
 import { radius, space, type, world } from '@/ui/tokens';
@@ -113,6 +114,7 @@ export function PetHome() {
   const { t } = useTranslation();
   const colors = useColors();
   const pet = usePet();
+  const condition = usePetCondition();
   const settings = usePetSettings();
   const habits = useHabits();
   const logs = useLogs();
@@ -171,6 +173,9 @@ export function PetHome() {
           <ProgressBar value={pet.progress} label={text.next} />
         </View>
         <Text style={[type.label, styles.center, { color: colors.text }]}>{text.next}</Text>
+        {condition === 'steady' ? null : (
+          <Text style={[type.caption, styles.center, { color: colors.textMuted }]}>{t(`pet.with.${condition}`)}</Text>
+        )}
       </View>
       <Sheet />
     </View>
