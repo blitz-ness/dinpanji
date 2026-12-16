@@ -211,7 +211,11 @@
     "title": "Sirel {{version}} is ready",
     "body": "Download it from the releases page and install it over this version. Your data stays.",
     "download": "Download",
-    "later": "Not now"
+    "later": "Not now",
+    "checkNow": "Check now",
+    "checking": "Checking…",
+    "newest": "You have the newest version.",
+    "failed": "Couldn't check. Look at your connection and try again."
   },
   "focus": {
     "title": "Focus",

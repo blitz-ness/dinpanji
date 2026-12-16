@@ -12,7 +12,7 @@ The Android app checks the releases page itself. Once a day, at most, it asks Gi
 
 - Only this project's own release pages are ever opened.
 - A check that fails is tried again on the next launch; one that succeeds waits until the next day.
-- Settings > Help and feedback turns the check off. The privacy policy says what the request holds: nothing about the person or their data.
+- Settings turns the daily check off, and has a Check now button that asks right away, whatever the day's limit or the switch says (since 0.2.0; the switch was under Help and feedback before). The privacy policy says what the request holds: nothing about the person or their data.
 - The web app doesn't check, because it is always the newest version.
 
 ## Trade-offs

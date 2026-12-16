@@ -44,17 +44,18 @@ your data.
   tracking of any kind.
 - The app talks to the internet only to sign in to Google and to read and
   write its own sync files, and only after you turn sync on.
-- The one exception is the Android app's check for new versions: once a day
-  it asks GitHub's public API for the project's list of releases. The request
-  holds nothing about you or your data, though GitHub sees your IP address,
-  as any website does. Turn it off in Settings > Help and feedback.
+- The one exception is the Android app's check for new versions: once a day,
+  and when you press Check now, it asks GitHub's public API for the project's
+  list of releases. The request holds nothing about you or your data, though
+  GitHub sees your IP address, as any website does. Turn the daily check off
+  in Settings.
 
 ## Permissions on Android
 
 - **Notifications:** for the habit reminders you set. They are scheduled on
   the phone itself.
 - **Run at startup:** so reminders are set again after the phone restarts.
-- **Internet:** for Google Drive sync and the daily check for new versions.
+- **Internet:** for Google Drive sync and the check for new versions.
 - **Health Connect (steps and exercise), only if you link a habit:** the app
   reads your daily step count or exercise minutes for the last 7 days and
   saves each day's total as a check-in for that habit. It reads nothing else,

@@ -17,6 +17,7 @@ change anything.
 - **Four clearer tabs:** Today, Trends, Life and Pet. Life offers one new area at a time.
 - **Own icons and logo:** 127 drawn habit icons, mood faces and a new logo with the pet.
 - **Refreshed controls:** softer buttons, segmented choices, clearer labels and section titles, and a sensible width on large screens.
+- **Check for updates any time (Android):** the check for new versions is now on the main Settings page, with a Check now button.
 - **Accessibility on the web:** screen readers now hear whether a chip or switch is on, and each page has a title.
 
 ## 0.1.0 (16 December 2026)

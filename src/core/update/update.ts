@@ -71,3 +71,9 @@ export function isNewer(update: AvailableUpdate, installed: InstalledVersion): b
 export function updateKey(update: AvailableUpdate): string {
   return update.build === null ? update.version : `${update.version}+${update.build}`;
 }
+
+/** What to say after a check the person asked for; `found` is undefined when the check couldn't run. */
+export function checkResult(found: AvailableUpdate | null | undefined, installed: InstalledVersion): 'failed' | 'newest' | 'ready' {
+  if (found === undefined) return 'failed';
+  return found && isNewer(found, installed) ? 'ready' : 'newest';
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { compareVersions, isNewer, newestRelease, parseVersion, updateKey } from './update';
+import { checkResult, compareVersions, isNewer, newestRelease, parseVersion, updateKey } from './update';
 
 const page = (tag: string) => `https://github.com/blitz-ness/sirel/releases/tag/${tag}`;
 const release = (tag: string, apk: string | null, extra: Record<string, unknown> = {}) => ({
@@ -53,6 +53,13 @@ describe('whether to offer it', () => {
     expect(isNewer(update, { version: '0.3.0', build: null })).toBe(false);
     expect(isNewer(update, { version: '0.4.0', build: 1 })).toBe(false);
     expect(isNewer(update, { version: 'dev', build: 1 })).toBe(false);
+  });
+
+  it('tells a failed check from being up to date', () => {
+    expect(checkResult(undefined, { version: '0.2.0', build: 1 })).toBe('failed');
+    expect(checkResult(null, { version: '0.2.0', build: 1 })).toBe('newest');
+    expect(checkResult(update, { version: '0.3.0', build: 30 })).toBe('newest');
+    expect(checkResult(update, { version: '0.2.0', build: 1 })).toBe('ready');
   });
 
   it('names each update for "Not now"', () => {

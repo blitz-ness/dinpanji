@@ -1,5 +1,3 @@
-import * as Application from 'expo-application';
-import Constants from 'expo-constants';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Platform, Text } from 'react-native';
@@ -10,12 +8,7 @@ import { Button, Card } from '@/ui/components';
 import { useColors } from '@/ui/theme';
 import { type } from '@/ui/tokens';
 
-import { checkNow, dismiss, dismissedKey, foundUpdate, isCheckOn, lastCheckDay } from './updateCheck';
-
-function installed() {
-  const build = Number(Application.nativeBuildVersion);
-  return { version: Constants.expoConfig?.version ?? '', build: Number.isInteger(build) && build > 0 ? build : null };
-}
+import { checkNow, dismiss, dismissedKey, foundUpdate, installed, isCheckOn, lastCheckDay } from './updateCheck';
 
 /**
  * On Android, a card on the Today screen when a newer build is on the
