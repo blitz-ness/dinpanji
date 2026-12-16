@@ -10,7 +10,7 @@
       "4": "Good",
       "5": "Very good"
     },
-    "energyLabel": "Energy",
+    "energyLabel": "How energetic you feel",
     "energyScale": "1 is drained, 5 is full of energy.",
     "energyA11y": "Energy {{n}} of {{max}}",
     "energyShort": "energy {{n}}",
@@ -93,7 +93,7 @@
     "note": "Not a diagnosis or treatment. If ADHD makes daily life hard, talk to a doctor."
   },
   "patterns": {
-    "twoWeeks": "Mood and energy, last 14 days",
+    "twoWeeks": "The mood and energy you logged, last 14 days",
     "dayBar": "{{date}}: {{label}} {{n}} of 5",
     "dayEmpty": "{{date}}: no check-in",
     "waiting": "Patterns need {{needed}} days of check-ins. You have {{n}}.",
@@ -1709,7 +1709,7 @@
   },
   "nav": {
     "dayLog": "Check-in",
-    "energy": "Energy",
+    "energy": "Energy curve",
     "calm": "Calm",
     "breathe": "Breathe",
     "stretch": "Stretch",
@@ -1742,8 +1742,8 @@
     },
     "up": "{{points}} points more than {{range}}",
     "down": "{{points}} points less than {{range}}",
-    "chartLabel": "Habits done each day, and your Charge, this {{range}}",
-    "chargeKey": "Charge each day; a crown marks 85 or more",
+    "chartLabel": "Habits done each day, and your energy, this {{range}}",
+    "chargeKey": "Energy each day; a crown marks 85 or more",
     "health": "Body",
     "field": {
       "sleep": "Sleep",
@@ -1777,17 +1777,17 @@
     },
     "rest": {
       "title": "A rest day",
-      "body": "Your Charge is low. Tiny versions count fully today."
+      "body": "Your energy is low. Tiny versions count fully today."
     },
     "focus": {
-      "title": "You're charged",
+      "title": "You're full of energy",
       "body": "A good morning for your hardest work. 25 minutes is enough.",
       "go": "Focus 25 min"
     }
   },
   "counts": {
     "title": "What counts",
-    "hint": "Pick what feeds your Charge.",
+    "hint": "Pick what feeds your energy score.",
     "save": "Save",
     "sleep": "Sleep",
     "steps": "Steps",
@@ -1843,9 +1843,9 @@
     "growMore_other": "Show {{n}} more ready to grow"
   },
   "pulse": {
-    "charge": "{{score}} Charge",
+    "charge": "Energy {{score}}",
     "level": {
-      "high": "Charged",
+      "high": "Full of energy",
       "mid": "Steady",
       "low": "Rest day"
     },
@@ -1854,7 +1854,7 @@
     "steps": "{{steps}} steps today",
     "statsHint": "Opens your health details",
     "ring": {
-      "charge": "Charge",
+      "charge": "Energy",
       "sleep": "Sleep",
       "heart": "Heart rate",
       "steps": "Steps"
@@ -2189,7 +2189,7 @@
       "focusPart": "best time",
       "flow": "flow",
       "mood": "mood",
-      "energy": "energy",
+      "energy": "how energetic you feel",
       "word": "your word most often",
       "screen": "phone a day",
       "unlocks": "unlocks a day",
@@ -2238,7 +2238,7 @@
     "span": "{{from}} to {{to}}",
     "doneOf": "{{done}} of {{planned}} done",
     "nothingPlanned": "Nothing planned",
-    "charge": "Charge {{score}}",
+    "charge": "Energy {{score}}",
     "longestRun": "most days in a row",
     "weekdays": "Which days it lands on"
   }

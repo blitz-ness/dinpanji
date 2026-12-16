@@ -2,7 +2,7 @@
  * Who you are, as the app sees it: the persona card, then a card for every part of the app with something to say. See core/persona/portrait.
  */
 import { router, type Href } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -24,10 +24,10 @@ import {
 } from '@/store/hooks';
 import { useComputerDays, useSignals } from '@/store/signals';
 import { useVitals } from '@/store/vitals';
-import { useBurnoutChecks, useWorkDays } from '@/store/work';
 import { Avatar } from '@/ui/avatar/Avatar';
 import { AvatarPicker } from '@/ui/avatar/AvatarPicker';
 import { MAX_NAME, setName, useName } from '@/ui/avatar/store';
+import type { WorkData } from '@/ui/balance/WorkFeed';
 import { Button, Chevron, Field, ICON_INSET, IconSquare, List, MenuRow, SectionTitle } from '@/ui/components';
 import { useDuration, useFormat } from '@/ui/format';
 import { Icon, type IconName } from '@/ui/nav/Icon';
@@ -274,18 +274,26 @@ export function PersonaCard({
   );
 }
 
-/** The whole portrait. `wake` and `sleep` are null before the profile is set up. */
-export function Portrait({
-  wake,
-  sleep,
-  sleepNeed,
-  goals,
-}: {
+const WorkFeed = lazy(() => import('@/ui/balance/area').then((m) => ({ default: m.WorkFeed })));
+
+interface PortraitProps {
+  /** Null before the profile is set up, as is `sleep`. */
   wake: string | null;
   sleep: string | null;
   sleepNeed: number;
   goals?: readonly Goal[];
-}) {
+}
+
+/** The whole portrait. The work-life code loads on demand; here it would land in every page's first load on the web. */
+export function Portrait(props: PortraitProps) {
+  return (
+    <Suspense fallback={null}>
+      <WorkFeed>{(work) => <FullPortrait {...props} {...work} />}</WorkFeed>
+    </Suspense>
+  );
+}
+
+function FullPortrait({ wake, sleep, sleepNeed, goals, work, burnout }: PortraitProps & WorkData) {
   const { t } = useTranslation();
   const habits = useHabits();
   const checkIns = useCheckIns();
@@ -295,8 +303,6 @@ export function Portrait({
   const moves = useMoves();
   const signals = useSignals();
   const vitals = useVitals();
-  const work = useWorkDays();
-  const burnout = useBurnoutChecks();
   const computers = useComputerDays();
   const contacts = useContacts();
   const readDays = useReadDays();

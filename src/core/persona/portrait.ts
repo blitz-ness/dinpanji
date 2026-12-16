@@ -4,7 +4,6 @@
  * never judges: health figures are only set beside the person's own usual ones, and a part with
  * too little to go on says so instead of guessing. Worked out on the device, never stored.
  */
-import { cbiScore, type BurnoutCheck } from '../balance/cbi';
 import type { WorkDay } from '../balance/work';
 import { weekMix, type Move } from '../body/body';
 import { computerTotals, type ComputerDay } from '../computer/computer';
@@ -82,7 +81,8 @@ export interface PortraitInput {
   signals: readonly DaySignals[];
   vitals: readonly DayVitals[];
   work: readonly WorkDay[];
-  burnout: readonly BurnoutCheck[];
+  /** Scored burnout checks, 0 to 100; scored outside so this file stays clear of the balance code. */
+  burnout: readonly { day: DayKey; score: number }[];
   computers: readonly ComputerDay[];
   contacts: readonly { day: DayKey; personId: string }[];
   readDays: readonly { day: DayKey; minutes?: number }[];
@@ -170,10 +170,7 @@ export function portrait(input: PortraitInput): Portrait {
 
   function workAspect(): Aspect {
     const days = recent(input.work).filter((d) => d.work + d.meetings > 0);
-    const check = recent(input.burnout)
-      .map((c) => ({ day: c.day, score: cbiScore(c.answers) }))
-      .filter((c): c is { day: DayKey; score: number } => c.score !== null)
-      .sort((a, b) => (a.day < b.day ? 1 : -1))[0];
+    const check = recent(input.burnout).sort((a, b) => (a.day < b.day ? 1 : -1))[0];
     const enough = days.length >= MIN_DAYS;
     if (!enough && !check) return empty('work');
     const facts: Fact[] = [];

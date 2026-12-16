@@ -4,7 +4,7 @@
  */
 
 /** Drawings to pick from, each with one in ui/icons. The first is the default. */
-export const AVATARS = ['🌱', '🐱', '🐶', '🐸', '🌸', '🌳', '⭐', '🌙', '🎨', '🎸', '📚', '⚽', '☕', '🧩'] as const;
+export const AVATARS = ['🌱', '🐱', '🐶', '🐸', '🌸', '🌳', '⭐', '🌙', '🎨', '🎸', '📚', '🎧', '☕', '🧩'] as const;
 
 export interface AvatarState {
   /** 'photo', 'google', a drawing, or null when nothing was chosen yet. */

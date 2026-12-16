@@ -17,6 +17,10 @@ change anything.
 - **Four clearer tabs:** Today, Trends, Life and Pet. Life offers one new area at a time.
 - **Own icons and logo:** 127 drawn habit icons, mood faces and a new logo with the pet.
 - **Refreshed controls:** softer buttons, segmented choices, clearer labels and section titles, and a sensible width on large screens.
+- **Your persona:** a card that sums you up from everything the app knows: early bird or night owl, what you want, what you're good at, what's hard right now and the shape of your days. Under it, habits, daily rhythm, sleep, movement, work, body signs, focus, mood, screens, people and reading each get a sentence, with the figures one tap away. Use your Google picture, a photo of your own or a drawing. Open it from Settings or the Pet tab.
+- **Richer Trends:** rings for energy, sleep, heart rate and steps; bars you can tap; your best day and best run; every habit's change; when in the week you get things done; and a day-by-day map. A habit's page shows its strength over three months, its best weekdays and its longest run.
+- **Reading made simple:** say how long you read and, if you like, which book. Book names are suggested as you type, from Open Library.
+- **Charge is now called Energy.** How energetic you feel, from the daily check-in, has its own name.
 - **Check for updates any time (Android):** the check for new versions is now on the main Settings page, with a Check now button.
 - **Accessibility on the web:** screen readers now hear whether a chip or switch is on, and each page has a title.
 

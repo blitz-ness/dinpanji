@@ -1,6 +1,6 @@
 # 27. Money and reading
 
-Date: 2026-12-13. Status: accepted.
+Date: 2026-12-13. Status: accepted. Book search and how reading is logged changed in ADR 61.
 
 ## Context
 

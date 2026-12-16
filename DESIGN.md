@@ -21,7 +21,7 @@ The app is the pet's world, and the world is the bold thing on every screen; the
 - **One thing at a time.** Hints take turns on one card instead of stacking, and what rarely needs a look folds away.
 - **Celebrate, never scold.** Everything finished fills the screen for about two seconds, with the pet doing a different trick each time. A finished day and a new stage wait for a tap. No lost streaks, hearts or leagues.
 
-- **Palette:** cool mist background, lilac accent for buttons and the Charge score, teal for done habits and the day's progress, amber for the Now marker and celebrations, coral for the heart. Low states read as rest in lilac, never red. Full light and dark themes in `src/ui/tokens.ts`, with contrast checked by `src/ui/tokens.test.ts`.
+- **Palette:** cool mist background, lilac accent for buttons and the energy score (called `charge` in the code), teal for done habits and the day's progress, amber for the Now marker and celebrations, coral for the heart. Low states read as rest in lilac, never red. Full light and dark themes in `src/ui/tokens.ts`, with contrast checked by `src/ui/tokens.test.ts`.
 - **Type:** system fonts, so Bangla renders well everywhere. Display, title, section, heading, body and caption sizes, plus a large clock for the focus timer.
 - **Shape:** round corners (10 to 28 points), soft shadows in light mode and thin borders in dark mode, where shadows don't show.
 - **Controls:** buttons and check marks are keys with a darker edge under them that press down, so it's always clear what can be tapped. Two or three short choices share one track; longer ones wrap as chips. Field labels are bold and sit above the control. Inputs and switches have a 1.5 point outline that meets the 3:1 contrast rule.

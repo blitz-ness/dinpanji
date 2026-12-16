@@ -4,15 +4,16 @@ Drive sync needs Google OAuth client ids. They are public by design and are
 compiled into the app at build time, so every fork makes its own. Until they
 are set, the app works normally and Settings shows sync as not switched on.
 
-The app asks for one scope, `drive.file`, which only lets it see files it
-created itself. Google treats that scope as non-sensitive, so the app does not
+The app asks for `drive.file`, which only lets it see files it created itself,
+and for `openid`, `email` and `profile`, to show the account's email, first
+name and picture. Google treats these scopes as non-sensitive, so the app does not
 need Google's verification review.
 
 ## 1. Make a Google Cloud project
 
 1. Open the Google Cloud console and create a project (any name, for example "Sirel").
 2. In **APIs & Services > Library**, enable the **Google Drive API**.
-3. In **Google Auth Platform** (OAuth consent screen), choose **External**, fill in the app name and your support email, and add the scope `.../auth/drive.file`. While the app is in **Testing**, add every Google account that will sign in under **Test users**. To publish it for everyone, Branding needs a home page, privacy policy and terms links; [web-app.md](web-app.md) lists them.
+3. In **Google Auth Platform** (OAuth consent screen), choose **External**, fill in the app name and your support email, and add the scopes `.../auth/drive.file`, `openid`, `.../auth/userinfo.email` and `.../auth/userinfo.profile`. While the app is in **Testing**, add every Google account that will sign in under **Test users**. To publish it for everyone, Branding needs a home page, privacy policy and terms links; [web-app.md](web-app.md) lists them.
 
 ## 2. Android client id
 

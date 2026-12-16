@@ -163,7 +163,10 @@ describe('the portrait', () => {
     expect(fact({ work }, 'work', 'workApps')).toBe(300);
     expect(fact({ work }, 'work', 'meetings')).toBeUndefined();
     // The burnout check alone is enough for a score.
-    const burnout = [{ day: today, answers: [2, 2, 2, 2, 2, 2, 2] }];
+    const burnout = [
+      { day: addDays(today, -7), score: 90 },
+      { day: today, score: 50 },
+    ];
     expect(aspect({ burnout }, 'work')).toMatchObject({ note: 'checked', score: 0.5 });
   });
 

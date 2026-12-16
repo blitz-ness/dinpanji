@@ -2,8 +2,8 @@
 import { getDocumentAsync } from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
 
-// A fresh name each time: an image view would keep showing the old photo under a reused one.
-const fresh = () => new File(Paths.document, `avatar-${Date.now()}`);
+// A fresh name each time: an image view would keep showing the old photo under a reused one. The ending only marks it as a picture; the format is read from the file.
+const fresh = () => new File(Paths.document, `avatar-${Date.now()}.jpg`);
 
 /** The folder's address can change with an app update, so only the name is stored. */
 export function photoUri(ref: string): string {
