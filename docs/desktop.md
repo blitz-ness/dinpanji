@@ -1,4 +1,4 @@
-# Dinpanji on your computer
+# Sirel on your computer
 
 A small app for Windows, Mac and Linux that sits in the tray and notes when the
 computer is in use: minutes at the computer, minutes after 11 PM, and the
@@ -16,13 +16,13 @@ under **Artifacts** and unzip it. Version tags also add them to the release.
 
 | System | File | First open |
 | --- | --- | --- |
-| Windows 10 and 11 | `Dinpanji_x.y.z_x64-setup.exe` or `.msi` | The builds are not code-signed yet, so SmartScreen says it doesn't know the app. Choose **More info > Run anyway**. |
-| macOS 10.15 or newer (Intel and Apple chips) | `Dinpanji_x.y.z_universal.dmg` | Open the dmg and drag Dinpanji to Applications. Since it isn't notarised, the first time **right-click > Open** and confirm, or allow it under **System Settings > Privacy & Security**. |
+| Windows 10 and 11 | `Sirel_x.y.z_x64-setup.exe` or `.msi` | The builds are not code-signed yet, so SmartScreen says it doesn't know the app. Choose **More info > Run anyway**. |
+| macOS 10.15 or newer (Intel and Apple chips) | `Sirel_x.y.z_universal.dmg` | Open the dmg and drag Sirel to Applications. Since it isn't notarised, the first time **right-click > Open** and confirm, or allow it under **System Settings > Privacy & Security**. |
 | Linux | `.deb` (Debian, Ubuntu), `.rpm` (Fedora) or `.AppImage` | Install the package, or make the AppImage executable and run it. |
 
 ## Using it
 
-1. Open Dinpanji. The window shows today's minutes, last night after 11 PM and your longest stretch.
+1. Open Sirel. The window shows today's minutes, last night after 11 PM and your longest stretch.
 2. Choose **Connect Google Drive** and sign in with the same Google account the phone syncs with. If your phone seals sync with a passphrase, type it once; it stays in the computer's keychain.
 3. Tick **Start with the computer** so it keeps counting after a restart. Closing the window keeps it running in the tray; **Quit** in the tray menu stops it.
 4. **Pause for an hour** in the window or the tray stops counting, for a meeting you'd rather not log or a shared screen.
@@ -56,7 +56,7 @@ long without two minutes or more away from it, a system notification
 suggests a short break, and another follows every half hour if you keep
 going. Two minutes away starts the count again, and **Pause for an hour**
 stops reminders too. The setting stays on this computer; nothing about it is
-synced. On a Mac, the first reminder asks to allow Dinpanji's notifications.
+synced. On a Mac, the first reminder asks to allow Sirel's notifications.
 
 ## How it knows the computer is in use
 

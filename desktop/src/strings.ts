@@ -1,6 +1,6 @@
 /** The companion's few lines, in English and Bangla like the phone app. */
 const en = {
-  title: 'Dinpanji',
+  title: 'Sirel',
   subtitle: 'For your computer',
   today: 'At your computer today',
   lateNight: 'After 11 PM last night',
@@ -13,7 +13,7 @@ const en = {
   startWithComputer: 'Start with the computer',
   idleUnknown: "This computer doesn't say when it was last used, so no minutes are counted.",
   syncTitle: 'Share with your phone',
-  syncIntro: 'Connect the same Google account you use for sync on your phone. Dinpanji only sees the files it made in your Drive.',
+  syncIntro: 'Connect the same Google account you use for sync on your phone. Sirel only sees the files it made in your Drive.',
   connect: 'Connect Google Drive',
   connecting: 'Finish signing in in your browser…',
   notConfigured: 'This build has no Google sign-in set up, so it keeps your minutes on this computer only.',
@@ -53,7 +53,7 @@ const en = {
 type Key = keyof typeof en;
 
 const bn: Record<Key, string> = {
-  title: 'দিনপঞ্জি',
+  title: 'সিরেল',
   subtitle: 'তোমার কম্পিউটারের জন্য',
   today: 'আজ কম্পিউটারে',
   lateNight: 'গত রাত ১১টার পর',
@@ -66,7 +66,7 @@ const bn: Record<Key, string> = {
   startWithComputer: 'কম্পিউটার চালু হলে খুলবে',
   idleUnknown: 'এই কম্পিউটার জানায় না শেষ কখন ব্যবহার হয়েছে, তাই কোনো মিনিট গোনা হচ্ছে না।',
   syncTitle: 'ফোনের সাথে ভাগ করো',
-  syncIntro: 'ফোনে সিঙ্কের জন্য যে Google অ্যাকাউন্ট ব্যবহার করো, সেটাই যুক্ত করো। Drive-এ দিনপঞ্জি শুধু নিজের বানানো ফাইল দেখে।',
+  syncIntro: 'ফোনে সিঙ্কের জন্য যে Google অ্যাকাউন্ট ব্যবহার করো, সেটাই যুক্ত করো। Drive-এ সিরেল শুধু নিজের বানানো ফাইল দেখে।',
   connect: 'Google Drive যুক্ত করো',
   connecting: 'ব্রাউজারে সাইন-ইন শেষ করো…',
   notConfigured: 'এই সংস্করণে Google সাইন-ইন নেই, তাই মিনিটগুলো শুধু এই কম্পিউটারেই থাকে।',

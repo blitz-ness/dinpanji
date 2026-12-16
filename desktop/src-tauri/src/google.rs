@@ -86,8 +86,8 @@ pub fn start() -> Result<Pending, String> {
     Ok(Pending { url: url.into(), listener, verifier, state, redirect })
 }
 
-const DONE_PAGE: &str = "<!doctype html><meta charset=utf-8><title>Dinpanji</title><body style=\"font:16px system-ui;padding:3em;text-align:center\"><h2>You're signed in.</h2><p>You can close this tab and go back to Dinpanji.</p>";
-const FAIL_PAGE: &str = "<!doctype html><meta charset=utf-8><title>Dinpanji</title><body style=\"font:16px system-ui;padding:3em;text-align:center\"><h2>Sign-in didn't finish.</h2><p>Go back to Dinpanji and try again.</p>";
+const DONE_PAGE: &str = "<!doctype html><meta charset=utf-8><title>Sirel</title><body style=\"font:16px system-ui;padding:3em;text-align:center\"><h2>You're signed in.</h2><p>You can close this tab and go back to Dinpanji.</p>";
+const FAIL_PAGE: &str = "<!doctype html><meta charset=utf-8><title>Sirel</title><body style=\"font:16px system-ui;padding:3em;text-align:center\"><h2>Sign-in didn't finish.</h2><p>Go back to Dinpanji and try again.</p>";
 
 fn answer(stream: &mut TcpStream, page: &str) {
     let _ = write!(

@@ -3,7 +3,7 @@
 Test APKs from GitHub Actions are signed with React Native's shared debug key.
 Anyone can sign an APK with that key, so it is fine for testing but not for a
 beta that other people install. Beta and store builds are signed with
-Dinpanji's own key, which only the maintainer holds.
+Sirel's own key, which only the maintainer holds.
 
 Android only lets an APK install over an older one when both are signed with
 the same key. So:
@@ -22,8 +22,8 @@ build always installs over an older one with the same key.
 On your own computer, with a JDK installed (`keytool` comes with it):
 
 ```sh
-keytool -genkeypair -v -storetype PKCS12 -keystore dinpanji.keystore \
-  -alias dinpanji -keyalg RSA -keysize 4096 -validity 10000
+keytool -genkeypair -v -storetype PKCS12 -keystore sirel.keystore \
+  -alias sirel -keyalg RSA -keysize 4096 -validity 10000
 ```
 
 It asks for a password and a name for the certificate. The name is public: it
@@ -37,9 +37,9 @@ Secrets** and add four repository secrets:
 
 | Secret | Value |
 | --- | --- |
-| `ANDROID_KEYSTORE_BASE64` | The keystore as one line of base64: `base64 -i dinpanji.keystore` on macOS, `base64 -w0 dinpanji.keystore` on Linux |
+| `ANDROID_KEYSTORE_BASE64` | The keystore as one line of base64: `base64 -i sirel.keystore` on macOS, `base64 -w0 sirel.keystore` on Linux |
 | `ANDROID_KEYSTORE_PASSWORD` | The keystore password |
-| `ANDROID_KEY_ALIAS` | `dinpanji`, or the alias you chose |
+| `ANDROID_KEY_ALIAS` | `sirel`, or the alias you chose |
 | `ANDROID_KEY_PASSWORD` | The key password; with PKCS12 it is the same as the keystore password |
 
 From the next run on, APKs built on pushes and on pull requests from branches

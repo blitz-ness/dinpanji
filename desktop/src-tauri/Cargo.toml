@@ -1,7 +1,7 @@
 [package]
 name = "dinpanji-desktop"
 version = "0.1.0"
-description = "Dinpanji for your computer: notes when you use it and shares that with your phone through your own Google Drive."
+description = "Sirel for your computer: notes when you use it and shares that with your phone through your own Google Drive."
 authors = ["Md. Aynul Hasan Nahid"]
 license = "MIT"
 edition = "2021"

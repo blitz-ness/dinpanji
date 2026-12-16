@@ -2,7 +2,7 @@ import type { RemoteFile, SyncTransport } from './transport';
 
 /** The only scope the app asks for: files this app created, nothing else in the person's Drive. */
 export const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
-export const FOLDER_NAME = 'Dinpanji';
+export const FOLDER_NAME = 'Sirel';
 
 const API = 'https://www.googleapis.com/drive/v3';
 const UPLOAD = 'https://www.googleapis.com/upload/drive/v3';

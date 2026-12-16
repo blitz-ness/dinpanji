@@ -1,6 +1,6 @@
 name: Desktop
 
-# Builds Dinpanji for your computer (desktop/) on Windows, Mac and Linux.
+# Builds Sirel for your computer (desktop/) on Windows, Mac and Linux.
 # The builds are not code-signed, so Windows and macOS warn on first open
 # (docs/desktop.md says how to open them). On a version tag, the files are
 # added to that tag's draft release next to the Android app.
@@ -99,7 +99,7 @@ jobs:
           test -n "$(ls out)"
       - uses: actions/upload-artifact@v5
         with:
-          name: dinpanji-desktop-${{ matrix.name }}-${{ github.run_number }}
+          name: sirel-desktop-${{ matrix.name }}-${{ github.run_number }}
           path: out/*
           if-no-files-found: error
 

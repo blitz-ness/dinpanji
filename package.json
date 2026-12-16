@@ -66,7 +66,7 @@
     "build:web": "expo export --platform web"
   },
   "private": true,
-  "description": "Dinpanji (দিনপঞ্জি): a habit tracker with a digital pet that grows with you, and live sync through your own Google Drive.",
+  "description": "Sirel: a habit tracker with a digital pet that grows with you, and live sync through your own Google Drive.",
   "license": "Apache-2.0",
   "overrides": {
     "tinybase": {

@@ -6,7 +6,7 @@
  */
 import { REPO_URL } from '../feedback';
 
-export const RELEASES_API = 'https://api.github.com/repos/blitz-ness/dinpanji/releases?per_page=10';
+export const RELEASES_API = 'https://api.github.com/repos/blitz-ness/sirel/releases?per_page=10';
 
 export interface AvailableUpdate {
   /** The release's version, such as 0.3.0. */
@@ -34,7 +34,7 @@ export function compareVersions(a: Version, b: Version): number {
   return a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
 }
 
-const APK = /^dinpanji-(\d+)\.apk$/;
+const APK = /^(?:sirel|dinpanji)-(\d+)\.apk$/;
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 
 /** The newest published release with an APK, from the API's list, or null. */

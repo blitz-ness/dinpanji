@@ -174,9 +174,9 @@ export function exportCsv(data: ExportData): string {
   return `${lines.join('\r\n')}\r\n`;
 }
 
-/** A file name such as dinpanji-2026-12-13.csv, from the local day. */
+/** A file name such as sirel-2026-12-13.csv, from the local day. */
 export function exportFileName(kind: ExportKind, day: DayKey): string {
-  return `dinpanji-${day}.${kind}`;
+  return `sirel-${day}.${kind}`;
 }
 
 export const EXPORT_MIME: Record<ExportKind, string> = {

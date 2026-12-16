@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { compareVersions, isNewer, newestRelease, parseVersion, updateKey } from './update';
 
-const page = (tag: string) => `https://github.com/blitz-ness/dinpanji/releases/tag/${tag}`;
+const page = (tag: string) => `https://github.com/blitz-ness/sirel/releases/tag/${tag}`;
 const release = (tag: string, apk: string | null, extra: Record<string, unknown> = {}) => ({
   tag_name: tag,
   html_url: page(tag),
@@ -28,7 +28,7 @@ describe('the newest release', () => {
       release('v0.5.0', 'dinpanji-40.apk', { draft: true }),
       release('v0.3.1', 'dinpanji-31.apk', { html_url: 'https://example.com/releases/v0.3.1' }),
       release('v0.2.0', 'dinpanji-20.apk'),
-      release('v0.3.0', 'dinpanji-30.apk'),
+      release('v0.3.0', 'sirel-30.apk'),
       'not a release',
     ];
     expect(newestRelease(list)).toEqual({ version: '0.3.0', build: 30, url: page('v0.3.0') });

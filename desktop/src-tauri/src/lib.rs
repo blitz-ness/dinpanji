@@ -1,6 +1,6 @@
-//! Dinpanji for your computer. It sits in the tray, notes when the computer
+//! Sirel for your computer. It sits in the tray, notes when the computer
 //! is in use (never what is on it), and shares those minutes with the phone
-//! app through the person's own Google Drive, like any other Dinpanji device.
+//! app through the person's own Google Drive, like any other Sirel device.
 
 mod activity;
 mod foreground;
@@ -278,14 +278,14 @@ fn show_main(handle: &AppHandle) {
 }
 
 fn build_tray(handle: &AppHandle) -> tauri::Result<()> {
-    let open = MenuItem::with_id(handle, "open", "Open Dinpanji", true, None::<&str>)?;
+    let open = MenuItem::with_id(handle, "open", "Open Sirel", true, None::<&str>)?;
     let pause = MenuItem::with_id(handle, "pause", "Pause for an hour", true, None::<&str>)?;
     let resume = MenuItem::with_id(handle, "resume", "Resume", true, None::<&str>)?;
     let quit = MenuItem::with_id(handle, "quit", "Quit", true, None::<&str>)?;
     let separator = PredefinedMenuItem::separator(handle)?;
     let menu = Menu::with_items(handle, &[&open, &pause, &resume, &separator, &quit])?;
     let mut tray = TrayIconBuilder::with_id("main")
-        .tooltip("Dinpanji")
+        .tooltip("Sirel")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|handle, event| match event.id.as_ref() {
@@ -370,5 +370,5 @@ pub fn run() {
             secret_set
         ])
         .run(tauri::generate_context!())
-        .expect("error while running Dinpanji");
+        .expect("error while running Sirel");
 }

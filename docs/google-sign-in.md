@@ -10,7 +10,7 @@ need Google's verification review.
 
 ## 1. Make a Google Cloud project
 
-1. Open the Google Cloud console and create a project (any name, for example "Dinpanji").
+1. Open the Google Cloud console and create a project (any name, for example "Sirel").
 2. In **APIs & Services > Library**, enable the **Google Drive API**.
 3. In **Google Auth Platform** (OAuth consent screen), choose **External**, fill in the app name and your support email, and add the scope `.../auth/drive.file`. While the app is in **Testing**, add every Google account that will sign in under **Test users**, or publish the app.
 
@@ -20,16 +20,16 @@ need Google's verification review.
 2. Package name: `app.dinpanji`.
 3. SHA-1 certificate fingerprint of the key that signs the APK. The test APKs from GitHub Actions use React Native's shared debug key:
    `5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25`
-   APKs signed with Dinpanji's own key ([releasing.md](releasing.md)) need that key's SHA-1 as a second Android client. Each Android build prints it in its "Show the signing certificate" step.
+   APKs signed with Sirel's own key ([releasing.md](releasing.md)) need that key's SHA-1 as a second Android client. Each Android build prints it in its "Show the signing certificate" step.
 4. Under **Advanced settings**, turn on **Enable custom URI scheme**. The app returns from sign-in through `app.dinpanji:/oauthredirect`.
 
 ## 3. Web client id (for the web app)
 
 1. Create an OAuth client of type **Web application**.
 2. Authorised JavaScript origins: every address the web app runs at, for example `http://localhost:8081`, and `https://blitz-ness.github.io` for the published web app ([web-app.md](web-app.md)).
-3. Authorised redirect URIs: the web app's address followed by `/settings`, for example `http://localhost:8081/settings` and `https://blitz-ness.github.io/dinpanji/settings`.
+3. Authorised redirect URIs: the web app's address followed by `/settings`, for example `http://localhost:8081/settings` and `https://blitz-ness.github.io/sirel/settings`.
 
-## 3b. Desktop client (for Dinpanji on your computer)
+## 3b. Desktop client (for Sirel on your computer)
 
 1. Create an OAuth client of type **Desktop app**. Google gives it a client id and a client secret. For desktop apps Google treats the secret as public, since it ships inside the app, but still asks for it when signing in.
 2. Nothing else to set: the computer app signs in through your browser and comes back to a one-time address on the computer itself (`http://127.0.0.1` with a free port), which desktop clients allow by default.
