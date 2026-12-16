@@ -37,7 +37,7 @@ import { Button } from '../components';
 import { useFocusState, useNow } from '../focus/focusRun';
 import { useFocusFormat } from '../focus/format';
 import { useFormat } from '../format';
-import { celebrate, tick } from '../motion';
+import { celebrate, tick, useReducedMotion } from '../motion';
 import { Bubble } from '../pet/Bubble';
 import { Moment } from '../pet/Moment';
 import { PetArt, type PetCue } from '../pet/PetArt';
@@ -113,6 +113,7 @@ export function PetHero({ today, hour, habits, done, due, reviewDue, predictOn, 
 
   // A finished day or a new stage fills the screen, once, after the check-in itself has played.
   const focused = useIsFocused();
+  const reduced = useReducedMotion();
   const [moment, setMoment] = useState<MomentKind | null>(null);
   const last = useRef({ done, due, stage: pet.stage });
   const dayShown = useRef(false);
@@ -200,7 +201,9 @@ export function PetHero({ today, hour, habits, done, due, reviewDue, predictOn, 
 
   return (
     <View style={styles.hero}>
-      {moment && focused ? <Moment kind={moment} pet={pet} settings={settings} done={done} onClose={() => setMoment(null)} /> : null}
+      {moment && focused ? (
+        <Moment kind={moment} pet={pet} settings={settings} done={done} reduced={reduced} onClose={() => setMoment(null)} />
+      ) : null}
       <View style={[StyleSheet.absoluteFill, styles.sky]} importantForAccessibility="no-hide-descendants" pointerEvents="none">
         <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100">
           <Defs>

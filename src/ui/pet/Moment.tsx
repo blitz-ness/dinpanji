@@ -11,7 +11,6 @@ import type { MomentKind, PetState } from '@/core/pet';
 import type { PetSettings } from '@/store/hooks';
 
 import { Button } from '../components';
-import { useReducedMotion } from '../motion';
 import { useColors } from '../theme';
 import { maxContentWidth, petPalette, space, type } from '../tokens';
 import { PetArt } from './PetArt';
@@ -24,17 +23,19 @@ export function Moment({
   pet,
   settings,
   done,
+  reduced,
   onClose,
 }: {
   kind: MomentKind;
   pet: PetState;
   settings: PetSettings;
   done: number;
+  /** Must be known before this opens: changing the animation half way leaves the dialog without focus or Escape on the web. */
+  reduced: boolean;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
   const colors = useColors();
-  const reduced = useReducedMotion();
   const { width, height } = useWindowDimensions();
   const words = usePetText(pet, settings.name);
   const name = words.displayName;

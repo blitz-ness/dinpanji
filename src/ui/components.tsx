@@ -408,7 +408,7 @@ export function Chips<T extends string | number>({
         onPress={() => onToggle(o.value)}
         style={[
           styles.chip,
-          o.emoji && !o.label ? styles.iconChip : null,
+          o.label.length < 2 ? styles.roundChip : null,
           {
             backgroundColor: on ? colors.accentSoft : colors.surface,
             borderColor: on ? colors.accent : colors.border,
@@ -577,7 +577,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  iconChip: { width: 48, height: 48, paddingHorizontal: 0 },
+  /** One sign only: five of these fit in a row on a 320-point phone. */
+  roundChip: { width: minTouchTarget, paddingHorizontal: 0, justifyContent: 'center' },
   stepper: {
     flexDirection: 'row',
     alignItems: 'center',
