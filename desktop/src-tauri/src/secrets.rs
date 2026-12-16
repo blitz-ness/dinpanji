@@ -6,7 +6,10 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-const SERVICE: &str = "app.dinpanji.desktop";
+const SERVICE: &str = "app.sirel.desktop";
+/// The keychain service before the app's id changed to app.sirel. Secrets
+/// found only there move to the new service the first time they are read.
+const OLD_SERVICE: &str = "app.dinpanji.desktop";
 
 pub struct Secrets {
     fallback_dir: PathBuf,
@@ -27,7 +30,15 @@ impl Secrets {
                 return Some(value);
             }
         }
-        fs::read_to_string(self.file(name)).ok()
+        if let Ok(value) = fs::read_to_string(self.file(name)) {
+            return Some(value);
+        }
+        let old = keyring::Entry::new(OLD_SERVICE, name).ok()?;
+        let value = old.get_password().ok()?;
+        if self.set(name, Some(&value)).is_ok() {
+            let _ = old.delete_credential();
+        }
+        Some(value)
     }
 
     pub fn set(&self, name: &str, value: Option<&str>) -> Result<(), String> {

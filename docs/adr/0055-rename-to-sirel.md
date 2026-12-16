@@ -21,7 +21,9 @@ What identifies the app and its data to machines stays as it was, so that
 nobody loses data and existing installs keep updating:
 
 - The Android package and iOS bundle id `app.dinpanji`, the desktop
-  identifier `app.dinpanji.desktop` and its keychain service, the
+  identifier `app.dinpanji.desktop` and its keychain service (changed to
+  `app.sirel` before the first release: see
+  [0056](0056-app-id-sirel.md)), the
   `dinpanji` link scheme and the native module names.
 - The on-device database (`dinpanji.db`), the Drive tag that finds the sync
   folder (`appProperties.dinpanji`), sync, snapshot and export format names

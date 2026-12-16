@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
 
 /**
- * Google sign-in on phones returns through app.dinpanji:/oauthredirect. The
+ * Google sign-in on phones returns through app.sirel:/oauthredirect. The
  * sign-in code handles the result; this route only steps back to the screen
  * the person signed in from, instead of showing a "page not found" screen.
  */
