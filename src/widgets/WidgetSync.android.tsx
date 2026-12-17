@@ -8,7 +8,7 @@ import { buildLogs, logFor } from '@/core/habits/log';
 import { buildToday } from '@/core/habits/today';
 import { WIDGET_NAME, buildWidgetProps, planTaps, readTaps } from '@/core/widget/today';
 import { applyCheckIn } from '@/store/actions';
-import { useAppStore, useDeviceId, useHabits, useLogs, useToday, useWeekStart } from '@/store/hooks';
+import { useAppStore, useDeviceId, useHabits, useHabitsByHand, useLogs, useToday, useWeekStart } from '@/store/hooks';
 import { getLocal, setLocal } from '@/store/local';
 import { TABLES, tableToCheckIns, tableToHabits, tableToRests } from '@/store/rows';
 
@@ -42,6 +42,7 @@ export function WidgetSync() {
   // Read so the widget refreshes whenever habits or check-ins change, here or by sync.
   const habits = useHabits();
   const logs = useLogs();
+  const byHand = useHabitsByHand();
   const lastSent = useRef('');
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -60,7 +61,7 @@ export function WidgetSync() {
 
       // 2. Today as the app sees it now.
       const props = buildWidgetProps(
-        buildToday(current, plan.checkIns.length > 0 ? readLogs() : before, day, weekStart),
+        buildToday(current, plan.checkIns.length > 0 ? readLogs() : before, day, weekStart, byHand),
         day,
         {
           title: t('widget.title'),
@@ -82,7 +83,7 @@ export function WidgetSync() {
     } catch {
       // The widget is a convenience; never let it break the app.
     }
-  }, [store, device, today, weekStart, t, i18n.language]);
+  }, [store, device, today, weekStart, byHand, t, i18n.language]);
 
   const soon = useCallback(() => {
     if (timer.current) clearTimeout(timer.current);

@@ -9,6 +9,7 @@ import { MAX_VALUES } from '@/core/notes/notes';
 import { getUniqueId } from 'tinybase/common';
 import type { MergeableStore, Row, Store } from 'tinybase';
 
+import { cleanVo2 } from '@/core/body/body';
 import { sortAreas } from '@/core/compass/compass';
 import { minDay, type DayKey } from '@/core/dates';
 import { normaliseHabit } from '@/core/habits/habit';
@@ -18,7 +19,7 @@ import { fitAmount, type ImportedHabit, type ImportPlan } from '@/core/import';
 import { overlaps } from '@/core/pause/pause';
 import { NO_BOOK } from '@/core/reading/reading';
 
-import { addArea, linkHabitArea, setBirthYear } from './actions';
+import { addArea, linkHabitArea, setBirthYear, setVo2Goal } from './actions';
 import {
   TABLES,
   VALUES,
@@ -301,6 +302,7 @@ export function importPlan(
     for (const r of plan.reflections) if (r.day <= today) addRow(TABLES.reflections, r.day, reflectionToRow(r));
     for (const u of plan.undone) addRow(TABLES.undone, u.id, undoneToRow(u));
     if (plan.birthYear > 0 && !store.hasValue(VALUES.birthYear)) setBirthYear(store, plan.birthYear, today);
+    if (plan.vo2Goal > 0 && !cleanVo2(store.getValue(VALUES.vo2Goal))) setVo2Goal(store, plan.vo2Goal);
 
     // Money look-backs and books are the same: yours stay, the file's fill the gaps.
     const addBookRow = (table: string, id: string, row: Row) => {

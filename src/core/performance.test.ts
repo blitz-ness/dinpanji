@@ -59,7 +59,7 @@ describe('five years of data for 20 habits', () => {
     expect(checkIns.length).toBeGreaterThan(20_000);
     const { value: logs, ms } = timed(() => {
       const built = buildLogs(checkIns, rests);
-      buildToday(habits, built, TODAY, 1);
+      buildToday(habits, built, TODAY, 1, false);
       petState(habits, built, activeDayKeys(checkIns), TODAY, 9);
       return built;
     });
@@ -103,6 +103,7 @@ describe('five years of data for 20 habits', () => {
         reflections: [],
         undone: [],
         birthYear: 0,
+        vo2Goal: 0,
         moneyMonths: [],
         books: [],
         highlights: [],

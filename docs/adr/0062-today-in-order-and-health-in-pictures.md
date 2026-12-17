@@ -10,8 +10,8 @@ start, and a health page that shows its figures instead of writing them out.
 ## Decision
 
 - **Order comes from the habit.** Each part of the day sorts by the first
-  reminder, then by the saved order. There is no dragging; the reminder
-  already says when.
+  reminder, then by the saved order. (Dragging was left out here and added in
+  [0079](0079-habits-in-your-own-order.md).)
 - **The swipe turns the planet.** It follows the finger like a wheel and
   settles on an open habit (`settle` in `core/world`). Left is the next habit
   in the day, right the one before. Two arrow buttons do the same for anyone

@@ -65,22 +65,28 @@ export function todayItem(habit: Habit, log: HabitLog, today: DayKey, weekStart:
 }
 
 /** The habit's first reminder of the day, or a time after any other when it has none. */
-function firstTime(item: TodayItem): string {
-  return item.habit.reminders.reduce((first, time) => (time < first ? time : first), '99:99');
+function firstTime(habit: Habit): string {
+  return habit.reminders.reduce((first, time) => (time < first ? time : first), '99:99');
 }
 
-function byTime(a: TodayItem, b: TodayItem): number {
-  const x = firstTime(a);
-  const y = firstTime(b);
-  return x < y ? -1 : x > y ? 1 : a.habit.order - b.habit.order || a.habit.name.localeCompare(b.habit.name);
+/** The order within a part of the day: by first reminder, or the person's own once they moved one. */
+export function byDay(byHand: boolean): (a: Habit, b: Habit) => number {
+  return (a, b) => {
+    const x = byHand ? '' : firstTime(a);
+    const y = byHand ? '' : firstTime(b);
+    return x < y ? -1 : x > y ? 1 : a.order - b.order || a.name.localeCompare(b.name);
+  };
 }
 
 /**
- * Builds the Today screen: active habits grouped by time of day, earliest reminder first, with habits
+ * Builds the Today screen: active habits grouped by time of day, earliest reminder first or in the
+ * person's own order (`byHand`), with habits
  * that are not planned today, or already met for the week or month, kept in a
  * separate "later" list so the main list stays short.
  */
-export function buildToday(habits: Habit[], logs: Map<string, HabitLog>, today: DayKey, weekStart: number): TodayView {
+export function buildToday(habits: Habit[], logs: Map<string, HabitLog>, today: DayKey, weekStart: number, byHand: boolean): TodayView {
+  const order = byDay(byHand);
+  const sorted = (items: TodayItem[]) => items.sort((a, b) => order(a.habit, b.habit));
   const grouped = new Map<TimeOfDay, TodayItem[]>(TIMES_OF_DAY.map((t) => [t, []]));
   const later: TodayItem[] = [];
   let doneCount = 0;
@@ -102,8 +108,8 @@ export function buildToday(habits: Habit[], logs: Map<string, HabitLog>, today: 
 
   const sections = TIMES_OF_DAY.map((timeOfDay) => ({
     timeOfDay,
-    items: grouped.get(timeOfDay)!.sort(byTime),
+    items: sorted(grouped.get(timeOfDay)!),
   })).filter((s) => s.items.length > 0);
 
-  return { sections, later: later.sort(byTime), doneCount, dueCount };
+  return { sections, later: sorted(later), doneCount, dueCount };
 }

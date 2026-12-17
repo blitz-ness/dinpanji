@@ -108,6 +108,11 @@ export function useHabits(): Habit[] {
   return useMemo(() => tableToHabits(table, today), [table, today]);
 }
 
+/** Whether habits are in the person's own order instead of by reminder. */
+export function useHabitsByHand(): boolean {
+  return useValue(VALUES.habitsByHand) === true;
+}
+
 export function useHabit(id: string | undefined): Habit | undefined {
   const habits = useHabits();
   return useMemo(() => habits.find((h) => h.id === id), [habits, id]);

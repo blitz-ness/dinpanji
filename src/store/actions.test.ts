@@ -6,6 +6,8 @@ import { normaliseHabit } from '@/core/habits/habit';
 
 import {
   applyCheckIn,
+  arrangeByReminder,
+  arrangeHabits,
   changeAmount,
   checkInTiny,
   clearDay,
@@ -17,7 +19,7 @@ import {
   setRestDay,
   updateHabit,
 } from './actions';
-import { TABLES, tableToCheckIns, tableToHabits, tableToRests, tableToReviews } from './rows';
+import { TABLES, VALUES, tableToCheckIns, tableToHabits, tableToRests, tableToReviews } from './rows';
 
 const DAY = '2026-12-12';
 
@@ -31,6 +33,39 @@ function total(store: ReturnType<typeof createMergeableStore>, habitId: string) 
 }
 
 describe('store actions', () => {
+  it("saves the person's own order, writes only what changed, and skips a habit that is gone", () => {
+    const store = createMergeableStore('a');
+    const [a, b, c] = ['Water', 'Read', 'Walk'].map((name) => createHabit(store, newHabit(name))) as [string, string, string];
+    const part = tableToHabits(store.getTable(TABLES.habits), DAY)[0]!.timeOfDay;
+    const changed: string[] = [];
+    store.addCellListener(TABLES.habits, null, null, (_s, _t, row, cell) => changed.push(`${row}.${cell}`));
+    arrangeHabits(store, [
+      { id: a, timeOfDay: part, order: 0 },
+      { id: c, timeOfDay: 'evening', order: 1 },
+      { id: 'gone', timeOfDay: part, order: 5 },
+      { id: b, timeOfDay: part, order: 2 },
+    ]);
+    expect(changed.sort()).toEqual([`${b}.order`, `${c}.order`, `${c}.timeOfDay`].sort());
+    expect(tableToHabits(store.getTable(TABLES.habits), DAY).map((h) => h.name)).toEqual(['Water', 'Walk', 'Read']);
+    expect(store.getValue(VALUES.habitsByHand)).toBe(true);
+    arrangeByReminder(store);
+    expect(store.getValue(VALUES.habitsByHand)).toBe(false);
+  });
+
+  it('lands two devices on one order after both moved habits', () => {
+    const one = createMergeableStore('a');
+    const ids = ['Water', 'Read', 'Walk'].map((name) => createHabit(one, newHabit(name)));
+    const two = createMergeableStore('b');
+    two.merge(one);
+    const put = (order: number[]) => order.map((i, at) => ({ id: ids[i]!, timeOfDay: 'evening' as const, order: at }));
+    arrangeHabits(one, put([2, 0, 1]));
+    arrangeHabits(two, put([1, 2, 0]));
+    one.merge(two);
+    const names = (s: typeof one) => tableToHabits(s.getTable(TABLES.habits), DAY).map((h) => h.name);
+    expect(names(one)).toEqual(names(two));
+    expect(names(one)).toHaveLength(3);
+  });
+
   it('creates, reads back and updates habits in order', () => {
     const store = createMergeableStore('a');
     const first = createHabit(store, newHabit('Water'));

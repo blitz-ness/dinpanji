@@ -18,7 +18,7 @@ describe('Today widget', () => {
       habit({ id: 'rest' }),
     ];
     const logs = buildLogs([checkIn(TODAY, 3, { habitId: 'morn' })], [rest(TODAY, 'rest')]);
-    const props = buildWidgetProps(buildToday(habits, logs, TODAY, 1), TODAY, TEXT, more);
+    const props = buildWidgetProps(buildToday(habits, logs, TODAY, 1, false), TODAY, TEXT, more);
     expect(props.items.map((i) => i.id)).toEqual(['morn', 'eve']);
     expect(props.items[0]).toEqual({ id: 'morn', label: '💧 Water', kind: 'count', amount: 3, target: 8, done: false });
     expect(props).toMatchObject({ day: TODAY, taps: [], more: '', title: 'Today' });
@@ -26,7 +26,7 @@ describe('Today widget', () => {
 
   it('says how many more habits did not fit', () => {
     const habits = Array.from({ length: MAX_WIDGET_ITEMS + 2 }, (_, i) => habit({ id: `h${i}`, order: i }));
-    const props = buildWidgetProps(buildToday(habits, buildLogs([], []), TODAY, 1), TODAY, TEXT, more);
+    const props = buildWidgetProps(buildToday(habits, buildLogs([], []), TODAY, 1, false), TODAY, TEXT, more);
     expect(props.items).toHaveLength(MAX_WIDGET_ITEMS);
     expect(props.more).toBe('+2 more');
   });
@@ -34,7 +34,7 @@ describe('Today widget', () => {
   it('counts a tiny-version check-in as done', () => {
     const h = habit({ id: 'm', kind: 'minutes', target: 20 });
     const logs = buildLogs([checkIn(TODAY, 0, { habitId: 'm', tiny: true })], []);
-    const props = buildWidgetProps(buildToday([h], logs, TODAY, 1), TODAY, TEXT, more);
+    const props = buildWidgetProps(buildToday([h], logs, TODAY, 1, false), TODAY, TEXT, more);
     expect(props.items[0]).toMatchObject({ amount: 20, done: true });
   });
 

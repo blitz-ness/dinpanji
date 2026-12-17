@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { TimeOfDay } from '@/core/habits/types';
 
 import { Circle, G, Path, Svg } from '../pet/svg';
 import { useColors } from '../theme';
-import { radius, skies, space, type, world } from '../tokens';
+import { minTouchTarget, radius, skies, space, type, world } from '../tokens';
 
 const SKY: Record<TimeOfDay, string> = { morning: skies.dawn[1], afternoon: skies.day[1], evening: skies.night[1], anytime: world.shade };
 
@@ -44,8 +44,8 @@ function Sun({ part }: { part: TimeOfDay }) {
   );
 }
 
-/** The heading over one part of the day on Today. The part it is now is marked. */
-export function PartTitle({ part, now }: { part: TimeOfDay; now: boolean }) {
+/** The heading over one part of the day on Today. The part it is now is marked; the first one has the key to move habits. */
+export function PartTitle({ part, now = false, onArrange }: { part: TimeOfDay; now?: boolean; onArrange?: () => void }) {
   const { t } = useTranslation();
   const colors = useColors();
   return (
@@ -59,6 +59,25 @@ export function PartTitle({ part, now }: { part: TimeOfDay; now: boolean }) {
       {now ? (
         <Text style={[type.caption, styles.now, { color: colors.warmText, backgroundColor: colors.warmSoft }]}>{t('today.now')}</Text>
       ) : null}
+      {onArrange ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('today.arrange')}
+          onPress={onArrange}
+          style={({ pressed }) => [styles.arrange, { opacity: pressed ? 0.5 : 1 }]}
+        >
+          <Svg width={22} height={22} viewBox="0 0 24 24">
+            <Path
+              d="M8 19V5M4.5 8.500L8 5l3.500 3.500M16 5v14M12.500 15.500L16 19l3.500-3.500"
+              stroke={colors.accent}
+              strokeWidth={2.2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              fill="none"
+            />
+          </Svg>
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -67,5 +86,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.xs },
   sky: { width: 30, height: 30, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
   name: { flexShrink: 1 },
+  arrange: { marginLeft: 'auto', width: minTouchTarget, height: minTouchTarget, alignItems: 'center', justifyContent: 'center' },
   now: { borderRadius: radius.sm, overflow: 'hidden', paddingHorizontal: space.sm, paddingVertical: 2 },
 });

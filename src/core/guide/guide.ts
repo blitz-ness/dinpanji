@@ -16,6 +16,15 @@ export const TOUR = [
   { key: 'end', path: '/', spot: null },
 ] as const satisfies readonly { key: string; path: string; spot: SpotId | null }[];
 
+/**
+ * Where the tour is, going by the page that is open. `from` is the page this step began on, or its own
+ * page once it has got there. Any other page was opened by a link or a notification, and ends the tour.
+ */
+export function tourPlace(from: string, here: string, to: string): 'going' | 'there' | 'left' {
+  if (here === to) return 'there';
+  return here === from ? 'going' : 'left';
+}
+
 /** Plays by itself once, on the first page, for someone who has nothing in the app yet. */
 export function introDue(seen: boolean, habits: number, path: string): boolean {
   return !seen && habits === 0 && path === '/';

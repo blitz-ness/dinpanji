@@ -17,6 +17,8 @@ interface Props {
   item: TodayItem;
   onTap: (item: TodayItem) => void;
   onTiny: (item: TodayItem) => void;
+  /** A long press on the habit, to put the list in another order. */
+  onHold?: () => void;
   /** Offer the tiny version after a missed day. Off in lists, so they stay short. */
   nudge?: boolean;
 }
@@ -49,7 +51,7 @@ export function progressText(item: TodayItem, t: TFunction, f: ReturnType<typeof
   return parts.join(' · ');
 }
 
-function HabitRowInner({ item, onTap, onTiny, nudge }: Props) {
+function HabitRowInner({ item, onTap, onTiny, onHold, nudge }: Props) {
   const { t } = useTranslation();
   const f = useFormat();
   const colors = useColors();
@@ -93,6 +95,13 @@ function HabitRowInner({ item, onTap, onTiny, nudge }: Props) {
         accessibilityLabel={habit.name}
         accessibilityHint={t('today.openHint')}
         onPress={() => router.push({ pathname: '/habit/[id]', params: { id: habit.id } })}
+        onLongPress={
+          onHold &&
+          (() => {
+            tick();
+            onHold();
+          })
+        }
         style={styles.body}
       >
         <View style={styles.blob} importantForAccessibility="no-hide-descendants">

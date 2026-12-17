@@ -93,6 +93,8 @@ export interface ImportPlan {
   undone: UndoneItem[];
   /** 0 when the file has none. */
   birthYear: number;
+  /** The VO2 max aimed for, or 0. */
+  vo2Goal: number;
   moneyMonths: MoneyMonth[];
   /** Books keep their ids; highlights name a book and an area in lifeAreas. */
   books: Book[];

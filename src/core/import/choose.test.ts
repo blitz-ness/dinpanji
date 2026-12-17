@@ -28,6 +28,7 @@ function plan() {
   p.lifeAreas = [{ id: 'a', name: 'Mind', emoji: '📚', order: 0 }];
   p.habitAreas = [{ habit: 'Read', areaId: 'a' }];
   p.birthYear = 1990;
+  p.vo2Goal = 45;
   return p;
 }
 
@@ -55,13 +56,13 @@ describe('choosing what to import', () => {
     expect(p.rests).toEqual([]);
     expect(p.focus.map((f) => f.habit)).toEqual(['Read', '']);
     expect(p.dayLogs).toHaveLength(1);
-    expect(p.birthYear).toBe(1990);
+    expect([p.birthYear, p.vo2Goal]).toEqual([1990, 45]);
   });
 
   it('leaves out everything else when that is turned off, but keeps the habits whole', () => {
     const p = choosePlan(plan(), new Set(['Read', 'Run']), false);
     expect(foundOthers(p)).toEqual([]);
-    expect(p.birthYear).toBe(0);
+    expect([p.birthYear, p.vo2Goal]).toEqual([0, 0]);
     expect(p.focus.map((f) => f.habit)).toEqual(['Read', 'Run']);
     expect(p.rests).toHaveLength(1);
   });

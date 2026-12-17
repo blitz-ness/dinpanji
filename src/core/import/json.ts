@@ -16,7 +16,7 @@ import { normaliseNote } from '../notes/notes';
 import { normaliseReset } from '../reset/reset';
 import { normaliseContact, normalisePerson } from '../people/people';
 import { normaliseAttentionDay, normaliseDistraction } from '../attention/attention';
-import { normaliseMove } from '../body/body';
+import { cleanVo2, normaliseMove } from '../body/body';
 import { normaliseReflection, normaliseUndone } from '../reflect/reflect';
 import { normalisePlanItem } from '../plan/plan';
 import { normaliseUrge } from '../habits/urges';
@@ -179,6 +179,7 @@ function readDinpanji(data: Json): ImportRead {
     if (r) plan.resets.push(r);
   }
   if (typeof data.birthYear === 'number' && Number.isInteger(data.birthYear) && data.birthYear >= 1900) plan.birthYear = data.birthYear;
+  plan.vo2Goal = cleanVo2(data.vo2Goal);
   for (const raw of Array.isArray(data.habitAreas) ? data.habitAreas : []) {
     const habit = isObject(raw) ? names.get(text(raw.habitId)) : undefined;
     if (habit && isObject(raw) && typeof raw.areaId === 'string' && raw.areaId) plan.habitAreas.push({ habit, areaId: raw.areaId });

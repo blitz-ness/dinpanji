@@ -24,6 +24,7 @@ import {
 } from '@/core/reading/reading';
 import { cleanPauseNote, endingFor, normalisePause, overlaps, type PauseReason } from '@/core/pause/pause';
 import { cleanPersonName, cleanPersonNote, MAX_PEOPLE, type ContactKind, type TouchEvery } from '@/core/people/people';
+import type { Placed } from '@/core/habits/arrange';
 import { cleanMoveMinutes, cleanTarget, cleanVo2, HEALTH_MOVE_PREFIX, type MoveKind, type Targets } from '@/core/body/body';
 import { cleanAimText, cleanAreaName, cleanEmoji, MAX_AREAS } from '@/core/compass/compass';
 import { cleanDailyText } from '@/core/daily/daily';
@@ -62,6 +63,23 @@ import {
 } from './rows';
 
 type AnyStore = Store | MergeableStore;
+
+/** Saves the person's own order. Only what changed is written, so there is little to sync. */
+export function arrangeHabits(store: AnyStore, places: readonly Placed[]): void {
+  store.transaction(() => {
+    for (const { id, timeOfDay, order } of places) {
+      if (!store.hasRow(TABLES.habits, id)) continue;
+      if (store.getCell(TABLES.habits, id, 'timeOfDay') !== timeOfDay) store.setCell(TABLES.habits, id, 'timeOfDay', timeOfDay);
+      if (store.getCell(TABLES.habits, id, 'order') !== order) store.setCell(TABLES.habits, id, 'order', order);
+    }
+    store.setValue(VALUES.habitsByHand, true);
+  });
+}
+
+/** Back to the order of the reminders. */
+export function arrangeByReminder(store: AnyStore): void {
+  store.setValue(VALUES.habitsByHand, false);
+}
 
 export function createHabit(store: AnyStore, habit: Omit<Habit, 'id' | 'order'>): string {
   const id = getUniqueId(12);

@@ -4,6 +4,13 @@ All notable changes to Sirel (called Dinpanji before December 2026) are listed h
 [semantic versioning](https://semver.org); before 1.0, a minor version can
 change anything.
 
+## 0.3.1 (17 December 2026)
+
+- **Put your habits in your own order:** press and hold a habit on Today, or tap the two arrows beside the first heading, then drag. Drag past a heading to move a habit to another part of the day. Habits follow their reminders until you do.
+- **Breathe keeps the screen on** for as long as it runs.
+- **Your VO2 max goal** is in the export file, and comes back when you import it.
+- **Fixed:** a link or notification that opened another page during the tour left the pet's bubble on top of it. The tour now ends there.
+
 ## 0.3.0 (17 December 2026)
 
 - **A slower morning:** a short reading for each day, one line about who you're becoming, and a quiet few minutes to picture the day. It's under Reflect.

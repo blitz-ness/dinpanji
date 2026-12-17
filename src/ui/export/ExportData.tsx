@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text } from 'react-native';
 
+import { cleanVo2 } from '@/core/body/body';
 import { EXPORT_MIME, exportCsv, exportFileName, exportJson, type ExportData, type ExportKind } from '@/core/export/export';
 import {
   TABLES,
@@ -79,6 +80,7 @@ export function ExportButtons() {
         reflections: tableToReflections(store.getTable(TABLES.reflections)),
         undone: tableToUndone(store.getTable(TABLES.undone)),
         birthYear: typeof store.getValue(VALUES.birthYear) === 'number' ? (store.getValue(VALUES.birthYear) as number) : 0,
+        vo2Goal: cleanVo2(store.getValue(VALUES.vo2Goal)),
         moneyMonths: tableToMoneyMonths(store.getTable(TABLES.moneyMonths)),
         books: tableToBooks(store.getTable(TABLES.books)),
         highlights: tableToHighlights(store.getTable(TABLES.highlights)),
