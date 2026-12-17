@@ -46,7 +46,7 @@ jobs:
       - run: npm ci
       - name: Generate the Android project
         env:
-          DINPANJI_VERSION_CODE: ${{ github.run_number }}
+          SIREL_VERSION_CODE: ${{ github.run_number }}
         run: npx expo prebuild --platform android --no-install
       - name: Unpack the signing key
         id: key
@@ -68,10 +68,10 @@ jobs:
         env:
           EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID: ${{ vars.GOOGLE_ANDROID_CLIENT_ID }}
           EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
-          DINPANJI_KEYSTORE_FILE: ${{ steps.key.outputs.file }}
-          DINPANJI_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          DINPANJI_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          DINPANJI_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          SIREL_KEYSTORE_FILE: ${{ steps.key.outputs.file }}
+          SIREL_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          SIREL_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          SIREL_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         # One CPU architecture keeps the APK small; arm64 covers phones from the last several years.
         run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
       - name: Remove the signing key

@@ -31,7 +31,7 @@ jobs:
       - run: npm ci
       - name: Build the web app
         env:
-          DINPANJI_BASE_URL: /${{ github.event.repository.name }}
+          SIREL_BASE_URL: /${{ github.event.repository.name }}
           EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
           # Web only, like the CI build (docs/adr/0019-web-tree-shaking.md).
           EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH: 1

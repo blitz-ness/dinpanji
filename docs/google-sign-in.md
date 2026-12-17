@@ -34,7 +34,7 @@ need Google's verification review.
 
 1. Create an OAuth client of type **Desktop app**. Google gives it a client id and a client secret. For desktop apps Google treats the secret as public, since it ships inside the app, but still asks for it when signing in.
 2. Nothing else to set: the computer app signs in through your browser and comes back to a one-time address on the computer itself (`http://127.0.0.1` with a free port), which desktop clients allow by default.
-3. In the repository, add the id as the Actions **variable** `DINPANJI_GOOGLE_DESKTOP_CLIENT_ID` and the secret as the Actions **secret** `DINPANJI_GOOGLE_DESKTOP_CLIENT_SECRET`. The next **Desktop** build picks them up. To build locally, set the same two names in your shell before `npx tauri build`.
+3. In the repository, add the id as the Actions **variable** `GOOGLE_DESKTOP_CLIENT_ID` and the secret as the Actions **secret** `GOOGLE_DESKTOP_CLIENT_SECRET`. The next **Desktop** build picks them up. To build locally, set the same two names in your shell before `npx tauri build`.
 
 ## 4. Give the ids to the build
 
