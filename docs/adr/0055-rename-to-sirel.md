@@ -31,6 +31,9 @@ nobody loses data and existing installs keep updating:
   New sync folders are named Sirel; an existing Dinpanji folder is still
   found by its tag.
 - Build variables (`DINPANJI_*`) and secret names, which are already set.
+  (Update, 17 December 2026: the build variables are now `SIREL_*`, and the
+  desktop Google ones `GOOGLE_DESKTOP_*`. None had been
+  set outside the workflows. The Android secrets never had the old name.)
 
 The update check reads both `sirel-N.apk` and `dinpanji-N.apk`, and its
 release links follow the repository's new name.

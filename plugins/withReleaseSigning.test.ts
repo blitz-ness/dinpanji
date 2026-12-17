@@ -28,13 +28,13 @@ const GRADLE = `android {
 describe('release signing plugin', () => {
   it('adds a release key read from the environment, and uses it for release builds only when it is there', () => {
     const out = addReleaseSigning(GRADLE);
-    expect(out).toContain("        release {\n            if (System.getenv('DINPANJI_KEYSTORE_FILE')) {");
+    expect(out).toContain("        release {\n            if (System.getenv('SIREL_KEYSTORE_FILE')) {");
     expect(out).toContain(
-      "signingConfig System.getenv('DINPANJI_KEYSTORE_FILE') ? signingConfigs.release : signingConfigs.debug\n            shrinkResources",
+      "signingConfig System.getenv('SIREL_KEYSTORE_FILE') ? signingConfigs.release : signingConfigs.debug\n            shrinkResources",
     );
     // Debug builds keep the debug key, and the signing block sits inside signingConfigs.
     expect(out).toContain('        debug {\n            signingConfig signingConfigs.debug\n        }');
-    expect(out.indexOf('DINPANJI_KEYSTORE_PASSWORD')).toBeLessThan(out.indexOf('buildTypes {'));
+    expect(out.indexOf('SIREL_KEYSTORE_PASSWORD')).toBeLessThan(out.indexOf('buildTypes {'));
   });
 
   it('changes nothing the second time', () => {

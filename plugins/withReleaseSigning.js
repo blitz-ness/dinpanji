@@ -4,27 +4,27 @@
  *
  * The key never lives in the repository. CI writes it to a temporary file and
  * passes its path and passwords in these environment variables:
- *   DINPANJI_KEYSTORE_FILE, DINPANJI_KEYSTORE_PASSWORD, DINPANJI_KEY_ALIAS, DINPANJI_KEY_PASSWORD
+ *   SIREL_KEYSTORE_FILE, SIREL_KEYSTORE_PASSWORD, SIREL_KEY_ALIAS, SIREL_KEY_PASSWORD
  * Without them, release builds fall back to React Native's shared debug key,
- * as before. DINPANJI_VERSION_CODE, when set, becomes the Android versionCode.
+ * as before. SIREL_VERSION_CODE, when set, becomes the Android versionCode.
  * See docs/releasing.md.
  */
 const { withAppBuildGradle } = require('expo/config-plugins');
 
 const SIGNING = `        release {
-            if (System.getenv('DINPANJI_KEYSTORE_FILE')) {
-                storeFile file(System.getenv('DINPANJI_KEYSTORE_FILE'))
-                storePassword System.getenv('DINPANJI_KEYSTORE_PASSWORD')
-                keyAlias System.getenv('DINPANJI_KEY_ALIAS')
-                keyPassword System.getenv('DINPANJI_KEY_PASSWORD')
+            if (System.getenv('SIREL_KEYSTORE_FILE')) {
+                storeFile file(System.getenv('SIREL_KEYSTORE_FILE'))
+                storePassword System.getenv('SIREL_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('SIREL_KEY_ALIAS')
+                keyPassword System.getenv('SIREL_KEY_PASSWORD')
             }
         }
 `;
 
-const RELEASE_SIGNING = "signingConfig System.getenv('DINPANJI_KEYSTORE_FILE') ? signingConfigs.release : signingConfigs.debug";
+const RELEASE_SIGNING = "signingConfig System.getenv('SIREL_KEYSTORE_FILE') ? signingConfigs.release : signingConfigs.debug";
 
 function addReleaseSigning(gradle) {
-  if (gradle.includes('DINPANJI_KEYSTORE_FILE')) return gradle;
+  if (gradle.includes('SIREL_KEYSTORE_FILE')) return gradle;
   const signingStart = gradle.indexOf('signingConfigs {');
   const releaseType = gradle.indexOf('release {', gradle.indexOf('buildTypes {'));
   if (signingStart < 0 || releaseType < 0) throw new Error('withReleaseSigning: app/build.gradle has an unexpected shape');
@@ -38,7 +38,7 @@ function addReleaseSigning(gradle) {
 }
 
 module.exports = function withReleaseSigning(config) {
-  const code = Number(process.env.DINPANJI_VERSION_CODE);
+  const code = Number(process.env.SIREL_VERSION_CODE);
   if (Number.isInteger(code) && code > 0) config.android = { ...config.android, versionCode: code };
   return withAppBuildGradle(config, (mod) => {
     if (mod.modResults.language !== 'groovy') throw new Error('withReleaseSigning: expected a Groovy build.gradle');

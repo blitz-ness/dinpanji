@@ -49,8 +49,8 @@ jobs:
     timeout-minutes: 60
     env:
       # Google sign-in for Drive sync. Without these the app still runs and keeps minutes on the computer only.
-      DINPANJI_GOOGLE_DESKTOP_CLIENT_ID: ${{ vars.DINPANJI_GOOGLE_DESKTOP_CLIENT_ID }}
-      DINPANJI_GOOGLE_DESKTOP_CLIENT_SECRET: ${{ secrets.DINPANJI_GOOGLE_DESKTOP_CLIENT_SECRET }}
+      GOOGLE_DESKTOP_CLIENT_ID: ${{ vars.GOOGLE_DESKTOP_CLIENT_ID }}
+      GOOGLE_DESKTOP_CLIENT_SECRET: ${{ secrets.GOOGLE_DESKTOP_CLIENT_SECRET }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

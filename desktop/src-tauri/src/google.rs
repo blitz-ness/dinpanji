@@ -20,8 +20,8 @@ const WAIT: Duration = Duration::from_secs(5 * 60);
 /// Set at build time. Google treats a desktop app's secret as public, since
 /// it ships inside the app, but still asks for it when tokens are exchanged.
 pub fn client() -> Option<(&'static str, &'static str)> {
-    let id = option_env!("DINPANJI_GOOGLE_DESKTOP_CLIENT_ID")?;
-    let secret = option_env!("DINPANJI_GOOGLE_DESKTOP_CLIENT_SECRET").unwrap_or("");
+    let id = option_env!("GOOGLE_DESKTOP_CLIENT_ID")?;
+    let secret = option_env!("GOOGLE_DESKTOP_CLIENT_SECRET").unwrap_or("");
     if id.trim().is_empty() {
         return None;
     }
