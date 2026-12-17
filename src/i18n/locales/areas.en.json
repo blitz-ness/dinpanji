@@ -2111,8 +2111,6 @@
     "noReminders": "No reminders. Add one if a gentle nudge helps.",
     "addReminder": "Add a reminder",
     "removeReminder": "Remove the {{time}} reminder",
-    "hour": "Hour",
-    "minute": "Minute",
     "attractive": "Make it meaningful",
     "reason": "Why it matters to you",
     "reasonPlaceholder": "so I fall asleep calmer",

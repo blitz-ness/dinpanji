@@ -7,8 +7,8 @@
 import { addDays, isDayKey, type DayKey } from '../dates';
 
 export const MAX_NOTE_LENGTH = 120;
-export const PHONE_LIMITS = { min: 15, max: 480, step: 15, default: 60 } as const;
-export const OFFLINE = { minMinutes: 15, maxMinutes: 600, step: 15, defaultMinutes: 60, defaultStart: 20 * 60 } as const;
+export const PHONE_LIMITS = { min: 1, max: 480, default: 60 } as const;
+export const OFFLINE = { minMinutes: 1, maxMinutes: 600, defaultMinutes: 60, defaultStart: 20 * 60 } as const;
 
 /** What was going on inside when the pull came, from Indistractable's internal triggers. */
 export const TRIGGERS = ['bored', 'stressed', 'tired', 'lonely', 'stuck', 'other'] as const;
@@ -44,17 +44,17 @@ export function cleanNote(text: string): string {
 
 export function cleanPhoneLimit(value: number): number {
   if (!Number.isFinite(value) || value <= 0) return 0;
-  return clamp(Math.round(value / PHONE_LIMITS.step) * PHONE_LIMITS.step, PHONE_LIMITS.min, PHONE_LIMITS.max);
+  return clamp(Math.round(value), PHONE_LIMITS.min, PHONE_LIMITS.max);
 }
 
 export function cleanOfflineStart(value: number): number {
   if (!Number.isFinite(value) || value < 0) return -1;
-  return clamp(Math.round(value / 15) * 15, 0, 24 * 60 - 15);
+  return clamp(Math.round(value), 0, 24 * 60 - 1);
 }
 
 export function cleanOfflineMinutes(value: number): number {
   if (!Number.isFinite(value)) return OFFLINE.defaultMinutes;
-  return clamp(Math.round(value / OFFLINE.step) * OFFLINE.step, OFFLINE.minMinutes, OFFLINE.maxMinutes);
+  return clamp(Math.round(value), OFFLINE.minMinutes, OFFLINE.maxMinutes);
 }
 
 export function isTrigger(value: unknown): value is Trigger {

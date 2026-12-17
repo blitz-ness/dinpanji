@@ -272,7 +272,6 @@
     "flowAvg_other": "Flow {{avg}} of 5 from {{n}} rated sessions in 30 days.",
     "flowBest": "Flow {{avg}} of 5 in 30 days. Your best focus comes in the {{part}}.",
     "shortOnSleep": "You're short on sleep. Try a 25-minute block.",
-    "otherLength": "Other",
     "say": "One thing. Phone face down."
   },
   "daily": {
@@ -295,5 +294,11 @@
   },
   "trends": {
     "title": "Trends"
+  },
+  "dial": {
+    "other": "Other",
+    "hour": "Hour",
+    "minute": "Minute",
+    "set": "Set {{time}}"
   }
 }

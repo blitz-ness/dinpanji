@@ -15,11 +15,12 @@ import type { DayKey } from '@/core/dates';
 import { addDistraction, setKept, setPhoneLimit } from '@/store/actions';
 import { useAppStore, useAttentionDays, useHour } from '@/store/hooks';
 
-import { Button, Chips, Field, Stepper } from '../components';
+import { Button, Chips, Field } from '../components';
 import { useClock, useDuration, useFormat } from '../format';
 import { tick } from '../motion';
 import { useColors } from '../theme';
 import { space, type } from '../tokens';
+import { TimePick } from '@/ui/time/TimePick';
 
 /** Minutes after midnight, updated each minute. */
 export function useMinute(): number {
@@ -76,14 +77,13 @@ export function Intention({ today, day, always = false }: { today: DayKey; day: 
   }
   return (
     <View style={styles.box}>
-      <Stepper
+      <TimePick
         label={t('attention.limit')}
         value={limit}
         onChange={(v) => setPhoneLimit(store, today, v)}
+        quick={[30, 60, 90, 120]}
         min={PHONE_LIMITS.min}
         max={PHONE_LIMITS.max}
-        step={PHONE_LIMITS.step}
-        format={duration}
       />
       {kept === 0 && (always || hour >= 18) ? (
         <View style={styles.box}>

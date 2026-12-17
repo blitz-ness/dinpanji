@@ -26,7 +26,7 @@ describe('day planner', () => {
     updatePlanItem(store, id, { start: 547, minutes: 50, deep: true, text: ' ' });
     setPlanDone(store, id, 9);
     expect(tableToPlanItems(store.getTable(TABLES.plan))).toEqual([
-      { id, text: 'Email the dean', day: DAY, start: 540, minutes: 50, deep: true, doneAt: 9, areaId: '', createdAt: 1 },
+      { id, text: 'Email the dean', day: DAY, start: 547, minutes: 50, deep: true, doneAt: 9, areaId: '', createdAt: 1 },
     ]);
   });
 

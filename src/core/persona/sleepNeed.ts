@@ -4,13 +4,13 @@
  */
 export const SLEEP_NEED_MIN = 7 * 60;
 export const SLEEP_NEED_MAX = 10 * 60;
+/** What the app works out itself is a guess, so it is said in half hours. What you set is kept to the minute. */
 export const SLEEP_NEED_STEP = 30;
 export const DEFAULT_SLEEP_NEED = 8 * 60;
 
 export function cleanSleepNeed(value: unknown): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return DEFAULT_SLEEP_NEED;
-  const stepped = Math.round(value / SLEEP_NEED_STEP) * SLEEP_NEED_STEP;
-  return Math.min(SLEEP_NEED_MAX, Math.max(SLEEP_NEED_MIN, stepped));
+  return Math.min(SLEEP_NEED_MAX, Math.max(SLEEP_NEED_MIN, Math.round(value)));
 }
 
 /** The need to count sleep debt against, from the saved profile's JSON: what the nights showed, or else what the person said. */

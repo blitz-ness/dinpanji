@@ -19,6 +19,7 @@ change anything.
 - **The habit that lifts the others:** Trends shows which habit goes with your best days, once there are enough days to tell.
 - **Not sure which habit?** Place the ideas on a small map of how much each helps and how easy it is, and start with the best one.
 - **A pact with a friend:** promise a friend you'll keep a habit for 7, 14 or 30 days, and send them how it's going. You send every message yourself.
+- **Pick any time:** every place that asks for a time has a few usual ones to tap and a clock to turn for any other minute.
 - **What matters most:** sort the day's tasks by important and urgent on a small grid, and the list follows.
 - **Time for your one thing:** give today's one thing its own 90 minutes, at your best free hour. Ticking it off in one place ticks it in both.
 - **Put what you read to work:** tie a kept line to this quarter's aim, or make a task from it.

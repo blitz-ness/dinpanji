@@ -16,13 +16,14 @@ describe('attention', () => {
   it('reads days and drops empty ones', () => {
     expect(normaliseAttentionDay(TODAY, { phoneLimit: 50, kept: 1, offlineStart: -1 })).toEqual({
       day: TODAY,
-      phoneLimit: 45,
+      phoneLimit: 50,
       kept: 1,
       offlineStart: -1,
       offlineMinutes: 60,
     });
     expect(normaliseAttentionDay(TODAY, { phoneLimit: 0, kept: 0, offlineStart: -1 })).toBeNull();
-    expect(cleanPhoneLimit(5)).toBe(15);
+    expect(cleanPhoneLimit(0.2)).toBe(1);
+    expect(cleanPhoneLimit(47)).toBe(47);
     expect(normaliseDistraction('x', { day: TODAY, trigger: 'bored', text: '  the  report ', at: 4 })).toEqual({
       id: 'x',
       day: TODAY,

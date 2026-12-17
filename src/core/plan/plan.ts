@@ -9,7 +9,7 @@ import type { DailyOne } from '../daily/daily';
 import type { FocusSession } from '../focus/focus';
 
 export const MAX_PLAN_TEXT = 120;
-export const MIN_ITEM_MINUTES = 5;
+export const MIN_ITEM_MINUTES = 1;
 export const MAX_ITEM_MINUTES = 480;
 export const DEFAULT_ITEM_MINUTES = 30;
 export const DEFAULT_DEEP_MINUTES = 90;
@@ -67,13 +67,12 @@ export function cleanPlanText(value: string): string {
 
 export function cleanItemMinutes(value: number): number {
   if (!Number.isFinite(value)) return DEFAULT_ITEM_MINUTES;
-  return Math.min(MAX_ITEM_MINUTES, Math.max(MIN_ITEM_MINUTES, Math.round(value / 5) * 5));
+  return Math.min(MAX_ITEM_MINUTES, Math.max(MIN_ITEM_MINUTES, Math.round(value)));
 }
 
 export function cleanStart(value: number): number {
   if (!Number.isFinite(value) || value < 0) return -1;
-  const snapped = Math.round(value / START_STEP) * START_STEP;
-  return Math.min(LAST_START, Math.max(FIRST_START, snapped));
+  return Math.min(LAST_START, Math.max(FIRST_START, Math.round(value)));
 }
 
 export function cleanCap(value: unknown): number {
@@ -216,9 +215,10 @@ export function blockFor(one: DailyOne | null | undefined, items: PlanItem[], be
 /** The first free quarter hour at or after `from` that fits `minutes` without a clash. */
 export function freeStart(list: PlanItem[], from: number, minutes: number): number {
   const timed = list.filter((i) => i.start >= 0 && i.doneAt === 0);
-  for (let start = cleanStart(from); start <= LAST_START; start += START_STEP) {
+  const first = cleanStart(Math.round(from / START_STEP) * START_STEP);
+  for (let start = first; start <= LAST_START; start += START_STEP) {
     const end = start + minutes;
     if (!timed.some((i) => start < i.start + i.minutes && i.start < end)) return start;
   }
-  return cleanStart(from);
+  return first;
 }

@@ -28,7 +28,7 @@ describe('attention and reflection', () => {
     setKept(b, DAY, 1);
     a.merge(b);
     expect(tableToAttention(a.getTable(TABLES.attention))).toEqual([
-      { day: DAY, phoneLimit: 45, kept: 1, offlineStart: 1200, offlineMinutes: 90 },
+      { day: DAY, phoneLimit: 50, kept: 1, offlineStart: 1203, offlineMinutes: 90 },
     ]);
     setOffline(a, DAY, -1, 60);
     expect(tableToAttention(a.getTable(TABLES.attention))[0]?.offlineStart).toBe(-1);

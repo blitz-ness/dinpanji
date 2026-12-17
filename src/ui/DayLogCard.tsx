@@ -10,7 +10,6 @@ import {
   MAX_WORD_LENGTH,
   MIN_SLEEP_MINUTES,
   SCALE_MAX,
-  SLEEP_STEP_MINUTES,
   needsCompany,
   weekFeel,
   type DayLogField,
@@ -20,11 +19,12 @@ import { setDayLogField } from '@/store/actions';
 import { useAppStore, useDayLogs, usePetSettings } from '@/store/hooks';
 import { TABLES, VALUES } from '@/store/rows';
 
-import { Button, Card, Chips, Field, Stepper } from './components';
+import { Button, Card, Chips, Field } from './components';
 import { useDuration, useFormat } from './format';
 import { celebrate, tick } from './motion';
 import { useColors } from './theme';
 import { space, type } from './tokens';
+import { TimePick } from '@/ui/time/TimePick';
 
 const GuessLine = lazy(() => import('./chunk').then((m) => ({ default: m.GuessLine })));
 const SleepDebtLine = lazy(() => import('./SleepDebtLine').then((m) => ({ default: m.SleepDebtLine })));
@@ -173,14 +173,13 @@ export function DayLogCard({ today }: { today: DayKey }) {
       <Text style={[type.caption, { color: colors.textMuted }]}>{t('daylog.energyScale')}</Text>
       {log.sleep > 0 ? (
         <View style={styles.sleep}>
-          <Stepper
+          <TimePick
             label={t('daylog.sleepLabel')}
             value={log.sleep}
+            onChange={(v) => set('sleep', v)}
+            quick={[360, 420, 480, 540]}
             min={MIN_SLEEP_MINUTES}
             max={MAX_SLEEP_MINUTES}
-            step={SLEEP_STEP_MINUTES}
-            format={sleepText}
-            onChange={(v) => set('sleep', v)}
           />
           <Button kind="quiet" label={t('daylog.sleepClear')} onPress={() => set('sleep', 0)} />
         </View>

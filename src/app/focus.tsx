@@ -7,6 +7,7 @@ import {
   FOCUS_PRESETS,
   MAX_FOCUS_MINUTES,
   MIN_FOCUS_MINUTES,
+  SHORT_FOCUS_MINUTES,
   clampMinutes,
   elapsedMs,
   flowStats,
@@ -17,7 +18,7 @@ import {
 } from '@/core/focus/focus';
 import { setSessionFlow } from '@/store/actions';
 import { useAppStore, useFocusSessions, useHabits, useLogs, usePet, usePetSettings, useToday, useWeekStart } from '@/store/hooks';
-import { Button, Card, Choice, Screen, SectionTitle, Stepper } from '@/ui/components';
+import { Button, Card, Choice, Screen, SectionTitle } from '@/ui/components';
 import { confirm } from '@/ui/confirm';
 import { useFocusActions, useFocusState, useNow } from '@/ui/focus/focusRun';
 import { useFocusFormat } from '@/ui/focus/format';
@@ -28,9 +29,9 @@ import { Pet } from '@/ui/pet/Pet';
 import { ProgressRing } from '@/ui/ProgressRing';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
+import { TimePick } from '@/ui/time/TimePick';
 
 const RING = 264;
-const OTHER = -1;
 
 // The sound scenes load with their audio only once a block runs.
 const FocusScenes = lazy(() => import('@/ui/focus/Scenes').then((m) => ({ default: m.FocusScenes })));
@@ -65,7 +66,6 @@ export default function FocusScreen() {
   // A deep work block from the day planner opens the timer at its length.
   const asked = Number(params.minutes);
   const [minutes, setMinutes] = useState(() => (Number.isFinite(asked) && asked > 0 ? clampMinutes(asked) : suggest(firstHabit)));
-  const [custom, setCustom] = useState(() => !(FOCUS_PRESETS as readonly number[]).includes(minutes));
   const store = useAppStore();
   const score = useMemo(() => scoreboard(sessions, today, weekStart), [sessions, today, weekStart]);
   const flow = useMemo(() => flowStats(sessions, today), [sessions, today]);
@@ -190,43 +190,23 @@ export default function FocusScreen() {
               ]}
               value={habitId}
               onChange={(id) => {
-                const next = suggest(id);
                 setHabitId(id);
-                setMinutes(next);
-                setCustom(!(FOCUS_PRESETS as readonly number[]).includes(next));
+                setMinutes(suggest(id));
               }}
             />
-            <Choice
+            <TimePick
               label={t('focus.length')}
-              options={[
-                ...FOCUS_PRESETS.map((m) => ({ value: m as number, label: t('focus.minutes', { count: m, n: f.number(m) }) })),
-                { value: OTHER, label: t('focus.otherLength') },
-              ]}
-              value={custom ? OTHER : minutes}
-              onChange={(m) => {
-                if (m === OTHER) setCustom(true);
-                else {
-                  setCustom(false);
-                  setMinutes(m);
-                }
-              }}
+              value={minutes}
+              onChange={setMinutes}
+              quick={FOCUS_PRESETS}
+              min={MIN_FOCUS_MINUTES}
+              max={MAX_FOCUS_MINUTES}
             />
-            {custom ? (
-              <Stepper
-                label={t('focus.length')}
-                value={minutes}
-                onChange={setMinutes}
-                min={MIN_FOCUS_MINUTES}
-                max={MAX_FOCUS_MINUTES}
-                step={5}
-                format={(m) => t('focus.minutes', { count: m, n: f.number(m) })}
-              />
-            ) : null}
             <Suspense fallback={null}>
               <ShortOnSleep minutes={minutes} />
             </Suspense>
             <Button kind="primary" label={t('focus.start')} onPress={() => actions.start(habitId, minutes)} />
-            <Button kind="quiet" label={t('focus.justFive')} onPress={() => actions.start(habitId, MIN_FOCUS_MINUTES)} />
+            <Button kind="quiet" label={t('focus.justFive')} onPress={() => actions.start(habitId, SHORT_FOCUS_MINUTES)} />
           </Card>
         </>
       )}

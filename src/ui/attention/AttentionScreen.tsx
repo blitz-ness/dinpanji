@@ -8,10 +8,11 @@ import { AreaStrings } from '@/i18n/AreaStrings';
 import { removeDistraction, setOffline } from '@/store/actions';
 import { useAppStore, useDistractions, useToday } from '@/store/hooks';
 import { Intention, OfflineNow, PullForm, useAttentionDay } from './AttentionParts';
-import { Button, Card, Screen, SectionTitle, Stepper } from '@/ui/components';
-import { useClock, useDuration, useFormat } from '@/ui/format';
+import { Button, Card, Screen, SectionTitle } from '@/ui/components';
+import { useFormat } from '@/ui/format';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
+import { TimePick } from '@/ui/time/TimePick';
 
 // Loaded on demand with the other book notes; see ui/books.
 const ResetSection = lazy(() => import('@/ui/books').then((m) => ({ default: m.ResetSection })));
@@ -22,8 +23,6 @@ function AttentionScreenBody() {
   const colors = useColors();
   const store = useAppStore();
   const today = useToday();
-  const clock = useClock();
-  const duration = useDuration();
   const day = useAttentionDay(today);
   const distractions = useDistractions();
   const from = addDays(today, -29);
@@ -42,23 +41,22 @@ function AttentionScreenBody() {
         <OfflineNow day={day} />
         {hasOffline ? (
           <>
-            <Stepper
+            <TimePick
+              clock
               label={t('attention.offlineStart')}
               value={day.offlineStart}
               onChange={(v) => setOffline(store, today, v, day.offlineMinutes)}
+              quick={[19 * 60, 20 * 60, 21 * 60, 22 * 60]}
               min={0}
-              max={24 * 60 - 15}
-              step={15}
-              format={clock}
+              max={24 * 60 - 1}
             />
-            <Stepper
+            <TimePick
               label={t('attention.offlineLength')}
               value={day.offlineMinutes}
               onChange={(v) => setOffline(store, today, day.offlineStart, v)}
+              quick={[30, 60, 90, 120]}
               min={OFFLINE.minMinutes}
               max={OFFLINE.maxMinutes}
-              step={OFFLINE.step}
-              format={duration}
             />
             <Button kind="quiet" label={t('attention.offlineClear')} onPress={() => setOffline(store, today, -1, day.offlineMinutes)} />
           </>

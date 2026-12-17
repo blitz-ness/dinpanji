@@ -31,12 +31,16 @@ import { askCalendar, calendarGranted, calendarSupported, phoneCalendars, type P
 import { appsOn, chosenCalendars, setAppsOn, setChosenCalendars } from '@/work/local';
 import { recentApps, workAppsSupported, type RecentApp } from '@/work/workApps';
 
-import { SectionTitle, Button, Card, Chips, Choice, Stepper, Toggle } from '../components';
+import { SectionTitle, Button, Card, Chips, Choice, Toggle } from '../components';
 import { useClock, useDuration, useFormat } from '../format';
 import { useColors } from '../theme';
 import { radius, space, type } from '../tokens';
+import { TimePick } from '@/ui/time/TimePick';
 
-const STEP = 30;
+/** When most working days start and end, and the last minute of a day. */
+const STARTS = [8 * 60, 9 * 60, 10 * 60];
+const ENDS = [17 * 60, 18 * 60, 19 * 60];
+const LAST = 24 * 60 - 1;
 const KIND_OPTIONS: AppKind[] = ['work', 'both', 'personal'];
 
 export function WorkSettings() {
@@ -105,7 +109,6 @@ export function Week() {
 function Hours() {
   const { t } = useTranslation();
   const f = useFormat();
-  const clock = useClock();
   const store = useAppStore();
   const hours = useWorkHours();
   const set = (patch: Partial<WorkHours>) => {
@@ -114,22 +117,21 @@ function Hours() {
   };
   const toggleDay = (d: number) =>
     set({ days: hours.days.includes(d) ? hours.days.filter((x) => x !== d) : [...hours.days, d].sort((a, b) => a - b) });
-  const last = 24 * 60 - STEP;
   return (
     <Card>
       <SectionTitle inCard info={t('balance.hoursHint')}>
         {t('balance.hoursTitle')}
       </SectionTitle>
-      <Stepper
+      <TimePick
+        clock
         label={t('balance.start')}
         value={hours.start}
-        min={0}
-        max={last}
-        step={STEP}
-        format={clock}
         onChange={(start) => set({ start })}
+        quick={STARTS}
+        min={0}
+        max={LAST}
       />
-      <Stepper label={t('balance.end')} value={hours.end} min={0} max={last} step={STEP} format={clock} onChange={(end) => set({ end })} />
+      <TimePick clock label={t('balance.end')} value={hours.end} onChange={(end) => set({ end })} quick={ENDS} min={0} max={LAST} />
       <Chips
         label={t('balance.days')}
         options={[0, 1, 2, 3, 4, 5, 6].map((d) => ({ value: d, label: f.weekdayName(d) }))}
@@ -145,11 +147,9 @@ function Hours() {
 function PerDayHours({ hours }: { hours: WorkHours }) {
   const { t } = useTranslation();
   const f = useFormat();
-  const clock = useClock();
   const store = useAppStore();
   const [open, setOpen] = useState(() => Object.keys(hours.perDay ?? {}).length > 0);
   const [day, setDay] = useState<number>(() => hours.days[hours.days.length - 1] ?? 0);
-  const last = 24 * 60 - STEP;
   if (hours.days.length === 0) return null;
   const chosen = hours.days.includes(day) ? day : hours.days[0]!;
   const own = hours.perDay?.[chosen];
@@ -185,23 +185,23 @@ function PerDayHours({ hours }: { hours: WorkHours }) {
             value={chosen}
             onChange={setDay}
           />
-          <Stepper
+          <TimePick
+            clock
             label={t('balance.start')}
             value={current.start}
-            min={0}
-            max={last}
-            step={STEP}
-            format={clock}
             onChange={(start) => setDayHours({ start })}
+            quick={STARTS}
+            min={0}
+            max={LAST}
           />
-          <Stepper
+          <TimePick
+            clock
             label={t('balance.end')}
             value={current.end}
-            min={0}
-            max={last}
-            step={STEP}
-            format={clock}
             onChange={(end) => setDayHours({ end })}
+            quick={ENDS}
+            min={0}
+            max={LAST}
           />
           {own ? <Button kind="quiet" label={t('balance.perDayReset', { day: f.weekdayName(chosen) })} onPress={reset} /> : null}
         </>
@@ -230,7 +230,6 @@ function ExtraWorkCard() {
   const [day, setDay] = useState<string | null>(null);
   const [span, setSpan] = useState<DayHours>({ start: 10 * 60, end: 14 * 60 });
   const chosen = day && daysOff.includes(day) ? day : daysOff[0];
-  const last = 24 * 60 - STEP;
   const recent = extras.filter((e) => e.day >= addDays(today, -29)).reverse();
   return (
     <Card>
@@ -246,23 +245,23 @@ function ExtraWorkCard() {
             onChange={setDay}
             scroll
           />
-          <Stepper
+          <TimePick
+            clock
             label={t('balance.start')}
             value={span.start}
-            min={0}
-            max={last}
-            step={STEP}
-            format={clock}
             onChange={(start) => setSpan((s) => ({ ...s, start }))}
+            quick={STARTS}
+            min={0}
+            max={LAST}
           />
-          <Stepper
+          <TimePick
+            clock
             label={t('balance.end')}
             value={span.end}
-            min={0}
-            max={last}
-            step={STEP}
-            format={clock}
             onChange={(end) => setSpan((s) => ({ ...s, end }))}
+            quick={ENDS}
+            min={0}
+            max={LAST}
           />
           <Button
             label={t('balance.extraSave')}

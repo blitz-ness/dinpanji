@@ -12,7 +12,7 @@ describe('daily check-in', () => {
     setDayLogField(store, DAY, 'mood', 4);
     setDayLogField(store, DAY, 'sleep', 445);
     setDayLogField(store, DAY, 'word', '  rainy ');
-    expect(tableToDayLogs(store.getTable(TABLES.daylog))).toEqual([{ day: DAY, mood: 4, energy: 0, sleep: 450, word: 'rainy' }]);
+    expect(tableToDayLogs(store.getTable(TABLES.daylog))).toEqual([{ day: DAY, mood: 4, energy: 0, sleep: 445, word: 'rainy' }]);
     setDayLogField(store, DAY, 'mood', 0);
     setDayLogField(store, DAY, 'sleep', 0);
     setDayLogField(store, DAY, 'word', ' ');

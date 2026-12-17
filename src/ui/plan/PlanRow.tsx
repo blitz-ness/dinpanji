@@ -15,17 +15,17 @@ import {
   MAX_PLAN_TEXT,
   MIN_ITEM_MINUTES,
   quadrantOf,
-  START_STEP,
   type PlanItem,
 } from '@/core/plan/plan';
 import { movePlanItems, removePlanItem, setPlanDone, updatePlanItem } from '@/store/actions';
 import { useAppStore } from '@/store/hooks';
 
-import { Button, Chips, Field, Stepper } from '../components';
+import { Button, Chips, Field } from '../components';
 import { useClock, useDuration } from '../format';
 import { celebrate, tick } from '../motion';
 import { useColors } from '../theme';
 import { minTouchTarget, radius, space, type } from '../tokens';
+import { TimePick } from '@/ui/time/TimePick';
 
 export { useClock } from '../format';
 
@@ -181,24 +181,23 @@ export function PlanRow({
           />
           {deep ? <Text style={[type.caption, { color: colors.textMuted }]}>{t('plan.deepHint')}</Text> : null}
           {start >= 0 ? (
-            <Stepper
+            <TimePick
+              clock
               label={t('plan.start')}
               value={start}
               onChange={setStart}
+              quick={[9 * 60, 11 * 60, 14 * 60, 16 * 60]}
               min={FIRST_START}
               max={LAST_START}
-              step={START_STEP}
-              format={clock}
             />
           ) : null}
-          <Stepper
+          <TimePick
             label={t('plan.length')}
             value={minutes}
             onChange={setMinutes}
+            quick={[15, 30, 45, 60, 90]}
             min={MIN_ITEM_MINUTES}
             max={MAX_ITEM_MINUTES}
-            step={minutes < 30 ? 5 : 15}
-            format={duration}
           />
           {areas.length > 0 ? (
             <Chips

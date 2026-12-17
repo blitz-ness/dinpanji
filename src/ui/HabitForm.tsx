@@ -16,6 +16,7 @@ import { Fold } from './today/Fold';
 import { radius, space, type } from './tokens';
 import { ICON_GROUPS } from '@/ui/icons/choices';
 import { Emblem } from '@/ui/icons/Emblem';
+import { TimePick } from '@/ui/time/TimePick';
 
 export type HabitFormValue = Omit<Habit, 'id' | 'order'>;
 
@@ -248,23 +249,15 @@ export function HabitForm({
             const { hour, minute } = parseReminderTime(r);
             return (
               <View key={i} style={styles.reminder}>
-                <View style={styles.reminderSteppers}>
-                  <Stepper
-                    label={t('builder.hour')}
-                    value={hour}
+                <View>
+                  <TimePick
+                    clock
+                    name={t('builder.reminders')}
+                    value={hour * 60 + minute}
+                    onChange={(m) => setReminder(i, Math.floor(m / 60), m % 60)}
+                    quick={[7 * 60, 8 * 60, 13 * 60, 18 * 60, 21 * 60]}
                     min={0}
-                    max={23}
-                    onChange={(h) => setReminder(i, h, minute)}
-                    format={(n) => f.number(n)}
-                  />
-                  <Stepper
-                    label={t('builder.minute')}
-                    value={minute}
-                    min={0}
-                    max={55}
-                    step={5}
-                    onChange={(m) => setReminder(i, hour, m)}
-                    format={(n) => f.time(0, n).slice(-2)}
+                    max={24 * 60 - 1}
                   />
                 </View>
                 <Pressable
@@ -328,14 +321,13 @@ export function HabitForm({
             </>
           ) : null}
           {value.kind === 'minutes' ? (
-            <Stepper
+            <TimePick
               label={t('builder.minutes')}
               value={value.target}
-              min={5}
-              max={600}
-              step={5}
               onChange={(v) => set('target', v)}
-              format={f.number}
+              quick={[5, 10, 20, 30, 60]}
+              min={1}
+              max={600}
             />
           ) : null}
           {healthSupported && linkable ? (
@@ -452,6 +444,5 @@ const styles = StyleSheet.create({
   grow: { flex: 1 },
   reminder: { gap: space.sm },
   step: { gap: space.xs },
-  reminderSteppers: { flexDirection: 'row', flexWrap: 'wrap', gap: space.lg },
   remove: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
 });

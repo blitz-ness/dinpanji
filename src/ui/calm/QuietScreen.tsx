@@ -10,12 +10,13 @@ import { AreaStrings } from '@/i18n/AreaStrings';
 import { addMove } from '@/store/actions';
 import { useAppStore, useToday } from '@/store/hooks';
 
-import { Button, Card, Chips, Choice, MenuRow, Screen } from '../components';
+import { Button, Card, Chips, MenuRow, Screen } from '../components';
 import { useDuration } from '../format';
 import { celebrate, tick } from '../motion';
 import { ProgressRing } from '../ProgressRing';
 import { useColors } from '../theme';
 import { space, type } from '../tokens';
+import { TimePick } from '@/ui/time/TimePick';
 
 const FRAME_MS = 500;
 
@@ -76,11 +77,9 @@ function QuietBody() {
   const today = useToday();
   const params = useLocalSearchParams<{ sit?: string }>();
   const [sit, setSit] = useState<Sit>(isSit(params.sit) ? params.sit : 'nothing');
-  const [picked, setPicked] = useState(5);
+  const [minutes, setMinutes] = useState(5);
   const [running, setRunning] = useState(false);
   const [done, setDone] = useState<{ sit: Sit; minutes: number } | null>(null);
-  const lengths: readonly number[] = SITS[sit].minutes;
-  const minutes = lengths.includes(picked) ? picked : (lengths[0] ?? 5);
 
   const finish = (sat: number) => {
     setRunning(false);
@@ -122,12 +121,7 @@ function QuietBody() {
           selected={[sit]}
           onToggle={setSit}
         />
-        <Choice<number>
-          label={t('body.breath.length')}
-          options={lengths.map((n) => ({ value: n, label: duration(n) }))}
-          value={minutes}
-          onChange={setPicked}
-        />
+        <TimePick label={t('body.breath.length')} value={minutes} onChange={setMinutes} quick={SITS[sit].minutes} min={1} max={60} />
         <Button
           kind="primary"
           label={t('body.breath.start')}

@@ -50,8 +50,8 @@ describe('persona', () => {
     expect(p.moves).toEqual([{ habitId: 'h1', from: '', to: '07:30', day: TODAY }]);
   });
 
-  it('rounds the sleep need to half hours between 7 and 9 hours', () => {
-    expect(cleanSleepNeed(455)).toBe(450);
+  it('keeps the sleep need between 7 and 10 hours', () => {
+    expect(cleanSleepNeed(455)).toBe(455);
     expect(cleanSleepNeed(300)).toBe(420);
     expect(cleanSleepNeed('8h')).toBe(480);
   });

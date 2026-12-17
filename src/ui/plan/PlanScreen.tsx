@@ -7,13 +7,14 @@ import { addDays } from '@/core/dates';
 import { clashes, dayList, inboxOf, MAX_CAP_MINUTES, MAX_PLAN_TEXT, MIN_CAP_MINUTES, workload, type PlanItem } from '@/core/plan/plan';
 import { addPlanItem, movePlanItems, removePlanItem, setPlanCap } from '@/store/actions';
 import { useAppStore, useAreas, useCompassOn, usePlanCap, usePlanItems, useToday } from '@/store/hooks';
-import { Button, Card, Field, Screen, SectionTitle, Stepper } from '@/ui/components';
+import { Button, Card, Field, Screen, SectionTitle } from '@/ui/components';
 import { useDuration, useFormat } from '@/ui/format';
 import { PlanCard } from './PlanCard';
 import { PlanRow, useClock } from './PlanRow';
 import { useBestHour } from './usePlan';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
+import { TimePick } from '@/ui/time/TimePick';
 
 function InboxItem({ item }: { item: PlanItem }) {
   const { t } = useTranslation();
@@ -117,14 +118,13 @@ function PlanScreenBody() {
 
       <SectionTitle info={t('plan.capHint')}>{t('plan.settings')}</SectionTitle>
       <Card>
-        <Stepper
+        <TimePick
           label={t('plan.cap')}
           value={cap}
           onChange={(v) => setPlanCap(store, v)}
+          quick={[240, 300, 360, 480]}
           min={MIN_CAP_MINUTES}
           max={MAX_CAP_MINUTES}
-          step={30}
-          format={duration}
         />
         <Text style={[type.caption, { color: colors.textMuted }]}>
           {best.learned

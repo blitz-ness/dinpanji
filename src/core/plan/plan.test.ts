@@ -35,8 +35,8 @@ describe('cleaning', () => {
       id: 'a',
       text: 'Call Rafi',
       day: '',
-      start: 540,
-      minutes: 5,
+      start: 547,
+      minutes: 2,
       deep: false,
       doneAt: 0,
       areaId: '',
@@ -51,11 +51,10 @@ describe('cleaning', () => {
     expect(cleanCap(10)).toBe(60);
   });
 
-  it('keeps every start on a quarter hour in range', () => {
+  it('keeps every start in range', () => {
     fc.assert(
       fc.property(fc.integer({ min: 0, max: 3000 }), (v) => {
         const s = cleanStart(v);
-        expect(s % 15).toBe(0);
         expect(s >= FIRST_START && s <= LAST_START).toBe(true);
       }),
     );

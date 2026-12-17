@@ -12,9 +12,9 @@ import { useDuration } from '@/ui/format';
 import { celebrate, tick, useReducedMotion } from '@/ui/motion';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
+import { TimePick } from '@/ui/time/TimePick';
 
 const LENGTHS = [1, 3, 5] as const;
-type Length = (typeof LENGTHS)[number];
 const FRAME_MS = 100;
 
 /** How big the circle is through each phase: it grows breathing in and shrinks breathing out. */
@@ -36,7 +36,7 @@ function BreatheBody() {
   const params = useLocalSearchParams<{ pattern?: string; minutes?: string }>();
   const quickLength = LENGTHS.find((n) => String(n) === params.minutes);
   const [pattern, setPattern] = useState<BreathPattern>(isBreathPattern(params.pattern) ? params.pattern : 'sigh');
-  const [length, setLength] = useState<Length>(quickLength ?? 3);
+  const [length, setLength] = useState<number>(quickLength ?? 3);
   const [startedAt, setStartedAt] = useState<number | null>(() => (quickLength ? Date.now() : null));
   const [now, setNow] = useState(() => (quickLength ? Date.now() : 0));
   const [done, setDone] = useState<number | null>(null);
@@ -125,12 +125,7 @@ function BreatheBody() {
             value={pattern}
             onChange={setPattern}
           />
-          <Choice<Length>
-            label={t('body.breath.length')}
-            options={LENGTHS.map((n) => ({ value: n, label: duration(n) }))}
-            value={length}
-            onChange={setLength}
-          />
+          <TimePick label={t('body.breath.length')} value={length} onChange={setLength} quick={LENGTHS} min={1} max={60} />
           <Button kind="primary" label={done !== null ? t('body.breath.again') : t('body.breath.start')} onPress={start} />
         </Card>
       )}

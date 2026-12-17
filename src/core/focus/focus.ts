@@ -9,7 +9,9 @@ import { addDays, dayKey, isDayKey, startOfWeek, type DayKey } from '../dates';
 import { DAY_PARTS, dayPartOf, type DayPart } from '../habits/stats';
 
 export const FOCUS_PRESETS = [15, 25, 50, 90] as const;
-export const MIN_FOCUS_MINUTES = 5;
+export const MIN_FOCUS_MINUTES = 1;
+/** Just five minutes, to get going; less than this left of a habit isn't worth a timer of its own. */
+export const SHORT_FOCUS_MINUTES = 5;
 export const MAX_FOCUS_MINUTES = 180;
 export const DEFAULT_FOCUS_MINUTES = 25;
 export const SCOREBOARD_WEEKS = 8;
@@ -54,7 +56,7 @@ export function clampMinutes(minutes: number): number {
 /** A good first length for a habit: what is left of today's target, or 25 minutes. */
 export function suggestedMinutes(target: number, doneToday: number): number {
   const left = target - doneToday;
-  return left >= MIN_FOCUS_MINUTES ? clampMinutes(left) : DEFAULT_FOCUS_MINUTES;
+  return left >= SHORT_FOCUS_MINUTES ? clampMinutes(left) : DEFAULT_FOCUS_MINUTES;
 }
 
 export function startRun(habitId: string, plannedMinutes: number, now: number): FocusRun {

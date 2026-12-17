@@ -61,7 +61,7 @@ describe('focus run', () => {
   });
 
   it('clamps lengths and suggests what is left of a target', () => {
-    expect(clampMinutes(1)).toBe(5);
+    expect(clampMinutes(0)).toBe(1);
     expect(clampMinutes(500)).toBe(180);
     expect(clampMinutes(Number.NaN)).toBe(25);
     expect(suggestedMinutes(60, 20)).toBe(40);
@@ -74,7 +74,7 @@ describe('focus run', () => {
     expect(normaliseRun({ startedAt: 'x', plannedMinutes: 25 })).toBeNull();
     expect(normaliseRun({ startedAt: T0, plannedMinutes: 2, pausedMs: -5 })).toEqual({
       habitId: '',
-      plannedMinutes: 5,
+      plannedMinutes: 2,
       startedAt: T0,
       pausedAt: null,
       pausedMs: 0,

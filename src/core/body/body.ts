@@ -16,9 +16,9 @@ export const MAX_MOVE_MINUTES = 600;
 /** WHO: at least 150 minutes of moderate activity a week, strength on 2 days. */
 export const DEFAULT_TARGETS = { endurance: 150, strength: 2, mobility: 2 } as const;
 export const TARGET_LIMITS = {
-  endurance: { min: 30, max: 600, step: 15 },
-  strength: { min: 1, max: 7, step: 1 },
-  mobility: { min: 1, max: 7, step: 1 },
+  endurance: { min: 30, max: 600 },
+  strength: { min: 1, max: 7 },
+  mobility: { min: 1, max: 7 },
 } as const;
 export type Targets = { endurance: number; strength: number; mobility: number };
 
