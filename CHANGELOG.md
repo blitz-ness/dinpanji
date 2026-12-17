@@ -6,6 +6,8 @@ change anything.
 
 ## Unreleased
 
+- **Meet your pet:** when you start, it shows you in about 20 seconds what the app is for. Skip it any time.
+- **A tour of the app:** your pet takes you from page to page and points at the buttons. You can leave at any step, and watch or take both again under Settings, Help.
 - **Today in order:** habits are grouped into morning, afternoon, evening and any time, and follow the time of their first reminder.
 - **Turn the planet:** swipe left or right to spin it to another habit, or use the arrows beside it. This replaces Not now.
 - **Your health in pictures:** seven rings for the week, a drawn watch, phone and computer with their figures on the screen, charts for everything from Health Connect, and four drawn tiles for eating well.

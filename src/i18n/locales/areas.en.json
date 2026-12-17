@@ -2636,5 +2636,50 @@
     "vo2Read": "From your watch",
     "vo2Goal": "Goal",
     "vo2Set": "Set a goal"
+  },
+  "guide": {
+    "skip": "Skip",
+    "next": "Next",
+    "done": "Got it",
+    "part": "Part {{n}} of {{total}}",
+    "tourYes": "Show me around",
+    "tourNo": "I'll find my own way",
+    "firstHabit": "Pick my first habit",
+    "intro": {
+      "hello": {
+        "noName": "Hi, I'm your companion!",
+        "title": "Hi, I'm {{name}}!",
+        "line": "I start as a seed. Let's grow together."
+      },
+      "habit": {
+        "title": "One small habit",
+        "line": "Tap once when it's done. On a hard day, the tiny version counts too."
+      },
+      "grow": {
+        "title": "I grow with you",
+        "line": "Each day you do something, I get a little bigger. Miss a day and nothing is lost."
+      },
+      "areas": {
+        "title": "Room for the rest of life",
+        "line": "Sleep, plans, focus, reading, money, people. Open only what you need."
+      },
+      "yours": {
+        "title": "Your notes stay yours",
+        "line": "On your device, and in your own Google Drive if you want them on your other devices."
+      },
+      "ready": {
+        "title": "Shall I show you around?",
+        "line": "It takes less than a minute."
+      }
+    },
+    "tour": {
+      "first": "This is Today. Your first habit starts with this button.",
+      "main": "This is Today. Your next habit sits on my planet. When it's done, tap here.",
+      "focus": "Need some quiet? The focus timer is up here.",
+      "trends": "Here you can see what helps you and what doesn't.",
+      "life": "Sleep, plans, body, reading, money: it all lives here. Open only what you need.",
+      "pet": "This is my home. Your persona and the settings are here too.",
+      "end": "That's all! One small habit is enough for today."
+    }
   }
 }

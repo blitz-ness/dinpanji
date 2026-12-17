@@ -5,6 +5,7 @@
  *
  * Today loads this with import(), so on the web it stays out of the first load.
  */
+import { Spot } from '@/ui/guide/Spot';
 import { router, type Href } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -348,7 +349,7 @@ export function TodayWorld({
         ) : null}
 
         {quiet ? null : (
-          <View style={styles.keys}>
+          <Spot id="main" style={styles.keys}>
             <Button kind="primary" label={main.label} onPress={main.go} />
             {next && !running ? (
               <View style={styles.others}>
@@ -365,7 +366,7 @@ export function TodayWorld({
                 ) : null}
               </View>
             ) : null}
-          </View>
+          </Spot>
         )}
         <Sheet />
       </View>

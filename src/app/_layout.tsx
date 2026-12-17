@@ -13,6 +13,7 @@ import { StoreProvider } from '@/store/StoreProvider';
 import { SyncProvider } from '@/store/SyncProvider';
 import { CheerHost } from '@/ui/cheer/CheerHost';
 import { FocusKeeper } from '@/ui/focus/focusRun';
+import { GuideHost } from '@/ui/guide/GuideHost';
 import { LockGate } from '@/ui/lock/LockGate';
 import { useColors } from '@/ui/theme';
 import { WidgetSync } from '@/widgets/WidgetSync';
@@ -51,6 +52,7 @@ export default function RootLayout() {
                 }}
               />
               <CheerHost />
+              <GuideHost />
             </LockGate>
           </SyncProvider>
         </LanguageGate>

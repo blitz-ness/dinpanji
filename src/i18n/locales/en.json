@@ -180,7 +180,9 @@
       "start": "Just start"
     },
     "remindersOnlyPhone": "Reminders work in the phone app.",
-    "profile": "Your persona"
+    "profile": "Your persona",
+    "intro": "Watch the intro",
+    "tour": "Take the tour"
   },
   "reminders": {
     "channel": "Habit reminders",

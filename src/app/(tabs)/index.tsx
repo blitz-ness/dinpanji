@@ -29,6 +29,7 @@ import {
 import { VALUES } from '@/store/rows';
 import { Button, IconKey, List, Screen } from '@/ui/components';
 import { useFormat } from '@/ui/format';
+import { Spot } from '@/ui/guide/Spot';
 import { HabitRow } from '@/ui/HabitRow';
 import { OneThingCard } from '@/ui/OneThingCard';
 import type { PetCue } from '@/ui/pet/PetArt';
@@ -140,9 +141,11 @@ export default function TodayScreen() {
       }
       right={
         <View style={styles.keys}>
-          <IconKey onSky label={t('today.focusKey')} onPress={() => router.push('/focus')}>
-            {(color) => <TabIcon name="focus" color={color} size={22} />}
-          </IconKey>
+          <Spot id="focus">
+            <IconKey onSky label={t('today.focusKey')} onPress={() => router.push('/focus')}>
+              {(color) => <TabIcon name="focus" color={color} size={22} />}
+            </IconKey>
+          </Spot>
           {activeCount > 0 ? (
             <IconKey primary label={t('today.newHabit')} onPress={() => router.push('/habit/new')}>
               {(color) => <TabIcon name="plus" color={color} size={22} />}

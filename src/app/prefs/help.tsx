@@ -5,6 +5,7 @@ import { Linking, Text } from 'react-native';
 
 import { PRIVACY_URL, bugReportUrl, versionLabel } from '@/core/feedback';
 import { Card, MenuRow, Screen } from '@/ui/components';
+import { setGuide } from '@/ui/guide/guide';
 import { useColors } from '@/ui/theme';
 import { type } from '@/ui/tokens';
 
@@ -20,6 +21,8 @@ export default function HelpPrefs() {
     <Screen back title={t('settings.help')}>
       <Card>
         <Text style={[type.body, { color: colors.text }]}>{t('settings.helpBody')}</Text>
+        <MenuRow title={t('settings.intro')} onPress={() => setGuide('intro')} />
+        <MenuRow title={t('settings.tour')} onPress={() => setGuide('tour')} />
         <MenuRow title={t('settings.report')} detail={t('settings.reportHint')} onPress={() => void Linking.openURL(bugReportUrl(app))} />
         <MenuRow title={t('settings.privacy')} onPress={() => void Linking.openURL(PRIVACY_URL)} />
       </Card>
