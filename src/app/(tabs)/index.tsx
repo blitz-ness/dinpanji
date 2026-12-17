@@ -20,6 +20,7 @@ import {
   useCompassOn,
   useDeviceId,
   useHabits,
+  useHabitsByHand,
   useHour,
   useLogs,
   useReviews,
@@ -39,6 +40,8 @@ import { PartTitle } from '@/ui/today/PartTitle';
 import { skyFor } from '@/ui/today/sky';
 import { skies, space } from '@/ui/tokens';
 import { UpdateBanner } from '@/ui/update/UpdateBanner';
+
+const arrange = () => router.push('/arrange');
 
 // The pet and everything it can say load on their own, so the habits show first.
 const TodayWorld = lazy(() => import('@/ui/chunk').then((m) => ({ default: m.TodayWorld })));
@@ -64,7 +67,8 @@ export default function TodayScreen() {
   const reviews = useReviews();
   const due = useMemo(() => reviewDue(habits, reviews, today, weekStart), [habits, reviews, today, weekStart]);
   const weekThing = useMemo(() => currentOneThing(reviews, today, weekStart), [reviews, today, weekStart]);
-  const view = useMemo(() => buildToday(habits, logs, today, weekStart), [habits, logs, today, weekStart]);
+  const byHand = useHabitsByHand();
+  const view = useMemo(() => buildToday(habits, logs, today, weekStart, byHand), [habits, logs, today, weekStart, byHand]);
   const activeCount = habits.filter((h) => !h.archived).length;
 
   // A low Charge makes it a gentle day, where tiny versions lead.
@@ -104,7 +108,7 @@ export default function TodayScreen() {
   const rows = (items: TodayItem[]) => (
     <List inset={48}>
       {items.map((item) => (
-        <HabitRow key={item.habit.id} item={item} onTap={onTap} onTiny={onTiny} />
+        <HabitRow key={item.habit.id} item={item} onTap={onTap} onTiny={onTiny} onHold={activeCount > 1 ? arrange : undefined} />
       ))}
     </List>
   );
@@ -176,9 +180,9 @@ export default function TodayScreen() {
         <>
           {alone
             ? null
-            : groups.map((g) => (
+            : groups.map((g, i) => (
                 <View key={g.part} style={styles.group}>
-                  <PartTitle part={g.part} now={g.part === partOfDay(hour)} />
+                  <PartTitle part={g.part} now={g.part === partOfDay(hour)} onArrange={i === 0 && activeCount > 1 ? arrange : undefined} />
                   {rows(g.items)}
                 </View>
               ))}

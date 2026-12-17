@@ -13,6 +13,7 @@ export { NewHabit } from './NewHabit';
 export { default as ProfileScreen, dailyLearning, HealthScreen } from './persona/ProfileScreen';
 export { default as Welcome } from './persona/Welcome';
 export { GuessLine } from './predict/Hints';
+export { Arrange } from './today/Arrange';
 export { TodayWorld } from './today/TodayWorld';
 export { CheerScreen } from './cheer/CheerScreen';
 export { Intro } from './guide/Intro';

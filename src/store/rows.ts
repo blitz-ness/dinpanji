@@ -76,6 +76,8 @@ export const TABLES = {
 } as const;
 export const VALUES = {
   habitLimit: 'habitLimit',
+  /** True once the person put their habits in an order of their own; until then reminders decide. */
+  habitsByHand: 'habitsByHand',
   petName: 'petName',
   petColor: 'petColor',
   petHidden: 'petHidden',

@@ -34,6 +34,7 @@
     "everyNDays": "Every few days"
   },
   "today": {
+    "arrange": "Change the order",
     "title": "Today",
     "summary": "{{done}} of {{total}} done",
     "allDone": "All done for today. Well done.",

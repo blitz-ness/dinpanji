@@ -2932,5 +2932,13 @@
     "with": "Made with",
     "also": "Also {{names}}",
     "marks": "The logos belong to their owners, who have no part in Sirel."
+  },
+  "arrange": {
+    "title": "Your order",
+    "info": "Drag a habit by its two lines, or tap it for up and down keys. Move it past a heading to put it in another part of the day. Until you move something, habits follow the time of their first reminder.",
+    "pick": "Shows the keys to move it",
+    "up": "Move {{name}} up",
+    "down": "Move {{name}} down",
+    "byReminder": "Order by reminder time"
   }
 }
