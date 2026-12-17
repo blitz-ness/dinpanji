@@ -17,6 +17,7 @@ change anything.
 - **A shorter Reflect:** five parts show at first, and the rest are one tap away.
 - **Meet your pet:** when you start, a 16-second animated clip shows it waking up, running past its first habits and growing with them. Skip it any time.
 - **A tour of the app:** your pet takes you from page to page and points at the buttons. You can leave at any step, and watch or take both again under Settings, Help.
+- **Time in apps counts right (Android):** an app's time no longer stops when you move between its screens, or runs on through a restart. Work hours read from your phone's apps get more exact too.
 - **Today in order:** habits are grouped into morning, afternoon, evening and any time, and follow the time of their first reminder.
 - **Turn the planet:** swipe left or right to spin it to another habit, or use the arrows beside it. This replaces Not now.
 - **Your health in pictures:** seven rings for the week, a drawn watch, phone and computer with their figures on the screen, charts for everything from Health Connect, and four drawn tiles for eating well.

@@ -26,6 +26,8 @@ internal fun usageGranted(ctx: Context): Boolean {
 internal fun appSpans(stats: UsageStatsManager, from: Long, to: Long, wanted: Set<String>): List<AppSpan> {
   val out = ArrayList<AppSpan>()
   val open = HashMap<String, Long>()
+  /** The screen each open app showed last. */
+  val screen = HashMap<String, String?>()
   fun close(pkg: String, at: Long, still: Boolean = false) {
     val since = open.remove(pkg) ?: return
     if (at > since) out.add(AppSpan(pkg, since, at, still))
@@ -37,10 +39,16 @@ internal fun appSpans(stats: UsageStatsManager, from: Long, to: Long, wanted: Se
     val pkg = event.packageName ?: continue
     when (event.eventType) {
       // ACTIVITY_RESUMED (MOVE_TO_FOREGROUND before Android 10)
-      1 -> if (pkg in wanted && !open.containsKey(pkg)) open[pkg] = event.timeStamp
-      // ACTIVITY_PAUSED (MOVE_TO_BACKGROUND), and ACTIVITY_STOPPED
-      2, 23 -> close(pkg, event.timeStamp)
-      UsageEvents.Event.SCREEN_NON_INTERACTIVE -> for (p in open.keys.toList()) close(p, event.timeStamp)
+      1 -> if (pkg in wanted) {
+        screen[pkg] = event.className
+        if (!open.containsKey(pkg)) open[pkg] = event.timeStamp
+      }
+      // ACTIVITY_PAUSED (MOVE_TO_BACKGROUND)
+      2 -> close(pkg, event.timeStamp)
+      // ACTIVITY_STOPPED: an app's old screen stops only after its next one is in front, and that one goes on.
+      23 -> if (screen[pkg] == event.className) close(pkg, event.timeStamp)
+      // DEVICE_SHUTDOWN and DEVICE_STARTUP: a phone that goes off with an app open never says that it closed.
+      UsageEvents.Event.SCREEN_NON_INTERACTIVE, 26, 27 -> for (p in open.keys.toList()) close(p, event.timeStamp)
     }
   }
   val end = minOf(to, System.currentTimeMillis())
