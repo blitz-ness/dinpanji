@@ -31,6 +31,9 @@ export interface Highlight {
   text: string;
   note: string;
   areaId: string;
+  /** The last day it was asked about, and how many times in a row it was remembered; see recall.ts. */
+  seenOn?: DayKey;
+  step?: number;
 }
 
 /** The book id of reading logged without naming a book. */
@@ -97,7 +100,12 @@ export function normaliseHighlight(id: unknown, row: Record<string, unknown>): H
   const text = cleanHighlight(typeof row.text === 'string' ? row.text : '');
   const note = clean(row.note, MAX_HIGHLIGHT_NOTE);
   if (!text && !note) return null;
-  return { id, bookId: row.bookId, day: row.day, text, note, areaId: typeof row.areaId === 'string' ? row.areaId : '' };
+  const out: Highlight = { id, bookId: row.bookId, day: row.day, text, note, areaId: typeof row.areaId === 'string' ? row.areaId : '' };
+  if (isDayKey(row.seenOn)) {
+    out.seenOn = row.seenOn;
+    out.step = typeof row.step === 'number' && Number.isInteger(row.step) && row.step > 0 ? row.step : 0;
+  }
+  return out;
 }
 
 export function normaliseReadDay(row: Record<string, unknown>): ReadDay | null {

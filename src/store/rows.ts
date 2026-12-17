@@ -460,7 +460,14 @@ export function tableToBooks(table: Table): Book[] {
 }
 
 export function highlightToRow(h: Highlight): Row {
-  return { bookId: h.bookId, day: h.day, text: h.text, note: h.note, areaId: h.areaId };
+  return {
+    bookId: h.bookId,
+    day: h.day,
+    text: h.text,
+    note: h.note,
+    areaId: h.areaId,
+    ...(h.seenOn ? { seenOn: h.seenOn, step: h.step ?? 0 } : {}),
+  };
 }
 
 export function tableToHighlights(table: Table): Highlight[] {

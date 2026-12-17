@@ -13,6 +13,7 @@ import { useFormat } from '@/ui/format';
 import { HighlightForm } from './Highlight';
 import { BookField } from './BookField';
 import { LogReading } from './LogReading';
+import { RecallCard } from './RecallCard';
 import { celebrate } from '@/ui/motion';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
@@ -112,6 +113,7 @@ function ReadingScreenBody() {
   return (
     <Screen back title={t('reading.title')} scene="reading" say={t('scene.reading')} info={t('reading.intro')}>
       <LogReading reading={shelf.reading} today={today} />
+      <RecallCard today={today} />
 
       {shelf.reading.length > 0 ? <SectionTitle>{t('reading.now')}</SectionTitle> : null}
       {shelf.reading.length > 0 ? shelfOf(shelf.reading) : null}

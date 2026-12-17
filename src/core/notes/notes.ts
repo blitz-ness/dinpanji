@@ -15,6 +15,7 @@
  * - season: a look back at one of the six Bengali seasons.
  * - challenge: one hard thing for the year (The Comfort Crisis's misogi);
  *   `done` once you did it.
+ * - enough: what is enough for you (The Psychology of Money), one line.
  * - craving: how strong the pull was on one day of a dopamine reset.
  *
  * Every kind uses `day`, `text`, `tag` and `done` in its own way; the
@@ -22,7 +23,7 @@
  */
 import { addDays, daysBetween, isDayKey, type DayKey } from '../dates';
 
-export const NOTE_KINDS = ['ikigai', 'value', 'friction', 'win', 'worry', 'energy', 'season', 'craving', 'challenge'] as const;
+export const NOTE_KINDS = ['ikigai', 'value', 'friction', 'win', 'worry', 'energy', 'season', 'craving', 'challenge', 'enough'] as const;
 export type NoteKind = (typeof NOTE_KINDS)[number];
 
 export const IKIGAI_PARTS = ['love', 'good', 'need', 'paid', 'purpose'] as const;
@@ -86,6 +87,8 @@ export function singleId(kind: NoteKind, tag: string, day?: DayKey): string | nu
     case 'season':
     case 'challenge':
       return `${kind}-${tag}`;
+    case 'enough':
+      return kind;
     case 'craving':
       return day ? `craving-${day}` : null;
     default:

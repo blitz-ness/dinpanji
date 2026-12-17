@@ -2463,5 +2463,24 @@
     "messageOver": "My promise to you, “{{habit}}”, ended on {{until}}.",
     "messageKept_one": "I did it on {{n}} day.",
     "messageKept_other": "I did it on {{n}} days."
+  },
+  "recall": {
+    "title": "Do you remember?",
+    "info": "Lines you kept come back after 2 days, then 7, 21, 60 and 150. Try to say each one before you look: that effort is what makes it stay. If it's gone, it simply starts again. At most three a day.",
+    "rest": "How does it go on?",
+    "what": "What did you keep from this book?",
+    "show": "Show it",
+    "yes": "I remembered",
+    "no": "Not this time",
+    "back_one": "That one comes back tomorrow.",
+    "back_other": "That one comes back in {{n}} days."
+  },
+  "enough": {
+    "title": "What's enough for me",
+    "info": "Without a line of your own, enough keeps moving. Write what a good life costs you and what you'd stop chasing. You'll see it again at each month's look back. No amounts needed.",
+    "label": "Enough for me is…",
+    "hint": "What you need for a good life, and what you can stop chasing",
+    "edit": "Change it",
+    "line": "Enough for me: {{text}}"
   }
 }

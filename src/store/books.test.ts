@@ -3,8 +3,19 @@ import { describe, expect, it } from 'vitest';
 
 import { NO_BOOK, readMinutes } from '@/core/reading/reading';
 
-import { addBook, addHighlight, clearReading, logReading, removeBook, setBookStatus, setMoneyMonth, setReadDay } from './actions';
-import { TABLES, tableToBooks, tableToHighlights, tableToMoneyMonths, tableToReadDays } from './rows';
+import {
+  addBook,
+  addHighlight,
+  clearReading,
+  logReading,
+  markRecalled,
+  removeBook,
+  setBookStatus,
+  setMoneyMonth,
+  setReadDay,
+} from './actions';
+import { setEnough } from './notes';
+import { highlightToRow, TABLES, tableToBooks, tableToHighlights, tableToMoneyMonths, tableToNotes, tableToReadDays } from './rows';
 
 const DAY = '2026-12-13';
 
@@ -76,5 +87,23 @@ describe('money and reading', () => {
     expect(readMinutes(days, '2026-12-07', DAY)).toBe(50);
     clearReading(store, DAY);
     expect(tableToReadDays(store.getTable(TABLES.readDays))).toEqual([{ bookId: NO_BOOK, day: '2026-12-12', minutes: 5 }]);
+  });
+
+  it('keeps when a highlight was last asked about, and what is enough', () => {
+    const store = createMergeableStore('a');
+    const book = addBook(store, 'Deep Work', '', 'reading', '2026-12-01', 1)!;
+    const id = addHighlight(store, book, '2026-12-01', 'Depth is rare', '', '')!;
+    markRecalled(store, id, '2026-12-03', 1);
+    markRecalled(store, 'gone', '2026-12-03', 1);
+    const [line, ...rest] = tableToHighlights(store.getTable(TABLES.highlights));
+    expect(line).toMatchObject({ id, text: 'Depth is rare', seenOn: '2026-12-03', step: 1 });
+    expect(rest).toEqual([]);
+    expect(tableToHighlights({ [id]: highlightToRow(line!) })).toEqual([line]);
+
+    setEnough(store, ' A roof, good food ', '2026-12-01');
+    setEnough(store, 'A roof and time', '2026-12-02');
+    expect(tableToNotes(store.getTable(TABLES.notes)).map((n) => [n.id, n.text])).toEqual([['enough', 'A roof and time']]);
+    setEnough(store, ' ', '2026-12-03');
+    expect(tableToNotes(store.getTable(TABLES.notes))).toEqual([]);
   });
 });

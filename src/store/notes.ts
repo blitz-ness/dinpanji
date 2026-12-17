@@ -107,6 +107,14 @@ export function setChallenge(store: AnyStore, year: string, text: string, today:
     );
 }
 
+/** What is enough for you; an empty text removes it. */
+export function setEnough(store: AnyStore, text: string, today: DayKey): void {
+  const id = singleId('enough', '')!;
+  const clean = cleanNoteText('enough', text);
+  if (!clean) store.delRow(TABLES.notes, id);
+  else store.setRow(TABLES.notes, id, noteToRow({ id, kind: 'enough', day: today, text: clean, tag: '', done: false }));
+}
+
 /** How strong the pull was today, 1 to 5. */
 export function setCraving(store: AnyStore, day: DayKey, level: number): void {
   if (!Number.isInteger(level) || level < 1 || level > 5) return;

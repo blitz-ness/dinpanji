@@ -24,6 +24,7 @@ import { SkyBack } from '../world/SkyBack';
 const NotebookCard = lazy(() => import('@/ui/books').then((m) => ({ default: m.NotebookCard })));
 const ResetCard = lazy(() => import('@/ui/books').then((m) => ({ default: m.ResetCard })));
 const PeopleCard = lazy(() => import('@/ui/people/PeopleCard').then((m) => ({ default: m.PeopleCard })));
+const RecallCard = lazy(() => import('@/ui/reading/area').then((m) => ({ default: m.RecallCard })));
 const MoneyCard = lazy(() => import('@/ui/money/area').then((m) => ({ default: m.MoneyCard })));
 
 /** Under the sky of Life: anything due today, then one new area to try. */
@@ -48,6 +49,7 @@ export function GardenBody() {
         {on('reflect') ? <NotebookCard today={today} /> : null}
         {on('attention') ? <ResetCard today={today} /> : null}
         {on('people') ? <PeopleCard today={today} /> : null}
+        {on('reading') ? <RecallCard today={today} /> : null}
         {on('money') ? <MoneyCard today={today} /> : null}
       </Suspense>
 

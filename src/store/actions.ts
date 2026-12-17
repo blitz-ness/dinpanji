@@ -670,6 +670,11 @@ export function addHighlight(store: AnyStore, bookId: string, day: DayKey, text:
   return id;
 }
 
+/** Notes the answer to a recall question; see core/reading/recall.ts. */
+export function markRecalled(store: AnyStore, id: string, seenOn: DayKey, step: number): void {
+  if (store.hasRow(TABLES.highlights, id)) store.setPartialRow(TABLES.highlights, id, { seenOn, step });
+}
+
 export function removeHighlight(store: AnyStore, id: string): void {
   store.delRow(TABLES.highlights, id);
 }

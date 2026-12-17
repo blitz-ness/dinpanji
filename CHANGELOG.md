@@ -19,6 +19,8 @@ change anything.
 - **The habit that lifts the others:** Trends shows which habit goes with your best days, once there are enough days to tell.
 - **Not sure which habit?** Place the ideas on a small map of how much each helps and how easy it is, and start with the best one.
 - **A pact with a friend:** promise a friend you'll keep a habit for 7, 14 or 30 days, and send them how it's going. You send every message yourself.
+- **Remember what you read:** lines you keep come back after 2 days, then 7, 21, 60 and 150, as a question first. At most three a day, on Life and Reading.
+- **What's enough for me:** write it once in Money, and see it again at each month's look back.
 - **Import what you want:** see every habit in the file with its days, pick the ones to bring in, and make each a new habit or join it to one you have. A message tells you what came in.
 - **Import says what it can read:** the supported apps are listed under the import button.
 - **Turn off encryption** any time. Your other devices tell you when one of them has stopped encrypting, and turning it on again lets you pick a new passphrase.
