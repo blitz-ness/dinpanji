@@ -1,7 +1,7 @@
 /**
  * The pet: a leafy creature drawn in code and rigged in layers. Stage sets its shape, mood sets
- * its face and traits add what it wears; on top of that it breathes, blinks, looks around and
- * plays short acts (a wave, a cheer, a dance). See ADR 57.
+ * its face and traits add what it wears; on top of that it breathes, shifts its weight, blinks and
+ * plays short acts (a wave, a jog, a dance) that suit the page and how you are. See ADR 57 and 63.
  *
  * Every layer is its own drawing inside an Animated.View, so all motion is transforms and opacity
  * on the native thread. With reduced motion on, the pet holds still poses instead.
@@ -11,7 +11,8 @@ import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from '
 import { Animated, Easing, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import type { PetColor, PetStageId, PetTrait } from '@/core/pet';
-import { faceFor, idleAct, isAsleep, type PetAct, type PetPose } from '@/core/pet/acts';
+import { faceFor, greeting, idleAct, isAsleep, pace, type PetAct, type PetPose } from '@/core/pet/acts';
+import type { PetCondition } from '@/core/pet/condition';
 
 import { useReducedMotion } from '../motion';
 import { petPalette as P } from '../tokens';
@@ -32,20 +33,38 @@ export interface PetArtProps {
   traits: PetTrait[];
   size: number;
   cue?: PetCue;
+  /** What belongs to the page it is on. Pass the same array each time. */
+  does?: readonly PetAct[];
+  /** How you are today; see LivePet. */
+  condition?: PetCondition;
 }
+
+const NOTHING: readonly PetAct[] = [];
+/** Heavy lids: how far open the eyes are when you are tired. */
+const SLEEPY = 0.62;
+
+/** The acts with something flying out around it. */
+const BURSTS: ReadonlySet<PetAct> = new Set<PetAct>(['cheer', 'dance', 'giggle', 'flip', 'twirl', 'bounce', 'pump', 'hug']);
 
 type Values = ReturnType<typeof makeValues>;
 
 function makeValues() {
+  const sway = new Animated.Value(0);
+  const armL = new Animated.Value(0);
+  const armR = new Animated.Value(0);
+  const swing = Animated.multiply(sway, 0.05);
   return {
     breath: new Animated.Value(0),
-    sway: new Animated.Value(0),
+    sway,
+    /** The arms as drawn: the act's own move, and a little swing with the body. Only ever interpolated, which a sum does as a value does. */
+    swingL: Animated.subtract(armL, swing) as unknown as Animated.Value,
+    swingR: Animated.add(armR, swing) as unknown as Animated.Value,
     blink: new Animated.Value(1),
     lookX: new Animated.Value(0),
     lookY: new Animated.Value(0),
     /** 0 hangs down, 1 points up. */
-    armL: new Animated.Value(0),
-    armR: new Animated.Value(0),
+    armL,
+    armR,
     hop: new Animated.Value(0),
     /** Below 0 it is squashed, above 0 stretched. */
     squash: new Animated.Value(0),
@@ -165,6 +184,78 @@ function move(v: Values, act: PetAct): Animated.CompositeAnimation {
         ]),
       ]);
     }
+    case 'hop':
+      return sequence([jump(v, 0.45), jump(v, 0.6)]);
+    case 'jog': {
+      const stride = (front: Animated.Value, behind: Animated.Value, side: 1 | -1) =>
+        parallel([
+          to(front, 0.5, 150),
+          to(behind, 0.05, 150),
+          to(v.tilt, side * 0.25, 150),
+          sequence([to(v.hop, 0.28, 75), to(v.hop, 0, 75)]),
+        ]);
+      const left = () => stride(v.armL, v.armR, 1);
+      const right = () => stride(v.armR, v.armL, -1);
+      return sequence([
+        ...[left, right, left, right, left, right, left, right, left, right].map((s) => s()),
+        parallel([settle(v.armL), settle(v.armR), settle(v.tilt)]),
+      ]);
+    }
+    case 'clap': {
+      const clap = () =>
+        sequence([
+          parallel([to(v.armL, 0.85, 110), to(v.armR, 0.85, 110), to(v.squash, 0.4, 110)]),
+          parallel([to(v.armL, 1.08, 90), to(v.armR, 1.08, 90), to(v.squash, -0.3, 90)]),
+        ]);
+      return sequence([clap(), clap(), clap(), clap(), parallel([settle(v.armL), settle(v.armR), settle(v.squash)])]);
+    }
+    case 'think':
+      return sequence([
+        parallel([to(v.armR, 0.72, 300), to(v.tilt, 0.45, 350), to(v.lookX, 0.6, 300), to(v.lookY, -1, 300)]),
+        delay(900),
+        parallel([to(v.lookX, -0.6, 350), to(v.tilt, 0.2, 350)]),
+        delay(700),
+        parallel([settle(v.armR), settle(v.tilt), to(v.lookX, 0, 220), to(v.lookY, 0, 220)]),
+      ]);
+    case 'read': {
+      // Along a line, back to its start and on to the next.
+      const line = () => sequence([to(v.lookX, 0.9, 650, Easing.linear), to(v.lookX, -0.9, 160)]);
+      return sequence([
+        parallel([to(v.lookY, 1, 220), to(v.lookX, -0.9, 220), to(v.armL, 0.28, 260), to(v.armR, 0.28, 260), to(v.tilt, -0.15, 260)]),
+        line(),
+        line(),
+        line(),
+        parallel([to(v.lookX, 0, 200), to(v.lookY, 0, 200), settle(v.armL), settle(v.armR), settle(v.tilt)]),
+      ]);
+    }
+    case 'nod': {
+      const dip = () => sequence([to(v.squash, -0.45, 230), to(v.squash, 0.1, 260)]);
+      return sequence([dip(), dip(), dip(), settle(v.squash)]);
+    }
+    case 'inhale':
+      return sequence([
+        parallel([to(v.armL, 0.5, 1900), to(v.armR, 0.5, 1900), to(v.squash, 1, 1900)]),
+        delay(350),
+        parallel([to(v.armL, 0, 2300), to(v.armR, 0, 2300), to(v.squash, -0.25, 2300)]),
+        settle(v.squash),
+      ]);
+    case 'hug':
+      return parallel([
+        burst,
+        sequence([
+          parallel([to(v.armL, 0.5, 260), to(v.armR, 0.5, 260), to(v.squash, 0.3, 260)]),
+          parallel([to(v.armL, 0.12, 260), to(v.armR, 0.12, 260), to(v.squash, -0.5, 260)]),
+          to(v.tilt, 0.35, 420),
+          to(v.tilt, -0.35, 640),
+          parallel([settle(v.armL), settle(v.armR), settle(v.squash), settle(v.tilt)]),
+        ]),
+      ]);
+    case 'stir':
+      return sequence([
+        parallel([to(v.tilt, 0.35, 900), to(v.squash, -0.35, 900), to(v.armR, 0.14, 900)]),
+        delay(1400),
+        parallel([to(v.tilt, 0, 1100), to(v.squash, 0, 1100), to(v.armR, 0, 1100)]),
+      ]);
     case 'look':
       return sequence([
         parallel([to(v.lookX, -1, 180), to(v.tilt, -0.3, 260)]),
@@ -176,22 +267,26 @@ function move(v: Values, act: PetAct): Animated.CompositeAnimation {
   }
 }
 
-export const PetArt = memo(function PetArt({ stage, mood, color, traits, size, cue }: PetArtProps) {
+export const PetArt = memo(function PetArt({ stage, mood, color, traits, size, cue, does = NOTHING, condition = 'steady' }: PetArtProps) {
   const reduced = useReducedMotion();
   const seen = useIsFocused();
   const [v] = useState(makeValues);
   const [act, setAct] = useState<PetAct | null>(null);
   const playing = useRef<{ stop: () => void } | null>(null);
+  const last = useRef<PetAct | null>(null);
   const alive = seen && !reduced;
   const s = shapeFor(stage);
-  const face = faceFor(mood, act);
+  const face = faceFor(mood, act, condition);
+  const speed = pace(mood, condition);
+  const lids = condition === 'tired' ? SLEEPY : 1;
   const asleep = isAsleep(mood);
   const focusing = mood === 'focusing';
 
   const play = useCallback(
     (next: PetAct) => {
       playing.current?.stop();
-      for (const value of [v.armL, v.armR, v.hop, v.squash, v.tilt, v.lookX, v.burst, v.flip, v.twirl]) value.setValue(0);
+      for (const value of [v.armL, v.armR, v.hop, v.squash, v.tilt, v.lookX, v.lookY, v.burst, v.flip, v.twirl]) value.setValue(0);
+      last.current = next;
       setAct(next);
       if (reduced) {
         // A still pose for a moment, then back to rest.
@@ -201,6 +296,7 @@ export const PetArt = memo(function PetArt({ stage, mood, color, traits, size, c
         const timer = setTimeout(() => {
           v.armL.setValue(0);
           v.armR.setValue(0);
+          playing.current = null;
           setAct(null);
         }, 1600);
         playing.current = { stop: () => clearTimeout(timer) };
@@ -209,7 +305,9 @@ export const PetArt = memo(function PetArt({ stage, mood, color, traits, size, c
       const motion = move(v, next);
       playing.current = motion;
       motion.start(({ finished }) => {
-        if (finished) setAct(null);
+        if (!finished) return;
+        playing.current = null;
+        setAct(null);
       });
     },
     [reduced, mood, v],
@@ -227,12 +325,11 @@ export const PetArt = memo(function PetArt({ stage, mood, color, traits, size, c
     play(cueAct);
   }, [cueAct, cueN, play]);
 
-  // Breathing and the leaves' sway never stop while it is on screen; asleep, both slow down.
+  // Breathing and swaying never stop while it is on screen. Their pace is yours; asleep, both slow down.
   useEffect(() => {
     if (!alive) return;
-    const slow = asleep ? 1.6 : 1;
-    const breathing = Animated.loop(sequence([to(v.breath, 1, 1500 * slow), to(v.breath, 0, 1500 * slow)]));
-    const swaying = Animated.loop(sequence([to(v.sway, 1, 1100 * slow), to(v.sway, -1, 2200 * slow), to(v.sway, 0, 1100 * slow)]));
+    const breathing = Animated.loop(sequence([to(v.breath, 1, 1500 * speed), to(v.breath, 0, 1500 * speed)]));
+    const swaying = Animated.loop(sequence([to(v.sway, 1, 900 * speed), to(v.sway, -1, 1800 * speed), to(v.sway, 0, 900 * speed)]));
     breathing.start();
     swaying.start();
     return () => {
@@ -241,30 +338,36 @@ export const PetArt = memo(function PetArt({ stage, mood, color, traits, size, c
       v.breath.setValue(0);
       v.sway.setValue(0);
     };
-  }, [alive, asleep, v]);
+  }, [alive, speed, v]);
 
   // Blinks and little acts of its own, at uneven times so it never looks like a loop.
   useEffect(() => {
-    if (!alive || asleep) return;
+    v.blink.setValue(lids);
+    if (!alive) return;
     let blinkTimer: ReturnType<typeof setTimeout>;
     let idleTimer: ReturnType<typeof setTimeout>;
     const blink = () => {
-      sequence([to(v.blink, 0.08, 70), to(v.blink, 1, 110)]).start();
+      sequence([to(v.blink, 0.08, 70 * speed), to(v.blink, lids, 110 * speed)]).start();
       blinkTimer = setTimeout(blink, 2200 + Math.random() * 3200);
     };
+    const rest = () => (3200 + Math.random() * 3300) * speed;
     const idle = () => {
-      const next = idleAct(mood, Math.random());
-      if (next) play(next);
-      idleTimer = setTimeout(idle, 7000 + Math.random() * 7000);
+      // A cheer or a pat in progress is never cut short.
+      if (!playing.current) play(idleAct(mood, condition, does, last.current, Math.random()));
+      idleTimer = setTimeout(idle, rest());
+    };
+    const hello = () => {
+      const act = greeting(mood, condition, does);
+      if (act && !playing.current) play(act);
+      idleTimer = setTimeout(idle, 2000 + rest());
     };
     blinkTimer = setTimeout(blink, 1500);
-    idleTimer = setTimeout(idle, 5000);
+    idleTimer = setTimeout(hello, 600);
     return () => {
       clearTimeout(blinkTimer);
       clearTimeout(idleTimer);
-      v.blink.setValue(1);
     };
-  }, [alive, asleep, mood, play, v]);
+  }, [alive, condition, does, lids, mood, play, speed, v]);
 
   const turn = (value: Animated.Value, range: [number, number], degrees: [number, number]) =>
     value.interpolate({ inputRange: range, outputRange: degrees.map((d) => `${d}deg`) });
@@ -305,6 +408,8 @@ export const PetArt = memo(function PetArt({ stage, mood, color, traits, size, c
             transform: [
               { translateY: v.hop.interpolate({ inputRange: [0, 1], outputRange: [0, -size * 0.13] }) },
               { rotate: turn(v.tilt, [-1, 1], [-10, 10]) },
+              // Shifting its weight from foot to foot.
+              { rotate: turn(v.sway, [-1, 1], asleep ? [-0.5, 0.5] : [-1.8, 1.8]) },
               { scaleX: v.squash.interpolate({ inputRange: [-1, 1], outputRange: [1.08, 0.94] }) },
               { scaleY: v.squash.interpolate({ inputRange: [-1, 1], outputRange: [0.88, 1.09] }) },
             ],
@@ -327,10 +432,10 @@ export const PetArt = memo(function PetArt({ stage, mood, color, traits, size, c
           <Animated.View
             style={[
               StyleSheet.absoluteFill,
-              { transformOrigin: foot, transform: [{ scaleY: v.breath.interpolate({ inputRange: [0, 1], outputRange: [1, 1.03] }) }] },
+              { transformOrigin: foot, transform: [{ scaleY: v.breath.interpolate({ inputRange: [0, 1], outputRange: [1, 1.04] }) }] },
             ]}
           >
-            <Layer style={{ transformOrigin: `50% ${(s.top + 5) / 2}%`, transform: [{ rotate: turn(v.sway, [-1, 1], [-6, 6]) }] }}>
+            <Layer style={{ transformOrigin: `50% ${(s.top + 5) / 2}%`, transform: [{ rotate: turn(v.sway, [-1, 1], [-9, 9]) }] }}>
               <Leaves s={s} color={color} hidden={cap || party} />
             </Layer>
             <Layer>
@@ -342,7 +447,7 @@ export const PetArt = memo(function PetArt({ stage, mood, color, traits, size, c
                     key={side}
                     style={{
                       transformOrigin: shoulder(side),
-                      transform: [{ rotate: turn(side === 1 ? v.armR : v.armL, [0, 1], [side * -16, side * -152]) }],
+                      transform: [{ rotate: turn(side === 1 ? v.swingR : v.swingL, [0, 1], [side * -16, side * -152]) }],
                     }}
                   >
                     <Arm s={s} color={color} side={side} pencil={side === 1 && traits.includes('maker')} />
@@ -359,7 +464,12 @@ export const PetArt = memo(function PetArt({ stage, mood, color, traits, size, c
                     transform: [
                       { translateX: v.lookX.interpolate({ inputRange: [-1, 1], outputRange: [-lookUnit, lookUnit] }) },
                       // While you focus it looks down, at its own work.
-                      { translateY: focusing ? lookUnit * 0.8 : 0 },
+                      {
+                        translateY: v.lookY.interpolate({
+                          inputRange: [-1, 1],
+                          outputRange: [-lookUnit, lookUnit].map((y) => y + (focusing ? lookUnit * 0.8 : 0)),
+                        }),
+                      },
                     ],
                   }}
                 >
@@ -385,18 +495,23 @@ export const PetArt = memo(function PetArt({ stage, mood, color, traits, size, c
         </Layer>
       )}
       {face === 'asleep' ? (
-        <Layer style={{ opacity: v.breath.interpolate({ inputRange: [0, 1], outputRange: [reduced ? 1 : 0.35, 1] }) }}>
+        <Layer
+          style={{
+            opacity: v.breath.interpolate({ inputRange: [0, 1], outputRange: [reduced ? 1 : 0.35, 1] }),
+            transform: [{ translateY: v.breath.interpolate({ inputRange: [0, 1], outputRange: [size * 0.03, -size * 0.03] }) }],
+          }}
+        >
           <Zzz s={s} />
         </Layer>
       ) : null}
-      {!reduced && act !== null && faceFor(mood, act) === 'joy' ? (
+      {!reduced && act !== null && BURSTS.has(act) ? (
         <Layer
           style={{
             opacity: v.burst.interpolate({ inputRange: [0, 0.15, 0.7, 1], outputRange: [0, 1, 1, 0] }),
             transform: [{ scale: v.burst.interpolate({ inputRange: [0, 1], outputRange: [0.45, 1.15] }) }],
           }}
         >
-          <Burst hearts={act === 'giggle'} />
+          <Burst hearts={act === 'giggle' || act === 'hug'} />
         </Layer>
       ) : null}
     </View>

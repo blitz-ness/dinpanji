@@ -20,6 +20,19 @@ describe('Today view', () => {
     expect(view.doneCount).toBe(1);
   });
 
+  it('puts each part of the day in order of the first reminder, then the ones without', () => {
+    const at = (id: string, order: number, reminders: string[]) => habit({ id, name: id, order, reminders, timeOfDay: 'morning' });
+    const habits = [
+      at('none', 0, []),
+      at('late', 1, ['09:30']),
+      at('two', 2, ['21:00', '06:15']),
+      at('none2', 3, []),
+      at('mid', 4, ['07:00']),
+    ];
+    const view = buildToday([habit({ id: 'eve', timeOfDay: 'evening' }), ...habits], new Map(), TODAY, MONDAY);
+    expect(view.sections.map((s) => s.items.map((i) => i.habit.id))).toEqual([['two', 'mid', 'late', 'none', 'none2'], ['eve']]);
+  });
+
   it('moves unplanned, rested and already-met habits to later', () => {
     const habits = [
       habit({ id: 'mon', schedule: { type: 'weekdays', days: [1] } }), // today is Saturday

@@ -1,8 +1,19 @@
 import { createMergeableStore } from 'tinybase';
 import { describe, expect, it } from 'vitest';
 
-import { addPlanItem, movePlanItems, removePlanItem, setPlanCap, setPlanDone, setPlanOn, updatePlanItem } from './actions';
-import { TABLES, VALUES, tableToPlanItems } from './rows';
+import {
+  addPlanItem,
+  blockDailyOne,
+  movePlanItems,
+  removePlanItem,
+  setDailyDone,
+  setDailyOne,
+  setPlanCap,
+  setPlanDone,
+  setPlanOn,
+  updatePlanItem,
+} from './actions';
+import { TABLES, VALUES, planItemToRow, tableToPlanItems } from './rows';
 
 const DAY = '2026-12-13';
 
@@ -15,7 +26,7 @@ describe('day planner', () => {
     updatePlanItem(store, id, { start: 547, minutes: 50, deep: true, text: ' ' });
     setPlanDone(store, id, 9);
     expect(tableToPlanItems(store.getTable(TABLES.plan))).toEqual([
-      { id, text: 'Email the dean', day: DAY, start: 540, minutes: 50, deep: true, doneAt: 9, areaId: '', createdAt: 1 },
+      { id, text: 'Email the dean', day: DAY, start: 547, minutes: 50, deep: true, doneAt: 9, areaId: '', createdAt: 1 },
     ]);
   });
 
@@ -39,6 +50,56 @@ describe('day planner', () => {
     updatePlanItem(b, id, { start: 600 });
     a.merge(b);
     expect(tableToPlanItems(a.getTable(TABLES.plan))[0]).toMatchObject({ doneAt: 5, start: 600 });
+  });
+
+  it('keeps where a task stands on the important and urgent grid', () => {
+    const store = createMergeableStore('a');
+    const id = addPlanItem(store, 'Write', DAY, 1) as string;
+    updatePlanItem(store, id, { important: true, urgent: false });
+    const [item] = tableToPlanItems(store.getTable(TABLES.plan));
+    expect(item).toMatchObject({ important: true, urgent: false });
+    expect(tableToPlanItems({ [id]: planItemToRow(item!) })).toEqual([item]);
+  });
+
+  describe("the one thing's own block", () => {
+    const id = `one|${DAY}`;
+    const setUp = () => {
+      const store = createMergeableStore('a');
+      setDailyOne(store, DAY, 'Write', false);
+      blockDailyOne(store, DAY, 540, 1);
+      return store;
+    };
+
+    it('keeps the words and the tick the same in both places', () => {
+      const store = setUp();
+      expect(store.getRow(TABLES.plan, id)).toMatchObject({ text: 'Write', start: 540, minutes: 90, deep: true, day: DAY });
+      setPlanDone(store, id, 7);
+      expect(store.getCell(TABLES.daily, DAY, 'doneAt')).toBe(7);
+      setDailyDone(store, DAY, 0);
+      expect(store.getCell(TABLES.plan, id, 'doneAt')).toBe(0);
+      setDailyOne(store, DAY, 'Write two pages', false);
+      expect(store.getCell(TABLES.plan, id, 'text')).toBe('Write two pages');
+      updatePlanItem(store, id, { text: 'Write one page' });
+      expect(store.getCell(TABLES.daily, DAY, 'text')).toBe('Write one page');
+      setDailyOne(store, DAY, '', false);
+      expect(store.hasRow(TABLES.plan, id)).toBe(false);
+    });
+
+    it('is a task like any other once it moves to another day', () => {
+      const store = setUp();
+      movePlanItems(store, [id], '2026-12-14');
+      setPlanDone(store, id, 7);
+      expect(store.getCell(TABLES.daily, DAY, 'doneAt')).toBe(0);
+      expect(store.getCell(TABLES.plan, id, 'doneAt')).toBe(7);
+      setDailyOne(store, DAY, '', false);
+      expect(store.hasRow(TABLES.plan, id)).toBe(true);
+    });
+
+    it('makes nothing without a one thing', () => {
+      const store = createMergeableStore('a');
+      blockDailyOne(store, DAY, 540, 1);
+      expect(store.getTable(TABLES.plan)).toEqual({});
+    });
   });
 
   it('keeps settings in range', () => {

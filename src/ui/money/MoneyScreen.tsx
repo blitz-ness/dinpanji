@@ -8,6 +8,9 @@ import { AreaStrings } from '@/i18n/AreaStrings';
 import { createHabit } from '@/store/actions';
 import { useAppStore, useHabitLimit, useHabits, useMoneyMonths, useToday } from '@/store/hooks';
 import { Card, Choice, IconKey, List, Screen, SectionTitle } from '@/ui/components';
+import { OneLineNote } from '../OneLineNote';
+import { AutoSave } from './AutoSave';
+import { LifeHours } from './LifeHours';
 import { MonthLook, useMonthName } from './MonthLook';
 import { Icon } from '@/ui/nav/Icon';
 import { useColors } from '@/ui/theme';
@@ -86,6 +89,12 @@ function MoneyScreenBody() {
     <Screen back title={t('money.title')} scene="money" say={t('scene.money')} info={t('money.intro')}>
       <SectionTitle>{t('money.habits')}</SectionTitle>
       <MoneyHabits />
+
+      <SectionTitle info={t('enough.info')}>{t('enough.title')}</SectionTitle>
+      <OneLineNote kind="enough" />
+
+      <LifeHours />
+      <AutoSave />
 
       <SectionTitle>{t('money.look')}</SectionTitle>
       <Card>

@@ -10,6 +10,7 @@ const quiet: BubbleFacts = {
   welcomeBack: false,
   forNow: null,
   slip: false,
+  logDue: false,
   checkInDue: false,
   questionDue: false,
   reviewDue: false,
@@ -30,6 +31,11 @@ describe('bubbleFor', () => {
   it('never calls an empty day done', () => {
     expect(bubbleFor({ ...quiet, due: 0, done: 0 })).toBe('mood');
     expect(bubbleFor({ ...quiet, done: 3 })).toBe('allDone');
+  });
+
+  it('asks to log something when the moment fits, after a habit that may slip', () => {
+    expect(bubbleFor({ ...quiet, logDue: true, checkInDue: true })).toBe('log');
+    expect(bubbleFor({ ...quiet, logDue: true, slip: true })).toBe('slip');
   });
 
   it('moves to the next thing in line as each is closed, and ends on the mood', () => {

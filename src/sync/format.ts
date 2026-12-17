@@ -15,8 +15,16 @@ export interface KdfParams {
   p: number;
 }
 
+/** The file's key, sealed with the recovery key. Only whoever holds that can open it. */
+export interface WrappedKey {
+  nonce: string;
+  data: string;
+}
+
 export interface EncryptedHeader {
   kdf: KdfParams;
+  /** Missing in files from 0.2.0 and earlier, and when no recovery key was made. */
+  recovery?: WrappedKey;
   nonce: string;
   data: string;
 }
@@ -43,6 +51,7 @@ export function readEncryptedHeader(text: string): EncryptedHeader | null {
     kdf?: Partial<KdfParams>;
     nonce?: unknown;
     data?: unknown;
+    recovery?: Partial<WrappedKey>;
   };
   if (file?.format !== ENCRYPTED_FORMAT) return null;
   const kdf = file.kdf;
@@ -56,8 +65,13 @@ export function readEncryptedHeader(text: string): EncryptedHeader | null {
   ) {
     throw new SyncFormatError('damaged encrypted file');
   }
+  const recovery = file.recovery;
   return {
     kdf: { salt: kdf.salt, m: kdf.m, t: kdf.t, p: kdf.p },
+    // A damaged one is left out: the passphrase still opens the file.
+    ...(typeof recovery?.nonce === 'string' && typeof recovery.data === 'string'
+      ? { recovery: { nonce: recovery.nonce, data: recovery.data } }
+      : {}),
     nonce: file.nonce,
     data: file.data,
   };

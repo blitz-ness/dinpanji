@@ -5,7 +5,7 @@ import { normaliseHabit } from '@/core/habits/habit';
 import type { ImportPlan } from '@/core/import';
 
 import { createHabit } from './actions';
-import { importPlan, previewPlan } from './importData';
+import { importPlan } from './importData';
 import {
   TABLES,
   tableToAims,
@@ -196,8 +196,69 @@ describe('saving an import', () => {
     expect(store.getContent()).toEqual(before);
   });
 
-  it('previews the habits and the span of days, leaving out days after today', () => {
-    expect(previewPlan(planOf(), TODAY)).toEqual({ habits: 2, days: 3, first: '2026-11-01', last: TODAY });
-    expect(previewPlan(planOf({ days: [] }), TODAY)).toEqual({ habits: 2, days: 0, first: null, last: null });
+  it('puts a habit where you say, not where its name says', () => {
+    const store = createMergeableStore('a');
+    const add = (name: string, extra = {}) => {
+      const { id: _id, order: _order, ...habit } = normaliseHabit('x', { name, startDay: '2026-12-01', ...extra }, TODAY);
+      return createHabit(store, habit);
+    };
+    const readId = add('Read');
+    const drinkId = add('Drink', { kind: 'count', target: 2000, unit: 'ml' });
+    const targets = new Map([
+      ['read', ''],
+      ['water', drinkId],
+    ]);
+    const result = importPlan(store, planOf(), 'dev', 5, TODAY, targets);
+    expect(result).toMatchObject({ habitsAdded: 1, habitsMatched: 1, daysAdded: 3 });
+    const habits = tableToHabits(store.getTable(TABLES.habits), TODAY);
+    expect(habits.map((h) => h.name)).toEqual(['Read', 'Drink', 'read']);
+    const checkIns = tableToCheckIns(store.getTable(TABLES.checkIns));
+    expect(checkIns.filter((c) => c.habitId === readId)).toEqual([]);
+    // 6 of 8 glasses is three quarters of the day's 2,000 ml.
+    expect(checkIns.filter((c) => c.habitId === drinkId).map((c) => c.amount)).toEqual([1500]);
+    expect(tableToRests(store.getTable(TABLES.rests))[0]?.habitId).toBe(drinkId);
+  });
+
+  it('makes a new habit when the one you picked is gone by the time you import', () => {
+    const store = createMergeableStore('a');
+    expect(importPlan(store, planOf(), 'dev', 5, TODAY, new Map([['read', 'deleted']]))).toMatchObject({ habitsAdded: 2 });
+  });
+
+  it('joins two imported habits into one, starting from the earliest day and adding each day once', () => {
+    const store = createMergeableStore('a');
+    const { id: _id, order: _order, ...mine } = normaliseHabit('x', { name: 'Books', startDay: '2026-12-01' }, TODAY);
+    const id = createHabit(store, mine);
+    const check = { kind: 'check', target: 1, unit: '', archived: false } as const;
+    const plan = planOf({
+      habits: [
+        { name: 'Old', ...check },
+        { name: 'New', ...check },
+      ],
+      days: [
+        { habit: 'Old', day: '2026-10-01', amount: 1, tiny: false },
+        { habit: 'New', day: '2026-11-01', amount: 1, tiny: false },
+        { habit: 'Old', day: '2026-12-02', amount: 1, tiny: false },
+        { habit: 'New', day: '2026-12-02', amount: 1, tiny: false },
+      ],
+      rests: [],
+    });
+    const targets = new Map([
+      ['old', id],
+      ['new', id],
+    ]);
+    expect(importPlan(store, plan, 'dev', 5, TODAY, targets)).toMatchObject({ habitsAdded: 0, daysAdded: 3, daysSkipped: 1 });
+    expect(tableToHabits(store.getTable(TABLES.habits), TODAY)[0]?.startDay).toBe('2026-10-01');
+  });
+
+  it('keeps the link to a replacement habit, and drops it when that habit was left out', () => {
+    const check = { target: 1, unit: '', archived: false } as const;
+    const quit = { name: 'Scrolling', kind: 'avoid', ...check, details: { insteadId: 'Walk' } } as const;
+    const both = createMergeableStore('a');
+    importPlan(both, planOf({ habits: [quit, { name: 'Walk', kind: 'check', ...check }] }), 'dev', 5, TODAY);
+    const habits = tableToHabits(both.getTable(TABLES.habits), TODAY);
+    expect(habits[0]?.insteadId).toBe(habits[1]?.id);
+    const alone = createMergeableStore('b');
+    importPlan(alone, planOf({ habits: [quit] }), 'dev', 5, TODAY);
+    expect(tableToHabits(alone.getTable(TABLES.habits), TODAY)[0]?.insteadId).toBeUndefined();
   });
 });

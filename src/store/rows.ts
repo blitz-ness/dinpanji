@@ -92,6 +92,8 @@ export const VALUES = {
   attentionOn: 'attentionOn',
   reflectOn: 'reflectOn',
   birthYear: 'birthYear',
+  /** The VO2 max aimed for. The reading itself only comes from Health Connect. */
+  vo2Goal: 'vo2Goal',
   moneyOn: 'moneyOn',
   readingOn: 'readingOn',
   peopleOn: 'peopleOn',
@@ -109,6 +111,8 @@ export const VALUES = {
   aiOn: 'aiOn',
   /** True when reminders keep to the set time and wording instead of learning. */
   learnRemindersOff: 'learnRemindersOff',
+  /** True when the app doesn't ask about the Life areas; see core/reminders/life. */
+  lifeAsksOff: 'lifeAsksOff',
   /** True when focus support shows one habit at a time on Today; see core/adhd. */
   adhdOn: 'adhdOn',
   /** The person's reward menu for focus support, as a JSON array of text. */
@@ -156,13 +160,22 @@ export function habitToRow(habit: Omit<Habit, 'id'>): Row {
     startDay: habit.startDay,
     archived: habit.archived,
     order: habit.order,
+    // Left out when there are none, so saving the form never clears them.
+    ...(habit.insteadId ? { insteadId: habit.insteadId } : {}),
+    ...(habit.pact ? { pact: JSON.stringify(habit.pact) } : {}),
   };
 }
 
 export function rowToHabit(id: string, row: Row, today: DayKey): Habit {
   return normaliseHabit(
     id,
-    { ...row, schedule: parseJson(row.schedule), reminders: parseJson(row.reminders), steps: parseJson(row.steps) },
+    {
+      ...row,
+      schedule: parseJson(row.schedule),
+      reminders: parseJson(row.reminders),
+      steps: parseJson(row.steps),
+      pact: parseJson(row.pact),
+    },
     today,
   );
 }
@@ -232,6 +245,7 @@ export function tableToReviews(table: Table): WeekReview[] {
 export function sessionToRow(session: FocusSession): Row {
   const row: Row = { habitId: session.habitId, day: session.day, start: session.start, minutes: session.minutes, device: session.device };
   if (session.flow) row.flow = session.flow;
+  if (session.craft) row.craft = session.craft;
   return row;
 }
 
@@ -334,6 +348,7 @@ export function planItemToRow(item: PlanItem): Row {
     doneAt: item.doneAt,
     areaId: item.areaId,
     createdAt: item.createdAt,
+    ...(item.urgent === undefined ? {} : { urgent: item.urgent, important: item.important === true }),
   };
 }
 
@@ -436,7 +451,16 @@ export function tableToMoneyMonths(table: Table): MoneyMonth[] {
 }
 
 export function bookToRow(b: Book): Row {
-  return { title: b.title, author: b.author, status: b.status, startedOn: b.startedOn, finishedOn: b.finishedOn, createdAt: b.createdAt };
+  const row: Row = {
+    title: b.title,
+    author: b.author,
+    status: b.status,
+    startedOn: b.startedOn,
+    finishedOn: b.finishedOn,
+    createdAt: b.createdAt,
+  };
+  if (b.level) row.level = b.level;
+  return row;
 }
 
 export function tableToBooks(table: Table): Book[] {
@@ -449,7 +473,15 @@ export function tableToBooks(table: Table): Book[] {
 }
 
 export function highlightToRow(h: Highlight): Row {
-  return { bookId: h.bookId, day: h.day, text: h.text, note: h.note, areaId: h.areaId };
+  return {
+    bookId: h.bookId,
+    day: h.day,
+    text: h.text,
+    note: h.note,
+    areaId: h.areaId,
+    ...(h.aim ? { aim: h.aim } : {}),
+    ...(h.seenOn ? { seenOn: h.seenOn, step: h.step ?? 0 } : {}),
+  };
 }
 
 export function tableToHighlights(table: Table): Highlight[] {

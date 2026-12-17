@@ -15,6 +15,7 @@ const ROWS: { icon: IconName; tint: Tint; title: string; href: Href }[] = [
   { icon: 'sprout', tint: 'green', title: 'settings.habits', href: '/prefs/habits' },
   { icon: 'data', tint: 'teal', title: 'settings.dataRow', href: '/prefs/data' },
   { icon: 'help', tint: 'grey', title: 'settings.help', href: '/prefs/help' },
+  { icon: 'health', tint: 'pink', title: 'settings.credits', href: '/prefs/credits' },
 ];
 
 /** The person first, then the settings pages, one drawn icon and a short name each. */

@@ -1,5 +1,6 @@
 import type { DayKey } from '../dates';
 import type { HealthSource } from '../health/health';
+import type { Pact } from './pact';
 
 /** When in the day a habit belongs on the Today screen. */
 export const TIMES_OF_DAY = ['morning', 'afternoon', 'evening', 'anytime'] as const;
@@ -68,6 +69,10 @@ export interface Habit {
   archived: boolean;
   /** Position within its time of day, lowest first. */
   order: number;
+  /** For a habit to break: the habit to do instead when the urge comes (The Power of Habit). */
+  insteadId?: string;
+  /** A promise about this habit made to a friend. */
+  pact?: Pact;
 }
 
 /** One device's check-ins for one habit on one day. Totals add up across devices. */

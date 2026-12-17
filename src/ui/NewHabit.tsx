@@ -14,6 +14,7 @@ import { usePersona } from '@/store/persona';
 import { Button, Card, Chips, Screen } from '@/ui/components';
 import { useFormat } from '@/ui/format';
 import type { HabitFormValue } from '@/ui/HabitForm';
+import { IdeaMap } from '@/ui/IdeaMap';
 import { useColors } from '@/ui/theme';
 import { type } from '@/ui/tokens';
 
@@ -100,6 +101,7 @@ function NewHabitBody() {
               onToggle={(name) => setPicked(picked === name ? null : name)}
             />
           ) : null}
+          {ideas.length > 1 ? <IdeaMap ideas={ideas.slice(0, 5)} onPick={setPicked} /> : null}
           <Suspense fallback={null}>
             <HabitForm key={picked ?? 'blank'} focusName={false} initial={initial} onSave={save} saveLabel={t('builder.create')} />
           </Suspense>

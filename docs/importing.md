@@ -1,6 +1,12 @@
 # Importing your history
 
-**Settings > Your data > Choose a file to import** brings in history from another habit app or from a Sirel export. The app shows what it found before saving anything. It only adds: habits with the same name are joined, days you already have stay as they are, and importing the same file again adds nothing.
+**Settings > Your data > Choose a file to import** brings in history from another habit app or from a Sirel export. The app lists what it found before saving anything:
+
+- **Pick the habits** you want. Each shows how many days it has and from when to when. A Sirel export also has a switch for everything that isn't a habit.
+- **Goes into** says where a habit's days end up. One with the same name as yours joins it; tap the line to make a new habit instead, or to join any habit you have.
+- A message at the end says what came in.
+
+Importing only adds. Days you already have stay as they are, and importing the same file again with the same choices adds nothing. If you join a habit that counts in another unit, the share of the day's goal is kept: 4 of 8 glasses becomes half of your goal. In a habit you only tick, a day that reached its goal is done and a smaller one counts as the small version.
 
 ## Loop Habit Tracker
 
@@ -29,7 +35,7 @@ One row per habit per day:
 
 - **date** (or day): the day.
 - **habit** (or name, title, task): the habit's name.
-- **done** (or completed, status): yes, true, 1, x, ✓, done or completed for a day done; skipped for a rest day. Without this column, every row counts as done.
+- **done** (or completed, status): yes, true, 1, x, ✓, done or completed for a day done; skipped for a rest day. Without this column, every row counts as done, unless there is an amount column: then a row with no amount doesn't count.
 - **amount** (or value, count, quantity, total): how much, for habits with a number.
 - Optional: **unit**, **target**, **kind** (check, count, minutes or avoid), **tiny** and **rest day**.
 
@@ -46,4 +52,4 @@ Dates can be written `2026-12-01`, `2026/12/01`, `20261201`, `01/12/2026` or `12
 
 ## What isn't kept
 
-Reminders, schedules, notes and colours from other apps aren't imported. Habits are daily until you change them. A habit you renamed in the other app arrives as a second habit; delete or archive the one you don't want.
+Reminders, schedules, notes and colours from other apps aren't imported. Habits are daily until you change them. A habit with another name than yours arrives as a new habit unless you join it to one under **Goes into**.

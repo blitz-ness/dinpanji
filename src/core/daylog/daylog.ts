@@ -12,8 +12,7 @@ export const SCALE_MAX = 5;
 export const MAX_WORD_LENGTH = 32;
 export const MIN_SLEEP_MINUTES = 60;
 export const MAX_SLEEP_MINUTES = 16 * 60;
-export const SLEEP_STEP_MINUTES = 30;
-/** Where the sleep stepper starts when you first add sleep. */
+/** Where the sleep picker starts when you first add sleep. */
 export const DEFAULT_SLEEP_MINUTES = 7 * 60;
 /** Average mood at or below this, over the last few logged days, and the pet stays close. */
 export const LOW_MOOD = 2;
@@ -36,11 +35,10 @@ function scale(value: unknown): number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= SCALE_MAX ? value : 0;
 }
 
-/** Sleep in minutes, rounded to the stepper and kept in range; 0 when not logged. */
+/** Sleep in minutes, kept in range; 0 when not logged. */
 export function cleanSleep(value: unknown): number {
   if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return 0;
-  const rounded = Math.round(value / SLEEP_STEP_MINUTES) * SLEEP_STEP_MINUTES;
-  return Math.min(MAX_SLEEP_MINUTES, Math.max(MIN_SLEEP_MINUTES, rounded));
+  return Math.min(MAX_SLEEP_MINUTES, Math.max(MIN_SLEEP_MINUTES, Math.round(value)));
 }
 
 /** Trims and shortens the word of the day. */

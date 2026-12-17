@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { addDays } from '../dates';
 import {
+  bodyTraitDays,
   BREATH_PATTERN_KEYS,
   breathStep,
   cleanTarget,
@@ -84,5 +85,15 @@ describe('breathStep', () => {
         expect(s.cycles).toBe(Math.floor(t / (cycleSeconds(p) * 1000)));
       }),
     );
+  });
+});
+
+describe('quiet time', () => {
+  it('counts as calm, never as exercise or strain', () => {
+    const moves: Move[] = [{ id: 'q', day: '2026-12-12', kind: 'quiet', minutes: 10, at: 1 }];
+    expect(normaliseMove('q', { ...moves[0] })).toEqual(moves[0]);
+    expect(weekMix(moves, '2026-12-12')).toEqual({ endurance: 0, strength: 0, mobility: 0, breath: 0 });
+    expect(strainCheck(moves, '2026-12-12', null).week).toBe(0);
+    expect([...bodyTraitDays(moves, '2026-12-12')]).toEqual([['calm', 1]]);
   });
 });

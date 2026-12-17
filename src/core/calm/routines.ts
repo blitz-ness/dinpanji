@@ -2,7 +2,7 @@
  * Short, gentle yoga and stretch routines to calm the mind or reset focus.
  * Each is a list of poses with how long to hold them; a pose done on both
  * sides is held once per side. Nothing here needs a mat except where a pose
- * is on the floor, and every routine fits in under eight minutes.
+ * is on the floor, and every routine but the intervals fits in under eight minutes.
  */
 
 export const POSES = [
@@ -25,6 +25,19 @@ export const POSES = [
   'treePose',
   'butterfly',
   'happyBaby',
+  'heelToToe',
+  'oneLeg',
+  'heelRaise',
+  'legSwing',
+  'sitStand',
+  'march',
+  'stepJack',
+  'squat',
+  'fastFeet',
+  'slowDown',
+  'warmUp',
+  'goHard',
+  'goEasy',
 ] as const;
 export type Pose = (typeof POSES)[number];
 
@@ -77,10 +90,43 @@ export const ROUTINES = {
     { pose: 'happyBaby', seconds: 45 },
     { pose: 'legsUpWall', seconds: 90 },
   ],
+  /** Beside a wall: standing steady is what keeps people from falling later in life (Outlive). */
+  balance: [
+    { pose: 'heelToToe', seconds: 30, sides: true },
+    { pose: 'heelRaise', seconds: 40 },
+    { pose: 'oneLeg', seconds: 30, sides: true },
+    { pose: 'legSwing', seconds: 30, sides: true },
+    { pose: 'sitStand', seconds: 40 },
+  ],
+  /** Three minutes to get the heart going right before something hard (Spark). */
+  burst: [
+    { pose: 'march', seconds: 40 },
+    { pose: 'stepJack', seconds: 40 },
+    { pose: 'squat', seconds: 35 },
+    { pose: 'fastFeet', seconds: 35 },
+    { pose: 'slowDown', seconds: 30 },
+  ],
+  /** Four times four minutes hard, the usual session for raising VO2 max (Outlive). */
+  intervals: [
+    { pose: 'warmUp', seconds: 300 },
+    { pose: 'goHard', seconds: 240 },
+    { pose: 'goEasy', seconds: 180 },
+    { pose: 'goHard', seconds: 240 },
+    { pose: 'goEasy', seconds: 180 },
+    { pose: 'goHard', seconds: 240 },
+    { pose: 'goEasy', seconds: 180 },
+    { pose: 'goHard', seconds: 240 },
+    { pose: 'slowDown', seconds: 300 },
+  ],
 } as const satisfies Record<string, readonly RoutineStep[]>;
 
 export type Routine = keyof typeof ROUTINES;
 export const ROUTINE_KEYS = Object.keys(ROUTINES) as Routine[];
+
+/** What a routine counts as in the week: the two that raise the heart rate are endurance. */
+export function routineKind(routine: Routine): 'endurance' | 'mobility' {
+  return routine === 'burst' || routine === 'intervals' ? 'endurance' : 'mobility';
+}
 
 export function isRoutine(value: unknown): value is Routine {
   return typeof value === 'string' && Object.hasOwn(ROUTINES, value);

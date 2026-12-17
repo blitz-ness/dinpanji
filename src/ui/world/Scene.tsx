@@ -1,6 +1,7 @@
 /** One place in the pet's world: its sky, its ground, the things that belong there and the pet. */
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
+import type { PetAct } from '@/core/pet/acts';
 import { usePet, usePetSettings } from '@/store/hooks';
 
 import { Emblem } from '../icons/Emblem';
@@ -33,6 +34,30 @@ const THINGS: Record<Place, [string, string, string]> = {
   profile: ['🎨', '🌱', '🎸'],
   welcome: ['🌱', '🎁', '🌸'],
   habit: ['🌱', '🌳', '⭐'],
+};
+
+/** What the pet does in each place, the first of them as you arrive. */
+const DOES: Record<Place, readonly PetAct[]> = {
+  money: ['think', 'nod'],
+  reading: ['read', 'think'],
+  attention: ['look', 'think'],
+  body: ['jog', 'hop', 'stretch'],
+  plan: ['think', 'nod'],
+  reflect: ['think', 'inhale'],
+  balance: ['stretch', 'wave'],
+  stretch: ['stretch', 'inhale'],
+  breathe: ['inhale'],
+  energy: ['hop', 'stretch'],
+  daylog: ['wave', 'think'],
+  compass: ['look', 'think'],
+  people: ['wave', 'hug'],
+  review: ['clap', 'think'],
+  pause: ['stretch', 'yawn'],
+  focus: ['nod', 'look'],
+  health: ['jog', 'stretch'],
+  profile: ['twirl', 'wave'],
+  welcome: ['wave', 'hop'],
+  habit: ['hop', 'clap'],
 };
 
 /** Where the things stand, as a share of the width, with how far up the rise the ground is there. */
@@ -73,6 +98,7 @@ export default function Scene({ place, say }: { place: Place; say?: string }) {
               color={settings.color}
               traits={[pet.trait, pet.secondTrait].filter((x) => x !== null)}
               size={PET}
+              does={DOES[place]}
             />
           </View>
         )}

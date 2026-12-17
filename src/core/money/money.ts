@@ -1,8 +1,9 @@
 /**
  * Money, lightly: a few money habits to tick off and one short look back
  * each month (Your Money or Your Life, The Psychology of Money, I Will Teach
- * You to Be Rich). No amounts, no bank linking and no budgets: just what was
- * worth it, what wasn't, and one change.
+ * You to Be Rich). No bank linking and no budgets: just what was worth it,
+ * what wasn't, and one change. The one amount, your pay, stays on the device
+ * and only turns a price into hours of work.
  */
 import { isDayKey, type DayKey } from '../dates';
 import type { Schedule } from '../habits/types';
@@ -75,4 +76,33 @@ export function monthDue(today: DayKey, done: ReadonlySet<MonthKey>): MonthKey |
   if (date > lastDayOf(month) - OFFER_LAST_DAYS) due = month;
   else if (date <= OFFER_FIRST_DAYS) due = previousMonth(month);
   return due && !done.has(due) ? due : null;
+}
+
+/** What a month of work brings home, and the hours it takes with the way there and back. */
+export interface Pay {
+  month: number;
+  hours: number;
+}
+
+const MAX_HOURS = 24 * 31;
+
+/** An amount as people type it: "1,50,000", "৳ 2500.50", "২৫০০". 0 when it isn't one. */
+export function parseAmount(text: string): number {
+  const plain = text.replace(/[০-৯]/g, (d) => String(d.charCodeAt(0) - 0x09e6)).replace(/[,\s৳$€£₹]/g, '');
+  const n = /^\d*\.?\d+$/.test(plain) ? Number(plain) : 0;
+  return Number.isFinite(n) ? n : 0;
+}
+
+export function normalisePay(value: unknown): Pay | null {
+  const v = value as Partial<Pay> | null;
+  if (typeof v !== 'object' || v === null) return null;
+  const { month, hours } = v;
+  if (typeof month !== 'number' || !Number.isFinite(month) || month <= 0) return null;
+  if (typeof hours !== 'number' || !Number.isFinite(hours) || hours <= 0 || hours > MAX_HOURS) return null;
+  return { month, hours };
+}
+
+/** Minutes of work a price costs (Your Money or Your Life: money is life energy). At least one for anything that isn't free. */
+export function lifeMinutes(price: number, pay: Pay): number {
+  return price > 0 ? Math.max(1, Math.round((price / pay.month) * pay.hours * 60)) : 0;
 }

@@ -27,6 +27,7 @@ import { EmblemText } from '@/ui/icons/Emblem';
 
 /** Starting points when no area exists yet; tapping one adds it. */
 // Loaded on demand with the other book notes; see ui/books.
+const AimLines = lazy(() => import('@/ui/reading/area').then((m) => ({ default: m.AimLines })));
 const Purpose = lazy(() => import('@/ui/books').then((m) => ({ default: m.Purpose })));
 
 const STARTERS = [
@@ -116,6 +117,9 @@ function AimCard({ kind, areas }: { kind: AimKind; areas: LifeArea[] }) {
       <Text style={[type.caption, { color: done ? colors.accent : colors.textMuted }]}>
         {done ? t('compass.reached') : t('compass.daysLeft', { count: left, n: f.number(left) })}
       </Text>
+      <Suspense fallback={null}>
+        <AimLines period={period} />
+      </Suspense>
       <View style={styles.buttons}>
         {done ? (
           <Button kind="quiet" label={t('compass.reopen')} onPress={() => setAimDone(store, period, 0)} />

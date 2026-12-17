@@ -1,0 +1,12 @@
+import { lazy, Suspense } from 'react';
+
+const Area = lazy(() => import('@/ui/calm/area').then((m) => ({ default: m.QuietScreen })));
+
+/** The screen loads on demand (see area.ts), so nothing of it is in the first load. */
+export default function QuietRoute() {
+  return (
+    <Suspense fallback={null}>
+      <Area />
+    </Suspense>
+  );
+}

@@ -47,6 +47,7 @@ export interface ImportedFocus {
   device: string;
   /** How absorbed it felt, 1 to 5, when rated. */
   flow?: number;
+  craft?: number;
 }
 
 /** An urge or slip from a Dinpanji export, for the habit with this name. */

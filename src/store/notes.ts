@@ -8,11 +8,13 @@ import { getUniqueId } from 'tinybase/common';
 import { useTable } from 'tinybase/ui-react';
 import { useMemo } from 'react';
 
-import { addDays, type DayKey } from '@/core/dates';
+import { addDays, startOfWeek, type DayKey } from '@/core/dates';
 import {
   cleanNoteText,
   isValueKey,
+  dateOfWeek,
   MAX_FRICTIONS,
+  MAX_PLAYED,
   MAX_VALUES,
   singleId,
   type EnergySide,
@@ -21,6 +23,7 @@ import {
   type NoteKind,
   type ValueKey,
   type WorrySide,
+  type OneLine,
 } from '@/core/notes/notes';
 import { cleanBarrier, lastDay, normaliseReset, type ResetLength, type Stimulus } from '@/core/reset/reset';
 
@@ -105,6 +108,36 @@ export function setChallenge(store: AnyStore, year: string, text: string, today:
       id,
       noteToRow({ id, kind: 'challenge', day: today, text: clean, tag: year, done: store.getCell(TABLES.notes, id, 'done') === true }),
     );
+}
+
+/** What is enough for you, what you want to do at 80, who you are becoming or what you play; an empty text removes it. */
+export function setOneLine(store: AnyStore, kind: OneLine, text: string, today: DayKey): void {
+  const clean = cleanNoteText(kind, text);
+  if (!clean) store.delRow(TABLES.notes, kind);
+  else store.setRow(TABLES.notes, kind, noteToRow({ id: kind, kind, day: today, text: clean, tag: '', done: false }));
+}
+
+/** This week's outing alone; an empty text removes it. */
+export function setWeekDate(store: AnyStore, text: string, today: DayKey, weekStart: number): void {
+  const old = dateOfWeek(tableToNotes(store.getTable(TABLES.notes)), today, weekStart);
+  const tag = old?.tag ?? startOfWeek(today, weekStart);
+  const id = singleId('date', tag)!;
+  const clean = cleanNoteText('date', text);
+  if (!clean) store.delRow(TABLES.notes, id);
+  else store.setRow(TABLES.notes, id, noteToRow({ id, kind: 'date', day: today, text: clean, tag, done: old?.done ?? false }));
+}
+
+/** Adds minutes of play to the day, or with `minutes` 0 clears it. */
+export function addPlayed(store: AnyStore, day: DayKey, minutes: number): void {
+  const id = singleId('played', '', day)!;
+  if (minutes === 0) {
+    store.delRow(TABLES.notes, id);
+    return;
+  }
+  if (!Number.isInteger(minutes) || minutes < 0) return;
+  const before = Number(store.getCell(TABLES.notes, id, 'tag') ?? 0) || 0;
+  const tag = String(Math.min(MAX_PLAYED, before + minutes));
+  store.setRow(TABLES.notes, id, noteToRow({ id, kind: 'played', day, text: '', tag, done: false }));
 }
 
 /** How strong the pull was today, 1 to 5. */

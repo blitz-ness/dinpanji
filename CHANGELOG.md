@@ -4,6 +4,50 @@ All notable changes to Sirel (called Dinpanji before December 2026) are listed h
 [semantic versioning](https://semver.org); before 1.0, a minor version can
 change anything.
 
+## 0.3.0 (17 December 2026)
+
+- **A slower morning:** a short reading for each day, one line about who you're becoming, and a quiet few minutes to picture the day. It's under Reflect.
+- **Play:** plan one outing alone each week, and name the pastime you get lost in and the time it gets.
+- **Mirror:** write down something you've been avoiding and one step about it. It stays on this device only.
+- **What it costs in hours of your life:** type a price in Money and see how long you work for it. Your pay stays on this device.
+- **Saving that happens by itself:** a short guide to setting it up at your bank, and a check at each month's look back.
+- **How closely to read:** mark a book to skim, read or study, each with its own questions.
+- **Proud of it?** Rate the work after a focus session and see how often you were proud of it.
+- **Limits for apps (Android):** choose how long an app may have in a day, and your phone tells you once when the time is used up, also while Sirel is closed. Nothing is blocked. It's under Attention.
+- **A shorter Reflect:** five parts show at first, and the rest are one tap away.
+- **Meet your pet:** when you start, a 16-second animated clip shows it waking up, running past its first habits and growing with them, with music and a voice in English or Bangla. Mute or skip it any time.
+- **A tour of the app:** your pet takes you from page to page and points at the buttons. You can leave at any step, and watch or take both again under Settings, Help.
+- **Credits:** who makes Sirel, what it's made with and whose open work it uses. It's under Settings.
+- **Time in apps counts right (Android):** an app's time no longer stops when you move between its screens, or runs on through a restart. Work hours read from your phone's apps get more exact too.
+- **Today in order:** habits are grouped into morning, afternoon, evening and any time, and follow the time of their first reminder.
+- **Turn the planet:** swipe left or right to spin it to another habit, or use the arrows beside it. This replaces Not now.
+- **Your health in pictures:** seven rings for the week, a drawn watch, phone and computer with their figures on the screen, charts for everything from Health Connect, and four drawn tiles for eating well.
+- **A pet that's always up to something:** it shifts about, greets you on every page and does what fits there, like jogging on Body or reading on Reading. It also moves the way you feel: bouncy when you have energy, slow and yawning when you're tired, and close by with a hug when your mood is low.
+- **Work or personal:** mark each calendar on your phone as work or personal. Only work ones are read, and the figures change right away.
+- **Life asks at the right time:** the app asks about your Life areas when it fits, on Today and as a notification on phones, at most three times a day. It learns from when you log, keeps working days and days off apart, waits for meetings to end and goes quiet when you ignore it. Turn it off under Settings, Areas.
+- **App lock (phones):** open Sirel with a 6-digit PIN, and with your fingerprint or face if you like. Turn it on under Settings, Your data and sync.
+- **Recovery key:** turning encryption on gives you a key to save. It opens your files if you forget the passphrase. If encryption is already on, you can make one now.
+- **Change the passphrase:** pick a new one without your files ever being unencrypted in between. A device that can't open its own encrypted file now waits for the passphrase instead of writing over it.
+- **Something to do instead:** link a good habit to one you're breaking, and it's one tap away when an urge comes.
+- **The habit that lifts the others:** Trends shows which habit goes with your best days, once there are enough days to tell.
+- **Not sure which habit?** Place the ideas on a small map of how much each helps and how easy it is, and start with the best one.
+- **A pact with a friend:** promise a friend you'll keep a habit for 7, 14 or 30 days, and send them how it's going. You send every message yourself.
+- **For later life:** say what you still want to do at 80, set a goal for the VO2 max your phone reads from Health Connect (Android), and follow a balance routine or a timed session of hard and easy minutes.
+- **Move before you focus:** three minutes to get your heart going, one tap from the focus timer. The screen now stays on during stretches and routines.
+- **Pick any time:** every place that asks for a time has a few usual ones to tap and a clock to turn for any other minute.
+- **What matters most:** sort the day's tasks by important and urgent on a small grid, and the list follows.
+- **Time for your one thing:** give today's one thing its own 90 minutes, at your best free hour. Ticking it off in one place ticks it in both.
+- **Put what you read to work:** tie a kept line to this quarter's aim, or make a task from it.
+- **Quiet time:** do nothing for a few minutes, follow a short meditation, or let the stress of the day out. It's on Life.
+- **Free writing:** a page a day for whatever comes to mind, under Reflect. It keeps itself as you type and stays on this device only.
+- **Remember what you read:** lines you keep come back after 2 days, then 7, 21, 60 and 150, as a question first. At most three a day, on Life and Reading.
+- **What's enough for me:** write it once in Money, and see it again at each month's look back.
+- **Import what you want:** see every habit in the file with its days, pick the ones to bring in, and make each a new habit or join it to one you have. A message tells you what came in.
+- **Import says what it can read:** the supported apps are listed under the import button.
+- **Turn off encryption** any time. Your other devices tell you when one of them has stopped encrypting, and turning it on again lets you pick a new passphrase.
+- **Fixed:** a device joining encrypted sync stopped asking for the passphrase after about 15 seconds.
+- **Fixed:** on Android, the app kept asking for calendar access after you allowed it, so meetings were never read.
+
 ## 0.2.0 (17 December 2026)
 
 - **A planet for your pet:** each habit on Today is a sprout on the pet's own little planet and becomes a tree when you do it. Trends opens on a galaxy with a planet for every day you did something.

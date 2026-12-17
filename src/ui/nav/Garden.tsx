@@ -6,6 +6,8 @@ import { StyleSheet, Text, View } from 'react-native';
 import { reviewDue } from '@/core/habits/review';
 import { currentOrNext } from '@/core/pause/pause';
 import { areasFor } from '@/core/persona/setup';
+import { lifeArea, useLifeNow } from '@/reminders/lifeNow';
+import { requestPermission } from '@/reminders/notify';
 import { useHabits, usePauses, useReviews, useToday, useWeekStart } from '@/store/hooks';
 import { usePersona } from '@/store/persona';
 
@@ -22,6 +24,7 @@ import { SkyBack } from '../world/SkyBack';
 const NotebookCard = lazy(() => import('@/ui/books').then((m) => ({ default: m.NotebookCard })));
 const ResetCard = lazy(() => import('@/ui/books').then((m) => ({ default: m.ResetCard })));
 const PeopleCard = lazy(() => import('@/ui/people/PeopleCard').then((m) => ({ default: m.PeopleCard })));
+const RecallCard = lazy(() => import('@/ui/reading/area').then((m) => ({ default: m.RecallCard })));
 const MoneyCard = lazy(() => import('@/ui/money/area').then((m) => ({ default: m.MoneyCard })));
 
 /** Under the sky of Life: anything due today, then one new area to try. */
@@ -46,6 +49,7 @@ export function GardenBody() {
         {on('reflect') ? <NotebookCard today={today} /> : null}
         {on('attention') ? <ResetCard today={today} /> : null}
         {on('people') ? <PeopleCard today={today} /> : null}
+        {on('reading') ? <RecallCard today={today} /> : null}
         {on('money') ? <MoneyCard today={today} /> : null}
       </Suspense>
 
@@ -63,7 +67,14 @@ export function GardenBody() {
               <Info title={t(`areaSettings.${offer.key}`)} text={t(`areaSettings.${offer.key}Hint`)} />
             </View>
             <View style={[styles.offer, styles.wrap]}>
-              <Button style={styles.fill} label={t('life.turnOn')} onPress={() => offer.plant?.()} />
+              <Button
+                style={styles.fill}
+                label={t('life.turnOn')}
+                onPress={() => {
+                  offer.plant?.();
+                  void requestPermission().catch(() => undefined);
+                }}
+              />
               <Button
                 kind="quiet"
                 label={offers.length > 1 ? t('life.another') : t('garden.chooseAreas')}
@@ -81,6 +92,7 @@ export function GardenBody() {
 export function LifeSky() {
   const { t } = useTranslation();
   const areas = useAreas();
+  const { ask } = useLifeNow();
   const habits = useHabits();
   const reviews = useReviews();
   const today = useToday();
@@ -108,10 +120,19 @@ export function LifeSky() {
         />
         <Orb big icon="stretch" tint="pink" label={t('life.quick.stretch')} onPress={() => router.push('/stretch')} />
 
+        <Orb icon="sprout" tint="blue" label={t('nav.quiet')} onPress={() => router.push('/quiet')} />
         {areas
           .filter((a) => a.on)
           .map((a) => (
-            <Orb key={a.key} icon={a.icon} label={t(`nav.${a.key}`)} tint={a.tint} onPress={() => router.push(a.href)} />
+            <Orb
+              key={a.key}
+              icon={a.icon}
+              label={t(`nav.${a.key}`)}
+              tint={a.tint}
+              waiting={ask !== null && lifeArea(ask) === a.key}
+              waitingLabel={t('nav.waiting', { name: t(`nav.${a.key}`) })}
+              onPress={() => router.push(a.href)}
+            />
           ))}
         <Orb
           icon="review"

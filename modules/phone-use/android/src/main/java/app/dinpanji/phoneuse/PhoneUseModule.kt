@@ -1,12 +1,10 @@
 package app.dinpanji.phoneuse
 
-import android.app.AppOpsManager
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import android.os.Process
 import android.provider.Settings
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -19,24 +17,15 @@ import expo.modules.kotlin.modules.ModuleDefinition
  *
  * For the work-life balance part it can also say when each of a given list
  * of apps was in front (the apps the person marked as work), and list the
- * apps they used lately so they can mark them. It never reads what happens
- * inside an app.
+ * apps they used lately so they can mark them. The same times let it say when
+ * an app has had the minutes the person chose for a day (see AppWatch). It
+ * never reads what happens inside an app.
  */
 class PhoneUseModule : Module() {
   private val context: Context?
     get() = appContext.reactContext?.applicationContext
 
-  private fun granted(): Boolean {
-    val ctx = context ?: return false
-    val ops = ctx.getSystemService(Context.APP_OPS_SERVICE) as? AppOpsManager ?: return false
-    val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-      ops.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), ctx.packageName)
-    } else {
-      @Suppress("DEPRECATION")
-      ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), ctx.packageName)
-    }
-    return mode == AppOpsManager.MODE_ALLOWED
-  }
+  private fun granted(): Boolean = context?.let(::usageGranted) ?: false
 
   override fun definition() = ModuleDefinition {
     Name("DinpanjiPhoneUse")
@@ -100,38 +89,24 @@ class PhoneUseModule : Module() {
       if (ctx == null || stats == null || !granted() || packages.isEmpty()) {
         return@AsyncFunction mapOf("apps" to apps, "starts" to starts, "ends" to ends)
       }
-      val wanted = packages.toHashSet()
-      val open = HashMap<String, Long>()
-      fun close(pkg: String, at: Long) {
-        val since = open.remove(pkg) ?: return
-        if (at > since) {
-          apps.add(pkg)
-          starts.add(since.toDouble())
-          ends.add(at.toDouble())
-        }
-      }
       try {
-        val events = stats.queryEvents(from.toLong(), to.toLong())
-        val event = UsageEvents.Event()
-        while (events.hasNextEvent()) {
-          events.getNextEvent(event)
-          val pkg = event.packageName ?: continue
-          when (event.eventType) {
-            // ACTIVITY_RESUMED (MOVE_TO_FOREGROUND before Android 10)
-            1 -> if (pkg in wanted && !open.containsKey(pkg)) open[pkg] = event.timeStamp
-            // ACTIVITY_PAUSED (MOVE_TO_BACKGROUND), and ACTIVITY_STOPPED
-            2, 23 -> close(pkg, event.timeStamp)
-            UsageEvents.Event.SCREEN_NON_INTERACTIVE -> for (p in open.keys.toList()) close(p, event.timeStamp)
-          }
+        for (span in appSpans(stats, from.toLong(), to.toLong(), packages.toHashSet())) {
+          apps.add(span.pkg)
+          starts.add(span.start.toDouble())
+          ends.add(span.end.toDouble())
         }
-        val end = minOf(to, System.currentTimeMillis().toDouble()).toLong()
-        for (p in open.keys.toList()) close(p, end)
       } catch (e: Exception) {
         apps.clear()
         starts.clear()
         ends.clear()
       }
       mapOf("apps" to apps, "starts" to starts, "ends" to ends)
+    }
+
+    // Daily limits as JSON: [{ id, minutes, title, body }]. An empty list ends the watch. See AppWatch.
+    AsyncFunction("watchApps") { rules: String, channelName: String ->
+      context?.let { AppWatch.save(it, rules, channelName) }
+      Unit
     }
 
     // Apps opened from the home screen in the period, with their names and minutes in front, most used first.

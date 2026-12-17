@@ -3,17 +3,30 @@
  * ring that empties as each hold runs out. Pausing stops the clock; skipping
  * jumps to the next pose. A routine of a minute or more is logged as mobility.
  */
+import { useKeepAwake } from 'expo-keep-awake';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { holdsOf, routineAt, routineMinutes, ROUTINE_KEYS, startOfHold, type Hold, type Routine } from '@/core/calm/routines';
+import {
+  holdsOf,
+  isRoutine,
+  routineAt,
+  routineKind,
+  routineMinutes,
+  ROUTINE_KEYS,
+  startOfHold,
+  type Hold,
+  type Routine,
+} from '@/core/calm/routines';
 import { AreaStrings } from '@/i18n/AreaStrings';
 import { addMove } from '@/store/actions';
 import { useAppStore, useToday } from '@/store/hooks';
 
 import { Button, Card, MenuRow, Screen } from '../components';
-import { useDuration } from '../format';
+import { useFocusFormat } from '../focus/format';
+import { useDuration, useFormat } from '../format';
 import { celebrate, tick } from '../motion';
 import { ProgressRing } from '../ProgressRing';
 import { useColors } from '../theme';
@@ -32,25 +45,40 @@ function elapsedOf(run: Run, now: number): number {
   return run.banked + (run.since === null ? 0 : now - run.since);
 }
 
+/** Keeps the screen on for as long as a routine runs. */
+function StayOn() {
+  useKeepAwake();
+  return null;
+}
+
 function StretchBody() {
   const { t } = useTranslation();
   const colors = useColors();
   const duration = useDuration();
   const store = useAppStore();
   const today = useToday();
-  const [run, setRun] = useState<Run | null>(null);
-  const [now, setNow] = useState(0);
-  const [done, setDone] = useState<number | null>(null);
+  const f = useFormat();
+  const ff = useFocusFormat();
+  // From Body or Focus: /stretch?routine=burst starts at once.
+  const { routine: asked } = useLocalSearchParams<{ routine?: string }>();
+  const [now, setNow] = useState(() => Date.now());
+  const [run, setRun] = useState<Run | null>(() => (isRoutine(asked) ? { routine: asked, banked: 0, since: now } : null));
+  const [done, setDone] = useState<{ routine: Routine; minutes: number } | null>(null);
   const lastIndex = useRef(-1);
 
   const finish = (r: Run, at: number) => {
     const minutes = Math.floor(elapsedOf(r, at) / 60_000);
     setRun(null);
     if (minutes >= 1) {
-      addMove(store, today, 'mobility', minutes, at);
-      celebrate({ kind: 'done', emoji: '🧘', name: t('cheer.stretch') });
+      const kind = routineKind(r.routine);
+      addMove(store, today, kind, minutes, at);
+      celebrate(
+        kind === 'mobility'
+          ? { kind: 'done', emoji: '🧘', name: t('cheer.stretch') }
+          : { kind: 'done', emoji: '🏃', name: t(`calm.routine.${r.routine}.name`) },
+      );
     }
-    setDone(minutes);
+    setDone({ routine: r.routine, minutes });
   };
   const latest = useRef({ run, finish });
   useEffect(() => {
@@ -90,10 +118,13 @@ function StretchBody() {
     const total = holdsOf(run.routine).length;
     return (
       <Screen back title={t(`calm.routine.${run.routine}.name`)}>
+        <StayOn />
         <View style={styles.stage}>
           <Text style={[type.caption, { color: colors.textMuted }]}>{`${Math.min(status.index + 1, total)} / ${total}`}</Text>
           <ProgressRing size={200} stroke={10} value={1 - status.progress}>
-            <Text style={[type.title, { color: colors.text }]}>{String(status.secondsLeft)}</Text>
+            <Text style={[type.title, { color: colors.text }]}>
+              {hold && hold.seconds > 120 ? ff.clock(status.secondsLeft * 1000) : f.number(status.secondsLeft)}
+            </Text>
           </ProgressRing>
           {hold ? (
             <>
@@ -132,11 +163,16 @@ function StretchBody() {
       back
       title={t('calm.stretchTitle')}
       scene="stretch"
-      say={done !== null && done >= 1 ? t('calm.done', { time: duration(done) }) : t('scene.stretch')}
+      say={
+        done && done.minutes >= 1
+          ? t(routineKind(done.routine) === 'mobility' ? 'calm.done' : 'calm.doneMove', { time: duration(done.minutes) })
+          : t('scene.stretch')
+      }
       info={t('calm.stretchIntro')}
     >
+      {done?.routine === 'burst' ? <Button kind="primary" label={t('calm.nowFocus')} onPress={() => router.replace('/focus')} /> : null}
       <Card>
-        {ROUTINE_KEYS.map((r) => (
+        {ROUTINE_KEYS.filter((r) => routineKind(r) === 'mobility').map((r) => (
           <MenuRow
             key={r}
             title={`${t(`calm.routine.${r}.name`)} · ${duration(routineMinutes(r))}`}

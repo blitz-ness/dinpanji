@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, useWindowDimensions, type ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import type { SpotId } from '@/core/guide/guide';
+import { Spot } from '@/ui/guide/Spot';
 import { TabIcon, type TabName } from '@/ui/TabIcon';
 import { useColors } from '@/ui/theme';
 import { floatShadow, maxContentWidth, space } from '@/ui/tokens';
@@ -18,7 +20,7 @@ export default function TabsLayout() {
   const insets = useSafeAreaInsets();
   // On a wide window the bar stays as wide as the page it belongs to.
   const side = Math.max(space.lg, (useWindowDimensions().width - maxContentWidth) / 2 + space.lg);
-  const tab = (name: TabName, title: string) => ({
+  const tab = (name: Extract<TabName, SpotId>, title: string) => ({
     title,
     tabBarAccessibilityLabel: title,
     tabBarLabel: ({ focused, color }: { focused: boolean; color: ColorValue }) => (
@@ -27,7 +29,9 @@ export default function TabsLayout() {
       </Text>
     ),
     tabBarIcon: ({ color, focused }: { color: ColorValue; focused: boolean }) => (
-      <TabIcon name={name} color={typeof color === 'string' ? color : colors.accent} filled={focused} />
+      <Spot id={name}>
+        <TabIcon name={name} color={typeof color === 'string' ? color : colors.accent} filled={focused} />
+      </Spot>
     ),
   });
   return (

@@ -1,11 +1,13 @@
 import { router } from 'expo-router';
-import { lazy } from 'react';
+import { lazy, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
 
+import { findKeystone } from '@/core/patterns/keystone';
 import { AreaStrings } from '@/i18n/AreaStrings';
-import { useDayLogOn, useDayLogs, useHabits, useToday } from '@/store/hooks';
+import { useDayLogOn, useDayLogs, useHabits, useLogs, useToday } from '@/store/hooks';
 import { Button, Card, SectionTitle } from '@/ui/components';
+import { useFormat } from '@/ui/format';
 import { useColors } from '@/ui/theme';
 import { minTouchTarget, type } from '@/ui/tokens';
 import { EmblemText } from '@/ui/icons/Emblem';
@@ -19,6 +21,9 @@ export function ProgressBody() {
   const colors = useColors();
   const habits = useHabits();
   const today = useToday();
+  const f = useFormat();
+  const logs = useLogs();
+  const keystone = useMemo(() => findKeystone(habits, logs, today), [habits, logs, today]);
   const dayLogOn = useDayLogOn();
   const hasDayLogs = useDayLogs().length > 0;
 
@@ -30,6 +35,20 @@ export function ProgressBody() {
           <PetSays text={t('statsBody.emptyBody')} />
           <Button kind="primary" label={t('statsBody.start')} onPress={() => router.push('/habit/new')} />
         </Card>
+      ) : null}
+
+      {keystone ? (
+        <>
+          <SectionTitle info={t('statsBody.keystoneInfo')}>{t('statsBody.keystone')}</SectionTitle>
+          <Card>
+            <EmblemText emoji={keystone.habit.emoji} style={[type.heading, { color: colors.text }]}>
+              {keystone.habit.name}
+            </EmblemText>
+            <Text style={[type.body, { color: colors.text }]}>
+              {t('statsBody.keystoneLine', { with: f.percent(keystone.withShare), without: f.percent(keystone.withoutShare) })}
+            </Text>
+          </Card>
+        </>
       ) : null}
 
       {dayLogOn || hasDayLogs ? (

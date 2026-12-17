@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   bestFocusHour,
+  blockFor,
   clashes,
   cleanCap,
   cleanItemMinutes,
@@ -15,6 +16,8 @@ import {
   LAST_START,
   leftovers,
   normalisePlanItem,
+  oneBlockId,
+  quadrantOf,
   workload,
   type PlanItem,
 } from './plan';
@@ -32,8 +35,8 @@ describe('cleaning', () => {
       id: 'a',
       text: 'Call Rafi',
       day: '',
-      start: 540,
-      minutes: 5,
+      start: 547,
+      minutes: 2,
       deep: false,
       doneAt: 0,
       areaId: '',
@@ -48,11 +51,10 @@ describe('cleaning', () => {
     expect(cleanCap(10)).toBe(60);
   });
 
-  it('keeps every start on a quarter hour in range', () => {
+  it('keeps every start in range', () => {
     fc.assert(
       fc.property(fc.integer({ min: 0, max: 3000 }), (v) => {
         const s = cleanStart(v);
-        expect(s % 15).toBe(0);
         expect(s >= FIRST_START && s <= LAST_START).toBe(true);
       }),
     );
@@ -91,6 +93,43 @@ describe('lists', () => {
     expect([...clashes([a, b, c])].sort()).toEqual([a.id, b.id].sort());
     expect(freeStart([a, b, c], 540, 60)).toBe(660);
     expect(freeStart([], 547, 60)).toBe(540);
+  });
+});
+
+describe('the important and urgent grid', () => {
+  it('names the square, and none for a task never sorted', () => {
+    expect(quadrantOf(item())).toBeNull();
+    expect(quadrantOf(item({ important: true, urgent: true }))).toBe('first');
+    expect(quadrantOf(item({ important: true }))).toBe('plan');
+    expect(quadrantOf(item({ urgent: true }))).toBe('short');
+    expect(quadrantOf(item({ urgent: false, important: false }))).toBe('drop');
+  });
+
+  it('puts what matters first, after the timed blocks', () => {
+    const drop = item({ urgent: false, important: false });
+    const unsorted = item();
+    const plan = item({ important: true });
+    const first = item({ important: true, urgent: true });
+    const timed = item({ start: 900 });
+    expect(dayList([drop, unsorted, plan, first, timed], TODAY)).toEqual([timed, first, plan, unsorted, drop]);
+  });
+});
+
+describe('blockFor', () => {
+  const one = { day: TODAY, text: 'Write', frog: false, doneAt: 0 };
+
+  it('takes the best hour, or the next free time once that has passed', () => {
+    expect(blockFor(one, [], 9, 400)).toBe(540);
+    expect(blockFor(one, [], 9, 601)).toBe(615);
+    expect(blockFor(one, [item({ start: 540, minutes: 60 })], 9, 400)).toBe(600);
+  });
+
+  it('offers nothing when there is no one thing, it is done, it has a block or the day is over', () => {
+    expect(blockFor(null, [], 9, 400)).toBeNull();
+    expect(blockFor({ ...one, doneAt: 1 }, [], 9, 400)).toBeNull();
+    expect(blockFor(one, [item({ id: oneBlockId(TODAY), day: '2026-12-14' })], 9, 400)).toBeNull();
+    expect(blockFor(one, [], 9, 1380)).toBeNull();
+    expect(blockFor(one, [item({ start: 1290, minutes: 75 })], 9, 1290)).toBeNull();
   });
 });
 

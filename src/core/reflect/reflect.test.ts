@@ -2,7 +2,19 @@ import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { addDays } from '../dates';
-import { cleanBirthYear, cleanReflection, lifeWeeks, normaliseReflection, normaliseUndone, PROMPT_COUNT, promptFor } from './reflect';
+import {
+  cleanBirthYear,
+  cleanReflection,
+  lifeWeeks,
+  normaliseReflection,
+  normaliseUndone,
+  PASSAGE_COUNT,
+  passageFor,
+  PROMPT_COUNT,
+  promptFor,
+} from './reflect';
+import bn from '@/i18n/locales/areas.bn.json';
+import en from '@/i18n/locales/areas.en.json';
 
 const TODAY = '2026-12-13';
 
@@ -36,5 +48,13 @@ describe('reflection', () => {
     expect(w?.total).toBe(4160);
     expect(w?.years).toBe(36);
     expect(w?.lived).toBe(Math.floor(13314 / 7));
+  });
+
+  it('reads every passage once in four weeks', () => {
+    const month = Array.from({ length: PASSAGE_COUNT }, (_, n) => passageFor(addDays('2025-12-20', n)));
+    expect(new Set(month).size).toBe(PASSAGE_COUNT);
+    for (const n of month) {
+      for (const texts of [en, bn]) expect(texts.passage[String(n) as '0'].text).toBeTruthy();
+    }
   });
 });

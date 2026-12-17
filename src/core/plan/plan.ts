@@ -5,10 +5,11 @@
  * is its own cell, so a task edited on two devices merges.
  */
 import { addDays, isDayKey, type DayKey } from '../dates';
+import type { DailyOne } from '../daily/daily';
 import type { FocusSession } from '../focus/focus';
 
 export const MAX_PLAN_TEXT = 120;
-export const MIN_ITEM_MINUTES = 5;
+export const MIN_ITEM_MINUTES = 1;
 export const MAX_ITEM_MINUTES = 480;
 export const DEFAULT_ITEM_MINUTES = 30;
 export const DEFAULT_DEEP_MINUTES = 90;
@@ -41,7 +42,24 @@ export interface PlanItem {
   /** The life area it serves, or ''. */
   areaId: string;
   createdAt: number;
+  /** Both are set together once the task is sorted; a task without them never was. */
+  urgent?: boolean;
+  important?: boolean;
 }
+
+/** The squares of the urgent and important grid (The 7 Habits, Eat That Frog). */
+export type Quadrant = 'first' | 'plan' | 'short' | 'drop';
+
+/** The square a task is in, or null when it was never sorted. */
+export function quadrantOf(item: PlanItem): Quadrant | null {
+  if (item.urgent === undefined && item.important === undefined) return null;
+  if (item.important) return item.urgent ? 'first' : 'plan';
+  return item.urgent ? 'short' : 'drop';
+}
+
+/** Unsorted tasks stand in the middle, so sorting one only ever moves that one. */
+const RANK: Record<Quadrant | 'none', number> = { first: 0, plan: 1, none: 2, short: 3, drop: 4 };
+const rankOf = (item: PlanItem) => RANK[quadrantOf(item) ?? 'none'];
 
 export function cleanPlanText(value: string): string {
   return value.replace(/\s+/g, ' ').trim().slice(0, MAX_PLAN_TEXT);
@@ -49,13 +67,12 @@ export function cleanPlanText(value: string): string {
 
 export function cleanItemMinutes(value: number): number {
   if (!Number.isFinite(value)) return DEFAULT_ITEM_MINUTES;
-  return Math.min(MAX_ITEM_MINUTES, Math.max(MIN_ITEM_MINUTES, Math.round(value / 5) * 5));
+  return Math.min(MAX_ITEM_MINUTES, Math.max(MIN_ITEM_MINUTES, Math.round(value)));
 }
 
 export function cleanStart(value: number): number {
   if (!Number.isFinite(value) || value < 0) return -1;
-  const snapped = Math.round(value / START_STEP) * START_STEP;
-  return Math.min(LAST_START, Math.max(FIRST_START, snapped));
+  return Math.min(LAST_START, Math.max(FIRST_START, Math.round(value)));
 }
 
 export function cleanCap(value: unknown): number {
@@ -73,6 +90,7 @@ export function normalisePlanItem(id: unknown, row: Record<string, unknown>): Pl
   if (!text) return null;
   const day = isDayKey(row.day) ? row.day : '';
   const doneAt = num(row.doneAt, 0);
+  const sorted = typeof row.urgent === 'boolean' || typeof row.important === 'boolean';
   return {
     id,
     text,
@@ -83,6 +101,7 @@ export function normalisePlanItem(id: unknown, row: Record<string, unknown>): Pl
     doneAt: doneAt > 0 ? doneAt : 0,
     areaId: typeof row.areaId === 'string' ? row.areaId : '',
     createdAt: Math.max(0, num(row.createdAt, 0)),
+    ...(sorted ? { urgent: row.urgent === true, important: row.important === true } : {}),
   };
 }
 
@@ -95,11 +114,11 @@ export function inboxOf(items: PlanItem[]): PlanItem[] {
   return items.filter((i) => i.day === '' && i.doneAt === 0).sort(byCreated);
 }
 
-/** A day's list: timed blocks by start, then the rest in the order they were added. */
+/** A day's list: timed blocks by start, then the rest, what matters most first and otherwise in the order they were added. */
 export function dayList(items: PlanItem[], day: DayKey): PlanItem[] {
   const list = items.filter((i) => i.day === day);
   const timed = list.filter((i) => i.start >= 0).sort((a, b) => a.start - b.start || byCreated(a, b));
-  const loose = list.filter((i) => i.start < 0).sort(byCreated);
+  const loose = list.filter((i) => i.start < 0).sort((a, b) => rankOf(a) - rankOf(b) || byCreated(a, b));
   return [...timed, ...loose];
 }
 
@@ -170,12 +189,36 @@ export function bestFocusHour(sessions: FocusSession[], today: DayKey, hourOf: (
   return best;
 }
 
+/** The task that is the day's one thing in its own block. One a day, so two devices never make two. */
+export function oneBlockId(day: DayKey): string {
+  return `one|${day}`;
+}
+
+/** The day whose one thing a task is, or null. Moved to another day, it is a task like any other. */
+export function oneBlockDay(id: string, day: unknown): DayKey | null {
+  return isDayKey(day) && id === oneBlockId(day) ? day : null;
+}
+
+/**
+ * A block for today's one thing (The ONE Thing: the time is kept first, the rest fits around it): at the best hour, or
+ * the next free time once that has passed. Null when it is done, already has one, or the day has no room left for it.
+ */
+export function blockFor(one: DailyOne | null | undefined, items: PlanItem[], bestHour: number, nowMinutes: number): number | null {
+  if (!one || one.doneAt > 0 || items.some((i) => i.id === oneBlockId(one.day))) return null;
+  const from = Math.max(bestHour * 60, Math.ceil(nowMinutes / START_STEP) * START_STEP);
+  if (from + DEFAULT_DEEP_MINUTES > 24 * 60) return null;
+  const list = items.filter((i) => i.day === one.day);
+  const start = freeStart(list, from, DEFAULT_DEEP_MINUTES);
+  return start + DEFAULT_DEEP_MINUTES > 24 * 60 ? null : start;
+}
+
 /** The first free quarter hour at or after `from` that fits `minutes` without a clash. */
 export function freeStart(list: PlanItem[], from: number, minutes: number): number {
   const timed = list.filter((i) => i.start >= 0 && i.doneAt === 0);
-  for (let start = cleanStart(from); start <= LAST_START; start += START_STEP) {
+  const first = cleanStart(Math.round(from / START_STEP) * START_STEP);
+  for (let start = first; start <= LAST_START; start += START_STEP) {
     const end = start + minutes;
     if (!timed.some((i) => start < i.start + i.minutes && i.start < end)) return start;
   }
-  return cleanStart(from);
+  return first;
 }

@@ -131,3 +131,10 @@ export function summariseVitals(rows: readonly DayVitals[], today: DayKey): Vita
   }
   return out;
 }
+
+/** The newest reading of a field, or 0 when there is none. */
+export function latestVital(rows: readonly DayVitals[], field: VitalField): number {
+  let latest: DayVitals | null = null;
+  for (const r of rows) if (r[field] && (!latest || r.day > latest.day)) latest = r;
+  return latest?.[field] ?? 0;
+}

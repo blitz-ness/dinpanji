@@ -100,7 +100,13 @@ export function SyncSettings() {
           }
         />
       </Card>
-      <EncryptionSettings encrypted={view.encrypted} locked={view.locked} />
+      <EncryptionSettings
+        encrypted={view.encrypted}
+        locked={view.locked}
+        ownLocked={view.ownLocked}
+        plain={view.plain}
+        recovery={view.recovery}
+      />
     </>
   );
 }

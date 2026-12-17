@@ -14,17 +14,18 @@ import {
   MAX_ITEM_MINUTES,
   MAX_PLAN_TEXT,
   MIN_ITEM_MINUTES,
-  START_STEP,
+  quadrantOf,
   type PlanItem,
 } from '@/core/plan/plan';
 import { movePlanItems, removePlanItem, setPlanDone, updatePlanItem } from '@/store/actions';
 import { useAppStore } from '@/store/hooks';
 
-import { Button, Chips, Field, Stepper } from '../components';
+import { Button, Chips, Field } from '../components';
 import { useClock, useDuration } from '../format';
 import { celebrate, tick } from '../motion';
 import { useColors } from '../theme';
 import { minTouchTarget, radius, space, type } from '../tokens';
+import { TimePick } from '@/ui/time/TimePick';
 
 export { useClock } from '../format';
 
@@ -59,6 +60,9 @@ export function PlanRow({
   const [minutes, setMinutes] = useState(item.minutes);
   const [deep, setDeep] = useState(item.deep);
   const [areaId, setAreaId] = useState(item.areaId);
+  const [urgent, setUrgent] = useState(item.urgent);
+  const [important, setImportant] = useState(item.important);
+  const quadrant = quadrantOf(item);
   const done = item.doneAt > 0;
   const area = areas.find((a) => a.id === item.areaId);
 
@@ -68,6 +72,8 @@ export function PlanRow({
     setMinutes(item.minutes);
     setDeep(item.deep);
     setAreaId(item.areaId);
+    setUrgent(item.urgent);
+    setImportant(item.important);
     setEditing(true);
   };
   const toggle = () => {
@@ -80,7 +86,15 @@ export function PlanRow({
     }
   };
   const save = () => {
-    updatePlanItem(store, item.id, { text, start, minutes, deep, areaId: areas.some((a) => a.id === areaId) ? areaId : '' });
+    const sorted = urgent !== undefined || important !== undefined;
+    updatePlanItem(store, item.id, {
+      text,
+      start,
+      minutes,
+      deep,
+      areaId: areas.some((a) => a.id === areaId) ? areaId : '',
+      ...(sorted ? { urgent: urgent === true, important: important === true } : {}),
+    });
     setEditing(false);
   };
   const toggleDeep = () => {
@@ -99,6 +113,7 @@ export function PlanRow({
   const meta = [
     item.start >= 0 ? `${clock(item.start)}–${clock(item.start + item.minutes)}` : duration(item.minutes),
     item.deep ? t('plan.deep') : null,
+    quadrant && !done ? t(`priority.${quadrant}`) : null,
     area ? `${area.emoji} ${area.name}` : null,
   ]
     .filter(Boolean)
@@ -139,10 +154,19 @@ export function PlanRow({
             options={[
               { value: 'deep', label: t('plan.deep') },
               { value: 'timed', label: t('plan.setTime') },
+              { value: 'important', label: t('priority.important') },
+              { value: 'urgent', label: t('priority.urgent') },
             ]}
-            selected={[...(deep ? ['deep' as const] : []), ...(start >= 0 ? ['timed' as const] : [])]}
+            selected={[
+              ...(deep ? ['deep' as const] : []),
+              ...(start >= 0 ? ['timed' as const] : []),
+              ...(important ? ['important' as const] : []),
+              ...(urgent ? ['urgent' as const] : []),
+            ]}
             onToggle={(v) => {
               if (v === 'deep') toggleDeep();
+              else if (v === 'urgent') setUrgent(!urgent);
+              else if (v === 'important') setImportant(!important);
               else
                 setStart((s) =>
                   s >= 0
@@ -157,24 +181,23 @@ export function PlanRow({
           />
           {deep ? <Text style={[type.caption, { color: colors.textMuted }]}>{t('plan.deepHint')}</Text> : null}
           {start >= 0 ? (
-            <Stepper
+            <TimePick
+              clock
               label={t('plan.start')}
               value={start}
               onChange={setStart}
+              quick={[9 * 60, 11 * 60, 14 * 60, 16 * 60]}
               min={FIRST_START}
               max={LAST_START}
-              step={START_STEP}
-              format={clock}
             />
           ) : null}
-          <Stepper
+          <TimePick
             label={t('plan.length')}
             value={minutes}
             onChange={setMinutes}
+            quick={[15, 30, 45, 60, 90]}
             min={MIN_ITEM_MINUTES}
             max={MAX_ITEM_MINUTES}
-            step={minutes < 30 ? 5 : 15}
-            format={duration}
           />
           {areas.length > 0 ? (
             <Chips

@@ -15,7 +15,7 @@ import type { DailyOne } from '@/core/daily/daily';
 import type { DayLog } from '@/core/daylog/daylog';
 import { attentionTraitDays, type AttentionDay, type Distraction } from '@/core/attention/attention';
 import { cleanBirthYear, reflectTraitDays, type Reflection, type UndoneItem } from '@/core/reflect/reflect';
-import { bodyTraitDays, cleanTarget, type Move, type Targets } from '@/core/body/body';
+import { bodyTraitDays, cleanTarget, cleanVo2, type Move, type Targets } from '@/core/body/body';
 import { cleanCap, type PlanItem } from '@/core/plan/plan';
 import type { MoneyMonth } from '@/core/money/money';
 import { readingDays, type Book, type Highlight, type ReadDay } from '@/core/reading/reading';
@@ -323,6 +323,11 @@ export function useAdhdOn(): boolean {
 /** Whether body and rest is in use. Off until turned on. */
 export function useBodyOn(): boolean {
   return useValue(VALUES.bodyOn) === true;
+}
+
+/** The VO2 max aimed for, or 0 for none. */
+export function useVo2Goal(): number {
+  return cleanVo2(useValue(VALUES.vo2Goal));
 }
 
 /** The weekly movement targets. */

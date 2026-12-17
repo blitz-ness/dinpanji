@@ -8,14 +8,14 @@ import { bookNamed, type BookHit } from '@/core/reading/search';
 import { addBook, clearReading, logReading, setBookStatus } from '@/store/actions';
 import { useAppStore, useBooks, useReadDays } from '@/store/hooks';
 
-import { Button, Card, Chips, Stepper } from '../components';
+import { Button, Card, Chips } from '../components';
 import { useDuration } from '../format';
 import { celebrate } from '../motion';
 import { useColors } from '../theme';
 import { space, type } from '../tokens';
+import { TimePick } from '../time/TimePick';
 import { BookField } from './BookField';
 
-const STEP = 5;
 const START = 20;
 const MOST = 300;
 const NONE: BookHit = { title: '', author: '' };
@@ -58,7 +58,7 @@ export function LogReading({ reading, today }: { reading: Book[]; today: DayKey 
           onToggle={(title) => setBook(reading.find((b) => b.title === title) ?? NONE)}
         />
       ) : null}
-      <Stepper label={t('reading.minutes')} value={minutes} onChange={setMinutes} min={STEP} max={MOST} step={STEP} format={duration} />
+      <TimePick label={t('reading.minutes')} value={minutes} onChange={setMinutes} quick={[10, 20, 30, 45, 60]} min={1} max={MOST} />
       <Button kind="primary" label={t('reading.log')} onPress={save} />
       {weekMinutes > 0 ? (
         <View style={styles.row}>

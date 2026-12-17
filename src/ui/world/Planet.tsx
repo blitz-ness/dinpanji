@@ -1,15 +1,16 @@
 /**
  * The planet itself, seen from the side, with today's habits standing on it. The next one is
  * brought beside the pet; a finished one grows from a seedling into a tree. The turn and the
- * growing wait until a celebration has closed, so they are always seen.
+ * growing wait until a celebration has closed, so they are always seen. A sideways swipe spins it
+ * to another habit.
  */
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { Animated, Easing, StyleSheet, View, type GestureResponderHandlers } from 'react-native';
 
-import { spotsFor, turnTo } from '@/core/world/planet';
+import { settle, spotsFor, turnTo } from '@/core/world/planet';
 
 import { Emblem } from '../icons/Emblem';
-import { useCheering, useReducedMotion } from '../motion';
+import { tick, useCheering, useReducedMotion } from '../motion';
 import { Circle, Ellipse, G, Path, Svg } from '../pet/svg';
 import { world } from '../tokens';
 
@@ -23,16 +24,27 @@ export interface Plant {
 const STOP = 17;
 export const PET_ANGLE = -13;
 
-export function Planet({
+/** How far ahead a flick carries, in milliseconds at the speed the finger left. */
+const COAST = 140;
+
+/**
+ * The planet's turning: by itself when the next habit changes, and under the finger when the
+ * person spins it. Spread `handlers` on whatever should catch the swipe.
+ */
+export function useSpin({
   plants,
   nextId,
   radius: r,
+  canSpin,
   onTurn,
+  onPick,
 }: {
   plants: Plant[];
   nextId: string | null;
   radius: number;
+  canSpin: boolean;
   onTurn: () => void;
+  onPick: (id: string) => void;
 }) {
   const cheering = useCheering();
   const reduced = useReducedMotion();
@@ -47,31 +59,87 @@ export function Planet({
   const target = spots.find((s) => s.id === drawn.nextId)?.angle;
   const [turn] = useState(() => new Animated.Value(target === undefined ? 0 : STOP - target));
   const now = useRef(target === undefined ? 0 : STOP - target);
+  // Where a spin by hand is to settle, so it keeps going the way it was spun.
+  const spun = useRef<number | null>(null);
+  const held = useRef(drawn.plants);
   const turned = useRef(onTurn);
   useEffect(() => {
     turned.current = onTurn;
   });
+
   useEffect(() => {
+    // Nothing got done, so there is no celebration to wait for: the person chose another habit.
+    const chosen = held.current === drawn.plants;
+    held.current = drawn.plants;
     if (target === undefined) return;
-    const to = turnTo(now.current, target, STOP);
-    if (Math.abs(to - now.current) < 0.5) return;
+    const to = spun.current ?? turnTo(now.current, target, STOP);
+    const byHand = spun.current !== null;
+    spun.current = null;
+    if (!byHand && Math.abs(to - now.current) < 0.5) return;
     now.current = to;
     if (reduced) {
       turn.setValue(to);
       return;
     }
+    const wait = chosen ? 0 : 450;
     const roll = Animated.timing(turn, {
       toValue: to,
-      duration: 1000,
-      delay: 450,
-      easing: Easing.inOut(Easing.cubic),
+      duration: byHand ? 420 : chosen ? 600 : 1000,
+      delay: wait,
+      easing: byHand ? Easing.out(Easing.cubic) : Easing.inOut(Easing.cubic),
       useNativeDriver: true,
     });
-    const walk = setTimeout(() => turned.current(), 450);
+    const walk = setTimeout(() => turned.current(), wait);
     roll.start();
     return () => clearTimeout(walk);
-  }, [target, reduced, turn]);
+  }, [target, drawn.plants, reduced, turn]);
 
+  // The finger: where it came down, and where it was a moment ago for its speed.
+  const finger = useRef({ x: 0, y: 0, lastX: 0, lastAt: 0, speed: 0 });
+  const degrees = (length: number) => ((length / r) * 180) / Math.PI;
+  const back = () => Animated.spring(turn, { toValue: now.current, friction: 7, tension: 60, useNativeDriver: true }).start();
+  const handlers: GestureResponderHandlers = {
+    onStartShouldSetResponderCapture: ({ nativeEvent: e }) => {
+      finger.current = { x: e.pageX, y: e.pageY, lastX: e.pageX, lastAt: e.timestamp, speed: 0 };
+      return false;
+    },
+    // Only a clearly sideways move, so the page still scrolls and the buttons still press.
+    onMoveShouldSetResponderCapture: ({ nativeEvent: e }) => {
+      const dx = Math.abs(e.pageX - finger.current.x);
+      return canSpin && dx > 10 && dx > Math.abs(e.pageY - finger.current.y) * 1.5;
+    },
+    // True keeps Android's scrolling from taking the swipe over.
+    onResponderGrant: () => true,
+    onResponderTerminationRequest: () => false,
+    onResponderMove: ({ nativeEvent: e }) => {
+      const f = finger.current;
+      if (e.timestamp > f.lastAt) f.speed = (e.pageX - f.lastX) / (e.timestamp - f.lastAt);
+      f.lastX = e.pageX;
+      f.lastAt = e.timestamp;
+      turn.setValue(now.current + degrees(e.pageX - f.x));
+    },
+    onResponderRelease: ({ nativeEvent: e }) => {
+      const f = finger.current;
+      // A finger that stopped before it left doesn't flick.
+      const speed = e.timestamp - f.lastAt > 80 ? 0 : f.speed;
+      const open = new Set(drawn.plants.filter((p) => !p.done).map((p) => p.id));
+      const end = drawn.nextId === null ? null : settle(spots, open, drawn.nextId, degrees(e.pageX - f.x + speed * COAST));
+      if (!end) {
+        back();
+        return;
+      }
+      spun.current = now.current + end.turn;
+      tick();
+      onPick(end.id);
+    },
+    onResponderTerminate: back,
+  };
+
+  return { spots, plants: drawn.plants, turn, reduced, handlers };
+}
+
+export function Planet({ spin, radius: r }: { spin: Omit<ReturnType<typeof useSpin>, 'handlers'>; radius: number }) {
+  const { spots, plants, turn, reduced } = spin;
   return (
     <View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden aria-hidden>
       <View style={[styles.air, { left: -34, top: -34, right: -34, bottom: -34, borderRadius: r + 34 }]} />
@@ -84,7 +152,7 @@ export function Planet({
         }}
       >
         {spots.map((spot) => {
-          const plant = drawn.plants.find((p) => p.id === spot.id)!;
+          const plant = plants.find((p) => p.id === spot.id)!;
           return (
             <View
               key={spot.id}

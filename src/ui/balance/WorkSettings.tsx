@@ -5,9 +5,9 @@
  */
 import { router } from 'expo-router';
 import { getLocales } from 'expo-localization';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppState, StyleSheet, Text, View } from 'react-native';
+import { AppState, Linking, StyleSheet, Text, View } from 'react-native';
 import { useValue } from 'tinybase/ui-react';
 
 import { addDays, dayRange } from '@/core/dates';
@@ -31,12 +31,16 @@ import { askCalendar, calendarGranted, calendarSupported, phoneCalendars, type P
 import { appsOn, chosenCalendars, setAppsOn, setChosenCalendars } from '@/work/local';
 import { recentApps, workAppsSupported, type RecentApp } from '@/work/workApps';
 
-import { SectionTitle, Button, Card, Chips, Choice, Stepper, Toggle } from '../components';
+import { SectionTitle, Button, Card, Chips, Choice, Toggle } from '../components';
 import { useClock, useDuration, useFormat } from '../format';
 import { useColors } from '../theme';
-import { space, type } from '../tokens';
+import { radius, space, type } from '../tokens';
+import { TimePick } from '@/ui/time/TimePick';
 
-const STEP = 30;
+/** When most working days start and end, and the last minute of a day. */
+const STARTS = [8 * 60, 9 * 60, 10 * 60];
+const ENDS = [17 * 60, 18 * 60, 19 * 60];
+const LAST = 24 * 60 - 1;
 const KIND_OPTIONS: AppKind[] = ['work', 'both', 'personal'];
 
 export function WorkSettings() {
@@ -105,7 +109,6 @@ export function Week() {
 function Hours() {
   const { t } = useTranslation();
   const f = useFormat();
-  const clock = useClock();
   const store = useAppStore();
   const hours = useWorkHours();
   const set = (patch: Partial<WorkHours>) => {
@@ -114,22 +117,21 @@ function Hours() {
   };
   const toggleDay = (d: number) =>
     set({ days: hours.days.includes(d) ? hours.days.filter((x) => x !== d) : [...hours.days, d].sort((a, b) => a - b) });
-  const last = 24 * 60 - STEP;
   return (
     <Card>
       <SectionTitle inCard info={t('balance.hoursHint')}>
         {t('balance.hoursTitle')}
       </SectionTitle>
-      <Stepper
+      <TimePick
+        clock
         label={t('balance.start')}
         value={hours.start}
-        min={0}
-        max={last}
-        step={STEP}
-        format={clock}
         onChange={(start) => set({ start })}
+        quick={STARTS}
+        min={0}
+        max={LAST}
       />
-      <Stepper label={t('balance.end')} value={hours.end} min={0} max={last} step={STEP} format={clock} onChange={(end) => set({ end })} />
+      <TimePick clock label={t('balance.end')} value={hours.end} onChange={(end) => set({ end })} quick={ENDS} min={0} max={LAST} />
       <Chips
         label={t('balance.days')}
         options={[0, 1, 2, 3, 4, 5, 6].map((d) => ({ value: d, label: f.weekdayName(d) }))}
@@ -145,11 +147,9 @@ function Hours() {
 function PerDayHours({ hours }: { hours: WorkHours }) {
   const { t } = useTranslation();
   const f = useFormat();
-  const clock = useClock();
   const store = useAppStore();
   const [open, setOpen] = useState(() => Object.keys(hours.perDay ?? {}).length > 0);
   const [day, setDay] = useState<number>(() => hours.days[hours.days.length - 1] ?? 0);
-  const last = 24 * 60 - STEP;
   if (hours.days.length === 0) return null;
   const chosen = hours.days.includes(day) ? day : hours.days[0]!;
   const own = hours.perDay?.[chosen];
@@ -185,23 +185,23 @@ function PerDayHours({ hours }: { hours: WorkHours }) {
             value={chosen}
             onChange={setDay}
           />
-          <Stepper
+          <TimePick
+            clock
             label={t('balance.start')}
             value={current.start}
-            min={0}
-            max={last}
-            step={STEP}
-            format={clock}
             onChange={(start) => setDayHours({ start })}
+            quick={STARTS}
+            min={0}
+            max={LAST}
           />
-          <Stepper
+          <TimePick
+            clock
             label={t('balance.end')}
             value={current.end}
-            min={0}
-            max={last}
-            step={STEP}
-            format={clock}
             onChange={(end) => setDayHours({ end })}
+            quick={ENDS}
+            min={0}
+            max={LAST}
           />
           {own ? <Button kind="quiet" label={t('balance.perDayReset', { day: f.weekdayName(chosen) })} onPress={reset} /> : null}
         </>
@@ -230,7 +230,6 @@ function ExtraWorkCard() {
   const [day, setDay] = useState<string | null>(null);
   const [span, setSpan] = useState<DayHours>({ start: 10 * 60, end: 14 * 60 });
   const chosen = day && daysOff.includes(day) ? day : daysOff[0];
-  const last = 24 * 60 - STEP;
   const recent = extras.filter((e) => e.day >= addDays(today, -29)).reverse();
   return (
     <Card>
@@ -246,23 +245,23 @@ function ExtraWorkCard() {
             onChange={setDay}
             scroll
           />
-          <Stepper
+          <TimePick
+            clock
             label={t('balance.start')}
             value={span.start}
-            min={0}
-            max={last}
-            step={STEP}
-            format={clock}
             onChange={(start) => setSpan((s) => ({ ...s, start }))}
+            quick={STARTS}
+            min={0}
+            max={LAST}
           />
-          <Stepper
+          <TimePick
+            clock
             label={t('balance.end')}
             value={span.end}
-            min={0}
-            max={last}
-            step={STEP}
-            format={clock}
             onChange={(end) => setSpan((s) => ({ ...s, end }))}
+            quick={ENDS}
+            min={0}
+            max={LAST}
           />
           <Button
             label={t('balance.extraSave')}
@@ -296,36 +295,43 @@ function Calendars() {
   const store = useAppStore();
   const device = useDeviceId();
   const [granted, setGranted] = useState<boolean | null>(null);
+  const [blocked, setBlocked] = useState(false);
   const [calendars, setCalendars] = useState<PhoneCalendar[]>([]);
   const [chosen, setChosen] = useState<string[]>(chosenCalendars);
 
-  const load = useCallback(async () => {
-    const ok = await calendarGranted();
-    const list = ok ? await phoneCalendars() : [];
-    return { ok, list };
-  }, []);
-  const apply = ({ ok, list }: { ok: boolean; list: PhoneCalendar[] }) => {
-    setGranted(ok);
-    setCalendars(list);
-  };
+  // Looked at again when the app comes back, since access can be given in the phone's settings.
   useEffect(() => {
     let live = true;
-    void load().then((r) => live && apply(r));
+    const load = async () => {
+      const ok = await calendarGranted();
+      const list = ok ? await phoneCalendars() : [];
+      if (!live) return;
+      setGranted(ok);
+      setCalendars(list);
+    };
+    void load();
+    const sub = AppState.addEventListener('change', (state) => state === 'active' && void load());
     return () => {
       live = false;
+      sub.remove();
     };
-  }, [load]);
+  }, []);
 
   const allow = async () => {
-    if (await askCalendar()) apply(await load());
-    else setGranted(false);
+    const answer = await askCalendar();
+    setBlocked(answer === 'blocked');
+    if (answer !== 'allowed') return;
+    setCalendars(await phoneCalendars());
+    setGranted(true);
   };
-  const toggle = (id: string) => {
-    const next = chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id];
+  const mark = (id: string, kind: 'work' | 'personal') => {
+    const others = chosen.filter((x) => x !== id);
+    const next = kind === 'work' ? [...others, id] : others;
     setChosen(next);
     setChosenCalendars(next);
     if (next.length === 0) clearWorkRows(store, device, 'meetings');
   };
+  const picked = calendars.some((c) => chosen.includes(c.id));
 
   return (
     <Card>
@@ -333,22 +339,44 @@ function Calendars() {
         {t('balance.calendarTitle')}
       </SectionTitle>
       {granted === false ? (
-        <Button label={t('balance.calendarAllow')} onPress={() => void allow()} />
-      ) : calendars.length === 0 ? (
-        granted ? (
-          <Text style={[type.caption, { color: colors.textMuted }]}>{t('balance.calendarNone')}</Text>
-        ) : null
-      ) : (
-        <Chips
-          options={calendars.map((c) => ({
-            value: c.id,
-            label: c.title || c.source,
-            accessibilityLabel: c.source && c.source !== c.title ? `${c.title}, ${c.source}` : c.title,
-          }))}
-          selected={chosen}
-          onToggle={toggle}
-        />
-      )}
+        blocked ? (
+          <>
+            <Text style={[type.caption, { color: colors.textMuted }]}>{t('balance.calendarBlocked')}</Text>
+            <Button label={t('balance.calendarSettings')} onPress={() => void Linking.openSettings()} />
+          </>
+        ) : (
+          <Button label={t('balance.calendarAllow')} onPress={() => void allow()} />
+        )
+      ) : null}
+      {granted && (calendars.length === 0 || !picked) ? (
+        <Text style={[type.caption, { color: colors.textMuted }]}>
+          {t(calendars.length === 0 ? 'balance.calendarNone' : 'balance.calendarPick')}
+        </Text>
+      ) : null}
+      {calendars.map((c) => {
+        const name = c.title || c.source;
+        const account = c.source && c.source !== name ? c.source : '';
+        return (
+          <View key={c.id} style={styles.calendar}>
+            <View style={styles.calendarName}>
+              <View style={[styles.dot, { backgroundColor: c.color || colors.accent }]} />
+              <View style={styles.grow}>
+                <Text style={[type.label, { color: colors.text }]}>{name}</Text>
+                {account ? <Text style={[type.caption, { color: colors.textMuted }]}>{account}</Text> : null}
+              </View>
+            </View>
+            <Choice
+              name={account ? `${name}, ${account}` : name}
+              options={[
+                { value: 'work', label: t('balance.calendarKind.work') },
+                { value: 'personal', label: t('balance.calendarKind.personal') },
+              ]}
+              value={chosen.includes(c.id) ? 'work' : 'personal'}
+              onChange={(kind) => mark(c.id, kind)}
+            />
+          </View>
+        );
+      })}
     </Card>
   );
 }
@@ -408,5 +436,9 @@ function Apps() {
 const styles = StyleSheet.create({
   list: { gap: space.xs },
   app: { gap: space.xs },
+  calendar: { gap: space.sm, paddingTop: space.sm },
+  calendarName: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  dot: { width: 14, height: 14, borderRadius: radius.full },
+  grow: { flex: 1 },
   extraRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
 });

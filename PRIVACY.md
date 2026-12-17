@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: 16 December 2026.
+Last updated: 17 December 2026.
 
 Sirel is a habit tracker that keeps your data on your own devices. The
 project runs no server, so there is nowhere for us to collect, store or sell
@@ -9,8 +9,8 @@ your data.
 ## What the app stores, and where
 
 - **On your device:** your habits, check-ins, rest days, weekly reviews, focus sessions, urges and slips
-  you log for habits you're breaking, your daily one things, your daily check-ins (mood, energy, sleep and a word),
-  your life areas and the aims for the year and quarter, your planned tasks and inbox, the movement and breathing you log and your planned rest days, your phone-time intentions and the notes on what pulled you away, your evening answers and the list of things you leave undone, your year of birth if you give it, your monthly money look backs (with no amounts), your books, reading days and minutes, and highlights, your gentle seasons, your book notes (ikigai answers, values, a yearly challenge, wins, worries, energy notes, frictions and season look backs), your dopamine resets with the daily pull you note, the flow rating of focus sessions, your profile (the answers about your day, goals, pace and sleep need, what the app has noticed from your own logs, the insights you marked as not right and the reminder times it moved), your height and weight if you give them, the watch and phone readings you turn on (resting heart rate, heart rate variability, deep and REM sleep, screen time, unlocks and late-night phone use, for the last 60 days), the names of the people you add with how often you'd like to be in touch and the days you noted being in touch, the pet's name and colour, and your settings. On phones they are in the app's
+  you log for habits you're breaking, a pact you make about a habit (your friend's name, the dates and what you promised), your daily one things, your daily check-ins (mood, energy, sleep and a word),
+  your life areas and the aims for the year and quarter, your planned tasks and inbox with what is important or urgent, the movement, breathing and quiet time you log and your planned rest days, your phone-time intentions and the notes on what pulled you away, your evening answers and the list of things you leave undone, your year of birth if you give it, your monthly money look backs (with no amounts), your books, reading days and minutes, and highlights with the aim they help with, your gentle seasons, your book notes (ikigai answers, values, what is enough for you, what you want to do at 80, a yearly challenge, wins, worries, energy notes, frictions and season look backs), your dopamine resets with the daily pull you note, the flow rating of focus sessions, your profile (the answers about your day, goals, pace and sleep need, what the app has noticed from your own logs, the insights you marked as not right and the reminder times it moved), your height, weight, VO2 max and VO2 max goal if you give them, the watch and phone readings you turn on (resting heart rate, heart rate variability, deep and REM sleep, screen time, unlocks and late-night phone use, for the last 60 days), the names of the people you add with how often you'd like to be in touch and the days you noted being in touch, the pet's name and colour, and your settings. On phones they are in the app's
   private storage; in the web app, in your browser's storage for the site.
 - **Work load and health, only if you turn them on:** daily totals of your
   meetings from the phone's calendar (minutes, how many, the longest run of
@@ -29,7 +29,12 @@ your data.
   the files it created and nothing else in your Drive, and for your basic
   account details (email, name and picture) to show whose Drive it is. If you set a sync
   passphrase, those files are encrypted on your device before they are sent,
-  and nobody without the passphrase can read them, including Google and us.
+  and nobody without the passphrase or its recovery key can read them, including
+  Google and us. The recovery key is shown to you once and stored nowhere.
+- **Free writing** (Reflect, Pages) stays on the device you wrote it on. It is not
+  synced, backed up or exported, and leaves only when you share a page yourself.
+- **The mirror** (Reflect) and **your pay** (Money, "In hours of your life") are kept
+  the same way: on this device only, never synced, backed up or exported.
 - **Your name and picture** on the persona card stay on the device and are not
   synced. When you sign in to Google, the app copies your first name and
   account picture to the device once; signing out removes the picture. A photo
@@ -38,6 +43,8 @@ your data.
   you open it. It is not stored and never sent anywhere.
 - **Sign-in tokens** for Google Drive stay on your device, in the system's
   secure storage on phones.
+- **Messages to a friend** about a pact are only written by the app. Your phone's
+  share menu opens, and you choose who gets it and whether to send it.
 - **Predictions are worked out on your device:** the guess at which habit may
   slip today and at your mood and energy are calculated on the phone from the
   data above, are not stored and are never sent anywhere. You can turn them
@@ -49,7 +56,7 @@ your data.
 
 - No account with us, no ads, no analytics, no crash reporting and no
   tracking of any kind.
-- Without sync, the app talks to the internet for only the two things below.
+- Without sync, the app talks to the internet for only the three things below.
   With sync on, it also signs in to Google, copies your account's name and
   picture, and reads and writes its own sync files.
 - **Book names:** while you type a book's name on the Reading page, what you
@@ -62,12 +69,19 @@ your data.
   list of releases. The request holds nothing about you or your data, though
   GitHub sees your IP address, as any website does. Turn the daily check off
   in Settings.
+- **The Credits page:** opening it loads the maker's profile picture from
+  GitHub. The request holds nothing about you or your data, though GitHub sees
+  your IP address, as any website does.
 
 ## Permissions on Android
 
 - **Notifications:** for the habit reminders you set. They are scheduled on
   the phone itself.
 - **Run at startup:** so reminders are set again after the phone restarts.
+- **Fingerprint and face unlock, only if you turn it on for the app lock:** the
+  phone checks your finger or face itself and tells the app only yes or no.
+  The app never sees or stores it. The lock's PIN is kept as a scrambled
+  (hashed) value in the phone's secure storage and never leaves it.
 - **Internet:** for Google Drive sync, book name suggestions and the check for new versions.
 - **Health Connect (steps and exercise), only if you link a habit:** the app
   reads your daily step count or exercise minutes for the last 7 days and
@@ -104,12 +118,17 @@ your data.
   If you mark apps as work apps, it also reads when those apps were in front
   and keeps only each day's minutes in them. To help you choose, it shows the
   apps you used lately on the phone itself; that list is not kept or sent.
+  If you set limits for apps under Attention, the phone also looks at how long
+  those apps were open today, even while Sirel is closed, to tell you when the
+  time is used up. The limits and the times stay on the phone and don't sync.
 - **Vibration:** for a small tap when you check in.
 
 The app does not ask for your location, contacts, camera, microphone or files.
 
 ## Permissions on iPhone
 
+- **Face ID or Touch ID, only if you turn it on for the app lock:** as on
+  Android, the phone does the check and tells the app only yes or no.
 - **Apple Health (steps, exercise minutes and workouts), only if you link a
   habit:** the app reads each day's step count, exercise minutes and the
   times of your workouts for the last 7 days, and saves one total per day as

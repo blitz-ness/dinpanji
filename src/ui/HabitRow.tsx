@@ -82,6 +82,7 @@ function HabitRowInner({ item, onTap, onTiny, nudge }: Props) {
       : t('today.markDone', { name: habit.name });
 
   const amount = item.total?.amount ?? 0;
+  const at = [...habit.reminders].sort()[0];
   const pips = habit.kind === 'count' && habit.target > 1 && habit.target <= 12 ? habit.target : 0;
   const mark = done ? 'M5 12.5l4.5 4.5L19 7.5' : habit.kind === 'count' ? 'M12 6v12M6 12h12' : null;
 
@@ -128,6 +129,9 @@ function HabitRowInner({ item, onTap, onTiny, nudge }: Props) {
           ) : null}
         </View>
       </Pressable>
+      {at && !done ? (
+        <Text style={[type.caption, styles.at, { color: colors.textMuted }]}>{f.time(Number(at.slice(0, 2)), Number(at.slice(3, 5)))}</Text>
+      ) : null}
 
       <Pressable
         accessibilityRole={habit.kind === 'count' ? 'button' : 'checkbox'}
@@ -180,6 +184,7 @@ const styles = StyleSheet.create({
   body: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm },
   blob: { width: 36, alignItems: 'center' },
   text: { flex: 1, gap: 2 },
+  at: { marginLeft: space.sm, fontVariant: ['tabular-nums'] },
   pips: { flexDirection: 'row', flexWrap: 'wrap', gap: 3, marginTop: 2 },
   pip: { width: 14, height: 5, borderRadius: radius.full },
   nudge: {

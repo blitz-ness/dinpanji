@@ -58,8 +58,6 @@
     "showList_other": "Show all habits ({{n}})",
     "hideList": "Hide the full list",
     "focusKey": "Focus timer",
-    "skip": "Not now",
-    "skipLabel": "Not now: show another habit before {{name}}",
     "done": "Done",
     "one": "Add one",
     "heldBack": "I held back",
@@ -69,7 +67,8 @@
     "doneFold_other": "{{n}} done today",
     "laterFold_one": "{{n}} not due today",
     "laterFold_other": "{{n}} not due today",
-    "unitDefault": "times"
+    "unitDefault": "times",
+    "now": "Now"
   },
   "garden": {
     "title": "Life",
@@ -98,6 +97,11 @@
       "napping": "{{name}} is taking a nap and will be glad when you're back.",
       "welcomeBack": "Welcome back! {{name}} threw a little party for you.",
       "resting": "{{name}} is resting with you today. A quiet day is what's wanted."
+    },
+    "with": {
+      "lively": "Full of energy today, just like you.",
+      "tired": "Taking it slow today, to keep you company.",
+      "tender": "Staying close to you today."
     },
     "activeDays_one": "{{days}} active day so far",
     "activeDays_other": "{{days}} active days so far",
@@ -176,7 +180,10 @@
       "start": "Just start"
     },
     "remindersOnlyPhone": "Reminders work in the phone app.",
-    "profile": "Your persona"
+    "profile": "Your persona",
+    "intro": "Watch the intro",
+    "tour": "Take the tour",
+    "credits": "Credits"
   },
   "reminders": {
     "channel": "Habit reminders",
@@ -268,8 +275,16 @@
     "flowAvg_other": "Flow {{avg}} of 5 from {{n}} rated sessions in 30 days.",
     "flowBest": "Flow {{avg}} of 5 in 30 days. Your best focus comes in the {{part}}.",
     "shortOnSleep": "You're short on sleep. Try a 25-minute block.",
-    "otherLength": "Other",
-    "say": "One thing. Phone face down."
+    "say": "One thing. Phone face down.",
+    "moveFirst": "Move for {{n}} minutes first",
+    "craftAsk": "How good is the work?",
+    "craft": {
+      "1": "Rough",
+      "2": "Good",
+      "3": "Proud"
+    },
+    "craftNow": "Proud of {{proud}} of {{n}} rated blocks in 30 days.",
+    "craftBefore": "The 30 days before: {{proud}} of {{n}}."
   },
   "daily": {
     "title": "Today's one thing",
@@ -286,9 +301,16 @@
     "change": "Change",
     "run_one": "{{n}} day in a row",
     "run_other": "{{n}} days in a row",
-    "quarterAim": "This quarter: {{aim}}"
+    "quarterAim": "This quarter: {{aim}}",
+    "block": "Keep 90 min for it at {{time}}"
   },
   "trends": {
     "title": "Trends"
+  },
+  "dial": {
+    "other": "Other",
+    "hour": "Hour",
+    "minute": "Minute",
+    "set": "Set {{time}}"
   }
 }

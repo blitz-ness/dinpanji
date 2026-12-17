@@ -1,12 +1,21 @@
 import { createMergeableStore } from 'tinybase';
 import { describe, expect, it } from 'vitest';
 
-import { addMove, removeMove, setBodyRest, setBodyTarget, setHealthMoves } from './actions';
+import { addMove, removeMove, setBodyRest, setBodyTarget, setHealthMoves, setVo2Goal } from './actions';
 import { TABLES, VALUES, tableToMoves, tableToRestDays, tableToRests } from './rows';
 
 const DAY = '2026-12-13';
 
 describe('body and rest', () => {
+  it('keeps a VO2 max goal in range, and 0 for none', () => {
+    const store = createMergeableStore('a');
+    const set = (n: number) => {
+      setVo2Goal(store, n);
+      return store.getValue(VALUES.vo2Goal);
+    };
+    expect([set(44.4), set(500), set(Number.NaN)]).toEqual([44, 85, 0]);
+  });
+
   it('logs moves and keeps targets in range', () => {
     const store = createMergeableStore('a');
     expect(addMove(store, DAY, 'strength', 0, 1)).toBeNull();

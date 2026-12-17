@@ -24,7 +24,7 @@ function log(day: string, mood = 0, energy = 0, sleep = 0, word = ''): DayLog {
 
 describe('reading a stored check-in', () => {
   it('keeps what is valid and drops the rest', () => {
-    expect(normaliseDayLog(TODAY, { mood: 4, energy: 9, sleep: 445, word: '  calm   day ' })).toEqual(log(TODAY, 4, 0, 450, 'calm day'));
+    expect(normaliseDayLog(TODAY, { mood: 4, energy: 9, sleep: 445, word: '  calm   day ' })).toEqual(log(TODAY, 4, 0, 445, 'calm day'));
     expect(normaliseDayLog(TODAY, { mood: 2.5, energy: '3' })).toBeNull();
     expect(normaliseDayLog('13/12/2026', { mood: 3 })).toBeNull();
     expect(normaliseDayLog(TODAY, {})).toBeNull();
@@ -56,7 +56,7 @@ describe('reading a stored check-in', () => {
   it('cleans each field the same way as a stored row', () => {
     expect(cleanField('mood', 6)).toBe(0);
     expect(cleanField('energy', 5)).toBe(5);
-    expect(cleanField('sleep', 421)).toBe(420);
+    expect(cleanField('sleep', 421)).toBe(421);
     expect(cleanField('word', 'x'.repeat(50))).toBe(cleanWord('x'.repeat(50)));
   });
 });

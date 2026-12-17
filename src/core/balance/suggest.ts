@@ -37,9 +37,9 @@ export const SUGGESTIONS = [
 export type Suggestion = (typeof SUGGESTIONS)[number];
 
 /** Where in the app a suggestion can be started. */
-export type SuggestionRoute = '/breathe' | '/stretch' | '/pause' | '/people' | '/review' | '/body';
+export type SuggestionRoute = '/quiet' | '/stretch' | '/pause' | '/people' | '/review' | '/body';
 export const SUGGESTION_ROUTE: Partial<Record<Suggestion, SuggestionRoute>> = {
-  detach: '/breathe',
+  detach: '/quiet',
   walk: '/body',
   lighter: '/review',
   people: '/people',

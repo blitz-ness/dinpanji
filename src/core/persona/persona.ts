@@ -9,7 +9,7 @@ import { isDayKey, type DayKey } from '../dates';
 
 import { cleanSleepNeed, DEFAULT_SLEEP_NEED } from './sleepNeed';
 
-export { cleanSleepNeed, SLEEP_NEED_MAX, SLEEP_NEED_MIN, SLEEP_NEED_STEP } from './sleepNeed';
+export { cleanSleepNeed, SLEEP_NEED_MAX, SLEEP_NEED_MIN } from './sleepNeed';
 
 export const GOALS = ['focus', 'health', 'calm', 'sleep', 'learn', 'money', 'people', 'quit'] as const;
 export type Goal = (typeof GOALS)[number];

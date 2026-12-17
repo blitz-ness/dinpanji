@@ -5,11 +5,12 @@ import { StyleSheet, Text, View } from 'react-native';
 import { carryOver, dailyStats, MAX_DAILY_LENGTH } from '@/core/daily/daily';
 import type { DayKey } from '@/core/dates';
 import { setDailyDone, setDailyOne } from '@/store/actions';
-import { useAppStore, useDailies } from '@/store/hooks';
+import { useAppStore, useDailies, usePlanOn } from '@/store/hooks';
 
 import { Button, Card, Chips, Field, MenuRow } from './components';
-import { useFormat } from './format';
+import { useClock, useFormat } from './format';
 import { celebrate, tick } from './motion';
+import { useOneBlock } from './plan/usePlan';
 import { useColors } from './theme';
 import { space, type } from './tokens';
 
@@ -41,6 +42,9 @@ export function OneThingCard({
   const item = dailies.find((d) => d.day === today) ?? null;
   const carry = useMemo(() => (item ? null : carryOver(dailies, today)), [dailies, item, today]);
   const stats = useMemo(() => dailyStats(dailies, today), [dailies, today]);
+  const planOn = usePlanOn();
+  const clock = useClock();
+  const block = useOneBlock(today);
   const [editing, setEditing] = useState(false);
   const [asked, setAsked] = useState(false);
   const [draft, setDraft] = useState('');
@@ -131,6 +135,7 @@ export function OneThingCard({
           {t('daily.run', { count: stats.run, n: f.number(stats.run) })}
         </Text>
       ) : null}
+      {planOn && block ? <Button label={t('daily.block', { time: clock(block.start) })} onPress={block.make} /> : null}
       <View style={styles.buttons}>
         {done ? (
           <Button kind="quiet" label={t('daily.undo')} onPress={undo} />

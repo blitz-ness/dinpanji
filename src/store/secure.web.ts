@@ -10,6 +10,8 @@ export function getSecret(key: string): Promise<string | null> {
   }
 }
 
+export const readSecret = getSecret;
+
 export function setSecret(key: string, value: string | null): Promise<void> {
   try {
     if (value === null) globalThis.sessionStorage?.removeItem(key);

@@ -160,7 +160,8 @@
     "unlinked_one": "{{count}} habit isn't linked to an area.",
     "unlinked_other": "{{count}} habits aren't linked to an area.",
     "removeTitle": "Remove {{name}}?",
-    "removeBody": "Its habits stay; they just won't be linked to an area. Aims linked to it stay too."
+    "removeBody": "Its habits stay; they just won't be linked to an area. Aims linked to it stay too.",
+    "lines": "Lines I kept for this"
   },
   "plan": {
     "title": "Plan the day",
@@ -198,7 +199,8 @@
     "cap": "A day can hold",
     "capHint": "Tasks add up their lengths. When a day holds more than this, the planner says so, so you can choose what waits.",
     "bestLearned": "Deep work goes to {{time}}, your best hour.",
-    "bestDefault": "Deep work goes to {{time}} until {{n}} focus sessions show your best hour."
+    "bestDefault": "Deep work goes to {{time}} until {{n}} focus sessions show your best hour.",
+    "oneFirst": "🎯 Today's one thing: {{text}}"
   },
   "body": {
     "title": "Body and rest",
@@ -208,7 +210,8 @@
       "endurance": "Endurance",
       "strength": "Strength",
       "mobility": "Mobility",
-      "breath": "Breathing"
+      "breath": "Breathing",
+      "quiet": "Quiet time"
     },
     "kindHint": {
       "endurance": "Walking, running, cycling, swimming: anything that raises your breathing.",
@@ -322,6 +325,18 @@
       "sleep": {
         "name": "Before sleep",
         "about": "Everything on the floor, nothing that wakes you up."
+      },
+      "balance": {
+        "name": "Steady on your feet",
+        "about": "Balance, standing beside a wall or a chair you can hold."
+      },
+      "burst": {
+        "name": "Wake up your brain",
+        "about": "Gets your heart going right before something hard."
+      },
+      "intervals": {
+        "name": "Hard and easy",
+        "about": "Walk uphill, run, cycle or climb stairs, in turns."
       }
     },
     "side": {
@@ -412,8 +427,62 @@
       "happyBaby": {
         "name": "Happy baby",
         "how": "On your back, hold the feet with the knees wide and rock gently side to side."
+      },
+      "heelToToe": {
+        "name": "Heel to toe",
+        "how": "One foot right in front of the other, as on a rope. Look ahead and stand still."
+      },
+      "oneLeg": {
+        "name": "One leg",
+        "how": "Lift one foot a little off the floor. Too easy? Turn your head slowly, or close your eyes near the wall."
+      },
+      "heelRaise": {
+        "name": "Heel raises",
+        "how": "Rise up onto your toes, hold for a moment, and come down slowly."
+      },
+      "legSwing": {
+        "name": "Leg swing",
+        "how": "Stand on one leg and swing the other slowly forward and back."
+      },
+      "sitStand": {
+        "name": "Sit and stand",
+        "how": "Stand up from a chair without your hands and sit back down slowly."
+      },
+      "march": {
+        "name": "March",
+        "how": "March on the spot, knees high, arms swinging."
+      },
+      "stepJack": {
+        "name": "Step jacks",
+        "how": "Step out to the side with both arms up, then back in. Jump if you like."
+      },
+      "squat": {
+        "name": "Squats",
+        "how": "Sit back as if into a chair and stand up again, at your own pace."
+      },
+      "fastFeet": {
+        "name": "Fast feet",
+        "how": "Quick little steps on the spot, as fast as you can."
+      },
+      "slowDown": {
+        "name": "Slow down",
+        "how": "Walk slowly and let your breath settle."
+      },
+      "warmUp": {
+        "name": "Warm up",
+        "how": "Go easy and speed up bit by bit. Ask a doctor before you do this if you have a heart condition or haven't moved in a while."
+      },
+      "goHard": {
+        "name": "Hard",
+        "how": "As hard as you can keep up for all four minutes. Talking should be difficult."
+      },
+      "goEasy": {
+        "name": "Easy",
+        "how": "Keep moving, slowly, until you can talk again."
       }
-    }
+    },
+    "doneMove": "Done. {{time}} of movement, logged as endurance.",
+    "nowFocus": "Now focus"
   },
   "areaSettings": {
     "areasBody": "Each one you turn on gets a place in Life.",
@@ -442,7 +511,7 @@
   },
   "attention": {
     "title": "Attention",
-    "intro": "Say how much phone time you mean to have, keep an hour offline, and when something pulls you away, note what you were avoiding. Nothing watches your phone; you say what you meant and how it went.",
+    "intro": "Say how much phone time you mean to have, keep an hour offline, and when something pulls you away, note what you were avoiding. You say what you meant and how it went. The only thing counted for you is the time in apps you set a limit for.",
     "limit": "Phone time I mean to have today",
     "setLimit": "Set an intention",
     "noLimit": "No intention",
@@ -521,7 +590,7 @@
   },
   "money": {
     "title": "Money",
-    "intro": "Money as a habit, not a spreadsheet. Pick a habit or two, and once a month write down what was worth it and what you'd change. Nothing here asks for amounts.",
+    "intro": "Money as a habit, not a spreadsheet. Pick a habit or two, and once a month write down what was worth it and what you'd change. The only amount you may type is your pay, and it stays on this device.",
     "card": "Money: a look back",
     "open": "Open money",
     "habits": "Money habits",
@@ -584,7 +653,29 @@
     "suggestions": "Suggested books",
     "source": "Suggestions come from Open Library. Only what you type here is sent.",
     "addLater": "Want to read",
-    "addDone": "I've finished it"
+    "addDone": "I've finished it",
+    "forAim": "Helps with: {{aim}}",
+    "toTask": "Make a task",
+    "taskLabel": "What will I do with it?",
+    "taskAdded": "In your inbox",
+    "level": {
+      "ask": "How closely?",
+      "none": {
+        "about": "Not every book needs the same care. Pick one when you know what you want from it."
+      },
+      "skim": {
+        "name": "Skim",
+        "about": "Half an hour: the contents, the first and last chapter, a page here and there. What is it about? Is it worth more of your time?"
+      },
+      "read": {
+        "name": "Read",
+        "about": "From start to end without stopping at every hard line. What does the writer want to say? Do you agree, and why?"
+      },
+      "study": {
+        "name": "Study",
+        "about": "Slowly, with a pencil and a second book on the same subject. Where do they disagree? What will you do differently now?"
+      }
+    }
   },
   "pause": {
     "title": "Gentle season",
@@ -776,7 +867,12 @@
       "energy": "Energy",
       "frictions": "Fix list",
       "seasons": "Seasons",
-      "life": "Life"
+      "life": "Life",
+      "pages": "Pages",
+      "morning": "Morning",
+      "play": "Play",
+      "mirror": "Mirror",
+      "more": "More…"
     },
     "wins": {
       "hint": "Keep the moments you're proud of, big or small. On a hard day the app shows you one, to remind you what you've already done.",
@@ -829,7 +925,19 @@
       "card": "{{name}} has ended. Take a minute to look back.",
       "open": "Look back"
     },
-    "winCard": "A hard day. Here's something you did on {{day}}:"
+    "winCard": "A hard day. Here's something you did on {{day}}:",
+    "pages": {
+      "hint": "Write whatever comes, without stopping or fixing. It isn't for anyone to read, not even you. About 750 words empties a busy head, but a few lines help too. Pages stay on this device: they don't sync and aren't in your backups or exports. Share a page to keep a copy."
+    },
+    "morning": {
+      "hint": "A short reading for each day, and one line about who you're becoming. Read both before you pick up the rest of your phone."
+    },
+    "play": {
+      "hint": "Things you do for no reason but joy: one outing alone each week, and a pastime you get lost in."
+    },
+    "mirror": {
+      "hint": "Write down something true that you've been avoiding, the way a good friend would say it, and one step about it. It stays on this device only: it isn't synced or exported."
+    }
   },
   "reset": {
     "title": "Dopamine reset",
@@ -1247,34 +1355,36 @@
       "title": "Watch, phone and computer",
       "intro": "Optional. Read on this phone and used only to sharpen your predictions, your check-in guess and this check-up.",
       "heartOn": "Read heart rate and sleep stages from {{store}}",
-      "heart": "Resting heart rate today: {{n}} bpm.",
-      "heartUsual": "Resting heart rate today: {{n}} bpm (usually {{usual}}).",
-      "hrv": "Heart rate variability: {{n}} ms.",
-      "hrvUsual": "Heart rate variability: {{n}} ms (usually {{usual}}).",
-      "stages": "Last night: {{deep}} deep sleep and {{rem}} REM.",
-      "heartNone": "Nothing from your watch for today yet. It shows here once your watch app saves to Health Connect.",
       "easyDay": "Your HRV is well under your usual, which often means your body is recovering. A lighter day may suit you.",
       "phoneOn": "Allow usage access for screen time",
       "phoneHint": "Android opens its usage access list; turn it on for Sirel. Only when your screen was on and how often you unlocked are read, never which apps you used.",
-      "phone_one": "Screen time today: {{time}}, {{n}} unlock.",
-      "phone_other": "Screen time today: {{time}}, {{n}} unlocks.",
-      "late": "{{time}} on the phone after 11 PM last night.",
-      "phoneNone": "No screen time read for today yet.",
       "titleComputer": "Your computer",
-      "computer": "At your computer today: {{time}}.",
-      "computerLate": "{{time}} of it after 11 PM last night.",
-      "computerNone": "Nothing from your computer for today yet.",
       "computerStretch": "Your longest stretch without a break today was {{time}}. A short walk every hour or so helps your back and eyes.",
-      "computerFrom": "From {{names}}.",
       "computerHint": "Sirel for Windows, Mac and Linux adds time at your computer and late nights at it. It notes only when you use the computer, never what you do on it, and syncs through your Drive.",
-      "computerGet": "Get Sirel for your computer"
+      "computerGet": "Get Sirel for your computer",
+      "board": {
+        "watch": "Watch",
+        "phone": "Phone",
+        "computer": "Computer",
+        "connect": "Turn on",
+        "get": "Get it",
+        "resting": "Resting heart rate",
+        "hrv": "Heart rate variability",
+        "usual": "usually {{n}}",
+        "deep": "Deep sleep",
+        "rem": "REM sleep",
+        "week": "Screens this week",
+        "opened_one": "{{n}} unlock",
+        "opened_other": "{{n}} unlocks",
+        "nights": "After 11 PM last night: {{time}}",
+        "noneYet": "Nothing yet today"
+      }
     },
     "vitals": {
       "title": "Health Connect",
       "intro": "Optional. Reads steps, distance, calories, heart rate, weight, water, food, oxygen, breathing, blood pressure, blood sugar, VO2 max and temperature from Health Connect, which also holds what Google Fit, Samsung Health and your watch or scale save. Read on this phone only. Cycle tracking and sexual activity are never read.",
       "on": "Read all my health data",
       "none": "Nothing in Health Connect for the last 30 days yet. Figures show here once your apps save to it.",
-      "week": "7-day average {{n}}",
       "background": "Sirel reads again about every hour, even when it's closed.",
       "foreground": "Sirel reads again each time you open it and every half hour while it's open. Allow reading in the background in Health Connect to keep it fresh while closed.",
       "manage": "Choose what Health Connect shares",
@@ -1299,7 +1409,27 @@
         "glucose": "Blood sugar",
         "vo2max": "VO2 max",
         "temp": "Body temperature"
+      },
+      "board": {
+        "goal": "Goal {{n}}",
+        "average": "7-day average {{n}}",
+        "range": "{{low}} to {{high}} today",
+        "rangeOn": "{{low}} to {{high}} on {{date}}",
+        "pressure": "Blood pressure",
+        "km": "km",
+        "litre": "L"
       }
+    },
+    "eat": {
+      "plants": "5 handfuls",
+      "plantsWhat": "of fruit and vegetables a day, or more",
+      "water": "2 to 2.5 litres",
+      "waterWhat": "of water a day, more in hot weather",
+      "waterSoFar": "of water a day. {{n}} L so far today.",
+      "salt": "1 teaspoon",
+      "saltWhat": "of salt a day at most, cooking included",
+      "sugar": "Under a tenth",
+      "sugarWhat": "of what you eat from added sugar"
     }
   },
   "predict": {
@@ -1339,7 +1469,7 @@
     "fromShared": "Based on research and a public study of {{people}} people for now. It tunes itself to you as your history grows."
   },
   "import": {
-    "body": "Bring in your history from another habit app or from a Sirel export. Works with Loop Habit Tracker's zip file, Habitify's CSV, and most CSV or JSON files with a date and a habit.",
+    "body": "Bring in your history from another habit app or from a Sirel export.",
     "choose": "Choose a file to import",
     "chooseHint": "Opens your files. Nothing is saved until you check what was found",
     "reading": "Reading the file…",
@@ -1350,8 +1480,7 @@
     "dayCount_one": "{{n}} day",
     "dayCount_other": "{{n}} days",
     "found": "Found {{habits}} and {{days}} of history in {{source}}.",
-    "span": "From {{from}} to {{to}}.",
-    "how": "A habit with the same name as one of yours is joined to it. Days you already have keep what you entered. Importing the same file again adds nothing new.",
+    "how": "You pick which habits to bring in, and whether each one becomes a new habit or joins one of yours. Days you already have keep what you entered. If a habit counts in another unit than yours, the share of the day's goal is kept.",
     "confirm": "Import",
     "cancel": "Cancel",
     "done": "Added {{habits}} and {{days}} of history.",
@@ -1368,7 +1497,35 @@
       "scores": "This is Loop's Scores file. Choose Loop's zip file or its Checkmarks.csv instead.",
       "tooBig": "This file is too big to import.",
       "unreadable": "The file couldn't be opened. Please try again."
-    }
+    },
+    "supports": "Works with Loop Habit Tracker (its CSV export, zipped or not), Habitify (CSV) and Sirel's own exports. From other apps, most CSV or JSON files with a date and a habit name work too. Loop's full backup (.db) doesn't work yet.",
+    "rowDays": "{{days}}, {{from}} to {{to}}",
+    "rowEmpty": "No days in the file",
+    "goesInto": "Goes into",
+    "newHabit": "A new habit",
+    "chooseAll": "Choose all",
+    "chooseNone": "Choose none",
+    "others": "Everything else in the file",
+    "otherCount": "{{name}}: {{n}}",
+    "other": {
+      "checks": "Daily check-ins",
+      "goals": "Goals, areas and weekly reviews",
+      "tasks": "Tasks",
+      "moves": "Movement and rest",
+      "mind": "Attention and evening notes",
+      "books": "Books, highlights and reading days",
+      "money": "Money look backs",
+      "people": "People and times in touch",
+      "notes": "Notes, resets and gentle seasons",
+      "focus": "Focus sessions"
+    },
+    "doneTitle": "Import finished",
+    "doneNothingTitle": "Nothing new here",
+    "doneNothing": "You already have everything you picked.",
+    "doneJoined_one": "{{n}} habit joined one you had.",
+    "doneJoined_other": "{{n}} habits joined ones you had.",
+    "doneOthers_one": "{{n}} other entry came along.",
+    "doneOthers_other": "{{n}} other entries came along."
   },
   "encryption": {
     "offBody": "Anyone who can open your Drive can read your sync files.",
@@ -1377,21 +1534,47 @@
     "repeat": "Type it again",
     "hint": "At least {{n}} characters. A few unrelated words work well.",
     "mismatch": "The two passphrases are different.",
-    "warning": "If you forget it, nobody can recover it. The files can't be read then, but the data on your devices stays.",
+    "warning": "Next you'll get a recovery key. If you lose both, nobody can open the files in your Drive. The data on your devices stays.",
     "turnOn": "Encrypt",
     "unlock": "Unlock",
     "working": "Checking the passphrase. This takes a few seconds…",
     "wrong": "That passphrase doesn't open the encrypted files.",
     "failed": "Couldn't set the passphrase right now. Check your connection and try again.",
     "locked_one": "Another device encrypts its sync file. Enter the same passphrase to sync with it.",
-    "locked_other": "{{count}} other devices encrypt their sync files. Enter the same passphrase to sync with them.",
+    "locked_other": "{{n}} other devices encrypt their sync files. Enter the same passphrase to sync with them.",
     "on": "Your sync files are encrypted with your passphrase.",
     "otherPassphrase_one": "One device's file uses a different passphrase, so it isn't syncing with this one.",
-    "otherPassphrase_other": "{{count}} devices' files use a different passphrase, so they aren't syncing with this one.",
-    "stop": "Stop encrypting",
-    "stopTitle": "Stop encrypting sync files?",
-    "stopBody": "This device will write its sync file without encryption again. Other devices keep encrypting theirs until you stop it there too.",
-    "explain": "Every device needs the same passphrase. Encryption uses XChaCha20-Poly1305 with a key made from your passphrase by Argon2id."
+    "otherPassphrase_other": "{{n}} devices' files use a different passphrase, so they aren't syncing with this one.",
+    "stop": "Turn off encryption",
+    "change": "Change the passphrase",
+    "same": "That's the passphrase you already use. Choose a different one.",
+    "ownLocked": "This device's file in your Drive is encrypted. Enter its passphrase to go on syncing.",
+    "lost": "I've lost both",
+    "lostTitle": "Start over in your Drive?",
+    "lostBody": "This device replaces its encrypted file with a new one, made from what's on the device now. What was only in the old file is lost. The new file isn't encrypted until you turn encryption on again.",
+    "lostYes": "Start over",
+    "stopTitle": "Turn off encryption?",
+    "stopBody": "This device will save its sync file to your Drive without encryption, so anyone who can open your Drive can read it. Other devices keep encrypting until you turn it off there too.",
+    "explain": "Every device needs the same passphrase. Encryption uses XChaCha20-Poly1305 with a key made from your passphrase by Argon2id.",
+    "stopFailed": "Encryption is still on. Try turning it off again.",
+    "othersPlain_one": "One other device doesn't encrypt its file, so your data can be read there. Turn encryption on there with the same passphrase, or turn it off here too.",
+    "othersPlain_other": "{{n}} other devices don't encrypt their files, so your data can be read there. Turn encryption on there with the same passphrase, or turn it off here too.",
+    "useRecovery": "Use the recovery key",
+    "usePassphrase": "Use the passphrase",
+    "recoveryKey": "Recovery key",
+    "recoveryHint": "The 32 letters and numbers you saved when you turned encryption on. Spaces, dashes and small letters are fine.\n\nOnce it's open, you can change the passphrase to one you'll remember.",
+    "recoveryWrong": "That recovery key doesn't open the encrypted files.",
+    "recoveryTitle": "Save your recovery key",
+    "recoveryBody": "If you forget the passphrase, this key opens your files. It's shown only now. Keep it somewhere safe, like a password manager or on paper. Anyone who has it and can open your Drive can read your data.",
+    "recoveryShare": "Save or share",
+    "recoveryCopy": "Copy",
+    "recoveryCopied": "Copied",
+    "recoverySaved": "I've saved it",
+    "recoveryHave": "You have a recovery key. If someone else may have seen it, change the passphrase here and then on your other devices.",
+    "recoveryNone": "You have no recovery key yet. Without one, a forgotten passphrase can't be replaced.",
+    "recoveryMake": "Make a recovery key",
+    "recoveryNew": "Make a new recovery key",
+    "recoveryFailed": "Couldn't make a recovery key. Try again."
   },
   "backups": {
     "open": "Earlier copies of your data",
@@ -1529,7 +1712,12 @@
       "tired": "Tiredness makes urges stronger. An earlier night may help more than willpower.",
       "people": "Plan what you'll say or do before you see the people who bring the urge on.",
       "place": "Change your route, or move the cue out of sight, so the place loses its pull."
-    }
+    },
+    "instead": "What to do instead",
+    "insteadHint": "The urge has a cue you can't always avoid. Keep the cue and swap what comes after it.",
+    "insteadPick": "When the urge comes, I'll do",
+    "insteadNew": "Make a new habit for it",
+    "insteadGo": "Do this now: {{name}}"
   },
   "balance": {
     "intro": "Sirel can read how full your work days are, so it can spot a heavy stretch before it wears you down. It reads meeting times from your calendar and minutes in the apps you use for work, as daily totals.",
@@ -1561,9 +1749,16 @@
     "extraRemove": "Remove",
     "extraNoDayOff": "There was no day off in the last 7 days to log.",
     "calendarTitle": "Work calendars",
-    "calendarHint": "Pick the calendars that hold your work meetings. Only start and end times are read.",
+    "calendarHint": "Say which calendars are for work. Only work ones are read, and only when meetings start and end. A calendar hidden in your phone's calendar app doesn't show here.",
     "calendarAllow": "Allow calendar access",
     "calendarNone": "No calendars on this phone.",
+    "calendarPick": "Mark the calendar your work meetings are in.",
+    "calendarKind": {
+      "work": "Work",
+      "personal": "Personal"
+    },
+    "calendarBlocked": "Your phone won't ask again. Allow the calendar in its settings.",
+    "calendarSettings": "Open phone settings",
     "appsSwitch": "Count minutes in work apps",
     "appsHint": "Uses usage access on this phone. Only how long each app was open is read.",
     "appsAccess": "Turn on usage access",
@@ -1699,7 +1894,7 @@
       "talk": "Talk to a doctor or counsellor about how work is feeling. You don't have to wait until it's worse."
     },
     "tryOpen": {
-      "detach": "Breathe",
+      "detach": "Let it out",
       "walk": "Movement",
       "lighter": "Weekly review",
       "people": "People",
@@ -1726,7 +1921,8 @@
     "rest": "Rest",
     "profile": "Your persona",
     "health": "Health",
-    "waiting": "{{name}}, waiting for you"
+    "waiting": "{{name}}, waiting for you",
+    "quiet": "Quiet"
   },
   "trendsBody": {
     "habits": "Habits done",
@@ -1875,7 +2071,10 @@
     "archived": "Archived",
     "patterns": "How your days go",
     "emptyBody": "Add a habit to see your progress.",
-    "start": "Add your first habit"
+    "start": "Add your first habit",
+    "keystone": "The habit that lifts the others",
+    "keystoneLine": "On days you do it, you also finish {{with}} of your other habits. On other days, {{without}}.",
+    "keystoneInfo": "Some habits pull others along with them. This is the one whose days go best with the rest over the last 90 days. It shows what goes together, not what causes what. If a week gets busy, keep this one first."
   },
   "bubble": {
     "checkIn": "Check in",
@@ -2009,8 +2208,6 @@
     "noReminders": "No reminders. Add one if a gentle nudge helps.",
     "addReminder": "Add a reminder",
     "removeReminder": "Remove the {{time}} reminder",
-    "hour": "Hour",
-    "minute": "Minute",
     "attractive": "Make it meaningful",
     "reason": "Why it matters to you",
     "reasonPlaceholder": "so I fall asleep calmer",
@@ -2051,7 +2248,9 @@
     "planets_one": "{{n}} planet this month",
     "planets_other": "{{n}} planets this month",
     "noPlanets": "Every day with a habit done becomes a planet here.",
-    "day": "{{date}}: {{done}} done"
+    "day": "{{date}}: {{done}} done",
+    "next": "Next habit",
+    "previous": "Previous habit"
   },
   "scene": {
     "money": "What was worth it this month?",
@@ -2241,5 +2440,497 @@
     "charge": "Energy {{score}}",
     "longestRun": "most days in a row",
     "weekdays": "Which days it lands on"
+  },
+  "asks": {
+    "channel": "Life questions",
+    "title": "Questions at the right time",
+    "on": "Ask me about these",
+    "onHint": "At most three a day, when it fits your day.",
+    "howPhone": "The app starts with a sensible time and moves to when you usually log, with working days and days off apart. It waits until a meeting or focus session is over. Ignore a question and it comes less often; log something and it picks up again. It learns on this device only.",
+    "howWeb": "Questions show on Today while the app is open. On a phone they also come as notifications. The app moves each one to when you usually log, with working days and days off apart, and learns on this device only.",
+    "allow": "Allow notifications",
+    "learned": "Learned from you",
+    "guess": "First guess",
+    "go": "Let's go",
+    "dayLog": {
+      "title": "How are you today?",
+      "body": "Ten seconds: mood, energy and sleep."
+    },
+    "plan": {
+      "title": "What's on for today?",
+      "body": "Two or three tasks is plenty."
+    },
+    "intention": {
+      "name": "Phone time goal",
+      "title": "How much phone time today?",
+      "body": "Pick a number. I'll ask tonight how it went."
+    },
+    "body": {
+      "title": "Did you move today?",
+      "body": "A short walk counts."
+    },
+    "attention": {
+      "name": "How phone time went",
+      "title": "Did you keep to your phone time?",
+      "body": "Yes or no, one tap."
+    },
+    "reading": {
+      "title": "Read anything today?",
+      "body": "Even a few minutes count."
+    },
+    "people": {
+      "title": "Someone to catch up with?",
+      "body": "A short message is enough."
+    },
+    "reflect": {
+      "title": "Tonight's question is ready.",
+      "body": "One line is enough."
+    },
+    "money": {
+      "title": "How did the month go with money?",
+      "body": "A short look back, no amounts."
+    },
+    "compass": {
+      "title": "What's your aim for this quarter?",
+      "body": "One sentence will do."
+    },
+    "balance": {
+      "title": "How is work treating you?",
+      "body": "A few quick questions."
+    }
+  },
+  "lock": {
+    "title": "App lock",
+    "on": "Lock Sirel with a PIN",
+    "info": "Sirel asks for the PIN when you open it, and again after a minute away. The lock belongs to this phone and doesn't sync.\n\nIt keeps someone holding your phone out of the app. Reminders and the home screen widget still show your habits and your own words, and you can tick habits off there without the PIN. To protect the copy in your Drive, turn on encryption under Sync.\n\nIf you forget the PIN, your phone's own screen lock can turn the app lock off.",
+    "enter": "Enter your PIN",
+    "choose": "Choose a 6-digit PIN",
+    "again": "Type it again",
+    "change": "Change the PIN",
+    "biometric": "Open with fingerprint or face",
+    "open": "Open Sirel",
+    "usePin": "Use PIN",
+    "delete": "Delete the last digit",
+    "entered": "{{n}} of {{total}} digits entered",
+    "wrong": "That PIN isn't right.",
+    "mismatch": "The two PINs were different. Choose again.",
+    "failed": "This phone couldn't save the PIN. Try again.",
+    "waitSeconds_one": "Too many tries. Wait {{n}} second.",
+    "waitSeconds_other": "Too many tries. Wait {{n}} seconds.",
+    "waitMinutes_one": "Too many tries. Wait {{n}} minute.",
+    "waitMinutes_other": "Too many tries. Wait {{n}} minutes.",
+    "forgot": "Forgot your PIN?",
+    "forgotBody": "Unlock with your phone's own screen lock. The app lock turns off, and you can set a new PIN in Settings. Your data stays.",
+    "phoneLock": "Use the phone's lock",
+    "noPhoneLock": "Your phone had no screen lock when Sirel was last open, so it can't tell that it's you. Only your PIN opens Sirel.",
+    "needPhoneTitle": "Your phone needs a screen lock first",
+    "needPhone": "Add one in your phone's settings, then come back. It's how you get in if you forget the PIN.",
+    "offTitle": "App lock is off",
+    "offBody": "Set a new PIN in Settings, under Your data and sync."
+  },
+  "ideaMap": {
+    "title": "Not sure which one? Compare them",
+    "where": "Where does “{{name}}” belong? Tap the map.",
+    "best": "Start with “{{name}}”. It helps, and it's easy to keep.",
+    "helpAxis": "↑ Helps more",
+    "easeAxis": "Easier →",
+    "cell": "{{help}}, {{ease}}",
+    "help1": "helps a little",
+    "help2": "helps",
+    "help3": "helps a lot",
+    "ease1": "hard",
+    "ease2": "doable",
+    "ease3": "easy",
+    "use": "Use this one",
+    "again": "Start over"
+  },
+  "pact": {
+    "title": "Make a pact with a friend",
+    "friend": "Your friend's name",
+    "hint": "You promise a friend to keep this habit. Sirel writes the message and you choose how to send it. Your friend doesn't need the app and can't see anything in it.",
+    "length": "For how long",
+    "days_one": "{{n}} day",
+    "days_other": "{{n}} days",
+    "stake": "If I don't keep it (optional)",
+    "stakePlaceholder": "I'll buy you lunch",
+    "send": "Send the promise",
+    "copied": "Copied. Paste it in a message to your friend.",
+    "with": "Your pact with {{friend}}",
+    "kept_one": "Done on {{n}} day so far.",
+    "kept_other": "Done on {{n}} days so far.",
+    "left_one": "{{n}} day to go.",
+    "left_other": "{{n}} days to go.",
+    "tell": "Tell them how it's going",
+    "end": "End the pact",
+    "finish": "Finish",
+    "message": "I'm making you a promise: “{{habit}}”, until {{until}}.",
+    "messageStake": "If I don't keep it: {{stake}}",
+    "messageAsk": "Ask me now and then how it's going!",
+    "messageSoFar": "My promise to you, “{{habit}}”, runs until {{until}}.",
+    "messageOver": "My promise to you, “{{habit}}”, ended on {{until}}.",
+    "messageKept_one": "I did it on {{n}} day.",
+    "messageKept_other": "I did it on {{n}} days."
+  },
+  "recall": {
+    "title": "Do you remember?",
+    "info": "Lines you kept come back after 2 days, then 7, 21, 60 and 150. Try to say each one before you look: that effort is what makes it stay. If it's gone, it simply starts again. At most three a day.",
+    "rest": "How does it go on?",
+    "what": "What did you keep from this book?",
+    "show": "Show it",
+    "yes": "I remembered",
+    "no": "Not this time",
+    "back_one": "That one comes back tomorrow.",
+    "back_other": "That one comes back in {{n}} days."
+  },
+  "enough": {
+    "title": "What's enough for me",
+    "info": "Without a line of your own, enough keeps moving. Write what a good life costs you and what you'd stop chasing. You'll see it again at each month's look back. No amounts needed.",
+    "label": "Enough for me is…",
+    "hint": "What you need for a good life, and what you can stop chasing",
+    "edit": "Change it",
+    "line": "Enough for me: {{text}}"
+  },
+  "pages": {
+    "label": "Today's page",
+    "placeholder": "Whatever is on your mind…",
+    "words_one": "{{n}} word, kept on this device",
+    "words_other": "{{n}} words, kept on this device",
+    "failed": "This page can't be kept: the device has no room. Copy it somewhere before you leave.",
+    "past": "Earlier pages",
+    "share": "Share",
+    "removeTitle": "Remove this page?",
+    "removeBody": "It's only on this device, so it can't be brought back."
+  },
+  "quiet": {
+    "title": "Quiet time",
+    "say": "Nothing to do here. Lovely.",
+    "intro": "A few minutes away from doing. Put the phone down where you can feel it buzz: a buzz means there's a new line to read, or that the time is up.",
+    "which": "What do you need?",
+    "done": "{{time}} of quiet.",
+    "empty": "Nothing to do.\nJust be here.",
+    "nothing": {
+      "name": "Do nothing",
+      "about": "No breathing, no counting, no aim. Look out of a window and let your mind wander. Being bored for a while is good for it."
+    },
+    "meditate": {
+      "name": "Meditate",
+      "about": "A few calm lines, one at a time, with long gaps between. Read one, then close your eyes until the next buzz."
+    },
+    "unwind": {
+      "name": "Let stress out",
+      "about": "The hard thing may be over, but your body is still braced for it. Shaking, squeezing and long breaths tell it that it's safe now."
+    },
+    "line": {
+      "settle": "Sit so you're comfortable. Let your shoulders drop.",
+      "breath": "Feel one breath come in, and go out. Then the next. Nothing to change.",
+      "body": "Notice your feet, your hands, your face. Let each one get heavy.",
+      "sounds": "Listen. The closest sound, then the farthest one.",
+      "thoughts": "When a thought comes, let it pass like a car outside. Come back to your breath.",
+      "back": "Wiggle your fingers. Look around. Take this calm with you.",
+      "shake": "Stand up and shake your hands, your arms, your legs. Look silly.",
+      "squeeze": "Tighten every muscle while you count to five. Let go. Again.",
+      "sigh": "Breathe in deep, and sigh it out, long and loud. Again.",
+      "hug": "Hug someone, or wrap your arms around yourself and hold on.",
+      "around": "Look around slowly. That's over now. You're here, and you're safe.",
+      "still": "Close your eyes for a moment. The day hasn't started yet.",
+      "evening": "It's tonight, and you're glad about today. What did you do?",
+      "hard": "Now the hard part. Where will you want to stop? See yourself do it anyway.",
+      "first": "What's the very first small step? See where you are when you take it.",
+      "go": "Open your eyes. That first step is all you need now."
+    },
+    "more": "Still feel it? These help it out too.",
+    "walk": "Move until you're out of breath",
+    "talk": "Talk to someone you like",
+    "write": "Write it all down",
+    "picture": {
+      "name": "Picture the day",
+      "about": "See the day once before you live it, the hard part too. Picturing how you'll get past it helps more than picturing that all goes well."
+    }
+  },
+  "priority": {
+    "title": "What matters most?",
+    "where": "Where does “{{name}}” go?",
+    "sorted": "Sorted. The list follows this order.",
+    "again": "Sort again",
+    "important": "Important",
+    "urgent": "Urgent",
+    "first": "Do first",
+    "firstHint": "Important and urgent",
+    "plan": "Make time",
+    "planHint": "Important, not urgent",
+    "short": "Keep it short",
+    "shortHint": "Urgent, not important",
+    "drop": "Let it go?",
+    "dropHint": "Neither"
+  },
+  "later": {
+    "title": "For later life",
+    "info": "The things you want to do at 80 need strength, breath and balance you build now. Name one, and train for it a little each week.",
+    "label": "At 80 I still want to…",
+    "hint": "Carry my shopping, play on the floor with a grandchild",
+    "edit": "Change it",
+    "vo2": "VO2 max",
+    "vo2Info": "How much oxygen your body can use when you work hard. A higher figure goes with a longer, more active life. Many watches estimate it, and the app reads it from Health Connect. One hard session a week, on top of easy movement, is the usual way to raise it.",
+    "vo2Bar": "{{now}} of {{goal}}",
+    "vo2Read": "Now {{n}}, from Health Connect",
+    "vo2Get": "Get it from Health Connect",
+    "vo2GetHint": "It shows here once your watch's app saves it there.",
+    "vo2None": "Your Android phone can read it from Health Connect. Then it shows here too.",
+    "vo2Goal": "Goal",
+    "vo2Set": "Set a goal"
+  },
+  "guide": {
+    "skip": "Skip",
+    "next": "Next",
+    "done": "Got it",
+    "soundOn": "Turn the sound on",
+    "soundOff": "Turn the sound off",
+    "tourYes": "Show me around",
+    "tourNo": "I'll find my own way",
+    "firstHabit": "Pick my first habit",
+    "intro": {
+      "hello": {
+        "noName": "Hi, I'm your companion!",
+        "title": "Hi, I'm {{name}}!"
+      },
+      "habit": {
+        "title": "One small habit"
+      },
+      "grow": {
+        "title": "I grow with you"
+      },
+      "areas": {
+        "title": "Room for the rest of life"
+      },
+      "yours": {
+        "title": "Your notes stay yours"
+      },
+      "ready": {
+        "title": "Shall I show you around?"
+      }
+    },
+    "tour": {
+      "first": "This is Today. Your first habit starts with this button.",
+      "main": "This is Today. Your next habit sits on my planet. When it's done, tap here.",
+      "focus": "Need some quiet? The focus timer is up here.",
+      "trends": "Here you can see what helps you and what doesn't.",
+      "life": "Sleep, plans, body, reading, money: it all lives here. Open only what you need.",
+      "pet": "This is my home. Your persona and the settings are here too.",
+      "end": "That's all! One small habit is enough for today."
+    }
+  },
+  "passage": {
+    "0": {
+      "title": "What is yours today",
+      "text": "The weather, the traffic and other people's moods aren't yours to steer. How you answer them is. Spend your strength there, and the day gets lighter."
+    },
+    "1": {
+      "title": "Begin before you're ready",
+      "text": "You won't feel ready. Hardly anyone does. Do the first two minutes anyway, because the wish to go on often turns up after you've started."
+    },
+    "2": {
+      "title": "The walk is the point",
+      "text": "If you only live for the finish, you'll be happy for one afternoon. Find one thing to like about the road today."
+    },
+    "3": {
+      "title": "Someone else's storm",
+      "text": "When a person is sharp with you, you're often seeing the end of a hard morning you know nothing about. You can be kind and still say no."
+    },
+    "4": {
+      "title": "Enough for one day",
+      "text": "You can carry today. What breaks your back is today plus all of next month. Put next month down."
+    },
+    "5": {
+      "title": "Nobody is watching",
+      "text": "Most of the eyes you feel on you are busy worrying about their own. Wear the shirt. Ask the question."
+    },
+    "6": {
+      "title": "Use the good cup",
+      "text": "The nice things are waiting for a day that's special enough. This one has you in it. Use the good cup."
+    },
+    "7": {
+      "title": "What the obstacle knows",
+      "text": "The thing in your way is showing you what to practise next. Look at it as you would a teacher, a strict one."
+    },
+    "8": {
+      "title": "A small promise",
+      "text": "Trust in yourself is built like trust in a friend: small promises, kept. Make one today that you can't fail to keep."
+    },
+    "9": {
+      "title": "Slow is allowed",
+      "text": "A tree that shoots up in one wet month falls in the first wind. If it's going slowly, roots may be growing."
+    },
+    "10": {
+      "title": "The last time",
+      "text": "One day you'll do this ordinary thing for the last time, and you won't know it. Look at it properly today."
+    },
+    "11": {
+      "title": "Say it plainly",
+      "text": "Half of what we call problems are things nobody has said out loud yet. Say one of them today, gently."
+    },
+    "12": {
+      "title": "Wanting less",
+      "text": "There are two ways to have enough: get more, or want less. The second one is free, and you can start before breakfast."
+    },
+    "13": {
+      "title": "Where your eyes go",
+      "text": "A day is made of what you looked at. Choose two or three things that deserve it."
+    },
+    "14": {
+      "title": "Old news",
+      "text": "That mistake is old news, and you've already paid for it. Keep what it taught you and stop paying."
+    },
+    "15": {
+      "title": "Do the next thing",
+      "text": "When everything is too much, shrink the world. One cup washed. One line written. Then look up."
+    },
+    "16": {
+      "title": "Borrowed hours",
+      "text": "Nobody gave you this day as a right. Think of it as borrowed from someone who'd have loved it, and spend it well."
+    },
+    "17": {
+      "title": "Quiet strength",
+      "text": "Strength often looks like nothing from outside: the reply you didn't send, the second helping you left, the walk in the rain."
+    },
+    "18": {
+      "title": "Both can be true",
+      "text": "You can be grateful and tired. You can love them and need an hour alone. Let both be true."
+    },
+    "19": {
+      "title": "Ask for help",
+      "text": "People like to be asked. Think how you felt the last time someone trusted you with something."
+    },
+    "20": {
+      "title": "The ten-year question",
+      "text": "Will this matter in ten years? If not, give it ten minutes. If it will, give it your morning."
+    },
+    "21": {
+      "title": "Leave a gap",
+      "text": "Music needs the rests. Leave one gap in today, and don't fill it."
+    },
+    "22": {
+      "title": "Your own pace",
+      "text": "You're comparing your kitchen with other people's living room. Yours has been cleaned up less because it's where you cook."
+    },
+    "23": {
+      "title": "Change your mind",
+      "text": "It isn't weak to change your mind when you learn something. It would be odd to learn and not change."
+    },
+    "24": {
+      "title": "The kindness you'd give",
+      "text": "Picture a friend with exactly your week behind them. What would you tell them? It's for you too."
+    },
+    "25": {
+      "title": "One honest no",
+      "text": "Every yes is paid for by something you'll have to drop. One honest no today protects two things you love."
+    },
+    "26": {
+      "title": "Rain on the field",
+      "text": "A field doesn't thank the rain the same day. What you do well today may show much later."
+    },
+    "27": {
+      "title": "Come back",
+      "text": "You'll lose the thread. Everyone does. The skill worth having is coming back, and you've done it before."
+    }
+  },
+  "iam": {
+    "title": "Who I'm becoming",
+    "info": "One line to read in the morning, about how you want to live and not about what you want to get. Keep it true enough that you believe it: “I'm learning to finish things” works better than “I'm the best”. It also shows above the steps of your routines.",
+    "label": "I'm someone who…",
+    "hint": "keeps small promises, is learning to speak up",
+    "edit": "Change it",
+    "picture": "See the day once before it starts"
+  },
+  "mirror": {
+    "truth": "What have I been avoiding?",
+    "truthExample": "I say I have no time, but I do…",
+    "step": "One step about it",
+    "stepExample": "Book the appointment on Sunday",
+    "did": "I did it",
+    "undo": "Not yet",
+    "failed": "This couldn't be kept. The device may be out of room, or the list is full.",
+    "removeTitle": "Delete this?"
+  },
+  "outing": {
+    "title": "A date with yourself",
+    "info": "Once a week, go somewhere alone for an hour or two, only because it makes you curious. It's for filling up, so leave work and errands at home. It stays on Life until you've gone.",
+    "label": "This week I'll go to…",
+    "placeholder": "The old book market",
+    "idea": {
+      "museum": "A museum",
+      "market": "A market I don't know",
+      "river": "A walk by the river",
+      "shop": "An art or book shop",
+      "film": "A film, alone"
+    },
+    "card": "Your date with yourself this week",
+    "went": "I went",
+    "done": "You went this week."
+  },
+  "play": {
+    "title": "Deep play",
+    "info": "Something that takes you in completely and isn't work: music, chess, gardening, cricket. People who do hard work for decades nearly always have one. It rests you better than lying down.",
+    "label": "I lose track of time when I…",
+    "hint": "play the guitar, work in the garden",
+    "edit": "Change it",
+    "week": "{{time}} this week",
+    "none": "No time for it yet this week.",
+    "today": "How long today?",
+    "add": "Add",
+    "clear": "Clear today"
+  },
+  "lifeHours": {
+    "title": "In hours of your life",
+    "info": "You pay for things with hours you worked. Count what you take home after tax, and all the hours work takes from you, the way there and back too. Then type a price and see what it really costs. It isn't there to stop you: some things are worth every hour.",
+    "month": "What you take home in a month",
+    "hours": "Hours work takes in a month",
+    "hoursHint": "With travel and getting ready. A full-time job is often 180 to 230.",
+    "private": "Stays on this device. It isn't synced or exported.",
+    "price": "What does it cost?",
+    "cost": "That's {{time}} of work",
+    "forget": "Change my pay",
+    "start": "See a price in hours"
+  },
+  "auto": {
+    "title": "Saving that happens by itself",
+    "info": "Money that moves on its own the day after payday is never missed, and it takes no willpower. Sirel can't move money, so you set it up once at your bank. Then it only asks at each month's look back.",
+    "how": "How to set it up",
+    "step": {
+      "amount": "Choose an amount you won't notice. Small is fine: you can raise it later.",
+      "day": "Pick the day after your pay comes in.",
+      "bank": "In your bank's app, or at the branch, ask for a standing instruction to your savings or a monthly deposit scheme.",
+      "write": "Write it below, so you remember what moves and when."
+    },
+    "label": "What moves by itself",
+    "hint": "A tenth of my pay, on the 2nd, to savings",
+    "edit": "Change it",
+    "line": "Moves by itself: {{text}}. Did it go through?"
+  },
+  "appLimits": {
+    "title": "Limits for apps",
+    "info": "Pick the apps that pull you in, and how long each may have in a day. Sirel tells you once when the time is used up, sometimes a few minutes late. It never blocks an app, and looks only at how long the apps you pick were open. The limits stay on this phone.",
+    "access": "To count an app's minutes, Sirel needs the phone's “usage access”. It sees how long an app was open and nothing inside it.",
+    "add": "Choose an app",
+    "which": "Which one pulls you in?",
+    "none": "No apps to show yet. They appear here after you've used them for a minute.",
+    "used": "{{used}} of {{limit}} today",
+    "allow": "Let Sirel tell me",
+    "noticeTitle": "{{app}}: {{time}} today",
+    "noticeBody": "That's the time you chose. What would you like to do now?"
+  },
+  "credits": {
+    "made": "Designed and built by",
+    "say": "Meet the person who planted me!",
+    "profile": "See their work on GitHub",
+    "code": "Look inside Sirel",
+    "codeHint": "The whole app is open. Read it, learn from it or help out.",
+    "licence": "Licence",
+    "thanks": "With thanks to",
+    "books": "Book titles and authors",
+    "voiceEn": "The pet's English voice",
+    "voiceBn": "The pet's Bangla voice",
+    "with": "Made with",
+    "also": "Also {{names}}",
+    "marks": "The logos belong to their owners, who have no part in Sirel."
   }
 }

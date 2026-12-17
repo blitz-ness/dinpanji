@@ -60,6 +60,27 @@ export function nextUp(view: TodayView, hour: number, skipped: readonly string[]
   return { item, open: open.length };
 }
 
+const isOpen = (i: TodayItem) => !i.done && !i.rest;
+
+/**
+ * The habit on the planet: the one the person turned to, or the one for now. Once that one is
+ * done, the next open one after it in the day takes its place.
+ */
+export function onPlanet(view: TodayView, hour: number, picked: string | null): NextUp | null {
+  const all = view.sections.flatMap((s) => s.items);
+  const at = all.findIndex((i) => i.habit.id === picked);
+  if (at < 0) return nextUp(view, hour, []);
+  const item = [...all.slice(at), ...all.slice(0, at)].find(isOpen);
+  return item ? { item, open: all.filter(isOpen).length } : null;
+}
+
+/** The open habit before (-1) or after (1) `id` in the day, going round at the ends. */
+export function neighbour(view: TodayView, id: string, step: 1 | -1): string {
+  const open = view.sections.flatMap((s) => s.items).filter(isOpen);
+  const at = open.findIndex((i) => i.habit.id === id);
+  return at < 0 ? id : open[(at + step + open.length) % open.length]!.habit.id;
+}
+
 /** "Not now": move the habit to the back of the line. */
 export function putOff(skipped: readonly string[], id: string): string[] {
   return [...skipped.filter((s) => s !== id), id];

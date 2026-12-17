@@ -64,12 +64,19 @@ export function todayItem(habit: Habit, log: HabitLog, today: DayKey, weekStart:
   return { habit, total: log.totals.get(today) ?? null, completion, done, rest, period, missedLast };
 }
 
-function byOrder(a: TodayItem, b: TodayItem): number {
-  return a.habit.order - b.habit.order || a.habit.name.localeCompare(b.habit.name);
+/** The habit's first reminder of the day, or a time after any other when it has none. */
+function firstTime(item: TodayItem): string {
+  return item.habit.reminders.reduce((first, time) => (time < first ? time : first), '99:99');
+}
+
+function byTime(a: TodayItem, b: TodayItem): number {
+  const x = firstTime(a);
+  const y = firstTime(b);
+  return x < y ? -1 : x > y ? 1 : a.habit.order - b.habit.order || a.habit.name.localeCompare(b.habit.name);
 }
 
 /**
- * Builds the Today screen: active habits grouped by time of day, with habits
+ * Builds the Today screen: active habits grouped by time of day, earliest reminder first, with habits
  * that are not planned today, or already met for the week or month, kept in a
  * separate "later" list so the main list stays short.
  */
@@ -95,8 +102,8 @@ export function buildToday(habits: Habit[], logs: Map<string, HabitLog>, today: 
 
   const sections = TIMES_OF_DAY.map((timeOfDay) => ({
     timeOfDay,
-    items: grouped.get(timeOfDay)!.sort(byOrder),
+    items: grouped.get(timeOfDay)!.sort(byTime),
   })).filter((s) => s.items.length > 0);
 
-  return { sections, later: later.sort(byOrder), doneCount, dueCount };
+  return { sections, later: later.sort(byTime), doneCount, dueCount };
 }

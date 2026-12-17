@@ -12,6 +12,7 @@ import { AreaStrings } from '@/i18n/AreaStrings';
 import { createHabit, removeMove, setBodyTarget, setHealthMoves } from '@/store/actions';
 import { useAppStore, useBodyTargets, useHabitLimit, useHabits, useMoves, useToday } from '@/store/hooks';
 import { BodyLog } from './BodyLog';
+import { Later } from './Later';
 import { BodyWeekBars } from './BodyWeekBars';
 import { RestNote } from './RestNote';
 import { useBodyWeek } from './useBody';
@@ -20,6 +21,7 @@ import { useDuration, useFormat } from '@/ui/format';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
 import { EmblemText } from '@/ui/icons/Emblem';
+import { TimePick } from '@/ui/time/TimePick';
 
 function MoveRow({ move }: { move: Move }) {
   const { t } = useTranslation();
@@ -148,7 +150,6 @@ function BodyScreenBody() {
   const colors = useColors();
   const store = useAppStore();
   const today = useToday();
-  const duration = useDuration();
   const week = useBodyWeek(today);
   const targets = useBodyTargets();
   const moves = useMoves();
@@ -187,19 +188,20 @@ function BodyScreenBody() {
         <RestNote week={week} today={today} always />
       </Card>
 
+      <Later />
+
       <SectionTitle info={t('body.foodHint')}>{t('body.food')}</SectionTitle>
       <FoodHabits />
 
       <SectionTitle info={t('body.targetsHint')}>{t('body.targets')}</SectionTitle>
       <Card>
-        <Stepper
+        <TimePick
           label={t('body.targetEndurance')}
           value={targets.endurance}
           onChange={(v) => setBodyTarget(store, 'endurance', v)}
+          quick={[75, 150, 225, 300]}
           min={TARGET_LIMITS.endurance.min}
           max={TARGET_LIMITS.endurance.max}
-          step={TARGET_LIMITS.endurance.step}
-          format={duration}
         />
         <Stepper
           label={t('body.targetStrength')}

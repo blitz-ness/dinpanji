@@ -6,10 +6,11 @@ import type { DayKey } from '@/core/dates';
 import { addMove } from '@/store/actions';
 import { useAppStore } from '@/store/hooks';
 
-import { Button, Chips, Stepper } from '../components';
+import { Button, Chips } from '../components';
 import { useDuration } from '../format';
 import { celebrate } from '../motion';
 import { useColors } from '../theme';
+import { TimePick } from '../time/TimePick';
 import { space, type } from '../tokens';
 
 const KINDS = ['endurance', 'strength', 'mobility'] as const;
@@ -38,7 +39,7 @@ export function BodyLog({ today }: { today: DayKey }) {
     <View style={styles.box}>
       <Chips radio options={KINDS.map((k) => ({ value: k, label: t(`body.kind.${k}`) }))} selected={[kind]} onToggle={pick} />
       <Text style={[type.caption, { color: colors.textMuted }]}>{t(`body.kindHint.${kind}`)}</Text>
-      <Stepper label={t('body.minutes')} value={minutes} onChange={setMinutes} min={5} max={240} step={5} format={duration} />
+      <TimePick label={t('body.minutes')} value={minutes} onChange={setMinutes} quick={[10, 20, 30, 45, 60]} min={1} max={240} />
       <Button kind="primary" label={t('body.log')} onPress={log} />
     </View>
   );

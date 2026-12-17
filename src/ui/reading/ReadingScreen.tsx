@@ -2,19 +2,23 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { finishedIn, shelves, type Book, type BookStatus } from '@/core/reading/reading';
+import { finishedIn, READ_LEVELS, shelves, type Book, type BookStatus } from '@/core/reading/reading';
 import type { BookHit } from '@/core/reading/search';
 import { AreaStrings } from '@/i18n/AreaStrings';
-import { addBook, removeBook, removeHighlight, setBookStatus } from '@/store/actions';
-import { useAppStore, useAreas, useBooks, useHighlights, useReadDays, useToday } from '@/store/hooks';
-import { Button, Card, Screen, SectionTitle } from '@/ui/components';
+import { aimFor, quarterKey } from '@/core/compass/compass';
+import { addBook, removeBook, removeHighlight, setBookStatus, setHighlightAim, setReadLevel } from '@/store/actions';
+import { useAims, useAppStore, useAreas, useBooks, useCompassOn, useHighlights, useReadDays, useToday } from '@/store/hooks';
+import { Button, Card, Chips, Choice, Screen, SectionTitle } from '@/ui/components';
 import { confirm } from '@/ui/confirm';
 import { useFormat } from '@/ui/format';
 import { HighlightForm } from './Highlight';
+import { LineToTask } from './LineToTask';
 import { BookField } from './BookField';
 import { LogReading } from './LogReading';
+import { RecallCard } from './RecallCard';
 import { celebrate } from '@/ui/motion';
 import { useColors } from '@/ui/theme';
+import { Fold } from '@/ui/today/Fold';
 import { space, type } from '@/ui/tokens';
 
 /** When a book is added, read outside render. */
@@ -68,6 +72,17 @@ function BookRow({ book, days }: { book: Book; days: number }) {
     <View style={styles.book}>
       <Text style={[type.body, { color: colors.text }]}>{book.author ? `${book.title} · ${book.author}` : book.title}</Text>
       {when ? <Text style={[type.caption, { color: colors.textMuted }]}>{when}</Text> : null}
+      {book.status === 'done' ? null : (
+        <Fold label={t('reading.level.ask')} detail={book.level ? t(`reading.level.${book.level}.name`) : undefined}>
+          <Choice
+            name={t('reading.level.ask')}
+            options={READ_LEVELS.map((l) => ({ value: l, label: t(`reading.level.${l}.name`) }))}
+            value={book.level ?? ''}
+            onChange={(l) => l && setReadLevel(store, book.id, l)}
+          />
+          <Text style={[type.body, { color: colors.text }]}>{t(`reading.level.${book.level ?? 'none'}.about`)}</Text>
+        </Fold>
+      )}
       <View style={styles.row}>
         {book.status !== 'reading' ? <Button kind="quiet" label={t('reading.toReading')} onPress={() => move('reading')} /> : null}
         {book.status === 'reading' ? <Button kind="quiet" label={t('reading.toDone')} onPress={() => move('done')} /> : null}
@@ -98,6 +113,9 @@ function ReadingScreenBody() {
   const titles = useMemo(() => new Map(books.map((b) => [b.id, b.title])), [books]);
   const areaNames = useMemo(() => new Map(areas.map((a) => [a.id, `${a.emoji} ${a.name}`])), [areas]);
   const recent = useMemo(() => [...highlights].reverse().slice(0, 30), [highlights]);
+  const compassOn = useCompassOn();
+  const aims = useAims();
+  const aim = compassOn ? aimFor(aims, quarterKey(today)) : null;
   const year = today.slice(0, 4);
   const doneThisYear = finishedIn(books, year);
 
@@ -112,6 +130,7 @@ function ReadingScreenBody() {
   return (
     <Screen back title={t('reading.title')} scene="reading" say={t('scene.reading')} info={t('reading.intro')}>
       <LogReading reading={shelf.reading} today={today} />
+      <RecallCard today={today} />
 
       {shelf.reading.length > 0 ? <SectionTitle>{t('reading.now')}</SectionTitle> : null}
       {shelf.reading.length > 0 ? shelfOf(shelf.reading) : null}
@@ -156,7 +175,17 @@ function ReadingScreenBody() {
                 </Text>
                 {h.text ? <Text style={[type.body, { color: colors.text }]}>{`“${h.text}”`}</Text> : null}
                 {h.note ? <Text style={[type.body, { color: colors.textMuted }]}>{h.note}</Text> : null}
-                <Button kind="quiet" label={t('common.remove')} onPress={() => removeHighlight(store, h.id)} />
+                {aim ? (
+                  <Chips
+                    options={[{ value: aim.period, label: t('reading.forAim', { aim: aim.text }) }]}
+                    selected={h.aim ? [h.aim] : []}
+                    onToggle={(period) => setHighlightAim(store, h.id, h.aim === period ? '' : period)}
+                  />
+                ) : null}
+                <View style={styles.row}>
+                  <LineToTask text={h.text || h.note} />
+                  <Button kind="quiet" label={t('common.remove')} onPress={() => removeHighlight(store, h.id)} />
+                </View>
               </View>
             ))}
           </Card>

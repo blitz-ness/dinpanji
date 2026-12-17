@@ -12,6 +12,8 @@ import {
   createHabit,
   deleteHabit,
   saveReview,
+  setInstead,
+  setPact,
   setRestDay,
   updateHabit,
 } from './actions';
@@ -42,6 +44,22 @@ describe('store actions', () => {
       name: 'Drink water',
       schedule: { type: 'perWeek', times: 4 },
     });
+  });
+
+  it('keeps the linked habit and the pact when the form saves, until they are taken away', () => {
+    const store = createMergeableStore('a');
+    const id = createHabit(store, { ...newHabit('No sugar'), kind: 'avoid' });
+    const read = () => tableToHabits(store.getTable(TABLES.habits), DAY)[0]!;
+    const before = read();
+    const pact = { friend: 'Rafi', from: DAY, until: DAY, stake: '' };
+    setInstead(store, id, 'fruit');
+    setPact(store, id, pact);
+    updateHabit(store, { ...before, name: 'No sweets' });
+    expect(read()).toMatchObject({ name: 'No sweets', insteadId: 'fruit', pact });
+    setInstead(store, id, '');
+    setPact(store, id, null);
+    expect(read().insteadId).toBeUndefined();
+    expect(read().pact).toBeUndefined();
   });
 
   it('adds and takes away without going below zero', () => {

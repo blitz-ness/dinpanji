@@ -3,6 +3,7 @@
  * you're reading, have read and want to read, the days you read, and the
  * highlights and notes worth keeping, each linked to a life area if you like.
  */
+import { isPeriodKey } from '../compass/compass';
 import { isDayKey, type DayKey } from '../dates';
 
 export const MAX_TITLE = 120;
@@ -13,6 +14,10 @@ export const MAX_HIGHLIGHT_NOTE = 300;
 export const BOOK_STATUSES = ['reading', 'later', 'done'] as const;
 export type BookStatus = (typeof BOOK_STATUSES)[number];
 
+/** How closely to read it (How to Read a Book): look it over, read it through, or study it against other books. */
+export const READ_LEVELS = ['skim', 'read', 'study'] as const;
+export type ReadLevel = (typeof READ_LEVELS)[number];
+
 export interface Book {
   id: string;
   title: string;
@@ -22,6 +27,7 @@ export interface Book {
   startedOn: DayKey | '';
   finishedOn: DayKey | '';
   createdAt: number;
+  level?: ReadLevel;
 }
 
 export interface Highlight {
@@ -31,6 +37,11 @@ export interface Highlight {
   text: string;
   note: string;
   areaId: string;
+  /** The aim it helps with, by its period ("2026-Q4"), so it turns up where the work is (Building a Second Brain). */
+  aim?: string;
+  /** The last day it was asked about, and how many times in a row it was remembered; see recall.ts. */
+  seenOn?: DayKey;
+  step?: number;
 }
 
 /** The book id of reading logged without naming a book. */
@@ -73,6 +84,10 @@ export function isBookStatus(value: unknown): value is BookStatus {
   return (BOOK_STATUSES as readonly unknown[]).includes(value);
 }
 
+export function isReadLevel(value: unknown): value is ReadLevel {
+  return (READ_LEVELS as readonly unknown[]).includes(value);
+}
+
 export function readDayId(bookId: string, day: DayKey): string {
   return `${bookId}|${day}`;
 }
@@ -82,6 +97,7 @@ export function normaliseBook(id: unknown, row: Record<string, unknown>): Book |
   const title = clean(row.title, MAX_TITLE);
   if (!title) return null;
   return {
+    ...(isReadLevel(row.level) ? { level: row.level } : {}),
     id,
     title,
     author: clean(row.author, MAX_AUTHOR),
@@ -97,7 +113,13 @@ export function normaliseHighlight(id: unknown, row: Record<string, unknown>): H
   const text = cleanHighlight(typeof row.text === 'string' ? row.text : '');
   const note = clean(row.note, MAX_HIGHLIGHT_NOTE);
   if (!text && !note) return null;
-  return { id, bookId: row.bookId, day: row.day, text, note, areaId: typeof row.areaId === 'string' ? row.areaId : '' };
+  const out: Highlight = { id, bookId: row.bookId, day: row.day, text, note, areaId: typeof row.areaId === 'string' ? row.areaId : '' };
+  if (isPeriodKey(row.aim)) out.aim = row.aim;
+  if (isDayKey(row.seenOn)) {
+    out.seenOn = row.seenOn;
+    out.step = typeof row.step === 'number' && Number.isInteger(row.step) && row.step > 0 ? row.step : 0;
+  }
+  return out;
 }
 
 export function normaliseReadDay(row: Record<string, unknown>): ReadDay | null {

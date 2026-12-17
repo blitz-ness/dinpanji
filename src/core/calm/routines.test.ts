@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
-import { holdsOf, POSES, ROUTINE_KEYS, routineAt, routineMinutes, routineSeconds, startOfHold } from './routines';
+import { holdsOf, POSES, ROUTINE_KEYS, routineAt, routineKind, routineMinutes, routineSeconds, startOfHold } from './routines';
 
 describe('routines', () => {
-  it('each fits in under eight minutes and uses known poses', () => {
+  it('each but the intervals fits in under eight minutes and uses known poses', () => {
     for (const r of ROUTINE_KEYS) {
-      expect(routineSeconds(r)).toBeLessThanOrEqual(8 * 60);
+      expect(routineSeconds(r)).toBeLessThanOrEqual(r === 'intervals' ? 35 * 60 : 8 * 60);
       for (const h of holdsOf(r)) expect(POSES).toContain(h.pose);
     }
+  });
+
+  it('counts the ones that raise the heart rate as endurance', () => {
+    expect(ROUTINE_KEYS.filter((r) => routineKind(r) === 'endurance')).toEqual(['burst', 'intervals']);
   });
 
   it('spells out both sides, left first', () => {

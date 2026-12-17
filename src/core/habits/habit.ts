@@ -1,5 +1,6 @@
 import { isDayKey, type DayKey } from '../dates';
 import { healthFor } from '../health/health';
+import { normalisePact } from './pact';
 import { normaliseSchedule } from './schedule';
 import { HABIT_KINDS, TIMES_OF_DAY, type Habit, type HabitKind, type ReminderTime, type TimeOfDay } from './types';
 
@@ -59,6 +60,8 @@ export function normaliseHabit(id: string, raw: Record<string, unknown>, today: 
         .filter((step) => step.length > 0)
         .slice(0, MAX_STEPS)
     : [];
+  const insteadId = text(raw.insteadId, 64);
+  const pact = normalisePact(raw.pact);
 
   return {
     id,
@@ -80,6 +83,8 @@ export function normaliseHabit(id: string, raw: Record<string, unknown>, today: 
     startDay: isDayKey(raw.startDay) ? raw.startDay : today,
     archived: raw.archived === true,
     order: typeof raw.order === 'number' && Number.isFinite(raw.order) ? raw.order : 0,
+    ...(insteadId && kind === 'avoid' ? { insteadId } : {}),
+    ...(pact ? { pact } : {}),
   };
 }
 

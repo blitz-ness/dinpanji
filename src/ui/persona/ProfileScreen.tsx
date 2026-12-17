@@ -22,10 +22,9 @@ import {
   PACES,
   SLEEP_NEED_MAX,
   SLEEP_NEED_MIN,
-  SLEEP_NEED_STEP,
   type Persona,
 } from '@/core/persona/persona';
-import { limitFor, SLEEP_TIMES, WAKE_TIMES } from '@/core/persona/setup';
+import { fromMinutes, limitFor, SLEEP_TIMES, toMinutes, WAKE_TIMES } from '@/core/persona/setup';
 import { AreaStrings } from '@/i18n/AreaStrings';
 import { setHabitLimit, updateHabit } from '@/store/actions';
 import {
@@ -52,6 +51,7 @@ import { PersonaCard, Portrait } from '@/ui/persona/Portrait';
 import { useLearning } from '@/ui/persona/useLearning';
 import { useColors } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
+import { TimePick } from '@/ui/time/TimePick';
 
 const STEPS = 6;
 
@@ -62,8 +62,6 @@ function Questions({ start, onDone }: { start: Persona; onDone: () => void }) {
   const habits = useHabits();
   const limit = useHabitLimit();
   const today = useToday();
-  const clock = useClock();
-  const duration = useDuration();
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Persona>(start);
   const first = start.setOn === '';
@@ -85,28 +83,29 @@ function Questions({ start, onDone }: { start: Persona; onDone: () => void }) {
     else onDone();
   };
 
-  const needOptions: { value: number; label: string }[] = [];
-  for (let m = SLEEP_NEED_MIN; m <= SLEEP_NEED_MAX; m += SLEEP_NEED_STEP) needOptions.push({ value: m, label: duration(m) });
-
   return (
     <>
       <Text style={[type.caption, { color: colors.textMuted }]}>{t('profile.step', { n: step + 1, total: STEPS })}</Text>
       {step === 0 ? (
         <Card>
           <Text style={[type.title, { color: colors.text }]}>{t('profile.q.day')}</Text>
-          <Chips<string>
-            radio
+          <TimePick
+            clock
             label={t('profile.q.wake')}
-            options={WAKE_TIMES.map((w) => ({ value: w, label: clock(w) }))}
-            selected={[answers.wake]}
-            onToggle={(wake) => set({ wake })}
+            value={toMinutes(answers.wake)}
+            onChange={(m) => set({ wake: fromMinutes(m) })}
+            quick={WAKE_TIMES.map(toMinutes)}
+            min={0}
+            max={24 * 60 - 1}
           />
-          <Chips<string>
-            radio
+          <TimePick
+            clock
             label={t('profile.q.sleep')}
-            options={SLEEP_TIMES.map((s) => ({ value: s, label: clock(s) }))}
-            selected={[answers.sleep]}
-            onToggle={(sleep) => set({ sleep })}
+            value={toMinutes(answers.sleep)}
+            onChange={(m) => set({ sleep: fromMinutes(m) })}
+            quick={SLEEP_TIMES.map(toMinutes)}
+            min={0}
+            max={24 * 60 - 1}
           />
         </Card>
       ) : null}
@@ -158,7 +157,14 @@ function Questions({ start, onDone }: { start: Persona; onDone: () => void }) {
         <Card>
           <Text style={[type.title, { color: colors.text }]}>{t('profile.q.need')}</Text>
           <Text style={[type.caption, { color: colors.textMuted }]}>{t('profile.q.needHint')}</Text>
-          <Chips<number> radio options={needOptions} selected={[answers.sleepNeed]} onToggle={(sleepNeed) => set({ sleepNeed })} />
+          <TimePick
+            name={t('profile.q.need')}
+            value={answers.sleepNeed}
+            onChange={(sleepNeed) => set({ sleepNeed })}
+            quick={[420, 450, 480, 540]}
+            min={SLEEP_NEED_MIN}
+            max={SLEEP_NEED_MAX}
+          />
         </Card>
       ) : null}
       {step === 5 ? (

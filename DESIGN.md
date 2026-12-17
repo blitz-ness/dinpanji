@@ -12,13 +12,14 @@ Dinpanji should feel calm, warm and quick: as fast to use as a light switch, as 
 
 ## Visual language
 
-The app is the pet's world, and the world is the bold thing on every screen; the controls around it stay quiet. Today is a small planet under a sky that follows the hour, where each habit is a sprout that becomes a tree when it's done, with the rest of the day as a compact list. Trends opens on a galaxy with a planet for each day something got done. See ADR 59, which builds on ADR 58.
+The app is the pet's world, and the world is the bold thing on every screen; the controls around it stay quiet. Today is a small planet under a sky that follows the hour, where each habit is a sprout that becomes a tree when it's done, with the day listed below from morning to evening. Swiping the planet left or right turns it like a wheel to another habit, and two arrows do the same. Trends opens on a galaxy with a planet for each day something got done. See ADR 59, which builds on ADR 58.
 
 - **Every page is a scene.** The pet stands among things that belong to the page and says one short line. Settings stay plain.
 - **One short line.** Anything longer waits behind an ⓘ. An empty list leaves the page instead of describing itself.
 
 - **One clear action.** Each screen has one filled button. Other actions are soft lilac or plain text.
 - **One thing at a time.** Hints take turns on one card instead of stacking, and what rarely needs a look folds away.
+- **Show figures as pictures.** A health figure is a ring, bar, gauge or drawn object first, with the number on it and the advice behind an ⓘ or one tap away.
 - **Celebrate, never scold.** Everything finished fills the screen for about two seconds, with the pet doing a different trick each time. A finished day and a new stage wait for a tap. No lost streaks, hearts or leagues.
 
 - **Palette:** cool mist background, lilac accent for buttons and the energy score (called `charge` in the code), teal for done habits and the day's progress, amber for the Now marker and celebrations, coral for the heart. Low states read as rest in lilac, never red. Full light and dark themes in `src/ui/tokens.ts`, with contrast checked by `src/ui/tokens.test.ts`.

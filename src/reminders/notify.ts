@@ -6,15 +6,21 @@ import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 
+import type { DayKey } from '@/core/dates';
 import type { ReminderSlot } from '@/core/habits/reminders';
+import { LIFE_KEYS, type LifeKey } from '@/core/reminders/life';
 
 export const CATEGORY = 'habit';
 export const ACTION_DONE = 'done';
 export const ACTION_SNOOZE = 'snooze';
 const CHANNEL = 'reminders';
+/** Its own channel, so the questions can be silenced in the phone's settings without losing habit reminders. */
+const LIFE_CHANNEL = 'life';
 const SNOOZE_SECONDS = 10 * 60;
 /** The one notification that says a focus session has ended. Reminder changes leave it alone. */
 const FOCUS_ID = 'focus-end';
+/** Questions about the Life areas. They are scheduled on their own, so reminder changes leave them alone too. */
+const LIFE_PREFIX = 'life-';
 
 export interface ReminderContent {
   title: string;
@@ -30,6 +36,14 @@ export interface ReminderLabels {
 export interface ReminderResponse {
   habitId: string;
   action: 'done' | 'snooze' | 'open';
+  content: ReminderContent;
+}
+
+/** A question about a Life area, at one moment. */
+export interface LifeNotice {
+  key: LifeKey;
+  day: DayKey;
+  at: Date;
   content: ReminderContent;
 }
 
@@ -77,7 +91,7 @@ export async function scheduleAll(slots: { slot: ReminderSlot; content: Reminder
   const scheduled = await Notifications.getAllScheduledNotificationsAsync();
   await Promise.all(
     scheduled
-      .filter((n) => n.identifier !== FOCUS_ID)
+      .filter((n) => n.identifier !== FOCUS_ID && !n.identifier.startsWith(LIFE_PREFIX))
       .map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier).catch(() => undefined)),
   );
   if (slots.length === 0 || !(await hasPermission())) return;
@@ -114,17 +128,21 @@ function toResponse(r: Notifications.NotificationResponse): ReminderResponse | n
   };
 }
 
-/** Calls back for each reminder the person acts on, including the one that opened the app. */
-export function onResponse(handler: (response: ReminderResponse) => void): () => void {
+/** Calls back for each reminder or Life question the person acts on, including the one that opened the app. */
+export function onResponse(handler: (response: ReminderResponse) => void, onLife: (key: LifeKey) => void): () => void {
+  const handle = (event: Notifications.NotificationResponse) => {
+    const r = toResponse(event);
+    if (r) handler(r);
+    const key = LIFE_KEYS.find((k) => k === event.notification.request.content.data?.life);
+    if (key) onLife(key);
+  };
   const last = Notifications.getLastNotificationResponse();
   if (last) {
-    const r = toResponse(last);
-    if (r) handler(r);
+    handle(last);
     Notifications.clearLastNotificationResponse();
   }
   const sub = Notifications.addNotificationResponseReceivedListener((event) => {
-    const r = toResponse(event);
-    if (r) handler(r);
+    handle(event);
     void Notifications.dismissNotificationAsync(event.notification.request.identifier).catch(() => undefined);
   });
   return () => sub.remove();
@@ -151,4 +169,36 @@ export async function scheduleFocusEnd(at: number, content: ReminderContent): Pr
 
 export async function cancelFocusEnd(): Promise<void> {
   await Notifications.cancelScheduledNotificationAsync(FOCUS_ID).catch(() => undefined);
+}
+
+const lifeId = (key: LifeKey, day: DayKey) => `${LIFE_PREFIX}${day}-${key}`;
+
+let lifeQueue: Promise<void> = Promise.resolve();
+
+/** Replaces the Life questions still to come with these. Calls wait for each other, so the last one wins. */
+export function scheduleLife(notices: readonly LifeNotice[], channelName: string): Promise<void> {
+  lifeQueue = lifeQueue
+    .then(async () => {
+      const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+      const old = scheduled.filter((n) => n.identifier.startsWith(LIFE_PREFIX));
+      await Promise.all(old.map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier).catch(() => undefined)));
+      if (notices.length === 0 || !(await hasPermission())) return;
+      if (Platform.OS === 'android') {
+        await Notifications.setNotificationChannelAsync(LIFE_CHANNEL, { name: channelName, importance: AndroidImportance.DEFAULT });
+      }
+      for (const { key, day, at, content } of notices) {
+        await Notifications.scheduleNotificationAsync({
+          identifier: lifeId(key, day),
+          content: { ...content, data: { life: key } },
+          trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: LIFE_CHANNEL },
+        });
+      }
+    })
+    .catch(() => undefined);
+  return lifeQueue;
+}
+
+/** Takes a question out of the phone's list once it is answered. */
+export async function dismissLife(key: LifeKey, day: DayKey): Promise<void> {
+  await Notifications.dismissNotificationAsync(lifeId(key, day)).catch(() => undefined);
 }

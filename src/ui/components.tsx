@@ -314,8 +314,14 @@ function Label({ text, info }: { text?: string; info?: string }) {
   );
 }
 
-/** A text field. `hint` waits behind an ⓘ beside the label; screen readers hear it with the field. */
-export function Field({ label, hint, error, ...input }: TextInputProps & { label: string; hint?: string; error?: string }) {
+/** A text field, `tall` for a page of writing. `hint` waits behind an ⓘ beside the label; screen readers hear it with the field. */
+export function Field({
+  label,
+  hint,
+  error,
+  tall = false,
+  ...input
+}: TextInputProps & { label: string; hint?: string; error?: string; tall?: boolean }) {
   const colors = useColors();
   const [focused, setFocused] = useState(false);
   return (
@@ -327,6 +333,7 @@ export function Field({ label, hint, error, ...input }: TextInputProps & { label
         style={[
           type.body,
           styles.input,
+          tall && styles.tall,
           {
             color: colors.text,
             backgroundColor: colors.surfaceMuted,
@@ -471,6 +478,7 @@ export function Choice<T extends string | number>({
   onChange,
   scroll,
   info,
+  name,
 }: {
   label?: string;
   options: { value: T; label: string }[];
@@ -479,6 +487,8 @@ export function Choice<T extends string | number>({
   scroll?: boolean;
   /** A longer explanation, behind an ⓘ beside the label. */
   info?: string;
+  /** What a screen reader calls the group when the screen already shows its name. */
+  name?: string;
 }) {
   const colors = useColors();
   // Two or three short options read best side by side in one track; longer ones wrap as chips.
@@ -488,7 +498,11 @@ export function Choice<T extends string | number>({
   return (
     <View style={styles.field}>
       <Label text={label} info={info} />
-      <View accessibilityRole="radiogroup" accessibilityLabel={label} style={[styles.segments, { backgroundColor: colors.surfaceMuted }]}>
+      <View
+        accessibilityRole="radiogroup"
+        accessibilityLabel={name ?? label}
+        style={[styles.segments, { backgroundColor: colors.surfaceMuted }]}
+      >
         {options.map((o) => {
           const on = o.value === value;
           return (
@@ -541,6 +555,7 @@ export function Chips<T extends string | number>({
         style={[
           styles.chip,
           o.label.length < 2 ? styles.roundChip : null,
+          scroll ? null : styles.wrapChip,
           {
             backgroundColor: on ? (o.label ? colors.accent : colors.accentSoft) : colors.surfaceMuted,
             borderColor: on ? colors.accent : colors.surfaceMuted,
@@ -548,7 +563,7 @@ export function Chips<T extends string | number>({
         ]}
       >
         {o.emoji ? <Emblem emoji={o.emoji} size={o.label ? 24 : 32} /> : null}
-        {o.label ? <Text style={[type.label, { color: on ? colors.accentText : colors.text }]}>{o.label}</Text> : null}
+        {o.label ? <Text style={[type.label, styles.chipText, { color: on ? colors.accentText : colors.text }]}>{o.label}</Text> : null}
       </Pressable>
     );
   });
@@ -707,6 +722,7 @@ const styles = StyleSheet.create({
   knob: { width: 27, height: 27, borderRadius: radius.full, backgroundColor: '#FFFFFF', boxShadow: '0 2px 5px rgba(0,0,0,0.2)' },
   field: { gap: space.sm },
   input: { minHeight: 50, borderRadius: radius.md, borderWidth: 2, paddingHorizontal: space.md },
+  tall: { minHeight: 280, paddingVertical: space.md, textAlignVertical: 'top' },
   segments: { flexDirection: 'row', padding: 3, borderRadius: radius.full },
   segment: {
     flex: 1,
@@ -729,6 +745,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  wrapChip: { maxWidth: '100%' },
+  chipText: { flexShrink: 1 },
   /** One sign only: five of these fit in a row on a 320-point phone. */
   roundChip: { width: minTouchTarget, paddingHorizontal: 0, justifyContent: 'center' },
   stepperRow: {
