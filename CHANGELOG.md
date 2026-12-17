@@ -4,7 +4,7 @@ All notable changes to Sirel (called Dinpanji before December 2026) are listed h
 [semantic versioning](https://semver.org); before 1.0, a minor version can
 change anything.
 
-## Unreleased
+## 0.3.1 (17 December 2026)
 
 - **Put your habits in your own order:** press and hold a habit on Today, or tap the two arrows beside the first heading, then drag. Drag past a heading to move a habit to another part of the day. Habits follow their reminders until you do.
 - **Breathe keeps the screen on** for as long as it runs.
