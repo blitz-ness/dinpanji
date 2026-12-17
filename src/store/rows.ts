@@ -158,13 +158,22 @@ export function habitToRow(habit: Omit<Habit, 'id'>): Row {
     startDay: habit.startDay,
     archived: habit.archived,
     order: habit.order,
+    // Left out when there are none, so saving the form never clears them.
+    ...(habit.insteadId ? { insteadId: habit.insteadId } : {}),
+    ...(habit.pact ? { pact: JSON.stringify(habit.pact) } : {}),
   };
 }
 
 export function rowToHabit(id: string, row: Row, today: DayKey): Habit {
   return normaliseHabit(
     id,
-    { ...row, schedule: parseJson(row.schedule), reminders: parseJson(row.reminders), steps: parseJson(row.steps) },
+    {
+      ...row,
+      schedule: parseJson(row.schedule),
+      reminders: parseJson(row.reminders),
+      steps: parseJson(row.steps),
+      pact: parseJson(row.pact),
+    },
     today,
   );
 }

@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: 16 December 2026.
+Last updated: 17 December 2026.
 
 Sirel is a habit tracker that keeps your data on your own devices. The
 project runs no server, so there is nowhere for us to collect, store or sell
@@ -9,7 +9,7 @@ your data.
 ## What the app stores, and where
 
 - **On your device:** your habits, check-ins, rest days, weekly reviews, focus sessions, urges and slips
-  you log for habits you're breaking, your daily one things, your daily check-ins (mood, energy, sleep and a word),
+  you log for habits you're breaking, a pact you make about a habit (your friend's name, the dates and what you promised), your daily one things, your daily check-ins (mood, energy, sleep and a word),
   your life areas and the aims for the year and quarter, your planned tasks and inbox, the movement and breathing you log and your planned rest days, your phone-time intentions and the notes on what pulled you away, your evening answers and the list of things you leave undone, your year of birth if you give it, your monthly money look backs (with no amounts), your books, reading days and minutes, and highlights, your gentle seasons, your book notes (ikigai answers, values, a yearly challenge, wins, worries, energy notes, frictions and season look backs), your dopamine resets with the daily pull you note, the flow rating of focus sessions, your profile (the answers about your day, goals, pace and sleep need, what the app has noticed from your own logs, the insights you marked as not right and the reminder times it moved), your height and weight if you give them, the watch and phone readings you turn on (resting heart rate, heart rate variability, deep and REM sleep, screen time, unlocks and late-night phone use, for the last 60 days), the names of the people you add with how often you'd like to be in touch and the days you noted being in touch, the pet's name and colour, and your settings. On phones they are in the app's
   private storage; in the web app, in your browser's storage for the site.
 - **Work load and health, only if you turn them on:** daily totals of your
@@ -39,6 +39,8 @@ your data.
   you open it. It is not stored and never sent anywhere.
 - **Sign-in tokens** for Google Drive stay on your device, in the system's
   secure storage on phones.
+- **Messages to a friend** about a pact are only written by the app. Your phone's
+  share menu opens, and you choose who gets it and whether to send it.
 - **Predictions are worked out on your device:** the guess at which habit may
   slip today and at your mood and energy are calculated on the phone from the
   data above, are not stored and are never sent anywhere. You can turn them

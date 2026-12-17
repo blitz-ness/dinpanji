@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
@@ -5,13 +6,14 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { DayKey } from '@/core/dates';
 import type { Habit } from '@/core/habits/types';
 import { quitStats, URGE_TRIGGERS, urgeId, type Urge, type UrgeTrigger } from '@/core/habits/urges';
-import { logUrge, removeUrge, setUrgeTrigger } from '@/store/actions';
-import { useAppStore, useDeviceId, useUrges } from '@/store/hooks';
+import { logUrge, removeUrge, setInstead, setUrgeTrigger } from '@/store/actions';
+import { useAppStore, useDeviceId, useHabits, useUrges } from '@/store/hooks';
 
 import { Button, Card, Chips } from './components';
 import { useFormat } from './format';
 import { celebrate, tick } from './motion';
 import { useColors } from './theme';
+import { Fold } from './today/Fold';
 import { space, type } from './tokens';
 
 function newUrge(habitId: string, day: DayKey, device: string, slipped: boolean): Urge {
@@ -34,6 +36,9 @@ export function QuitCard({ habit, today }: { habit: Habit; today: DayKey }) {
   const [last, setLast] = useState<Urge | null>(null);
   const lastTrigger = urges.find((u) => u.id === last?.id)?.trigger ?? '';
 
+  const others = useHabits().filter((h) => !h.archived && h.kind !== 'avoid');
+  const instead = others.find((h) => h.id === habit.insteadId);
+
   const log = (slipped: boolean) => {
     const urge = newUrge(habit.id, today, device, slipped);
     logUrge(store, urge);
@@ -53,6 +58,19 @@ export function QuitCard({ habit, today }: { habit: Habit; today: DayKey }) {
         </Text>
         <Button kind="primary" label={t('quit.passed')} onPress={() => log(false)} />
         <Button label={t('quit.slipped')} onPress={() => log(true)} />
+        <Fold label={t('quit.instead')} detail={instead?.name}>
+          <Text style={[type.caption, { color: colors.textMuted }]}>{t('quit.insteadHint')}</Text>
+          {others.length > 0 ? (
+            <Chips
+              label={t('quit.insteadPick')}
+              options={others.map((h) => ({ value: h.id, emoji: h.emoji, label: h.name }))}
+              selected={instead ? [instead.id] : []}
+              onToggle={(id) => setInstead(store, habit.id, id === instead?.id ? '' : id)}
+              radio
+            />
+          ) : null}
+          <Button kind="quiet" label={t('quit.insteadNew')} onPress={() => router.push('/habit/new')} />
+        </Fold>
       </Card>
 
       {last ? (
@@ -60,6 +78,12 @@ export function QuitCard({ habit, today }: { habit: Habit; today: DayKey }) {
           <Text accessibilityLiveRegion="polite" style={[type.body, { color: colors.text }]}>
             {last.slipped ? t('quit.slipNote') : t('quit.passedNote')}
           </Text>
+          {instead ? (
+            <Button
+              label={t('quit.insteadGo', { name: instead.name })}
+              onPress={() => router.push({ pathname: '/habit/[id]', params: { id: instead.id } })}
+            />
+          ) : null}
           <Chips
             label={t('quit.triggerQuestion')}
             options={URGE_TRIGGERS.map((trigger) => ({ value: trigger, label: t(`quit.trigger.${trigger}`) }))}

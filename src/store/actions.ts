@@ -29,6 +29,7 @@ import { cleanDailyText } from '@/core/daily/daily';
 import { cleanCap, cleanItemMinutes, cleanPlanText, cleanStart, DEFAULT_ITEM_MINUTES } from '@/core/plan/plan';
 import { cleanField, normaliseDayLog, type DayLogField } from '@/core/daylog/daylog';
 import { HEALTH_DEVICE, type HealthWrite } from '@/core/health/health';
+import type { Pact } from '@/core/habits/pact';
 import type { WeekReview } from '@/core/habits/review';
 import type { Habit } from '@/core/habits/types';
 import type { Urge, UrgeTrigger } from '@/core/habits/urges';
@@ -68,6 +69,15 @@ export function updateHabit(store: AnyStore, habit: Habit): void {
 
 export function setArchived(store: AnyStore, habitId: string, archived: boolean): void {
   store.setCell(TABLES.habits, habitId, 'archived', archived);
+}
+
+/** Links the habit to do instead of one being broken; empty takes the link away. */
+export function setInstead(store: AnyStore, habitId: string, insteadId: string): void {
+  store.setCell(TABLES.habits, habitId, 'insteadId', insteadId);
+}
+
+export function setPact(store: AnyStore, habitId: string, pact: Pact | null): void {
+  store.setCell(TABLES.habits, habitId, 'pact', pact ? JSON.stringify(pact) : '');
 }
 
 /** Deletes a habit and all of its history. Archiving is the gentler choice. */

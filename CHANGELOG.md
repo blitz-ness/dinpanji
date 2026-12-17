@@ -15,6 +15,10 @@ change anything.
 - **App lock (phones):** open Sirel with a 6-digit PIN, and with your fingerprint or face if you like. Turn it on under Settings, Your data and sync.
 - **Recovery key:** turning encryption on gives you a key to save. It opens your files if you forget the passphrase. If encryption is already on, you can make one now.
 - **Change the passphrase:** pick a new one without your files ever being unencrypted in between. A device that can't open its own encrypted file now waits for the passphrase instead of writing over it.
+- **Something to do instead:** link a good habit to one you're breaking, and it's one tap away when an urge comes.
+- **The habit that lifts the others:** Trends shows which habit goes with your best days, once there are enough days to tell.
+- **Not sure which habit?** Place the ideas on a small map of how much each helps and how easy it is, and start with the best one.
+- **A pact with a friend:** promise a friend you'll keep a habit for 7, 14 or 30 days, and send them how it's going. You send every message yourself.
 - **Import says what it can read:** the supported apps are listed under the import button.
 - **Turn off encryption** any time. Your other devices tell you when one of them has stopped encrypting, and turning it on again lets you pick a new passphrase.
 - **Fixed:** a device joining encrypted sync stopped asking for the passphrase after about 15 seconds.

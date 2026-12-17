@@ -548,6 +548,7 @@ export function Chips<T extends string | number>({
         style={[
           styles.chip,
           o.label.length < 2 ? styles.roundChip : null,
+          scroll ? null : styles.wrapChip,
           {
             backgroundColor: on ? (o.label ? colors.accent : colors.accentSoft) : colors.surfaceMuted,
             borderColor: on ? colors.accent : colors.surfaceMuted,
@@ -555,7 +556,7 @@ export function Chips<T extends string | number>({
         ]}
       >
         {o.emoji ? <Emblem emoji={o.emoji} size={o.label ? 24 : 32} /> : null}
-        {o.label ? <Text style={[type.label, { color: on ? colors.accentText : colors.text }]}>{o.label}</Text> : null}
+        {o.label ? <Text style={[type.label, styles.chipText, { color: on ? colors.accentText : colors.text }]}>{o.label}</Text> : null}
       </Pressable>
     );
   });
@@ -736,6 +737,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  wrapChip: { maxWidth: '100%' },
+  chipText: { flexShrink: 1 },
   /** One sign only: five of these fit in a row on a 320-point phone. */
   roundChip: { width: minTouchTarget, paddingHorizontal: 0, justifyContent: 'center' },
   stepperRow: {

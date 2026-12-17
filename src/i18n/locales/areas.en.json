@@ -1578,7 +1578,12 @@
       "tired": "Tiredness makes urges stronger. An earlier night may help more than willpower.",
       "people": "Plan what you'll say or do before you see the people who bring the urge on.",
       "place": "Change your route, or move the cue out of sight, so the place loses its pull."
-    }
+    },
+    "instead": "What to do instead",
+    "insteadHint": "The urge has a cue you can't always avoid. Keep the cue and swap what comes after it.",
+    "insteadPick": "When the urge comes, I'll do",
+    "insteadNew": "Make a new habit for it",
+    "insteadGo": "Do this now: {{name}}"
   },
   "balance": {
     "intro": "Sirel can read how full your work days are, so it can spot a heavy stretch before it wears you down. It reads meeting times from your calendar and minutes in the apps you use for work, as daily totals.",
@@ -1931,7 +1936,10 @@
     "archived": "Archived",
     "patterns": "How your days go",
     "emptyBody": "Add a habit to see your progress.",
-    "start": "Add your first habit"
+    "start": "Add your first habit",
+    "keystone": "The habit that lifts the others",
+    "keystoneLine": "On days you do it, you also finish {{with}} of your other habits. On other days, {{without}}.",
+    "keystoneInfo": "Some habits pull others along with them. This is the one whose days go best with the rest over the last 90 days. It shows what goes together, not what causes what. If a week gets busy, keep this one first."
   },
   "bubble": {
     "checkIn": "Check in",
@@ -2386,5 +2394,48 @@
     "needPhone": "Add one in your phone's settings, then come back. It's how you get in if you forget the PIN.",
     "offTitle": "App lock is off",
     "offBody": "Set a new PIN in Settings, under Your data and sync."
+  },
+  "ideaMap": {
+    "title": "Not sure which one? Compare them",
+    "where": "Where does “{{name}}” belong? Tap the map.",
+    "best": "Start with “{{name}}”. It helps, and it's easy to keep.",
+    "helpAxis": "↑ Helps more",
+    "easeAxis": "Easier →",
+    "cell": "{{help}}, {{ease}}",
+    "help1": "helps a little",
+    "help2": "helps",
+    "help3": "helps a lot",
+    "ease1": "hard",
+    "ease2": "doable",
+    "ease3": "easy",
+    "use": "Use this one",
+    "again": "Start over"
+  },
+  "pact": {
+    "title": "Make a pact with a friend",
+    "friend": "Your friend's name",
+    "hint": "You promise a friend to keep this habit. Sirel writes the message and you choose how to send it. Your friend doesn't need the app and can't see anything in it.",
+    "length": "For how long",
+    "days_one": "{{n}} day",
+    "days_other": "{{n}} days",
+    "stake": "If I don't keep it (optional)",
+    "stakePlaceholder": "I'll buy you lunch",
+    "send": "Send the promise",
+    "copied": "Copied. Paste it in a message to your friend.",
+    "with": "Your pact with {{friend}}",
+    "kept_one": "Done on {{n}} day so far.",
+    "kept_other": "Done on {{n}} days so far.",
+    "left_one": "{{n}} day to go.",
+    "left_other": "{{n}} days to go.",
+    "tell": "Tell them how it's going",
+    "end": "End the pact",
+    "finish": "Finish",
+    "message": "I'm making you a promise: “{{habit}}”, until {{until}}.",
+    "messageStake": "If I don't keep it: {{stake}}",
+    "messageAsk": "Ask me now and then how it's going!",
+    "messageSoFar": "My promise to you, “{{habit}}”, runs until {{until}}.",
+    "messageOver": "My promise to you, “{{habit}}”, ended on {{until}}.",
+    "messageKept_one": "I did it on {{n}} day.",
+    "messageKept_other": "I did it on {{n}} days."
   }
 }

@@ -12,6 +12,7 @@ import { Button, Card, Screen, SectionTitle } from '@/ui/components';
 import { useFormat } from '@/ui/format';
 import { healthSupported, healthText, openHealthSettings } from '@/health/healthConnect';
 import { FiveSecondStart } from '@/ui/FiveSecondStart';
+import { PactCard } from '@/ui/PactCard';
 import { QuitCard } from '@/ui/QuitCard';
 import { RoutineSteps } from '@/ui/RoutineSteps';
 import { celebrate, tick } from '@/ui/motion';
@@ -164,6 +165,8 @@ function HabitDetailScreen() {
           </Card>
         </>
       ) : null}
+
+      {habit.archived ? null : <PactCard habit={habit} log={log} today={today} />}
 
       <Suspense fallback={null}>
         <HabitStats habit={habit} />
