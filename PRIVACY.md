@@ -33,6 +33,8 @@ your data.
   Google and us. The recovery key is shown to you once and stored nowhere.
 - **Free writing** (Reflect, Pages) stays on the device you wrote it on. It is not
   synced, backed up or exported, and leaves only when you share a page yourself.
+- **The mirror** (Reflect) and **your pay** (Money, "In hours of your life") are kept
+  the same way: on this device only, never synced, backed up or exported.
 - **Your name and picture** on the persona card stay on the device and are not
   synced. When you sign in to Google, the app copies your first name and
   account picture to the device once; signing out removes the picture. A photo

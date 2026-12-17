@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ikigaiOf, valuesOf } from '@/core/notes/notes';
 
-import { setSessionFlow } from './actions';
+import { setSessionCraft, setSessionFlow } from './actions';
 import {
   addEnergy,
   addFriction,
@@ -89,6 +89,11 @@ describe('flow ratings in the store', () => {
   it('sets a rating and clears it with the same number', () => {
     const store = createMergeableStore('a');
     store.setRow(TABLES.focus, 'a|1', { habitId: '', day: T, start: 1, minutes: 25, device: 'a' });
+    setSessionCraft(store, 'a|1', 3);
+    setSessionCraft(store, 'a|1', 4);
+    expect(tableToSessions(store.getTable(TABLES.focus))[0]?.craft).toBe(3);
+    setSessionCraft(store, 'a|1', 3);
+    expect(tableToSessions(store.getTable(TABLES.focus))[0]?.craft).toBeUndefined();
     setSessionFlow(store, 'a|1', 4);
     expect(tableToSessions(store.getTable(TABLES.focus))[0]?.flow).toBe(4);
     setSessionFlow(store, 'a|1', 4);

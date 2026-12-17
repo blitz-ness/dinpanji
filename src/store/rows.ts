@@ -246,6 +246,7 @@ export function tableToReviews(table: Table): WeekReview[] {
 export function sessionToRow(session: FocusSession): Row {
   const row: Row = { habitId: session.habitId, day: session.day, start: session.start, minutes: session.minutes, device: session.device };
   if (session.flow) row.flow = session.flow;
+  if (session.craft) row.craft = session.craft;
   return row;
 }
 
@@ -451,7 +452,16 @@ export function tableToMoneyMonths(table: Table): MoneyMonth[] {
 }
 
 export function bookToRow(b: Book): Row {
-  return { title: b.title, author: b.author, status: b.status, startedOn: b.startedOn, finishedOn: b.finishedOn, createdAt: b.createdAt };
+  const row: Row = {
+    title: b.title,
+    author: b.author,
+    status: b.status,
+    startedOn: b.startedOn,
+    finishedOn: b.finishedOn,
+    createdAt: b.createdAt,
+  };
+  if (b.level) row.level = b.level;
+  return row;
 }
 
 export function tableToBooks(table: Table): Book[] {

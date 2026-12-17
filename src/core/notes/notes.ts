@@ -19,6 +19,7 @@
  * - iam: who you are becoming, one line to read in the morning (The Miracle Morning).
  * - play: something you do only for the joy of it, one line; played: the minutes given to it on one day (Rest's deep play).
  * - date: this week's outing alone (The Artist's Way's artist date); `done` once you went.
+ * - auto: the saving you have set to happen by itself, one line (I Will Teach You to Be Rich).
  * - craving: how strong the pull was on one day of a dopamine reset.
  *
  * Every kind uses `day`, `text`, `tag` and `done` in its own way; the
@@ -42,10 +43,11 @@ export const NOTE_KINDS = [
   'play',
   'played',
   'date',
+  'auto',
 ] as const;
 export type NoteKind = (typeof NOTE_KINDS)[number];
 /** Kinds there is a single line of, ever. */
-export type OneLine = 'enough' | 'later' | 'iam' | 'play';
+export type OneLine = 'enough' | 'later' | 'iam' | 'play' | 'auto';
 /** The most play kept for one day, in minutes. */
 export const MAX_PLAYED = 600;
 
@@ -115,6 +117,7 @@ export function singleId(kind: NoteKind, tag: string, day?: DayKey): string | nu
     case 'later':
     case 'iam':
     case 'play':
+    case 'auto':
       return kind;
     case 'craving':
     case 'played':

@@ -14,9 +14,19 @@ import {
   setBookStatus,
   setMoneyMonth,
   setReadDay,
+  setReadLevel,
 } from './actions';
 import { addPlayed, setOneLine, setWeekDate, toggleNoteDone } from './notes';
-import { highlightToRow, TABLES, tableToBooks, tableToHighlights, tableToMoneyMonths, tableToNotes, tableToReadDays } from './rows';
+import {
+  bookToRow,
+  highlightToRow,
+  TABLES,
+  tableToBooks,
+  tableToHighlights,
+  tableToMoneyMonths,
+  tableToNotes,
+  tableToReadDays,
+} from './rows';
 
 const DAY = '2026-12-13';
 
@@ -124,6 +134,20 @@ describe('money and reading', () => {
     expect(tableToNotes(store.getTable(TABLES.notes)).find((n) => n.kind === 'later')?.text).toBe('Dance at a wedding');
     setOneLine(store, 'later', ' ', DAY);
     expect(store.hasRow(TABLES.notes, 'later')).toBe(false);
+  });
+
+  it('keeps how closely to read a book', () => {
+    const store = createMergeableStore('a');
+    const id = addBook(store, 'Deep Work', '', 'reading', DAY, 1)!;
+    const book = () => tableToBooks(store.getTable(TABLES.books))[0]!;
+    setReadLevel(store, id, 'study');
+    setReadLevel(store, 'gone', 'skim');
+    expect(book().level).toBe('study');
+    expect(tableToBooks({ [id]: bookToRow(book()) })).toEqual([book()]);
+    setReadLevel(store, id, 'study');
+    expect(book()).not.toHaveProperty('level');
+    store.setCell(TABLES.books, id, 'level', 'nonsense');
+    expect(book()).not.toHaveProperty('level');
   });
 
   it('plans one outing a week and adds up the play of a day', () => {

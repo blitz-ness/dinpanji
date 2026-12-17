@@ -222,11 +222,7 @@ export function importPlan(
       const id = `${focus.device}|${focus.start}`;
       if (store.hasRow(TABLES.focus, id)) continue;
       const habitId = focus.habit ? (ids.get(focus.habit.toLowerCase()) ?? '') : '';
-      store.setRow(
-        TABLES.focus,
-        id,
-        sessionToRow({ id, habitId, day: focus.day, start: focus.start, minutes: focus.minutes, device: focus.device, flow: focus.flow }),
-      );
+      store.setRow(TABLES.focus, id, sessionToRow({ ...focus, id, habitId }));
       result.focusAdded += 1;
     }
 

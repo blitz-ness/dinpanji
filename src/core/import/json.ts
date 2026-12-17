@@ -91,6 +91,7 @@ function readDinpanji(data: Json): ImportRead {
     const habit = session.habitId ? (names.get(session.habitId) ?? '') : '';
     const focus: ImportedFocus = { habit, day: session.day, start: session.start, minutes: session.minutes, device: session.device };
     if (session.flow) focus.flow = session.flow;
+    if (session.craft) focus.craft = session.craft;
     plan.focus.push(focus);
   }
   for (const raw of Array.isArray(data.urges) ? data.urges : []) {

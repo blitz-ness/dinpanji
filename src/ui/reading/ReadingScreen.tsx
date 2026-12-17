@@ -2,13 +2,13 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { finishedIn, shelves, type Book, type BookStatus } from '@/core/reading/reading';
+import { finishedIn, READ_LEVELS, shelves, type Book, type BookStatus } from '@/core/reading/reading';
 import type { BookHit } from '@/core/reading/search';
 import { AreaStrings } from '@/i18n/AreaStrings';
 import { aimFor, quarterKey } from '@/core/compass/compass';
-import { addBook, removeBook, removeHighlight, setBookStatus, setHighlightAim } from '@/store/actions';
+import { addBook, removeBook, removeHighlight, setBookStatus, setHighlightAim, setReadLevel } from '@/store/actions';
 import { useAims, useAppStore, useAreas, useBooks, useCompassOn, useHighlights, useReadDays, useToday } from '@/store/hooks';
-import { Button, Card, Chips, Screen, SectionTitle } from '@/ui/components';
+import { Button, Card, Chips, Choice, Screen, SectionTitle } from '@/ui/components';
 import { confirm } from '@/ui/confirm';
 import { useFormat } from '@/ui/format';
 import { HighlightForm } from './Highlight';
@@ -18,6 +18,7 @@ import { LogReading } from './LogReading';
 import { RecallCard } from './RecallCard';
 import { celebrate } from '@/ui/motion';
 import { useColors } from '@/ui/theme';
+import { Fold } from '@/ui/today/Fold';
 import { space, type } from '@/ui/tokens';
 
 /** When a book is added, read outside render. */
@@ -71,6 +72,17 @@ function BookRow({ book, days }: { book: Book; days: number }) {
     <View style={styles.book}>
       <Text style={[type.body, { color: colors.text }]}>{book.author ? `${book.title} · ${book.author}` : book.title}</Text>
       {when ? <Text style={[type.caption, { color: colors.textMuted }]}>{when}</Text> : null}
+      {book.status === 'done' ? null : (
+        <Fold label={t('reading.level.ask')} detail={book.level ? t(`reading.level.${book.level}.name`) : undefined}>
+          <Choice
+            name={t('reading.level.ask')}
+            options={READ_LEVELS.map((l) => ({ value: l, label: t(`reading.level.${l}.name`) }))}
+            value={book.level ?? ''}
+            onChange={(l) => l && setReadLevel(store, book.id, l)}
+          />
+          <Text style={[type.body, { color: colors.text }]}>{t(`reading.level.${book.level ?? 'none'}.about`)}</Text>
+        </Fold>
+      )}
       <View style={styles.row}>
         {book.status !== 'reading' ? <Button kind="quiet" label={t('reading.toReading')} onPress={() => move('reading')} /> : null}
         {book.status === 'reading' ? <Button kind="quiet" label={t('reading.toDone')} onPress={() => move('done')} /> : null}

@@ -39,13 +39,21 @@ export interface FocusSession {
   device: string;
   /** How absorbed you were, 1 to 5 (Flow: challenge meets skill), or 0 / missing when not rated. */
   flow?: number;
+  /** How good the work itself was, 1 to CRAFT_MAX (Slow Productivity: obsess over quality); missing when not rated. */
+  craft?: number;
 }
 
 export const FLOW_MAX = 5;
+/** Rough, good, and proud of it. */
+export const CRAFT_MAX = 3;
 
 /** A flow rating, or 0 for anything that isn't a whole number from 1 to 5. */
 export function cleanFlow(value: unknown): number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= FLOW_MAX ? value : 0;
+}
+
+export function cleanCraft(value: unknown): number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= CRAFT_MAX ? value : 0;
 }
 
 export function clampMinutes(minutes: number): number {
@@ -144,6 +152,8 @@ export function normaliseSession(id: string, value: Record<string, unknown>): Fo
   };
   const flow = cleanFlow(value.flow);
   if (flow > 0) session.flow = flow;
+  const craft = cleanCraft(value.craft);
+  if (craft > 0) session.craft = craft;
   return session;
 }
 
@@ -230,4 +240,32 @@ export function flowStats(sessions: FocusSession[], today: DayKey, days = 30): F
     }
   }
   return { rated, average: rated > 0 ? sum / rated : 0, bestPart };
+}
+
+export interface CraftStats {
+  /** Sessions with a rating in the window, and how many of them you were proud of. */
+  rated: number;
+  proud: number;
+  /** The same for the window before it. */
+  ratedBefore: number;
+  proudBefore: number;
+}
+
+/** How often the work was something to be proud of over the last `days` days, next to the `days` before. */
+export function craftStats(sessions: FocusSession[], today: DayKey, days = 30): CraftStats {
+  const from = addDays(today, -(days - 1));
+  const before = addDays(from, -days);
+  const out: CraftStats = { rated: 0, proud: 0, ratedBefore: 0, proudBefore: 0 };
+  for (const s of sessions) {
+    if (!s.craft || s.day < before || s.day > today) continue;
+    const proud = s.craft === CRAFT_MAX ? 1 : 0;
+    if (s.day >= from) {
+      out.rated += 1;
+      out.proud += proud;
+    } else {
+      out.ratedBefore += 1;
+      out.proudBefore += proud;
+    }
+  }
+  return out;
 }

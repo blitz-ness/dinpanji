@@ -590,7 +590,7 @@
   },
   "money": {
     "title": "Money",
-    "intro": "Money as a habit, not a spreadsheet. Pick a habit or two, and once a month write down what was worth it and what you'd change. Nothing here asks for amounts.",
+    "intro": "Money as a habit, not a spreadsheet. Pick a habit or two, and once a month write down what was worth it and what you'd change. The only amount you may type is your pay, and it stays on this device.",
     "card": "Money: a look back",
     "open": "Open money",
     "habits": "Money habits",
@@ -657,7 +657,25 @@
     "forAim": "Helps with: {{aim}}",
     "toTask": "Make a task",
     "taskLabel": "What will I do with it?",
-    "taskAdded": "In your inbox"
+    "taskAdded": "In your inbox",
+    "level": {
+      "ask": "How closely?",
+      "none": {
+        "about": "Not every book needs the same care. Pick one when you know what you want from it."
+      },
+      "skim": {
+        "name": "Skim",
+        "about": "Half an hour: the contents, the first and last chapter, a page here and there. What is it about? Is it worth more of your time?"
+      },
+      "read": {
+        "name": "Read",
+        "about": "From start to end without stopping at every hard line. What does the writer want to say? Do you agree, and why?"
+      },
+      "study": {
+        "name": "Study",
+        "about": "Slowly, with a pencil and a second book on the same subject. Where do they disagree? What will you do differently now?"
+      }
+    }
   },
   "pause": {
     "title": "Gentle season",
@@ -2863,5 +2881,32 @@
     "today": "How long today?",
     "add": "Add",
     "clear": "Clear today"
+  },
+  "lifeHours": {
+    "title": "In hours of your life",
+    "info": "You pay for things with hours you worked. Count what you take home after tax, and all the hours work takes from you, the way there and back too. Then type a price and see what it really costs. It isn't there to stop you: some things are worth every hour.",
+    "month": "What you take home in a month",
+    "hours": "Hours work takes in a month",
+    "hoursHint": "With travel and getting ready. A full-time job is often 180 to 230.",
+    "private": "Stays on this device. It isn't synced or exported.",
+    "price": "What does it cost?",
+    "cost": "That's {{time}} of work",
+    "forget": "Change my pay",
+    "start": "See a price in hours"
+  },
+  "auto": {
+    "title": "Saving that happens by itself",
+    "info": "Money that moves on its own the day after payday is never missed, and it takes no willpower. Sirel can't move money, so you set it up once at your bank. Then it only asks at each month's look back.",
+    "how": "How to set it up",
+    "step": {
+      "amount": "Choose an amount you won't notice. Small is fine: you can raise it later.",
+      "day": "Pick the day after your pay comes in.",
+      "bank": "In your bank's app, or at the branch, ask for a standing instruction to your savings or a monthly deposit scheme.",
+      "write": "Write it below, so you remember what moves and when."
+    },
+    "label": "What moves by itself",
+    "hint": "A tenth of my pay, on the 2nd, to savings",
+    "edit": "Change it",
+    "line": "Moves by itself: {{text}}. Did it go through?"
   }
 }

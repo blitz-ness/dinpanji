@@ -14,6 +14,10 @@ export const MAX_HIGHLIGHT_NOTE = 300;
 export const BOOK_STATUSES = ['reading', 'later', 'done'] as const;
 export type BookStatus = (typeof BOOK_STATUSES)[number];
 
+/** How closely to read it (How to Read a Book): look it over, read it through, or study it against other books. */
+export const READ_LEVELS = ['skim', 'read', 'study'] as const;
+export type ReadLevel = (typeof READ_LEVELS)[number];
+
 export interface Book {
   id: string;
   title: string;
@@ -23,6 +27,7 @@ export interface Book {
   startedOn: DayKey | '';
   finishedOn: DayKey | '';
   createdAt: number;
+  level?: ReadLevel;
 }
 
 export interface Highlight {
@@ -79,6 +84,10 @@ export function isBookStatus(value: unknown): value is BookStatus {
   return (BOOK_STATUSES as readonly unknown[]).includes(value);
 }
 
+export function isReadLevel(value: unknown): value is ReadLevel {
+  return (READ_LEVELS as readonly unknown[]).includes(value);
+}
+
 export function readDayId(bookId: string, day: DayKey): string {
   return `${bookId}|${day}`;
 }
@@ -88,6 +97,7 @@ export function normaliseBook(id: unknown, row: Record<string, unknown>): Book |
   const title = clean(row.title, MAX_TITLE);
   if (!title) return null;
   return {
+    ...(isReadLevel(row.level) ? { level: row.level } : {}),
     id,
     title,
     author: clean(row.author, MAX_AUTHOR),

@@ -9,6 +9,10 @@ change anything.
 - **A slower morning:** a short reading for each day, one line about who you're becoming, and a quiet few minutes to picture the day. It's under Reflect.
 - **Play:** plan one outing alone each week, and name the pastime you get lost in and the time it gets.
 - **Mirror:** write down something you've been avoiding and one step about it. It stays on this device only.
+- **What it costs in hours of your life:** type a price in Money and see how long you work for it. Your pay stays on this device.
+- **Saving that happens by itself:** a short guide to setting it up at your bank, and a check at each month's look back.
+- **How closely to read:** mark a book to skim, read or study, each with its own questions.
+- **Proud of it?** Rate the work after a focus session and see how often you were proud of it.
 - **A shorter Reflect:** five parts show at first, and the rest are one tap away.
 - **Meet your pet:** when you start, it shows you in about 20 seconds what the app is for. Skip it any time.
 - **A tour of the app:** your pet takes you from page to page and points at the buttons. You can leave at any step, and watch or take both again under Settings, Help.

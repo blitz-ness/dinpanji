@@ -9,6 +9,7 @@ import {
   MIN_FOCUS_MINUTES,
   SHORT_FOCUS_MINUTES,
   clampMinutes,
+  craftStats,
   elapsedMs,
   flowStats,
   focusedMinutes,
@@ -16,7 +17,7 @@ import {
   scoreboard,
   suggestedMinutes,
 } from '@/core/focus/focus';
-import { setSessionFlow } from '@/store/actions';
+import { setSessionCraft, setSessionFlow } from '@/store/actions';
 import { useAppStore, useFocusSessions, useHabits, useLogs, usePet, usePetSettings, useToday, useWeekStart } from '@/store/hooks';
 import { Button, Card, Choice, Screen, SectionTitle } from '@/ui/components';
 import { confirm } from '@/ui/confirm';
@@ -69,7 +70,8 @@ export default function FocusScreen() {
   const store = useAppStore();
   const score = useMemo(() => scoreboard(sessions, today, weekStart), [sessions, today, weekStart]);
   const flow = useMemo(() => flowStats(sessions, today), [sessions, today]);
-  const lastFlow = last ? (sessions.find((s) => s.id === last.id)?.flow ?? 0) : 0;
+  const craft = useMemo(() => craftStats(sessions, today), [sessions, today]);
+  const lastSession = last ? sessions.find((s) => s.id === last.id) : undefined;
   const bestShown = Math.max(1, ...score.weeks.map((w) => w.minutes));
 
   const nameOf = (id: string) => habits.find((h) => h.id === id)?.name;
@@ -174,8 +176,14 @@ export default function FocusScreen() {
               <Choice
                 label={t('focus.flowAsk')}
                 options={[1, 2, 3, 4, 5].map((n) => ({ value: n, label: f.number(n) }))}
-                value={lastFlow}
+                value={lastSession?.flow ?? 0}
                 onChange={(n) => setSessionFlow(store, last.id, n)}
+              />
+              <Choice
+                label={t('focus.craftAsk')}
+                options={[1, 2, 3].map((n) => ({ value: n, label: t(`focus.craft.${n}`) }))}
+                value={lastSession?.craft ?? 0}
+                onChange={(n) => setSessionCraft(store, last.id, n)}
               />
             </Card>
           ) : null}
@@ -253,6 +261,16 @@ export default function FocusScreen() {
                   part: t(`dayPart.${flow.bestPart}`).toLowerCase(),
                 })
               : t('focus.flowAvg', { avg: f.number(Math.round(flow.average * 10) / 10), count: flow.rated, n: f.number(flow.rated) })}
+          </Text>
+        ) : null}
+        {craft.rated > 0 ? (
+          <Text style={[type.caption, { color: colors.textMuted }]}>
+            {[
+              t('focus.craftNow', { proud: f.number(craft.proud), n: f.number(craft.rated) }),
+              craft.ratedBefore > 0 ? t('focus.craftBefore', { proud: f.number(craft.proudBefore), n: f.number(craft.ratedBefore) }) : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
           </Text>
         ) : null}
       </Card>

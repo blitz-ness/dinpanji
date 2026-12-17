@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { dayKey, type DayKey } from '../dates';
 import {
+  craftStats,
   clampMinutes,
   flowStats,
   elapsedMs,
@@ -147,5 +148,27 @@ describe('flow ratings', () => {
     expect(stats.average).toBeCloseTo(21 / 6);
     expect(stats.bestPart).toBe('morning');
     expect(flowStats(sessions.slice(0, 2), '2026-12-10').bestPart).toBeNull();
+  });
+});
+
+describe('how good the work was', () => {
+  it('keeps only ratings from 1 to 3', () => {
+    const row = { habitId: '', day: '2026-12-10', start: T0, minutes: 25, device: 'a' };
+    expect(normaliseSession('a', { ...row, craft: 3 })?.craft).toBe(3);
+    for (const craft of [0, 4, 1.5, '3']) expect(normaliseSession('a', { ...row, craft })).not.toHaveProperty('craft');
+  });
+
+  it('counts the proud ones of this month and the month before', () => {
+    const rated = (day: DayKey, craft?: number) => ({ id: day + craft, habitId: '', day, start: T0, minutes: 25, device: 'a', craft });
+    const list = [
+      rated('2026-12-31', 3), // later than today
+      rated('2026-12-30', 3),
+      rated('2026-12-01', 1), // the first day of this window
+      rated('2026-12-05'),
+      rated('2026-11-30', 3),
+      rated('2026-11-01', 2), // the first day of the window before
+      rated('2026-10-31', 3),
+    ];
+    expect(craftStats(list, '2026-12-30')).toEqual({ rated: 2, proud: 1, ratedBefore: 2, proudBefore: 1 });
   });
 });

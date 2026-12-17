@@ -30,6 +30,7 @@ export function MonthLook({ month, onSaved }: { month: MonthKey; onSaved?: () =>
   const { t } = useTranslation();
   const colors = useColors();
   const enough = useOneLine('enough');
+  const auto = useOneLine('auto');
   const store = useAppStore();
   const saved = useMoneyMonths().find((m) => m.month === month);
   const [well, setWell] = useState(saved?.well ?? '');
@@ -45,6 +46,7 @@ export function MonthLook({ month, onSaved }: { month: MonthKey; onSaved?: () =>
   return (
     <>
       {enough ? <Text style={[type.caption, { color: colors.textMuted }]}>{t('enough.line', { text: enough })}</Text> : null}
+      {auto ? <Text style={[type.caption, { color: colors.textMuted }]}>{t('auto.line', { text: auto })}</Text> : null}
       <Field label={t('money.well')} value={well} onChangeText={setWell} maxLength={MAX_MONEY_TEXT} multiline />
       <Field label={t('money.regret')} value={regret} onChangeText={setRegret} maxLength={MAX_MONEY_TEXT} multiline />
       <Field label={t('money.change')} value={change} onChangeText={setChange} maxLength={MAX_MONEY_TEXT} multiline />

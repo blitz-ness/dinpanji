@@ -7,7 +7,7 @@ import { getUniqueId } from 'tinybase/common';
 import type { MergeableStore, Store } from 'tinybase';
 
 import type { DayKey } from '@/core/dates';
-import type { FocusSession } from '@/core/focus/focus';
+import { cleanCraft, type FocusSession } from '@/core/focus/focus';
 import { applyDelta, type CheckInChange } from '@/core/habits/checkin';
 import { cleanNote, cleanOfflineMinutes, cleanOfflineStart, cleanPhoneLimit, type Kept, type Trigger } from '@/core/attention/attention';
 import { cleanBirthYear, cleanReflection, cleanUndone, promptFor } from '@/core/reflect/reflect';
@@ -20,6 +20,7 @@ import {
   cleanTitle,
   readDayId,
   type BookStatus,
+  type ReadLevel,
 } from '@/core/reading/reading';
 import { cleanPauseNote, endingFor, normalisePause, overlaps, type PauseReason } from '@/core/pause/pause';
 import { cleanPersonName, cleanPersonNote, MAX_PEOPLE, type ContactKind, type TouchEvery } from '@/core/people/people';
@@ -195,6 +196,13 @@ export function setSessionFlow(store: AnyStore, id: string, flow: number): void 
   if (!store.hasRow(TABLES.focus, id) || !Number.isInteger(flow) || flow < 1 || flow > 5) return;
   if (store.getCell(TABLES.focus, id, 'flow') === flow) store.delCell(TABLES.focus, id, 'flow');
   else store.setCell(TABLES.focus, id, 'flow', flow);
+}
+
+/** How good the work of a finished focus session was, 1 to 3; the same number again clears it. */
+export function setSessionCraft(store: AnyStore, id: string, craft: number): void {
+  if (!store.hasRow(TABLES.focus, id) || cleanCraft(craft) === 0) return;
+  if (store.getCell(TABLES.focus, id, 'craft') === craft) store.delCell(TABLES.focus, id, 'craft');
+  else store.setCell(TABLES.focus, id, 'craft', craft);
 }
 
 /** Saves a finished weekly review. Doing the review again for the same week replaces it. */
@@ -683,6 +691,13 @@ export function setBookStatus(store: AnyStore, id: string, status: BookStatus, t
     if (status !== 'later' && !store.getCell(TABLES.books, id, 'startedOn')) store.setCell(TABLES.books, id, 'startedOn', today);
     store.setCell(TABLES.books, id, 'finishedOn', status === 'done' ? today : '');
   });
+}
+
+/** How closely to read a book; the same level again clears it. */
+export function setReadLevel(store: AnyStore, id: string, level: ReadLevel): void {
+  if (!store.hasRow(TABLES.books, id)) return;
+  if (store.getCell(TABLES.books, id, 'level') === level) store.delCell(TABLES.books, id, 'level');
+  else store.setCell(TABLES.books, id, 'level', level);
 }
 
 /** Removes a book with its highlights and reading days. */

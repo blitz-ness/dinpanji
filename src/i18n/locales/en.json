@@ -275,7 +275,15 @@
     "flowBest": "Flow {{avg}} of 5 in 30 days. Your best focus comes in the {{part}}.",
     "shortOnSleep": "You're short on sleep. Try a 25-minute block.",
     "say": "One thing. Phone face down.",
-    "moveFirst": "Move for {{n}} minutes first"
+    "moveFirst": "Move for {{n}} minutes first",
+    "craftAsk": "How good is the work?",
+    "craft": {
+      "1": "Rough",
+      "2": "Good",
+      "3": "Proud"
+    },
+    "craftNow": "Proud of {{proud}} of {{n}} rated blocks in 30 days.",
+    "craftBefore": "The 30 days before: {{proud}} of {{n}}."
   },
   "daily": {
     "title": "Today's one thing",
