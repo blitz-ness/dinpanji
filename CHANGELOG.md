@@ -4,7 +4,7 @@ All notable changes to Sirel (called Dinpanji before December 2026) are listed h
 [semantic versioning](https://semver.org); before 1.0, a minor version can
 change anything.
 
-## Unreleased
+## 0.3.0 (17 December 2026)
 
 - **A slower morning:** a short reading for each day, one line about who you're becoming, and a quiet few minutes to picture the day. It's under Reflect.
 - **Play:** plan one outing alone each week, and name the pastime you get lost in and the time it gets.
