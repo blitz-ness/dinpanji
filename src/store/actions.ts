@@ -525,9 +525,9 @@ export function setBodyTarget(store: AnyStore, kind: keyof Targets, value: numbe
   store.setValue(TARGET_VALUES[kind], cleanTarget(kind, value));
 }
 
-/** Sets the VO2 max goal, or the reading typed in by hand. */
-export function setFitness(store: AnyStore, which: 'goal' | 'own', value: number): void {
-  store.setValue(which === 'goal' ? VALUES.vo2Goal : VALUES.vo2Own, cleanVo2(value));
+/** Sets the VO2 max goal. */
+export function setVo2Goal(store: AnyStore, value: number): void {
+  store.setValue(VALUES.vo2Goal, cleanVo2(value));
 }
 
 /** Logs some movement or breathing. Returns its id, or null when there were no minutes. */

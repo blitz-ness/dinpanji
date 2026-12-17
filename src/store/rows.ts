@@ -92,9 +92,8 @@ export const VALUES = {
   attentionOn: 'attentionOn',
   reflectOn: 'reflectOn',
   birthYear: 'birthYear',
-  /** The VO2 max aimed for, and the one typed in when no watch gives it. */
+  /** The VO2 max aimed for. The reading itself only comes from Health Connect. */
   vo2Goal: 'vo2Goal',
-  vo2Own: 'vo2Own',
   moneyOn: 'moneyOn',
   readingOn: 'readingOn',
   peopleOn: 'peopleOn',

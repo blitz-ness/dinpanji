@@ -325,11 +325,12 @@ export function useBodyOn(): boolean {
   return useValue(VALUES.bodyOn) === true;
 }
 
-/** The weekly movement targets. */
-export function useFitness(): { goal: number; own: number } {
-  return { goal: cleanVo2(useValue(VALUES.vo2Goal)), own: cleanVo2(useValue(VALUES.vo2Own)) };
+/** The VO2 max aimed for, or 0 for none. */
+export function useVo2Goal(): number {
+  return cleanVo2(useValue(VALUES.vo2Goal));
 }
 
+/** The weekly movement targets. */
 export function useBodyTargets(): Targets {
   const endurance = useValue(VALUES.targetEndurance);
   const strength = useValue(VALUES.targetStrength);
