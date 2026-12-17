@@ -14,7 +14,7 @@ export function useOneLine(kind: OneLine): string {
   return useNotes().find((n) => n.kind === kind)?.text ?? '';
 }
 
-/** One question answered in a line and shown large from then on: what is enough (The Psychology of Money), what you want to do at 80 (Outlive). */
+/** One question answered in a line and shown large from then on: what is enough (The Psychology of Money), what you want to do at 80 (Outlive), who you are becoming (The Miracle Morning), what you play (Rest). */
 export function OneLineNote({ kind }: { kind: OneLine }) {
   const { t } = useTranslation();
   const colors = useColors();
@@ -26,6 +26,7 @@ export function OneLineNote({ kind }: { kind: OneLine }) {
   if (draft === null && saved)
     return (
       <Card>
+        <Text style={[type.caption, { color: colors.textMuted }]}>{t(`${kind}.label`)}</Text>
         <Text style={[type.heading, { color: colors.text }]}>{saved}</Text>
         <Button kind="quiet" label={t(`${kind}.edit`)} onPress={() => setDraft(saved)} />
       </Card>

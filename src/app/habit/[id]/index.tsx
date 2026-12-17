@@ -19,6 +19,7 @@ import { celebrate, tick } from '@/ui/motion';
 import { useColors } from '@/ui/theme';
 import { minTouchTarget, radius, space, type } from '@/ui/tokens';
 
+const IamLine = lazy(() => import('@/ui/books').then((m) => ({ default: m.IamLine })));
 const HabitStats = lazy(() => import('@/ui/trends/area').then((m) => ({ default: m.HabitStats })));
 
 function HabitDetailScreen() {
@@ -161,6 +162,9 @@ function HabitDetailScreen() {
         <>
           <SectionTitle>{t('detail.steps')}</SectionTitle>
           <Card>
+            <Suspense fallback={null}>
+              <IamLine />
+            </Suspense>
             <RoutineSteps key={`${habit.id}|${today}`} habit={habit} day={today} done={doneToday} />
           </Card>
         </>

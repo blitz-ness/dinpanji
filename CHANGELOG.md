@@ -6,6 +6,10 @@ change anything.
 
 ## Unreleased
 
+- **A slower morning:** a short reading for each day, one line about who you're becoming, and a quiet few minutes to picture the day. It's under Reflect.
+- **Play:** plan one outing alone each week, and name the pastime you get lost in and the time it gets.
+- **Mirror:** write down something you've been avoiding and one step about it. It stays on this device only.
+- **A shorter Reflect:** five parts show at first, and the rest are one tap away.
 - **Meet your pet:** when you start, it shows you in about 20 seconds what the app is for. Skip it any time.
 - **A tour of the app:** your pet takes you from page to page and points at the buttons. You can leave at any step, and watch or take both again under Settings, Help.
 - **Today in order:** habits are grouped into morning, afternoon, evening and any time, and follow the time of their first reminder.

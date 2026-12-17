@@ -7,6 +7,8 @@
 import { daysBetween, isDayKey, type DayKey } from '../dates';
 
 export const PROMPT_COUNT = 18;
+/** Four weeks of short readings for the morning (the idea of The Daily Stoic, in our own words). */
+export const PASSAGE_COUNT = 28;
 export const MAX_REFLECTION_LENGTH = 600;
 export const MAX_UNDONE_LENGTH = 120;
 /** Four thousand weeks is about 77 years; the picture shows 80 years of 52 weeks. */
@@ -31,8 +33,17 @@ export interface UndoneItem {
 
 /** The evening question for a day. The same day gives the same question on every device. */
 export function promptFor(day: DayKey): number {
-  // Wrapped into 0 to PROMPT_COUNT - 1 for days before the start too; `+ 0` turns -0 into 0.
-  return (((daysBetween(PROMPT_EPOCH, day) % PROMPT_COUNT) + PROMPT_COUNT) % PROMPT_COUNT) + 0;
+  return turn(day, PROMPT_COUNT);
+}
+
+/** The morning's reading, picked the same way. */
+export function passageFor(day: DayKey): number {
+  return turn(day, PASSAGE_COUNT);
+}
+
+/** Wrapped into 0 to `count` - 1 for days before the start too; `+ 0` turns -0 into 0. */
+function turn(day: DayKey, count: number): number {
+  return (((daysBetween(PROMPT_EPOCH, day) % count) + count) % count) + 0;
 }
 
 export function cleanReflection(text: string): string {

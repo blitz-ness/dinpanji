@@ -1,7 +1,8 @@
 /**
- * Sitting still, three ways: doing nothing at all (Stolen Focus and The Comfort Crisis: a mind needs to wander and be
+ * Sitting still, four ways: doing nothing at all (Stolen Focus and The Comfort Crisis: a mind needs to wander and be
  * bored), a guided meditation (The Power of Now, Wherever You Go), and letting stress out of the body once the stressful
- * thing is over (Burnout: the cycle ends in the body, not in the head). Words come one at a time, with long gaps.
+ * thing is over (Burnout: the cycle ends in the body, not in the head), and
+ * picturing the day ahead before it starts (The Miracle Morning). Words come one at a time, with long gaps.
  */
 export const SITS = {
   nothing: { minutes: [2, 5, 10], lines: [] },
@@ -24,6 +25,16 @@ export const SITS = {
       ['sigh', 30],
       ['hug', 15],
       ['around', 15],
+    ],
+  },
+  picture: {
+    minutes: [2, 3, 5],
+    lines: [
+      ['still', 15],
+      ['evening', 25],
+      ['hard', 25],
+      ['first', 20],
+      ['go', 15],
     ],
   },
 } as const satisfies Record<string, { minutes: readonly number[]; lines: readonly (readonly [string, number])[] }>;

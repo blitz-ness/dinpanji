@@ -16,12 +16,15 @@
  * - challenge: one hard thing for the year (The Comfort Crisis's misogi);
  *   `done` once you did it.
  * - enough: what is enough for you (The Psychology of Money), one line.
+ * - iam: who you are becoming, one line to read in the morning (The Miracle Morning).
+ * - play: something you do only for the joy of it, one line; played: the minutes given to it on one day (Rest's deep play).
+ * - date: this week's outing alone (The Artist's Way's artist date); `done` once you went.
  * - craving: how strong the pull was on one day of a dopamine reset.
  *
  * Every kind uses `day`, `text`, `tag` and `done` in its own way; the
  * normaliser checks each, so a bad row from a file or a sync is dropped.
  */
-import { addDays, daysBetween, isDayKey, type DayKey } from '../dates';
+import { addDays, daysBetween, isDayKey, startOfWeek, type DayKey } from '../dates';
 
 export const NOTE_KINDS = [
   'ikigai',
@@ -35,10 +38,16 @@ export const NOTE_KINDS = [
   'challenge',
   'enough',
   'later',
+  'iam',
+  'play',
+  'played',
+  'date',
 ] as const;
 export type NoteKind = (typeof NOTE_KINDS)[number];
 /** Kinds there is a single line of, ever. */
-export type OneLine = 'enough' | 'later';
+export type OneLine = 'enough' | 'later' | 'iam' | 'play';
+/** The most play kept for one day, in minutes. */
+export const MAX_PLAYED = 600;
 
 export const IKIGAI_PARTS = ['love', 'good', 'need', 'paid', 'purpose'] as const;
 export type IkigaiPart = (typeof IKIGAI_PARTS)[number];
@@ -77,7 +86,7 @@ export interface Note {
   kind: NoteKind;
   day: DayKey;
   text: string;
-  /** The ikigai part, value key, worry side, energy side, season key or craving level. */
+  /** The ikigai part, value key, worry side, energy side, season key, craving level, minutes played or the date's week. */
   tag: string;
   /** A friction fixed, or a worry acted on or let go. */
   done: boolean;
@@ -93,19 +102,23 @@ export const isNoteKind = (v: unknown): v is NoteKind => (NOTE_KINDS as readonly
 export const isIkigaiPart = (v: unknown): v is IkigaiPart => (IKIGAI_PARTS as readonly unknown[]).includes(v);
 export const isValueKey = (v: unknown): v is ValueKey => (VALUE_KEYS as readonly unknown[]).includes(v);
 
-/** The fixed id of a note there is only one of: one ikigai part, one value, one season's look back, one day's craving. */
+/** The fixed id of a note there is only one of: one ikigai part, one value, one season's look back, one day's craving or play, one week's date. */
 export function singleId(kind: NoteKind, tag: string, day?: DayKey): string | null {
   switch (kind) {
     case 'ikigai':
     case 'value':
     case 'season':
     case 'challenge':
+    case 'date':
       return `${kind}-${tag}`;
     case 'enough':
     case 'later':
+    case 'iam':
+    case 'play':
       return kind;
     case 'craving':
-      return day ? `craving-${day}` : null;
+    case 'played':
+      return day ? `${kind}-${day}` : null;
     default:
       return null;
   }
@@ -127,13 +140,17 @@ function tagOk(kind: NoteKind, tag: string): boolean {
       return /^[1-5]$/.test(tag);
     case 'challenge':
       return /^\d{4}$/.test(tag);
+    case 'date':
+      return isDayKey(tag);
+    case 'played':
+      return /^[1-9]\d{0,2}$/.test(tag) && Number(tag) <= MAX_PLAYED;
     default:
       return tag === '';
   }
 }
 
 /** Kinds that mean nothing without words. */
-const needsText = (kind: NoteKind) => kind !== 'value' && kind !== 'craving';
+const needsText = (kind: NoteKind) => kind !== 'value' && kind !== 'craving' && kind !== 'played';
 
 export function normaliseNote(id: unknown, row: Record<string, unknown>): Note | null {
   if (typeof id !== 'string' || !id || !isNoteKind(row.kind) || !isDayKey(row.day)) return null;
@@ -211,4 +228,16 @@ export function energyRecent(notes: Note[], side: EnergySide, limit = 6): string
     if (out.length === limit) break;
   }
   return out;
+}
+
+/** The outing planned for the week of `today`. Kept by the first day of its week, so a changed week start still finds it. */
+export function dateOfWeek(notes: Note[], today: DayKey, weekStart: number): Note | null {
+  const week = startOfWeek(today, weekStart);
+  return notes.find((n) => n.kind === 'date' && startOfWeek(n.tag, weekStart) === week) ?? null;
+}
+
+/** Minutes of play since the week began. */
+export function playedInWeek(notes: Note[], today: DayKey, weekStart: number): number {
+  const from = startOfWeek(today, weekStart);
+  return notes.reduce((sum, n) => (n.kind === 'played' && n.day >= from && n.day <= today ? sum + Number(n.tag) : sum), 0);
 }

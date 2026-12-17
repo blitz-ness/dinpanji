@@ -15,7 +15,7 @@ import {
   setMoneyMonth,
   setReadDay,
 } from './actions';
-import { setOneLine } from './notes';
+import { addPlayed, setOneLine, setWeekDate, toggleNoteDone } from './notes';
 import { highlightToRow, TABLES, tableToBooks, tableToHighlights, tableToMoneyMonths, tableToNotes, tableToReadDays } from './rows';
 
 const DAY = '2026-12-13';
@@ -124,5 +124,25 @@ describe('money and reading', () => {
     expect(tableToNotes(store.getTable(TABLES.notes)).find((n) => n.kind === 'later')?.text).toBe('Dance at a wedding');
     setOneLine(store, 'later', ' ', DAY);
     expect(store.hasRow(TABLES.notes, 'later')).toBe(false);
+  });
+
+  it('plans one outing a week and adds up the play of a day', () => {
+    const store = createMergeableStore('a');
+    const notes = () => tableToNotes(store.getTable(TABLES.notes));
+    setWeekDate(store, 'Museum', '2026-12-14', 6);
+    toggleNoteDone(store, 'date-2026-12-12');
+    setWeekDate(store, 'River walk', '2026-12-16', 6);
+    expect(notes()).toMatchObject([{ id: 'date-2026-12-12', text: 'River walk', done: true }]);
+    setWeekDate(store, '', '2026-12-16', 6);
+    expect(notes()).toEqual([]);
+
+    addPlayed(store, '2026-12-14', 60);
+    addPlayed(store, '2026-12-14', 45);
+    addPlayed(store, '2026-12-14', -5);
+    expect(notes()).toMatchObject([{ id: 'played-2026-12-14', tag: '105' }]);
+    addPlayed(store, '2026-12-14', 590);
+    expect(notes()[0]!.tag).toBe('600');
+    addPlayed(store, '2026-12-14', 0);
+    expect(notes()).toEqual([]);
   });
 });

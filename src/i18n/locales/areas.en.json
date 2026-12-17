@@ -850,7 +850,11 @@
       "frictions": "Fix list",
       "seasons": "Seasons",
       "life": "Life",
-      "pages": "Pages"
+      "pages": "Pages",
+      "morning": "Morning",
+      "play": "Play",
+      "mirror": "Mirror",
+      "more": "More…"
     },
     "wins": {
       "hint": "Keep the moments you're proud of, big or small. On a hard day the app shows you one, to remind you what you've already done.",
@@ -906,6 +910,15 @@
     "winCard": "A hard day. Here's something you did on {{day}}:",
     "pages": {
       "hint": "Write whatever comes, without stopping or fixing. It isn't for anyone to read, not even you. About 750 words empties a busy head, but a few lines help too. Pages stay on this device: they don't sync and aren't in your backups or exports. Share a page to keep a copy."
+    },
+    "morning": {
+      "hint": "A short reading for each day, and one line about who you're becoming. Read both before you pick up the rest of your phone."
+    },
+    "play": {
+      "hint": "Things you do for no reason but joy: one outing alone each week, and a pastime you get lost in."
+    },
+    "mirror": {
+      "hint": "Write down something true that you've been avoiding, the way a good friend would say it, and one step about it. It stays on this device only: it isn't synced or exported."
     }
   },
   "reset": {
@@ -2600,12 +2613,21 @@
       "squeeze": "Tighten every muscle while you count to five. Let go. Again.",
       "sigh": "Breathe in deep, and sigh it out, long and loud. Again.",
       "hug": "Hug someone, or wrap your arms around yourself and hold on.",
-      "around": "Look around slowly. That's over now. You're here, and you're safe."
+      "around": "Look around slowly. That's over now. You're here, and you're safe.",
+      "still": "Close your eyes for a moment. The day hasn't started yet.",
+      "evening": "It's tonight, and you're glad about today. What did you do?",
+      "hard": "Now the hard part. Where will you want to stop? See yourself do it anyway.",
+      "first": "What's the very first small step? See where you are when you take it.",
+      "go": "Open your eyes. That first step is all you need now."
     },
     "more": "Still feel it? These help it out too.",
     "walk": "Move until you're out of breath",
     "talk": "Talk to someone you like",
-    "write": "Write it all down"
+    "write": "Write it all down",
+    "picture": {
+      "name": "Picture the day",
+      "about": "See the day once before you live it, the hard part too. Picturing how you'll get past it helps more than picturing that all goes well."
+    }
   },
   "priority": {
     "title": "What matters most?",
@@ -2681,5 +2703,165 @@
       "pet": "This is my home. Your persona and the settings are here too.",
       "end": "That's all! One small habit is enough for today."
     }
+  },
+  "passage": {
+    "0": {
+      "title": "What is yours today",
+      "text": "The weather, the traffic and other people's moods aren't yours to steer. How you answer them is. Spend your strength there, and the day gets lighter."
+    },
+    "1": {
+      "title": "Begin before you're ready",
+      "text": "You won't feel ready. Hardly anyone does. Do the first two minutes anyway, because the wish to go on often turns up after you've started."
+    },
+    "2": {
+      "title": "The walk is the point",
+      "text": "If you only live for the finish, you'll be happy for one afternoon. Find one thing to like about the road today."
+    },
+    "3": {
+      "title": "Someone else's storm",
+      "text": "When a person is sharp with you, you're often seeing the end of a hard morning you know nothing about. You can be kind and still say no."
+    },
+    "4": {
+      "title": "Enough for one day",
+      "text": "You can carry today. What breaks your back is today plus all of next month. Put next month down."
+    },
+    "5": {
+      "title": "Nobody is watching",
+      "text": "Most of the eyes you feel on you are busy worrying about their own. Wear the shirt. Ask the question."
+    },
+    "6": {
+      "title": "Use the good cup",
+      "text": "The nice things are waiting for a day that's special enough. This one has you in it. Use the good cup."
+    },
+    "7": {
+      "title": "What the obstacle knows",
+      "text": "The thing in your way is showing you what to practise next. Look at it as you would a teacher, a strict one."
+    },
+    "8": {
+      "title": "A small promise",
+      "text": "Trust in yourself is built like trust in a friend: small promises, kept. Make one today that you can't fail to keep."
+    },
+    "9": {
+      "title": "Slow is allowed",
+      "text": "A tree that shoots up in one wet month falls in the first wind. If it's going slowly, roots may be growing."
+    },
+    "10": {
+      "title": "The last time",
+      "text": "One day you'll do this ordinary thing for the last time, and you won't know it. Look at it properly today."
+    },
+    "11": {
+      "title": "Say it plainly",
+      "text": "Half of what we call problems are things nobody has said out loud yet. Say one of them today, gently."
+    },
+    "12": {
+      "title": "Wanting less",
+      "text": "There are two ways to have enough: get more, or want less. The second one is free, and you can start before breakfast."
+    },
+    "13": {
+      "title": "Where your eyes go",
+      "text": "A day is made of what you looked at. Choose two or three things that deserve it."
+    },
+    "14": {
+      "title": "Old news",
+      "text": "That mistake is old news, and you've already paid for it. Keep what it taught you and stop paying."
+    },
+    "15": {
+      "title": "Do the next thing",
+      "text": "When everything is too much, shrink the world. One cup washed. One line written. Then look up."
+    },
+    "16": {
+      "title": "Borrowed hours",
+      "text": "Nobody gave you this day as a right. Think of it as borrowed from someone who'd have loved it, and spend it well."
+    },
+    "17": {
+      "title": "Quiet strength",
+      "text": "Strength often looks like nothing from outside: the reply you didn't send, the second helping you left, the walk in the rain."
+    },
+    "18": {
+      "title": "Both can be true",
+      "text": "You can be grateful and tired. You can love them and need an hour alone. Let both be true."
+    },
+    "19": {
+      "title": "Ask for help",
+      "text": "People like to be asked. Think how you felt the last time someone trusted you with something."
+    },
+    "20": {
+      "title": "The ten-year question",
+      "text": "Will this matter in ten years? If not, give it ten minutes. If it will, give it your morning."
+    },
+    "21": {
+      "title": "Leave a gap",
+      "text": "Music needs the rests. Leave one gap in today, and don't fill it."
+    },
+    "22": {
+      "title": "Your own pace",
+      "text": "You're comparing your kitchen with other people's living room. Yours has been cleaned up less because it's where you cook."
+    },
+    "23": {
+      "title": "Change your mind",
+      "text": "It isn't weak to change your mind when you learn something. It would be odd to learn and not change."
+    },
+    "24": {
+      "title": "The kindness you'd give",
+      "text": "Picture a friend with exactly your week behind them. What would you tell them? It's for you too."
+    },
+    "25": {
+      "title": "One honest no",
+      "text": "Every yes is paid for by something you'll have to drop. One honest no today protects two things you love."
+    },
+    "26": {
+      "title": "Rain on the field",
+      "text": "A field doesn't thank the rain the same day. What you do well today may show much later."
+    },
+    "27": {
+      "title": "Come back",
+      "text": "You'll lose the thread. Everyone does. The skill worth having is coming back, and you've done it before."
+    }
+  },
+  "iam": {
+    "title": "Who I'm becoming",
+    "info": "One line to read in the morning, about how you want to live and not about what you want to get. Keep it true enough that you believe it: “I'm learning to finish things” works better than “I'm the best”. It also shows above the steps of your routines.",
+    "label": "I'm someone who…",
+    "hint": "keeps small promises, is learning to speak up",
+    "edit": "Change it",
+    "picture": "See the day once before it starts"
+  },
+  "mirror": {
+    "truth": "What have I been avoiding?",
+    "truthExample": "I say I have no time, but I do…",
+    "step": "One step about it",
+    "stepExample": "Book the appointment on Sunday",
+    "did": "I did it",
+    "undo": "Not yet",
+    "failed": "This couldn't be kept. The device may be out of room, or the list is full.",
+    "removeTitle": "Delete this?"
+  },
+  "outing": {
+    "title": "A date with yourself",
+    "info": "Once a week, go somewhere alone for an hour or two, only because it makes you curious. It's for filling up, so leave work and errands at home. It stays on Life until you've gone.",
+    "label": "This week I'll go to…",
+    "placeholder": "The old book market",
+    "idea": {
+      "museum": "A museum",
+      "market": "A market I don't know",
+      "river": "A walk by the river",
+      "shop": "An art or book shop",
+      "film": "A film, alone"
+    },
+    "card": "Your date with yourself this week",
+    "went": "I went",
+    "done": "You went this week."
+  },
+  "play": {
+    "title": "Deep play",
+    "info": "Something that takes you in completely and isn't work: music, chess, gardening, cricket. People who do hard work for decades nearly always have one. It rests you better than lying down.",
+    "label": "I lose track of time when I…",
+    "hint": "play the guitar, work in the garden",
+    "edit": "Change it",
+    "week": "{{time}} this week",
+    "none": "No time for it yet this week.",
+    "today": "How long today?",
+    "add": "Add",
+    "clear": "Clear today"
   }
 }

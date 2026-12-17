@@ -69,6 +69,9 @@ function LifeInWeeks() {
 }
 
 // Loaded on demand with the other book notes; see ui/books.
+const Morning = lazy(() => import('@/ui/books').then((m) => ({ default: m.Morning })));
+const Mirror = lazy(() => import('@/ui/books').then((m) => ({ default: m.Mirror })));
+const Play = lazy(() => import('@/ui/books').then((m) => ({ default: m.Play })));
 const Pages = lazy(() => import('@/ui/books').then((m) => ({ default: m.Pages })));
 const Wins = lazy(() => import('@/ui/books').then((m) => ({ default: m.Wins })));
 const Worries = lazy(() => import('@/ui/books').then((m) => ({ default: m.Worries })));
@@ -76,10 +79,13 @@ const Energy = lazy(() => import('@/ui/books').then((m) => ({ default: m.Energy 
 const Frictions = lazy(() => import('@/ui/books').then((m) => ({ default: m.Frictions })));
 const Seasons = lazy(() => import('@/ui/books').then((m) => ({ default: m.Seasons })));
 
-const SECTIONS = ['tonight', 'pages', 'wins', 'worries', 'energy', 'frictions', 'seasons', 'life'] as const;
+const FIRST = ['tonight', 'morning', 'pages', 'wins', 'worries'] as const;
+const SECTIONS = [...FIRST, 'play', 'mirror', 'energy', 'frictions', 'seasons', 'life'] as const;
 type Section = (typeof SECTIONS)[number];
+const MORE = 'more';
 /** The parts with an explanation of their own, shown by the page's ⓘ. */
-const HINTED: ReadonlySet<Section> = new Set(['pages', 'wins', 'worries', 'energy', 'frictions', 'seasons']);
+const HINTED: ReadonlySet<Section> = new Set(['morning', 'play', 'mirror', 'pages', 'wins', 'worries', 'energy', 'frictions', 'seasons']);
+const isFirst = (v: Section) => (FIRST as readonly Section[]).includes(v);
 const isSection = (v: unknown): v is Section => (SECTIONS as readonly unknown[]).includes(v);
 
 function Tonight() {
@@ -159,6 +165,7 @@ function ReflectScreenBody() {
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ section?: string }>();
   const [section, setSection] = useState<Section>(() => (isSection(params.section) ? params.section : 'tonight'));
+  const [all, setAll] = useState(() => !isFirst(section));
 
   return (
     <Screen
@@ -170,15 +177,21 @@ function ReflectScreenBody() {
     >
       {/* One part at a time keeps the screen short; each part is one tap away. */}
       <Card>
-        <Chips
+        <Chips<Section | typeof MORE>
           radio
-          options={SECTIONS.map((s) => ({ value: s, label: t(`notebook.section.${s}`) }))}
+          options={[...(all ? SECTIONS : FIRST), ...(all ? [] : ([MORE] as const))].map((s) => ({
+            value: s,
+            label: t(`notebook.section.${s}`),
+          }))}
           selected={[section]}
-          onToggle={setSection}
+          onToggle={(s) => (s === MORE ? setAll(true) : setSection(s))}
         />
       </Card>
       {section === 'tonight' ? <Tonight /> : null}
       <Suspense fallback={null}>
+        {section === 'morning' ? <Morning /> : null}
+        {section === 'play' ? <Play /> : null}
+        {section === 'mirror' ? <Mirror /> : null}
         {section === 'pages' ? <Pages /> : null}
         {section === 'wins' ? <Wins /> : null}
         {section === 'worries' ? <Worries /> : null}

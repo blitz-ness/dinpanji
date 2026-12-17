@@ -1,6 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
-import { energyRecent, energyTop, ikigaiOf, normaliseNote, notesOf, singleId, valuesOf, winFor, type Note } from './notes';
+import {
+  dateOfWeek,
+  energyRecent,
+  energyTop,
+  ikigaiOf,
+  normaliseNote,
+  notesOf,
+  playedInWeek,
+  singleId,
+  valuesOf,
+  winFor,
+  type Note,
+} from './notes';
 
 const note = (over: Partial<Note> & Pick<Note, 'id' | 'kind'>): Note => ({ day: '2026-12-10', text: 'x', tag: '', done: false, ...over });
 
@@ -24,6 +36,31 @@ describe('book notes', () => {
     expect(normaliseNote('e1', { kind: 'energy', day: '2026-12-01', text: 'a'.repeat(80), tag: 'give' })?.text).toHaveLength(40);
     expect(singleId('craving', '', '2026-12-01')).toBe('craving-2026-12-01');
     expect(singleId('win', '')).toBeNull();
+  });
+
+  it('keeps one line of who you are, one play count a day and one date a week', () => {
+    expect(normaliseNote('iam', { kind: 'iam', day: '2026-12-01', text: ' Someone who  reads ' })?.text).toBe('Someone who reads');
+    expect(normaliseNote('x', { kind: 'play', day: '2026-12-01', text: 'Guitar' })).toBeNull();
+    const played = (tag: string) => normaliseNote('played-2026-12-01', { kind: 'played', day: '2026-12-01', tag });
+    expect(played('45')?.tag).toBe('45');
+    for (const tag of ['0', '601', '4.5', '', 'x']) expect(played(tag)).toBeNull();
+    expect(normaliseNote('date-2026-12-12', { kind: 'date', day: '2026-12-14', text: 'Museum', tag: '2026-12-12' })).not.toBeNull();
+    expect(normaliseNote('date-soon', { kind: 'date', day: '2026-12-14', text: 'Museum', tag: 'soon' })).toBeNull();
+  });
+
+  it("finds this week's date and play, also after the week start changed", () => {
+    const notes = [
+      note({ id: 'date-2026-12-12', kind: 'date', tag: '2026-12-12', day: '2026-12-12' }),
+      note({ id: 'played-2026-12-11', kind: 'played', tag: '90', day: '2026-12-11', text: '' }),
+      note({ id: 'played-2026-12-12', kind: 'played', tag: '30', day: '2026-12-12', text: '' }),
+      note({ id: 'played-2026-12-14', kind: 'played', tag: '20', day: '2026-12-14', text: '' }),
+    ];
+    // 12 December 2026 is a Saturday.
+    expect(dateOfWeek(notes, '2026-12-18', 6)?.id).toBe('date-2026-12-12');
+    expect(dateOfWeek(notes, '2026-12-19', 6)).toBeNull();
+    expect(dateOfWeek(notes, '2026-12-12', 0)?.id).toBe('date-2026-12-12');
+    expect(playedInWeek(notes, '2026-12-18', 6)).toBe(50);
+    expect(playedInWeek(notes, '2026-12-12', 6)).toBe(30);
   });
 
   it('gathers ikigai answers and values', () => {

@@ -6,6 +6,9 @@
  */
 export { Purpose } from './compass/Purpose';
 export { Energy, Frictions, Seasons, Wins, Worries } from './reflect/Notebook';
+export { IamLine, Morning } from './reflect/Morning';
+export { Mirror } from './reflect/Mirror';
 export { Pages } from './reflect/Pages';
+export { Play } from './reflect/Play';
 export { NotebookCard } from './reflect/NotebookCard';
 export { ResetCard, ResetSection } from './reset/Reset';
