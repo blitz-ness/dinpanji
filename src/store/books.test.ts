@@ -6,6 +6,7 @@ import { NO_BOOK, readMinutes } from '@/core/reading/reading';
 import {
   addBook,
   addHighlight,
+  setHighlightAim,
   clearReading,
   logReading,
   markRecalled,
@@ -87,6 +88,20 @@ describe('money and reading', () => {
     expect(readMinutes(days, '2026-12-07', DAY)).toBe(50);
     clearReading(store, DAY);
     expect(tableToReadDays(store.getTable(TABLES.readDays))).toEqual([{ bookId: NO_BOOK, day: '2026-12-12', minutes: 5 }]);
+  });
+
+  it('ties a highlight to an aim and unties it', () => {
+    const store = createMergeableStore('a');
+    const book = addBook(store, 'Deep Work', '', 'reading', DAY, 1)!;
+    const id = addHighlight(store, book, DAY, 'Depth is rare', '', '')!;
+    setHighlightAim(store, id, '2026-Q4');
+    const [line] = tableToHighlights(store.getTable(TABLES.highlights));
+    expect(line!.aim).toBe('2026-Q4');
+    expect(tableToHighlights({ [id]: highlightToRow(line!) })).toEqual([line]);
+    setHighlightAim(store, id, '');
+    expect(tableToHighlights(store.getTable(TABLES.highlights))[0]!.aim).toBeUndefined();
+    setHighlightAim(store, 'gone', '2026-Q4');
+    expect(store.hasRow(TABLES.highlights, 'gone')).toBe(false);
   });
 
   it('keeps when a highlight was last asked about, and what is enough', () => {

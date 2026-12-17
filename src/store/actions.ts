@@ -26,7 +26,16 @@ import { cleanPersonName, cleanPersonNote, MAX_PEOPLE, type ContactKind, type To
 import { cleanMoveMinutes, cleanTarget, HEALTH_MOVE_PREFIX, type MoveKind, type Targets } from '@/core/body/body';
 import { cleanAimText, cleanAreaName, cleanEmoji, MAX_AREAS } from '@/core/compass/compass';
 import { cleanDailyText } from '@/core/daily/daily';
-import { cleanCap, cleanItemMinutes, cleanPlanText, cleanStart, DEFAULT_ITEM_MINUTES } from '@/core/plan/plan';
+import {
+  cleanCap,
+  cleanItemMinutes,
+  cleanPlanText,
+  cleanStart,
+  DEFAULT_DEEP_MINUTES,
+  DEFAULT_ITEM_MINUTES,
+  oneBlockDay,
+  oneBlockId,
+} from '@/core/plan/plan';
 import { cleanField, normaliseDayLog, type DayLogField } from '@/core/daylog/daylog';
 import { HEALTH_DEVICE, type HealthWrite } from '@/core/health/health';
 import type { Pact } from '@/core/habits/pact';
@@ -48,6 +57,7 @@ import {
   tableToAreas,
   tableToPauses,
   urgeToRow,
+  planItemToRow,
 } from './rows';
 
 type AnyStore = Store | MergeableStore;
@@ -236,17 +246,55 @@ export function setUrgeTrigger(store: AnyStore, id: string, trigger: UrgeTrigger
  */
 export function setDailyOne(store: AnyStore, day: DayKey, text: string, frog: boolean): void {
   const clean = cleanDailyText(text);
-  if (!clean) {
-    store.delRow(TABLES.daily, day);
-    return;
-  }
-  const doneAt = store.getCell(TABLES.daily, day, 'doneAt');
-  store.setRow(TABLES.daily, day, dailyToRow({ day, text: clean, frog, doneAt: typeof doneAt === 'number' ? doneAt : 0 }));
+  const block = oneBlockOn(store, day);
+  store.transaction(() => {
+    if (!clean) {
+      store.delRow(TABLES.daily, day);
+      if (block) store.delRow(TABLES.plan, block);
+      return;
+    }
+    const doneAt = store.getCell(TABLES.daily, day, 'doneAt');
+    store.setRow(TABLES.daily, day, dailyToRow({ day, text: clean, frog, doneAt: typeof doneAt === 'number' ? doneAt : 0 }));
+    if (block) store.setCell(TABLES.plan, block, 'text', clean);
+  });
 }
 
 /** Marks the day's one thing done at `at`, or open again with 0. */
 export function setDailyDone(store: AnyStore, day: DayKey, at: number): void {
-  if (store.hasRow(TABLES.daily, day)) store.setCell(TABLES.daily, day, 'doneAt', at > 0 ? at : 0);
+  if (!store.hasRow(TABLES.daily, day)) return;
+  const block = oneBlockOn(store, day);
+  store.transaction(() => {
+    store.setCell(TABLES.daily, day, 'doneAt', at > 0 ? at : 0);
+    if (block) store.setCell(TABLES.plan, block, 'doneAt', at > 0 ? at : 0);
+  });
+}
+
+/** The id of the planned block for a day's one thing, while it is still on that day. */
+function oneBlockOn(store: AnyStore, day: DayKey): string | null {
+  const id = oneBlockId(day);
+  return oneBlockDay(id, store.getCell(TABLES.plan, id, 'day')) ? id : null;
+}
+
+/** Gives the day's one thing its own deep work block. Its words and its tick stay the same in both places. */
+export function blockDailyOne(store: AnyStore, day: DayKey, start: number, now: number): void {
+  const text = store.getCell(TABLES.daily, day, 'text');
+  const id = oneBlockId(day);
+  if (typeof text !== 'string' || store.hasRow(TABLES.plan, id)) return;
+  store.setRow(
+    TABLES.plan,
+    id,
+    planItemToRow({
+      id,
+      text,
+      day,
+      start: cleanStart(start),
+      minutes: DEFAULT_DEEP_MINUTES,
+      deep: true,
+      doneAt: 0,
+      areaId: '',
+      createdAt: now,
+    }),
+  );
 }
 
 /** Tags the day's one thing as the frog, or takes the tag off. */
@@ -393,6 +441,8 @@ export interface PlanChange {
   minutes?: number;
   deep?: boolean;
   areaId?: string;
+  urgent?: boolean;
+  important?: boolean;
 }
 
 /** Changes some fields of a task. Empty text leaves the text as it was. */
@@ -401,18 +451,25 @@ export function updatePlanItem(store: AnyStore, id: string, change: PlanChange):
   store.transaction(() => {
     if (change.text !== undefined) {
       const clean = cleanPlanText(change.text);
+      const day = oneBlockDay(id, store.getCell(TABLES.plan, id, 'day'));
       if (clean) store.setCell(TABLES.plan, id, 'text', clean);
+      if (clean && day && store.hasRow(TABLES.daily, day)) store.setCell(TABLES.daily, day, 'text', clean);
     }
     if (change.start !== undefined) store.setCell(TABLES.plan, id, 'start', cleanStart(change.start));
     if (change.minutes !== undefined) store.setCell(TABLES.plan, id, 'minutes', cleanItemMinutes(change.minutes));
     if (change.deep !== undefined) store.setCell(TABLES.plan, id, 'deep', change.deep);
     if (change.areaId !== undefined) store.setCell(TABLES.plan, id, 'areaId', change.areaId);
+    if (change.urgent !== undefined) store.setCell(TABLES.plan, id, 'urgent', change.urgent);
+    if (change.important !== undefined) store.setCell(TABLES.plan, id, 'important', change.important);
   });
 }
 
 /** Marks a task done (a time) or open again (0). */
 export function setPlanDone(store: AnyStore, id: string, at: number): void {
-  if (store.hasRow(TABLES.plan, id)) store.setCell(TABLES.plan, id, 'doneAt', at > 0 ? at : 0);
+  if (!store.hasRow(TABLES.plan, id)) return;
+  const day = oneBlockDay(id, store.getCell(TABLES.plan, id, 'day'));
+  if (day && store.hasRow(TABLES.daily, day)) setDailyDone(store, day, at);
+  else store.setCell(TABLES.plan, id, 'doneAt', at > 0 ? at : 0);
 }
 
 /** Moves tasks to a day, or back to the inbox with ''. A moved task loses its time, which was for the old day. */
@@ -668,6 +725,13 @@ export function addHighlight(store: AnyStore, bookId: string, day: DayKey, text:
     setReadDay(store, bookId, day, true);
   });
   return id;
+}
+
+/** Ties a highlight to an aim by its period, or unties it with ''. */
+export function setHighlightAim(store: AnyStore, id: string, period: string): void {
+  if (!store.hasRow(TABLES.highlights, id)) return;
+  if (period) store.setCell(TABLES.highlights, id, 'aim', period);
+  else store.delCell(TABLES.highlights, id, 'aim', true);
 }
 
 /** Notes the answer to a recall question; see core/reading/recall.ts. */

@@ -3,6 +3,7 @@
  * you're reading, have read and want to read, the days you read, and the
  * highlights and notes worth keeping, each linked to a life area if you like.
  */
+import { isPeriodKey } from '../compass/compass';
 import { isDayKey, type DayKey } from '../dates';
 
 export const MAX_TITLE = 120;
@@ -31,6 +32,8 @@ export interface Highlight {
   text: string;
   note: string;
   areaId: string;
+  /** The aim it helps with, by its period ("2026-Q4"), so it turns up where the work is (Building a Second Brain). */
+  aim?: string;
   /** The last day it was asked about, and how many times in a row it was remembered; see recall.ts. */
   seenOn?: DayKey;
   step?: number;
@@ -101,6 +104,7 @@ export function normaliseHighlight(id: unknown, row: Record<string, unknown>): H
   const note = clean(row.note, MAX_HIGHLIGHT_NOTE);
   if (!text && !note) return null;
   const out: Highlight = { id, bookId: row.bookId, day: row.day, text, note, areaId: typeof row.areaId === 'string' ? row.areaId : '' };
+  if (isPeriodKey(row.aim)) out.aim = row.aim;
   if (isDayKey(row.seenOn)) {
     out.seenOn = row.seenOn;
     out.step = typeof row.step === 'number' && Number.isInteger(row.step) && row.step > 0 ? row.step : 0;

@@ -160,7 +160,8 @@
     "unlinked_one": "{{count}} habit isn't linked to an area.",
     "unlinked_other": "{{count}} habits aren't linked to an area.",
     "removeTitle": "Remove {{name}}?",
-    "removeBody": "Its habits stay; they just won't be linked to an area. Aims linked to it stay too."
+    "removeBody": "Its habits stay; they just won't be linked to an area. Aims linked to it stay too.",
+    "lines": "Lines I kept for this"
   },
   "plan": {
     "title": "Plan the day",
@@ -198,7 +199,8 @@
     "cap": "A day can hold",
     "capHint": "Tasks add up their lengths. When a day holds more than this, the planner says so, so you can choose what waits.",
     "bestLearned": "Deep work goes to {{time}}, your best hour.",
-    "bestDefault": "Deep work goes to {{time}} until {{n}} focus sessions show your best hour."
+    "bestDefault": "Deep work goes to {{time}} until {{n}} focus sessions show your best hour.",
+    "oneFirst": "🎯 Today's one thing: {{text}}"
   },
   "body": {
     "title": "Body and rest",
@@ -585,7 +587,11 @@
     "suggestions": "Suggested books",
     "source": "Suggestions come from Open Library. Only what you type here is sent.",
     "addLater": "Want to read",
-    "addDone": "I've finished it"
+    "addDone": "I've finished it",
+    "forAim": "Helps with: {{aim}}",
+    "toTask": "Make a task",
+    "taskLabel": "What will I do with it?",
+    "taskAdded": "In your inbox"
   },
   "pause": {
     "title": "Gentle season",
@@ -2536,5 +2542,21 @@
     "walk": "Move until you're out of breath",
     "talk": "Talk to someone you like",
     "write": "Write it all down"
+  },
+  "priority": {
+    "title": "What matters most?",
+    "where": "Where does “{{name}}” go?",
+    "sorted": "Sorted. The list follows this order.",
+    "again": "Sort again",
+    "important": "Important",
+    "urgent": "Urgent",
+    "first": "Do first",
+    "firstHint": "Important and urgent",
+    "plan": "Make time",
+    "planHint": "Important, not urgent",
+    "short": "Keep it short",
+    "shortHint": "Urgent, not important",
+    "drop": "Let it go?",
+    "dropHint": "Neither"
   }
 }

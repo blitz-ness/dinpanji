@@ -3,16 +3,17 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { DayKey } from '@/core/dates';
-import { clashes, dayList, leftovers, MAX_PLAN_TEXT, workload } from '@/core/plan/plan';
+import { clashes, dayList, leftovers, MAX_PLAN_TEXT, workload, oneBlockId } from '@/core/plan/plan';
 import { addPlanItem, movePlanItems } from '@/store/actions';
 import { useAppStore, useAreas, useCompassOn, useDailies, usePlanCap, usePlanItems } from '@/store/hooks';
 
 import { Button, Card, Field } from '../components';
-import { useDuration, useFormat } from '../format';
+import { useClock, useDuration, useFormat } from '../format';
 import { useColors } from '../theme';
 import { space, type } from '../tokens';
 import { PlanRow } from './PlanRow';
-import { useBestHour } from './usePlan';
+import { PriorityMap } from './PriorityMap';
+import { useBestHour, useOneBlock } from './usePlan';
 
 /**
  * Today's plan on the Today screen: the frog first, the day's tasks and
@@ -36,7 +37,12 @@ export function PlanCard({ today }: { today: DayKey }) {
   const overlap = useMemo(() => clashes(list.filter((i) => i.doneAt === 0)), [list]);
   const load = useMemo(() => workload(items, today, cap), [items, today, cap]);
   const left = useMemo(() => leftovers(items, today), [items, today]);
-  const frog = dailies.find((d) => d.day === today && d.frog && d.doneAt === 0);
+  const clock = useClock();
+  const block = useOneBlock(today);
+  // A day too full for a block still shows the frog.
+  const one = dailies.find(
+    (d) => d.day === today && d.doneAt === 0 && (block || (d.frog && !items.some((i) => i.id === oneBlockId(today)))),
+  );
   const shownAreas = compassOn ? areas : [];
 
   const add = () => {
@@ -45,7 +51,12 @@ export function PlanCard({ today }: { today: DayKey }) {
 
   return (
     <Card>
-      {frog ? <Text style={[type.body, { color: colors.text }]}>{t('plan.frogFirst', { text: frog.text })}</Text> : null}
+      {one ? (
+        <>
+          <Text style={[type.body, { color: colors.text }]}>{t(one.frog ? 'plan.frogFirst' : 'plan.oneFirst', { text: one.text })}</Text>
+          {block ? <Button label={t('daily.block', { time: clock(block.start) })} onPress={block.make} /> : null}
+        </>
+      ) : null}
 
       {list.length > 0 ? (
         <Text style={[type.caption, { color: load.over ? colors.danger : colors.textMuted }]}>
@@ -58,6 +69,8 @@ export function PlanCard({ today }: { today: DayKey }) {
       {list.map((item) => (
         <PlanRow key={item.id} item={item} list={list} today={today} areas={shownAreas} bestHour={best.hour} clash={overlap.has(item.id)} />
       ))}
+
+      <PriorityMap list={list} />
 
       <Field
         label={t('plan.add')}

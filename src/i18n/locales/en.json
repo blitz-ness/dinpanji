@@ -290,7 +290,8 @@
     "change": "Change",
     "run_one": "{{n}} day in a row",
     "run_other": "{{n}} days in a row",
-    "quarterAim": "This quarter: {{aim}}"
+    "quarterAim": "This quarter: {{aim}}",
+    "block": "Keep 90 min for it at {{time}}"
   },
   "trends": {
     "title": "Trends"

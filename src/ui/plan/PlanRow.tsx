@@ -14,6 +14,7 @@ import {
   MAX_ITEM_MINUTES,
   MAX_PLAN_TEXT,
   MIN_ITEM_MINUTES,
+  quadrantOf,
   START_STEP,
   type PlanItem,
 } from '@/core/plan/plan';
@@ -59,6 +60,9 @@ export function PlanRow({
   const [minutes, setMinutes] = useState(item.minutes);
   const [deep, setDeep] = useState(item.deep);
   const [areaId, setAreaId] = useState(item.areaId);
+  const [urgent, setUrgent] = useState(item.urgent);
+  const [important, setImportant] = useState(item.important);
+  const quadrant = quadrantOf(item);
   const done = item.doneAt > 0;
   const area = areas.find((a) => a.id === item.areaId);
 
@@ -68,6 +72,8 @@ export function PlanRow({
     setMinutes(item.minutes);
     setDeep(item.deep);
     setAreaId(item.areaId);
+    setUrgent(item.urgent);
+    setImportant(item.important);
     setEditing(true);
   };
   const toggle = () => {
@@ -80,7 +86,15 @@ export function PlanRow({
     }
   };
   const save = () => {
-    updatePlanItem(store, item.id, { text, start, minutes, deep, areaId: areas.some((a) => a.id === areaId) ? areaId : '' });
+    const sorted = urgent !== undefined || important !== undefined;
+    updatePlanItem(store, item.id, {
+      text,
+      start,
+      minutes,
+      deep,
+      areaId: areas.some((a) => a.id === areaId) ? areaId : '',
+      ...(sorted ? { urgent: urgent === true, important: important === true } : {}),
+    });
     setEditing(false);
   };
   const toggleDeep = () => {
@@ -99,6 +113,7 @@ export function PlanRow({
   const meta = [
     item.start >= 0 ? `${clock(item.start)}–${clock(item.start + item.minutes)}` : duration(item.minutes),
     item.deep ? t('plan.deep') : null,
+    quadrant && !done ? t(`priority.${quadrant}`) : null,
     area ? `${area.emoji} ${area.name}` : null,
   ]
     .filter(Boolean)
@@ -139,10 +154,19 @@ export function PlanRow({
             options={[
               { value: 'deep', label: t('plan.deep') },
               { value: 'timed', label: t('plan.setTime') },
+              { value: 'important', label: t('priority.important') },
+              { value: 'urgent', label: t('priority.urgent') },
             ]}
-            selected={[...(deep ? ['deep' as const] : []), ...(start >= 0 ? ['timed' as const] : [])]}
+            selected={[
+              ...(deep ? ['deep' as const] : []),
+              ...(start >= 0 ? ['timed' as const] : []),
+              ...(important ? ['important' as const] : []),
+              ...(urgent ? ['urgent' as const] : []),
+            ]}
             onToggle={(v) => {
               if (v === 'deep') toggleDeep();
+              else if (v === 'urgent') setUrgent(!urgent);
+              else if (v === 'important') setImportant(!important);
               else
                 setStart((s) =>
                   s >= 0

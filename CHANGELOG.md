@@ -19,6 +19,9 @@ change anything.
 - **The habit that lifts the others:** Trends shows which habit goes with your best days, once there are enough days to tell.
 - **Not sure which habit?** Place the ideas on a small map of how much each helps and how easy it is, and start with the best one.
 - **A pact with a friend:** promise a friend you'll keep a habit for 7, 14 or 30 days, and send them how it's going. You send every message yourself.
+- **What matters most:** sort the day's tasks by important and urgent on a small grid, and the list follows.
+- **Time for your one thing:** give today's one thing its own 90 minutes, at your best free hour. Ticking it off in one place ticks it in both.
+- **Put what you read to work:** tie a kept line to this quarter's aim, or make a task from it.
 - **Quiet time:** do nothing for a few minutes, follow a short meditation, or let the stress of the day out. It's on Life.
 - **Free writing:** a page a day for whatever comes to mind, under Reflect. It keeps itself as you type and stays on this device only.
 - **Remember what you read:** lines you keep come back after 2 days, then 7, 21, 60 and 150, as a question first. At most three a day, on Life and Reading.

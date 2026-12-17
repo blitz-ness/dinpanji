@@ -345,6 +345,7 @@ export function planItemToRow(item: PlanItem): Row {
     doneAt: item.doneAt,
     areaId: item.areaId,
     createdAt: item.createdAt,
+    ...(item.urgent === undefined ? {} : { urgent: item.urgent, important: item.important === true }),
   };
 }
 
@@ -466,6 +467,7 @@ export function highlightToRow(h: Highlight): Row {
     text: h.text,
     note: h.note,
     areaId: h.areaId,
+    ...(h.aim ? { aim: h.aim } : {}),
     ...(h.seenOn ? { seenOn: h.seenOn, step: h.step ?? 0 } : {}),
   };
 }

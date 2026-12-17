@@ -5,12 +5,14 @@ import { StyleSheet, Text, View } from 'react-native';
 import { finishedIn, shelves, type Book, type BookStatus } from '@/core/reading/reading';
 import type { BookHit } from '@/core/reading/search';
 import { AreaStrings } from '@/i18n/AreaStrings';
-import { addBook, removeBook, removeHighlight, setBookStatus } from '@/store/actions';
-import { useAppStore, useAreas, useBooks, useHighlights, useReadDays, useToday } from '@/store/hooks';
-import { Button, Card, Screen, SectionTitle } from '@/ui/components';
+import { aimFor, quarterKey } from '@/core/compass/compass';
+import { addBook, removeBook, removeHighlight, setBookStatus, setHighlightAim } from '@/store/actions';
+import { useAims, useAppStore, useAreas, useBooks, useCompassOn, useHighlights, useReadDays, useToday } from '@/store/hooks';
+import { Button, Card, Chips, Screen, SectionTitle } from '@/ui/components';
 import { confirm } from '@/ui/confirm';
 import { useFormat } from '@/ui/format';
 import { HighlightForm } from './Highlight';
+import { LineToTask } from './LineToTask';
 import { BookField } from './BookField';
 import { LogReading } from './LogReading';
 import { RecallCard } from './RecallCard';
@@ -99,6 +101,9 @@ function ReadingScreenBody() {
   const titles = useMemo(() => new Map(books.map((b) => [b.id, b.title])), [books]);
   const areaNames = useMemo(() => new Map(areas.map((a) => [a.id, `${a.emoji} ${a.name}`])), [areas]);
   const recent = useMemo(() => [...highlights].reverse().slice(0, 30), [highlights]);
+  const compassOn = useCompassOn();
+  const aims = useAims();
+  const aim = compassOn ? aimFor(aims, quarterKey(today)) : null;
   const year = today.slice(0, 4);
   const doneThisYear = finishedIn(books, year);
 
@@ -158,7 +163,17 @@ function ReadingScreenBody() {
                 </Text>
                 {h.text ? <Text style={[type.body, { color: colors.text }]}>{`“${h.text}”`}</Text> : null}
                 {h.note ? <Text style={[type.body, { color: colors.textMuted }]}>{h.note}</Text> : null}
-                <Button kind="quiet" label={t('common.remove')} onPress={() => removeHighlight(store, h.id)} />
+                {aim ? (
+                  <Chips
+                    options={[{ value: aim.period, label: t('reading.forAim', { aim: aim.text }) }]}
+                    selected={h.aim ? [h.aim] : []}
+                    onToggle={(period) => setHighlightAim(store, h.id, h.aim === period ? '' : period)}
+                  />
+                ) : null}
+                <View style={styles.row}>
+                  <LineToTask text={h.text || h.note} />
+                  <Button kind="quiet" label={t('common.remove')} onPress={() => removeHighlight(store, h.id)} />
+                </View>
               </View>
             ))}
           </Card>
