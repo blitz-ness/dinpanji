@@ -2681,6 +2681,8 @@
     "skip": "Skip",
     "next": "Next",
     "done": "Got it",
+    "soundOn": "Turn the sound on",
+    "soundOff": "Turn the sound off",
     "tourYes": "Show me around",
     "tourNo": "I'll find my own way",
     "firstHabit": "Pick my first habit",

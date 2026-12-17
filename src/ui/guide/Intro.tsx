@@ -3,7 +3,7 @@
  * runs by itself on one clock and can be skipped at any moment. With reduced motion, or a screen
  * reader on, it shows the same scenes as still pictures and waits for the button. See ADR 76.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, Animated, Easing, Modal, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -20,6 +20,7 @@ import { Circle, Ellipse, G, Path, Svg } from '../pet/svg';
 import { maxContentWidth, minTouchTarget, radius, space, type, world } from '../tokens';
 import { Planet } from '../world/Planet';
 import { SkyBack } from '../world/SkyBack';
+import type { IntroSound } from './introSound';
 
 const WHITE = '#FFFFFF';
 const AREAS = ['😴', '📝', '🎯', '📚', '💰', '🤝'];
@@ -234,6 +235,21 @@ function Film({ clock, at, still }: { clock: Animated.Value; at: number; still: 
   );
 }
 
+function Speaker({ loud }: { loud: boolean }) {
+  return (
+    <Svg width={24} height={24} viewBox="0 0 24 24">
+      <Path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" fill={WHITE} stroke={WHITE} strokeWidth={1.6} strokeLinejoin="round" />
+      <Path
+        d={loud ? 'M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11' : 'M15.500 9.500l5 5M20.500 9.500l-5 5'}
+        stroke={WHITE}
+        strokeWidth={2}
+        strokeLinecap="round"
+        fill="none"
+      />
+    </Svg>
+  );
+}
+
 /** One line, rising into place. Mounted afresh for each. */
 function Line({ text, still }: { text: string; still: boolean }) {
   const [rise] = useState(() => new Animated.Value(0));
@@ -262,7 +278,7 @@ function Line({ text, still }: { text: string; still: boolean }) {
 }
 
 export function Intro({ onClose }: { onClose: (tour: boolean) => void }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const reduced = useReducedMotion();
   const { name } = usePetSettings();
   const [reader, setReader] = useState(false);
@@ -275,6 +291,9 @@ export function Intro({ onClose }: { onClose: (tour: boolean) => void }) {
   const at = still ? STILLS[page]! : cue;
   const { beat } = momentAt(at);
   const end = beat === 'ready';
+  const sound = useRef<IntroSound | null>(null);
+  const [loud, setLoud] = useState(true);
+  const wanted = useRef(true);
 
   useEffect(() => {
     // The web can't tell, and always says yes.
@@ -285,12 +304,29 @@ export function Intro({ onClose }: { onClose: (tour: boolean) => void }) {
     clock.setValue(0);
     const run = Animated.timing(clock, { toValue: CLIP_MS, duration: CLIP_MS, easing: Easing.linear, useNativeDriver: true });
     const cues = CUES.map((c) => setTimeout(() => setCue(c.at), c.at));
+    const began = Date.now();
     run.start();
+    let gone = false;
+    void import('../focus/Scenes')
+      .then(({ playIntroSound }) => {
+        if (gone) return;
+        const track = playIntroSound(
+          i18n.language,
+          () => (Date.now() - began) / 1000,
+          () => setLoud(false),
+        );
+        // Turned off before it had loaded.
+        if (!wanted.current) track.setOn(false);
+        sound.current = track;
+      })
+      .catch(() => undefined);
     return () => {
       run.stop();
       cues.forEach(clearTimeout);
+      gone = true;
+      sound.current?.stop();
     };
-  }, [clock, still]);
+  }, [clock, i18n.language, still]);
   useEffect(() => {
     if (still) clock.setValue(STILLS[page]!);
   }, [clock, page, still]);
@@ -301,6 +337,22 @@ export function Intro({ onClose }: { onClose: (tour: boolean) => void }) {
         <Film clock={clock} at={at} still={still} />
         <SafeAreaView style={styles.safe}>
           <View style={styles.top}>
+            {still ? (
+              <View />
+            ) : (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t(loud ? 'guide.soundOff' : 'guide.soundOn')}
+                onPress={() => {
+                  wanted.current = !loud;
+                  sound.current?.setOn(!loud);
+                  setLoud(!loud);
+                }}
+                style={styles.sound}
+              >
+                <Speaker loud={loud} />
+              </Pressable>
+            )}
             {end ? null : (
               <Pressable accessibilityRole="button" onPress={() => onClose(false)} style={styles.skip}>
                 <Text style={[type.bodyStrong, styles.white]}>{t('guide.skip')}</Text>
@@ -381,7 +433,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   safe: { flex: 1, width: '100%', maxWidth: maxContentWidth, alignSelf: 'center', padding: space.lg },
-  top: { minHeight: minTouchTarget, alignItems: 'flex-end' },
+  top: { minHeight: minTouchTarget, flexDirection: 'row', justifyContent: 'space-between' },
+  sound: {
+    width: minTouchTarget,
+    height: minTouchTarget,
+    borderRadius: radius.full,
+    backgroundColor: 'rgba(0,0,0,0.22)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   skip: {
     borderRadius: radius.full,
     backgroundColor: 'rgba(0,0,0,0.22)',

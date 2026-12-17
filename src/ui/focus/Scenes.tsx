@@ -13,6 +13,9 @@ import { VALUES } from '@/store/rows';
 import { Choice } from '../components';
 import { isScene, playScene, SCENES, stopScene, type Scene } from './sound';
 
+// Loaded from here too, so that on the web the sound library sits in this one chunk and not in the first load.
+export { playIntroSound } from '../guide/introSound';
+
 export function FocusScenes({ running }: { running: boolean }) {
   const { t } = useTranslation();
   const store = useAppStore();
