@@ -325,6 +325,18 @@
       "sleep": {
         "name": "Before sleep",
         "about": "Everything on the floor, nothing that wakes you up."
+      },
+      "balance": {
+        "name": "Steady on your feet",
+        "about": "Balance, standing beside a wall or a chair you can hold."
+      },
+      "burst": {
+        "name": "Wake up your brain",
+        "about": "Gets your heart going right before something hard."
+      },
+      "intervals": {
+        "name": "Hard and easy",
+        "about": "Walk uphill, run, cycle or climb stairs, in turns."
       }
     },
     "side": {
@@ -415,8 +427,62 @@
       "happyBaby": {
         "name": "Happy baby",
         "how": "On your back, hold the feet with the knees wide and rock gently side to side."
+      },
+      "heelToToe": {
+        "name": "Heel to toe",
+        "how": "One foot right in front of the other, as on a rope. Look ahead and stand still."
+      },
+      "oneLeg": {
+        "name": "One leg",
+        "how": "Lift one foot a little off the floor. Too easy? Turn your head slowly, or close your eyes near the wall."
+      },
+      "heelRaise": {
+        "name": "Heel raises",
+        "how": "Rise up onto your toes, hold for a moment, and come down slowly."
+      },
+      "legSwing": {
+        "name": "Leg swing",
+        "how": "Stand on one leg and swing the other slowly forward and back."
+      },
+      "sitStand": {
+        "name": "Sit and stand",
+        "how": "Stand up from a chair without your hands and sit back down slowly."
+      },
+      "march": {
+        "name": "March",
+        "how": "March on the spot, knees high, arms swinging."
+      },
+      "stepJack": {
+        "name": "Step jacks",
+        "how": "Step out to the side with both arms up, then back in. Jump if you like."
+      },
+      "squat": {
+        "name": "Squats",
+        "how": "Sit back as if into a chair and stand up again, at your own pace."
+      },
+      "fastFeet": {
+        "name": "Fast feet",
+        "how": "Quick little steps on the spot, as fast as you can."
+      },
+      "slowDown": {
+        "name": "Slow down",
+        "how": "Walk slowly and let your breath settle."
+      },
+      "warmUp": {
+        "name": "Warm up",
+        "how": "Go easy and speed up bit by bit. Ask a doctor before you do this if you have a heart condition or haven't moved in a while."
+      },
+      "goHard": {
+        "name": "Hard",
+        "how": "As hard as you can keep up for all four minutes. Talking should be difficult."
+      },
+      "goEasy": {
+        "name": "Easy",
+        "how": "Keep moving, slowly, until you can talk again."
       }
-    }
+    },
+    "doneMove": "Done. {{time}} of movement, logged as endurance.",
+    "nowFocus": "Now focus"
   },
   "areaSettings": {
     "areasBody": "Each one you turn on gets a place in Life.",
@@ -2556,5 +2622,19 @@
     "shortHint": "Urgent, not important",
     "drop": "Let it go?",
     "dropHint": "Neither"
+  },
+  "later": {
+    "title": "For later life",
+    "info": "The things you want to do at 80 need strength, breath and balance you build now. Name one, and train for it a little each week.",
+    "label": "At 80 I still want to…",
+    "hint": "Carry my shopping, play on the floor with a grandchild",
+    "edit": "Change it",
+    "vo2": "VO2 max",
+    "vo2Info": "How much oxygen your body can use when you work hard. A higher figure goes with a longer, more active life. Many watches estimate it; type yours in if the app can't read it. One hard session a week, on top of easy movement, is the usual way to raise it.",
+    "vo2Bar": "{{now}} of {{goal}}",
+    "vo2Now": "Now",
+    "vo2Read": "From your watch",
+    "vo2Goal": "Goal",
+    "vo2Set": "Set a goal"
   }
 }

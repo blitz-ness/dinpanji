@@ -272,7 +272,8 @@
     "flowAvg_other": "Flow {{avg}} of 5 from {{n}} rated sessions in 30 days.",
     "flowBest": "Flow {{avg}} of 5 in 30 days. Your best focus comes in the {{part}}.",
     "shortOnSleep": "You're short on sleep. Try a 25-minute block.",
-    "say": "One thing. Phone face down."
+    "say": "One thing. Phone face down.",
+    "moveFirst": "Move for {{n}} minutes first"
   },
   "daily": {
     "title": "Today's one thing",

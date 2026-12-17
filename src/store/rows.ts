@@ -92,6 +92,9 @@ export const VALUES = {
   attentionOn: 'attentionOn',
   reflectOn: 'reflectOn',
   birthYear: 'birthYear',
+  /** The VO2 max aimed for, and the one typed in when no watch gives it. */
+  vo2Goal: 'vo2Goal',
+  vo2Own: 'vo2Own',
   moneyOn: 'moneyOn',
   readingOn: 'readingOn',
   peopleOn: 'peopleOn',

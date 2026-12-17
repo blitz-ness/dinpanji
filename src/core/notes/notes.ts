@@ -23,8 +23,22 @@
  */
 import { addDays, daysBetween, isDayKey, type DayKey } from '../dates';
 
-export const NOTE_KINDS = ['ikigai', 'value', 'friction', 'win', 'worry', 'energy', 'season', 'craving', 'challenge', 'enough'] as const;
+export const NOTE_KINDS = [
+  'ikigai',
+  'value',
+  'friction',
+  'win',
+  'worry',
+  'energy',
+  'season',
+  'craving',
+  'challenge',
+  'enough',
+  'later',
+] as const;
 export type NoteKind = (typeof NOTE_KINDS)[number];
+/** Kinds there is a single line of, ever. */
+export type OneLine = 'enough' | 'later';
 
 export const IKIGAI_PARTS = ['love', 'good', 'need', 'paid', 'purpose'] as const;
 export type IkigaiPart = (typeof IKIGAI_PARTS)[number];
@@ -88,6 +102,7 @@ export function singleId(kind: NoteKind, tag: string, day?: DayKey): string | nu
     case 'challenge':
       return `${kind}-${tag}`;
     case 'enough':
+    case 'later':
       return kind;
     case 'craving':
       return day ? `craving-${day}` : null;

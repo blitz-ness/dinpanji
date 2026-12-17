@@ -19,6 +19,8 @@ change anything.
 - **The habit that lifts the others:** Trends shows which habit goes with your best days, once there are enough days to tell.
 - **Not sure which habit?** Place the ideas on a small map of how much each helps and how easy it is, and start with the best one.
 - **A pact with a friend:** promise a friend you'll keep a habit for 7, 14 or 30 days, and send them how it's going. You send every message yourself.
+- **For later life:** say what you still want to do at 80, set a VO2 max goal, and follow a balance routine or a timed session of hard and easy minutes.
+- **Move before you focus:** three minutes to get your heart going, one tap from the focus timer. The screen now stays on during stretches and routines.
 - **Pick any time:** every place that asks for a time has a few usual ones to tap and a clock to turn for any other minute.
 - **What matters most:** sort the day's tasks by important and urgent on a small grid, and the list follows.
 - **Time for your one thing:** give today's one thing its own 90 minutes, at your best free hour. Ticking it off in one place ticks it in both.

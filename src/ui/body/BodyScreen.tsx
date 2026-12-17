@@ -12,6 +12,7 @@ import { AreaStrings } from '@/i18n/AreaStrings';
 import { createHabit, removeMove, setBodyTarget, setHealthMoves } from '@/store/actions';
 import { useAppStore, useBodyTargets, useHabitLimit, useHabits, useMoves, useToday } from '@/store/hooks';
 import { BodyLog } from './BodyLog';
+import { Later } from './Later';
 import { BodyWeekBars } from './BodyWeekBars';
 import { RestNote } from './RestNote';
 import { useBodyWeek } from './useBody';
@@ -186,6 +187,8 @@ function BodyScreenBody() {
         </Text>
         <RestNote week={week} today={today} always />
       </Card>
+
+      <Later />
 
       <SectionTitle info={t('body.foodHint')}>{t('body.food')}</SectionTitle>
       <FoodHabits />

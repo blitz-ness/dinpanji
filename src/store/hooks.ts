@@ -15,7 +15,7 @@ import type { DailyOne } from '@/core/daily/daily';
 import type { DayLog } from '@/core/daylog/daylog';
 import { attentionTraitDays, type AttentionDay, type Distraction } from '@/core/attention/attention';
 import { cleanBirthYear, reflectTraitDays, type Reflection, type UndoneItem } from '@/core/reflect/reflect';
-import { bodyTraitDays, cleanTarget, type Move, type Targets } from '@/core/body/body';
+import { bodyTraitDays, cleanTarget, cleanVo2, type Move, type Targets } from '@/core/body/body';
 import { cleanCap, type PlanItem } from '@/core/plan/plan';
 import type { MoneyMonth } from '@/core/money/money';
 import { readingDays, type Book, type Highlight, type ReadDay } from '@/core/reading/reading';
@@ -326,6 +326,10 @@ export function useBodyOn(): boolean {
 }
 
 /** The weekly movement targets. */
+export function useFitness(): { goal: number; own: number } {
+  return { goal: cleanVo2(useValue(VALUES.vo2Goal)), own: cleanVo2(useValue(VALUES.vo2Own)) };
+}
+
 export function useBodyTargets(): Targets {
   const endurance = useValue(VALUES.targetEndurance);
   const strength = useValue(VALUES.targetStrength);

@@ -15,7 +15,7 @@ import {
   setMoneyMonth,
   setReadDay,
 } from './actions';
-import { setEnough } from './notes';
+import { setOneLine } from './notes';
 import { highlightToRow, TABLES, tableToBooks, tableToHighlights, tableToMoneyMonths, tableToNotes, tableToReadDays } from './rows';
 
 const DAY = '2026-12-13';
@@ -115,10 +115,14 @@ describe('money and reading', () => {
     expect(rest).toEqual([]);
     expect(tableToHighlights({ [id]: highlightToRow(line!) })).toEqual([line]);
 
-    setEnough(store, ' A roof, good food ', '2026-12-01');
-    setEnough(store, 'A roof and time', '2026-12-02');
+    setOneLine(store, 'enough', ' A roof, good food ', '2026-12-01');
+    setOneLine(store, 'enough', 'A roof and time', '2026-12-02');
     expect(tableToNotes(store.getTable(TABLES.notes)).map((n) => [n.id, n.text])).toEqual([['enough', 'A roof and time']]);
-    setEnough(store, ' ', '2026-12-03');
+    setOneLine(store, 'enough', ' ', '2026-12-03');
     expect(tableToNotes(store.getTable(TABLES.notes))).toEqual([]);
+    setOneLine(store, 'later', ' Dance at a wedding ', DAY);
+    expect(tableToNotes(store.getTable(TABLES.notes)).find((n) => n.kind === 'later')?.text).toBe('Dance at a wedding');
+    setOneLine(store, 'later', ' ', DAY);
+    expect(store.hasRow(TABLES.notes, 'later')).toBe(false);
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { cleanVital, normaliseVitals, summariseVitals, vitalDays } from './vitals';
+import { cleanVital, normaliseVitals, summariseVitals, vitalDays, latestVital } from './vitals';
 
 describe('cleanVital', () => {
   it('keeps readings in range and rounds to the field', () => {
@@ -55,5 +55,17 @@ describe('summariseVitals', () => {
   it('has no change when last week has no reading', () => {
     const s = summariseVitals([{ day: '2026-12-15', water: 1500 }], '2026-12-15');
     expect(s[0]?.change).toBeNull();
+  });
+});
+
+describe('latestVital', () => {
+  it('takes the newest day that has the field', () => {
+    const rows = [
+      { day: '2026-12-10', vo2max: 41.5 },
+      { day: '2026-12-12', steps: 900 },
+      { day: '2026-12-08', vo2max: 39 },
+    ];
+    expect(latestVital(rows, 'vo2max')).toBe(41.5);
+    expect(latestVital(rows, 'glucose')).toBe(0);
   });
 });

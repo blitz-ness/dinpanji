@@ -21,6 +21,7 @@ import {
   type NoteKind,
   type ValueKey,
   type WorrySide,
+  type OneLine,
 } from '@/core/notes/notes';
 import { cleanBarrier, lastDay, normaliseReset, type ResetLength, type Stimulus } from '@/core/reset/reset';
 
@@ -107,12 +108,11 @@ export function setChallenge(store: AnyStore, year: string, text: string, today:
     );
 }
 
-/** What is enough for you; an empty text removes it. */
-export function setEnough(store: AnyStore, text: string, today: DayKey): void {
-  const id = singleId('enough', '')!;
-  const clean = cleanNoteText('enough', text);
-  if (!clean) store.delRow(TABLES.notes, id);
-  else store.setRow(TABLES.notes, id, noteToRow({ id, kind: 'enough', day: today, text: clean, tag: '', done: false }));
+/** What is enough for you, or what you want to do at 80; an empty text removes it. */
+export function setOneLine(store: AnyStore, kind: OneLine, text: string, today: DayKey): void {
+  const clean = cleanNoteText(kind, text);
+  if (!clean) store.delRow(TABLES.notes, kind);
+  else store.setRow(TABLES.notes, kind, noteToRow({ id: kind, kind, day: today, text: clean, tag: '', done: false }));
 }
 
 /** How strong the pull was today, 1 to 5. */

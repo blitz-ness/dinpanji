@@ -23,7 +23,7 @@ import {
 } from '@/core/reading/reading';
 import { cleanPauseNote, endingFor, normalisePause, overlaps, type PauseReason } from '@/core/pause/pause';
 import { cleanPersonName, cleanPersonNote, MAX_PEOPLE, type ContactKind, type TouchEvery } from '@/core/people/people';
-import { cleanMoveMinutes, cleanTarget, HEALTH_MOVE_PREFIX, type MoveKind, type Targets } from '@/core/body/body';
+import { cleanMoveMinutes, cleanTarget, cleanVo2, HEALTH_MOVE_PREFIX, type MoveKind, type Targets } from '@/core/body/body';
 import { cleanAimText, cleanAreaName, cleanEmoji, MAX_AREAS } from '@/core/compass/compass';
 import { cleanDailyText } from '@/core/daily/daily';
 import {
@@ -515,6 +515,11 @@ const TARGET_VALUES = { endurance: VALUES.targetEndurance, strength: VALUES.targ
 /** A weekly target: endurance in minutes, strength and mobility in days. */
 export function setBodyTarget(store: AnyStore, kind: keyof Targets, value: number): void {
   store.setValue(TARGET_VALUES[kind], cleanTarget(kind, value));
+}
+
+/** Sets the VO2 max goal, or the reading typed in by hand. */
+export function setFitness(store: AnyStore, which: 'goal' | 'own', value: number): void {
+  store.setValue(which === 'goal' ? VALUES.vo2Goal : VALUES.vo2Own, cleanVo2(value));
 }
 
 /** Logs some movement or breathing. Returns its id, or null when there were no minutes. */

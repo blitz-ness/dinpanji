@@ -10,7 +10,7 @@ import { Button, Field } from '../components';
 import { useFormat } from '../format';
 import { useColors } from '../theme';
 import { type } from '../tokens';
-import { useEnough } from './Enough';
+import { useOneLine } from '../OneLineNote';
 
 /** "November 2026", in the person's language. */
 export function useMonthName(): (month: MonthKey) => string {
@@ -29,7 +29,7 @@ export function useMonthName(): (month: MonthKey) => string {
 export function MonthLook({ month, onSaved }: { month: MonthKey; onSaved?: () => void }) {
   const { t } = useTranslation();
   const colors = useColors();
-  const enough = useEnough();
+  const enough = useOneLine('enough');
   const store = useAppStore();
   const saved = useMoneyMonths().find((m) => m.month === month);
   const [well, setWell] = useState(saved?.well ?? '');

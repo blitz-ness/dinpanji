@@ -20,6 +20,15 @@ export const TARGET_LIMITS = {
   strength: { min: 1, max: 7 },
   mobility: { min: 1, max: 7 },
 } as const;
+/** VO2 max, how much oxygen the body can use, in ml/kg/min: the range a goal can have and where one starts. */
+export const VO2 = { min: 15, max: 85, start: 40 } as const;
+
+/** A goal or a reading typed in, or 0 for none. */
+export function cleanVo2(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return 0;
+  return Math.min(VO2.max, Math.max(VO2.min, Math.round(value)));
+}
+
 export type Targets = { endurance: number; strength: number; mobility: number };
 
 /** A device writes the minutes Health saw in a day under this id, so a later read replaces it. */

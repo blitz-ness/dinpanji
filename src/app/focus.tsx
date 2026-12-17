@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, Text, View } from 'react-native';
@@ -207,6 +207,11 @@ export default function FocusScreen() {
             </Suspense>
             <Button kind="primary" label={t('focus.start')} onPress={() => actions.start(habitId, minutes)} />
             <Button kind="quiet" label={t('focus.justFive')} onPress={() => actions.start(habitId, SHORT_FOCUS_MINUTES)} />
+            <Button
+              kind="quiet"
+              label={t('focus.moveFirst', { n: f.number(3) })}
+              onPress={() => router.push({ pathname: '/stretch', params: { routine: 'burst' } })}
+            />
           </Card>
         </>
       )}
