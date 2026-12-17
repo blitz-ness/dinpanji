@@ -98,6 +98,7 @@ export function ImportButtons() {
         disabled={state.step === 'reading'}
         onPress={() => void choose()}
       />
+      <Text style={[type.caption, { color: colors.textMuted }]}>{t('import.supports')}</Text>
       {state.step === 'done' ? (
         <Text accessibilityRole="alert" style={[type.caption, { color: colors.text }]}>
           {t('import.done', {

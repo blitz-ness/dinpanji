@@ -1361,7 +1361,7 @@
     "fromShared": "Based on research and a public study of {{people}} people for now. It tunes itself to you as your history grows."
   },
   "import": {
-    "body": "Bring in your history from another habit app or from a Sirel export. Works with Loop Habit Tracker's zip file, Habitify's CSV, and most CSV or JSON files with a date and a habit.",
+    "body": "Bring in your history from another habit app or from a Sirel export.",
     "choose": "Choose a file to import",
     "chooseHint": "Opens your files. Nothing is saved until you check what was found",
     "reading": "Reading the file…",
@@ -1390,7 +1390,8 @@
       "scores": "This is Loop's Scores file. Choose Loop's zip file or its Checkmarks.csv instead.",
       "tooBig": "This file is too big to import.",
       "unreadable": "The file couldn't be opened. Please try again."
-    }
+    },
+    "supports": "Works with Loop Habit Tracker (its CSV export, zipped or not), Habitify (CSV) and Sirel's own exports. From other apps, most CSV or JSON files with a date and a habit name work too. Loop's full backup (.db) doesn't work yet."
   },
   "encryption": {
     "offBody": "Anyone who can open your Drive can read your sync files.",
