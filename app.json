@@ -61,6 +61,12 @@
       "expo-sqlite",
       "expo-background-task",
       "expo-secure-store",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Sirel can open with Face ID when you turn on the app lock."
+        }
+      ],
       "expo-web-browser",
       [
         "expo-widgets",

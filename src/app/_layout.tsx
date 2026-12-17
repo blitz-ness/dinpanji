@@ -13,6 +13,7 @@ import { StoreProvider } from '@/store/StoreProvider';
 import { SyncProvider } from '@/store/SyncProvider';
 import { CheerHost } from '@/ui/cheer/CheerHost';
 import { FocusKeeper } from '@/ui/focus/focusRun';
+import { LockGate } from '@/ui/lock/LockGate';
 import { useColors } from '@/ui/theme';
 import { WidgetSync } from '@/widgets/WidgetSync';
 
@@ -42,13 +43,15 @@ export default function RootLayout() {
               <SnapshotKeeper />
               <PersonaKeeper />
             </Suspense>
-            <Stack
-              screenOptions={{
-                headerShown: false,
-                contentStyle: { backgroundColor: colors.background },
-              }}
-            />
-            <CheerHost />
+            <LockGate>
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                  contentStyle: { backgroundColor: colors.background },
+                }}
+              />
+              <CheerHost />
+            </LockGate>
           </SyncProvider>
         </LanguageGate>
       </StoreProvider>

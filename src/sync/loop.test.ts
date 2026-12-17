@@ -8,6 +8,7 @@ const ok: SyncResult = {
   wrote: false,
   skipped: [],
   locked: 0,
+  plain: 0,
   devices: 1,
 };
 

@@ -29,7 +29,8 @@ your data.
   the files it created and nothing else in your Drive, and for your basic
   account details (email, name and picture) to show whose Drive it is. If you set a sync
   passphrase, those files are encrypted on your device before they are sent,
-  and nobody without the passphrase can read them, including Google and us.
+  and nobody without the passphrase or its recovery key can read them, including
+  Google and us. The recovery key is shown to you once and stored nowhere.
 - **Your name and picture** on the persona card stay on the device and are not
   synced. When you sign in to Google, the app copies your first name and
   account picture to the device once; signing out removes the picture. A photo
@@ -68,6 +69,10 @@ your data.
 - **Notifications:** for the habit reminders you set. They are scheduled on
   the phone itself.
 - **Run at startup:** so reminders are set again after the phone restarts.
+- **Fingerprint and face unlock, only if you turn it on for the app lock:** the
+  phone checks your finger or face itself and tells the app only yes or no.
+  The app never sees or stores it. The lock's PIN is kept as a scrambled
+  (hashed) value in the phone's secure storage and never leaves it.
 - **Internet:** for Google Drive sync, book name suggestions and the check for new versions.
 - **Health Connect (steps and exercise), only if you link a habit:** the app
   reads your daily step count or exercise minutes for the last 7 days and
@@ -110,6 +115,8 @@ The app does not ask for your location, contacts, camera, microphone or files.
 
 ## Permissions on iPhone
 
+- **Face ID or Touch ID, only if you turn it on for the app lock:** as on
+  Android, the phone does the check and tells the app only yes or no.
 - **Apple Health (steps, exercise minutes and workouts), only if you link a
   habit:** the app reads each day's step count, exercise minutes and the
   times of your workouts for the last 7 days, and saves one total per day as

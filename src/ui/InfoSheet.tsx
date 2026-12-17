@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useLocked } from '@/store/appLock';
+
 import { Button } from './components';
 import { useColors } from './theme';
 import { maxContentWidth, radius, space, type } from './tokens';
@@ -10,9 +12,10 @@ import { maxContentWidth, radius, space, type } from './tokens';
 export default function InfoSheet({ title, text, onClose }: { title: string; text: string; onClose: () => void }) {
   const { t } = useTranslation();
   const colors = useColors();
+  const locked = useLocked();
   const insets = useSafeAreaInsets();
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible={!locked} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.page}>
         <Pressable
           accessible={false}

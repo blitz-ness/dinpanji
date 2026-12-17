@@ -4,7 +4,7 @@ import { createMergeableStore } from 'tinybase/mergeable-store';
 import { describe, expect, it } from 'vitest';
 
 import { createSyncEngine } from './engine';
-import { fileNameFor } from './format';
+import { fileNameFor, LockedFileError } from './format';
 import { MemoryFolder } from './memoryTransport';
 import type { SyncCodec } from './transport';
 
@@ -162,5 +162,29 @@ describe('sync engine properties', () => {
       }),
       { numRuns: 150 },
     );
+  });
+});
+
+describe('what other devices do with their files', () => {
+  const locking: SyncCodec = {
+    encode: (text) => Promise.resolve(text),
+    decode: (text) => (text.includes('"device":"locked"') ? Promise.reject(new LockedFileError()) : Promise.resolve(text)),
+  };
+
+  it('keeps counting a locked file on later rounds, until it opens or goes away', async () => {
+    const folder = new MemoryFolder();
+    await device(folder, 'locked').engine.syncOnce();
+    const a = device(folder, 'a', locking);
+    expect((await a.engine.syncOnce()).locked).toBe(1);
+    expect((await a.engine.syncOnce()).locked).toBe(1);
+  });
+
+  it('counts the other devices whose files anyone can read, not its own', async () => {
+    const folder = new MemoryFolder();
+    await device(folder, 'b').engine.syncOnce();
+    await device(folder, 'locked').engine.syncOnce();
+    const a = device(folder, 'a', locking);
+    expect((await a.engine.syncOnce()).plain).toBe(1);
+    expect((await a.engine.syncOnce()).plain).toBe(1);
   });
 });

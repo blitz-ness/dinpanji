@@ -12,6 +12,8 @@ export interface SyncResult {
   skipped: { name: string; reason: string }[];
   /** Files sealed with a passphrase this device doesn't have, or with a different one. */
   locked: number;
+  /** Other devices whose files anyone who can open the folder can read. */
+  plain: number;
   /** How many devices have a file, this one included. */
   devices: number;
 }
@@ -39,13 +41,15 @@ interface Options {
 export function createSyncEngine({ store, device, transport, codec = plainCodec, now = Date.now }: Options): SyncEngine {
   const ownName = fileNameFor(device);
   const seen = new Map<string, string>();
+  /** How each file read so far was found. Kept between rounds, as an unchanged file is not read again. */
+  const found = new Map<string, 'locked' | 'plain' | 'sealed'>();
   let ownFile: RemoteFile | undefined;
   let lastWritten: string | undefined;
   let running: Promise<SyncResult> | undefined;
 
   async function round(): Promise<SyncResult> {
     const files = await transport.list();
-    const result: SyncResult = { merged: 0, wrote: false, skipped: [], locked: 0, devices: 0 };
+    const result: SyncResult = { merged: 0, wrote: false, skipped: [], locked: 0, plain: 0, devices: 0 };
     const devices = new Set<string>([device]);
 
     for (const file of files) {
@@ -65,6 +69,12 @@ export function createSyncEngine({ store, device, transport, codec = plainCodec,
       await mergeFile(file, result);
     }
     result.devices = devices.size;
+    for (const file of files) {
+      if (file.name === ownName) continue;
+      const how = found.get(file.id);
+      if (how === 'locked') result.locked += 1;
+      if (how === 'plain') result.plain += 1;
+    }
 
     const hashes = JSON.stringify(store.getMergeableContentHashes());
     if (hashes !== lastWritten || !ownFile) {
@@ -78,12 +88,17 @@ export function createSyncEngine({ store, device, transport, codec = plainCodec,
   }
 
   async function mergeFile(file: RemoteFile, result: SyncResult): Promise<void> {
+    found.delete(file.id);
     try {
-      const { content } = decodeEnvelope(await codec.decode(await transport.read(file.id)));
+      const text = await transport.read(file.id);
+      const { content } = decodeEnvelope(await codec.decode(text));
       store.applyMergeableChanges(content);
       result.merged += 1;
+      found.set(file.id, readEncryptedHeader(text) ? 'sealed' : 'plain');
     } catch (error) {
-      if (error instanceof Error && (error.name === 'LockedFileError' || error.name === 'WrongPassphraseError')) result.locked += 1;
+      if (error instanceof Error && (error.name === 'LockedFileError' || error.name === 'WrongPassphraseError')) {
+        found.set(file.id, 'locked');
+      }
       result.skipped.push({ name: file.name, reason: error instanceof Error ? error.message : String(error) });
     }
     // Remember the version even when it failed, so one broken file is not retried every few seconds.

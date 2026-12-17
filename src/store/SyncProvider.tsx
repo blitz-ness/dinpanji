@@ -19,12 +19,13 @@ import {
 
 import { useAppStore, useDeviceId } from './hooks';
 import { getLocal, setLocal } from './local';
-import { keyringCodec, unlockWith } from './lazyCrypto';
+import { keyringCodec, unlockWith, withRecoveryKey } from './lazyCrypto';
 import { getSecret, setSecret } from './secure';
 
 const TOKENS_KEY = 'googleTokens';
 const KEYRING_KEY = 'syncKeyring';
 const LAST_SYNC_KEY = 'lastSync';
+const NO_OTHERS = { locked: 0, plain: 0 };
 const REVOKE_ENDPOINT = 'https://oauth2.googleapis.com/revoke';
 
 export type SyncView =
@@ -41,9 +42,14 @@ export type SyncView =
       encrypted: boolean;
       /** How many device files this device can't open, because it lacks their passphrase. */
       locked: number;
+      /** How many other devices still write files anyone who can open the Drive can read. */
+      plain: number;
+      /** True when a recovery key was made for the passphrase in use. */
+      recovery: boolean;
     };
 
-export type PassphraseResult = 'ok' | 'wrong' | 'error';
+/** `recoveryKey` is there only when a new one was made. It is shown once and kept nowhere. */
+export type UnlockResult = { result: 'ok'; recoveryKey?: string } | { result: 'wrong' | 'error' };
 
 interface SyncContextValue {
   view: SyncView;
@@ -52,7 +58,11 @@ interface SyncContextValue {
   disconnect(): Promise<void>;
   syncNow(): void;
   /** Checks the passphrase against files already sealed, then encrypts this device's file with it. Slow by design. */
-  setPassphrase(passphrase: string): Promise<PassphraseResult>;
+  setPassphrase(passphrase: string): Promise<UnlockResult>;
+  /** The same, for someone who forgot the passphrase but kept the recovery key. */
+  enterRecoveryKey(text: string): Promise<UnlockResult>;
+  /** Makes a new recovery key for the passphrase in use; null when it couldn't be saved. */
+  makeRecoveryKey(): Promise<string | null>;
   /** Writes plain files again. Keys stay, so files other devices still seal can be read. */
   stopEncrypting(): Promise<void>;
 }
@@ -110,7 +120,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<SyncStatus | undefined>(undefined);
   const [lastSync, setLastSync] = useState<number | undefined>(() => Number(getLocal(LAST_SYNC_KEY)) || undefined);
   const [devices, setDevices] = useState<number | undefined>(undefined);
-  const [locked, setLocked] = useState(0);
+  const [others, setOthers] = useState(NO_OTHERS);
   const [keyring, setKeyring] = useState<Keyring | null | undefined>(undefined);
   const loop = useRef<SyncLoop | undefined>(undefined);
   const engineRef = useRef<SyncEngine | undefined>(undefined);
@@ -157,7 +167,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
           setLocal(LAST_SYNC_KEY, String(next.lastSync));
           if (next.result) {
             setDevices(next.result.devices);
-            setLocked(next.result.locked);
+            setOthers({ locked: next.result.locked, plain: next.result.plain });
           }
         }
         if (next.state === 'error' && needsSignIn(next.error)) {
@@ -198,7 +208,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     // Forget the passphrase's keys too; connecting again asks for it.
     await setSecret(KEYRING_KEY, null);
     setKeyring(null);
-    setLocked(0);
+    setOthers(NO_OTHERS);
     setTokens(null);
     setSignInAgain(false);
     setStatus(undefined);
@@ -217,27 +227,41 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 
   const saveKeyring = useCallback(async (next: Keyring | null) => {
     await setSecret(KEYRING_KEY, next ? JSON.stringify(next) : null);
-    setLocked(0);
+    setOthers(NO_OTHERS);
     setKeyring(next);
   }, []);
 
-  const setPassphrase = useCallback(
-    async (passphrase: string): Promise<PassphraseResult> => {
+  const unlock = useCallback(
+    async (kind: 'passphrase' | 'recoveryKey', text: string): Promise<UnlockResult> => {
       const engine = engineRef.current;
-      if (!engine) return 'error';
+      if (!engine) return { result: 'error' };
       try {
-        const sealed = await engine.sealedFiles();
-        const next = await unlockWith(passphrase, sealed);
-        if (next === 'wrong') return 'wrong';
+        const found = await unlockWith(kind, text, await engine.sealedFiles(), keyring?.keys);
+        if (found === 'wrong') return { result: 'wrong' };
         // Keep keys learned earlier, in case some old file still uses another salt.
-        await saveKeyring({ primary: next.primary, keys: { ...keyring?.keys, ...next.keys } });
-        return 'ok';
+        const next = { ...found, keys: { ...keyring?.keys, ...found.keys } };
+        const made = next.recovery ? undefined : await withRecoveryKey(next);
+        await saveKeyring(made?.keyring ?? next);
+        return { result: 'ok', recoveryKey: made?.recoveryKey };
       } catch {
-        return 'error';
+        return { result: 'error' };
       }
     },
     [keyring, saveKeyring],
   );
+  const setPassphrase = useCallback((text: string) => unlock('passphrase', text), [unlock]);
+  const enterRecoveryKey = useCallback((text: string) => unlock('recoveryKey', text), [unlock]);
+
+  const makeRecoveryKey = useCallback(async () => {
+    if (!keyring?.primary) return null;
+    try {
+      const made = await withRecoveryKey(keyring);
+      await saveKeyring(made.keyring);
+      return made.recoveryKey;
+    } catch {
+      return null;
+    }
+  }, [keyring, saveKeyring]);
 
   const stopEncrypting = useCallback(async () => {
     if (keyring) await saveKeyring({ primary: null, keys: keyring.keys });
@@ -258,9 +282,10 @@ export function SyncProvider({ children }: { children: ReactNode }) {
                 lastSync,
                 devices,
                 encrypted: Boolean(keyring?.primary),
-                locked,
+                recovery: Boolean(keyring?.recovery),
+                ...others,
               },
-    [clientId, tokens, signInAgain, status, lastSync, devices, keyring, locked],
+    [clientId, tokens, signInAgain, status, lastSync, devices, keyring, others],
   );
 
   const value = useMemo(
@@ -271,9 +296,11 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       disconnect,
       syncNow,
       setPassphrase,
+      enterRecoveryKey,
+      makeRecoveryKey,
       stopEncrypting,
     }),
-    [view, clientId, connect, disconnect, syncNow, setPassphrase, stopEncrypting],
+    [view, clientId, connect, disconnect, syncNow, setPassphrase, enterRecoveryKey, makeRecoveryKey, stopEncrypting],
   );
   return <SyncContext.Provider value={value}>{children}</SyncContext.Provider>;
 }

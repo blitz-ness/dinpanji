@@ -19,12 +19,24 @@ export function keyringCodec(keyring: Keyring): SyncCodec {
   };
 }
 
-export async function unlockWith(passphrase: string, sealedFiles: string[]): Promise<Keyring | 'wrong'> {
+/** Opens the sealed files with what was typed; `known` are the keys this device already has. */
+export async function unlockWith(
+  kind: 'passphrase' | 'recoveryKey',
+  text: string,
+  sealedFiles: string[],
+  known: Record<string, string> = {},
+): Promise<Keyring | 'wrong'> {
   const crypto = await loadCrypto();
   try {
-    return await crypto.unlock(passphrase, sealedFiles, randomBytes);
+    return kind === 'recoveryKey'
+      ? crypto.unlockWithRecoveryKey(text, sealedFiles)
+      : await crypto.unlock(text, sealedFiles, randomBytes, crypto.DEFAULT_KDF, known);
   } catch (error) {
     if (error instanceof crypto.WrongPassphraseError) return 'wrong';
     throw error;
   }
+}
+
+export async function withRecoveryKey(keyring: Keyring): Promise<{ keyring: Keyring; recoveryKey: string }> {
+  return (await loadCrypto()).addRecoveryKey(keyring, randomBytes);
 }

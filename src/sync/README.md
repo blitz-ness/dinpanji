@@ -14,7 +14,7 @@ Daily snapshots are in [ADR 8](../../docs/adr/0008-daily-snapshots.md).
 | `drive.ts` | Google Drive REST calls with plain `fetch` |
 | `tokens.ts` | Keeps a fresh Google access token |
 | `config.ts` | Reads the Google client ids set at build time |
-| `crypto.ts` | Optional passphrase encryption of sync files (Argon2id key, XChaCha20-Poly1305) |
+| `crypto.ts` | Optional passphrase encryption of sync files (Argon2id key, XChaCha20-Poly1305) and its recovery key |
 | `snapshots.ts` | Daily copies of the data on each device, the last 14 days, and restoring one |
 | `base64.ts` | Base64 and UTF-8 that work the same on Hermes, browsers and Node |
 | `memoryTransport.ts` | An in-memory folder for tests |

@@ -9,6 +9,7 @@ import { AccessibilityInfo, Animated, Modal, Platform, Pressable, StyleSheet, Te
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { cheerLook, type Cheer, type CheerEntrance } from '@/core/cheer/cheer';
+import { useLocked } from '@/store/appLock';
 import { usePet, usePetSettings } from '@/store/hooks';
 
 import { Emblem } from '../icons/Emblem';
@@ -24,6 +25,7 @@ const WHITE = '#FFFFFF';
 
 export function CheerScreen({ cheer, n, onClose }: { cheer: Cheer; n: number; onClose: () => void }) {
   const { t } = useTranslation();
+  const locked = useLocked();
   const { width, height } = useWindowDimensions();
   const reduced = useReducedMotion();
   const pet = usePet();
@@ -136,7 +138,7 @@ export function CheerScreen({ cheer, n, onClose }: { cheer: Cheer; n: number; on
   return small ? (
     body
   ) : (
-    <Modal visible transparent animationType="none" onRequestClose={close}>
+    <Modal visible={!locked} transparent animationType="none" onRequestClose={close}>
       {body}
     </Modal>
   );

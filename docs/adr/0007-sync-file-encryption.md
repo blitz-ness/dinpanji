@@ -1,6 +1,6 @@
 # 7. Sync file encryption
 
-Date: 2026-12-12. Status: accepted.
+Date: 2026-12-12. Status: accepted. ADR 65 adds a recovery key and a way to choose a new passphrase.
 
 ## Context
 
