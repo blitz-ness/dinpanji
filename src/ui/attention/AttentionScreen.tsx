@@ -7,6 +7,8 @@ import { addDays } from '@/core/dates';
 import { AreaStrings } from '@/i18n/AreaStrings';
 import { removeDistraction, setOffline } from '@/store/actions';
 import { useAppStore, useDistractions, useToday } from '@/store/hooks';
+import { workAppsSupported } from '@/work/workApps';
+import { AppLimits } from './AppLimits';
 import { Intention, OfflineNow, PullForm, useAttentionDay } from './AttentionParts';
 import { Button, Card, Screen, SectionTitle } from '@/ui/components';
 import { useFormat } from '@/ui/format';
@@ -35,6 +37,13 @@ function AttentionScreenBody() {
       <Card>
         <Intention today={today} day={day} always />
       </Card>
+
+      {workAppsSupported ? (
+        <>
+          <SectionTitle info={t('appLimits.info')}>{t('appLimits.title')}</SectionTitle>
+          <AppLimits />
+        </>
+      ) : null}
 
       <SectionTitle info={t('attention.offlineHint')}>{t('attention.offline')}</SectionTitle>
       <Card>

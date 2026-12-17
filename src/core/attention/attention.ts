@@ -2,7 +2,8 @@
  * Attention: a daily intention for phone time, an offline block, and a quick
  * note of what you were avoiding when you reached for a distraction
  * (Indistractable, Digital Minimalism, Stolen Focus). Nothing here watches
- * the phone; you say what you meant and how it went.
+ * the phone; you say what you meant and how it went. Limits for single apps
+ * are the one exception, and only for the apps you pick (see appLimits.ts).
  */
 import { addDays, isDayKey, type DayKey } from '../dates';
 

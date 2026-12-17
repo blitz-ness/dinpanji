@@ -13,6 +13,7 @@ change anything.
 - **Saving that happens by itself:** a short guide to setting it up at your bank, and a check at each month's look back.
 - **How closely to read:** mark a book to skim, read or study, each with its own questions.
 - **Proud of it?** Rate the work after a focus session and see how often you were proud of it.
+- **Limits for apps (Android):** choose how long an app may have in a day, and your phone tells you once when the time is used up, also while Sirel is closed. Nothing is blocked. It's under Attention.
 - **A shorter Reflect:** five parts show at first, and the rest are one tap away.
 - **Meet your pet:** when you start, it shows you in about 20 seconds what the app is for. Skip it any time.
 - **A tour of the app:** your pet takes you from page to page and points at the buttons. You can leave at any step, and watch or take both again under Settings, Help.

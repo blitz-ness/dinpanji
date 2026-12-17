@@ -21,6 +21,7 @@ import { WidgetSync } from '@/widgets/WidgetSync';
 // Background keepers with no screen of their own load after the first paint, so their code stays out of every page's first load.
 const ReminderSync = lazy(() => import('@/reminders/chunk').then((m) => ({ default: m.ReminderSync })));
 const LifeReminders = lazy(() => import('@/reminders/chunk').then((m) => ({ default: m.LifeReminders })));
+const AppLimitSync = lazy(() => import('@/reminders/chunk').then((m) => ({ default: m.AppLimitSync })));
 const HealthSync = lazy(() => import('@/health/HealthSync').then((m) => ({ default: m.HealthSync })));
 const WorkSync = lazy(() => import('@/work/WorkSync').then((m) => ({ default: m.WorkSync })));
 const PersonaKeeper = lazy(() => import('@/ui/persona/PersonaKeeper').then((m) => ({ default: m.PersonaKeeper })));
@@ -39,6 +40,7 @@ export default function RootLayout() {
             <Suspense fallback={null}>
               <ReminderSync />
               <LifeReminders />
+              <AppLimitSync />
               <HealthSync />
               <WorkSync />
               <SnapshotKeeper />

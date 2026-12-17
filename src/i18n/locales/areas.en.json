@@ -511,7 +511,7 @@
   },
   "attention": {
     "title": "Attention",
-    "intro": "Say how much phone time you mean to have, keep an hour offline, and when something pulls you away, note what you were avoiding. Nothing watches your phone; you say what you meant and how it went.",
+    "intro": "Say how much phone time you mean to have, keep an hour offline, and when something pulls you away, note what you were avoiding. You say what you meant and how it went. The only thing counted for you is the time in apps you set a limit for.",
     "limit": "Phone time I mean to have today",
     "setLimit": "Set an intention",
     "noLimit": "No intention",
@@ -2908,5 +2908,17 @@
     "hint": "A tenth of my pay, on the 2nd, to savings",
     "edit": "Change it",
     "line": "Moves by itself: {{text}}. Did it go through?"
+  },
+  "appLimits": {
+    "title": "Limits for apps",
+    "info": "Pick the apps that pull you in, and how long each may have in a day. Sirel tells you once when the time is used up, sometimes a few minutes late. It never blocks an app, and looks only at how long the apps you pick were open. The limits stay on this phone.",
+    "access": "To count an app's minutes, Sirel needs the phone's “usage access”. It sees how long an app was open and nothing inside it.",
+    "add": "Choose an app",
+    "which": "Which one pulls you in?",
+    "none": "No apps to show yet. They appear here after you've used them for a minute.",
+    "used": "{{used}} of {{limit}} today",
+    "allow": "Let Sirel tell me",
+    "noticeTitle": "{{app}}: {{time}} today",
+    "noticeBody": "That's the time you chose. What would you like to do now?"
   }
 }

@@ -115,6 +115,9 @@ your data.
   If you mark apps as work apps, it also reads when those apps were in front
   and keeps only each day's minutes in them. To help you choose, it shows the
   apps you used lately on the phone itself; that list is not kept or sent.
+  If you set limits for apps under Attention, the phone also looks at how long
+  those apps were open today, even while Sirel is closed, to tell you when the
+  time is used up. The limits and the times stay on the phone and don't sync.
 - **Vibration:** for a small tap when you check in.
 
 The app does not ask for your location, contacts, camera, microphone or files.
