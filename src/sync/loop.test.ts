@@ -8,6 +8,7 @@ const ok: SyncResult = {
   wrote: false,
   skipped: [],
   locked: 0,
+  ownLocked: false,
   plain: 0,
   devices: 1,
 };
@@ -26,6 +27,7 @@ function setup(syncOnce: () => Promise<SyncResult>) {
   const engine: SyncEngine = {
     syncOnce: vi.fn(syncOnce),
     sealedFiles: () => Promise.resolve([]),
+    startOver: () => undefined,
   };
   const loop = startSyncLoop({
     engine,

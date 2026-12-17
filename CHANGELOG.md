@@ -14,6 +14,7 @@ change anything.
 - **Life asks at the right time:** the app asks about your Life areas when it fits, on Today and as a notification on phones, at most three times a day. It learns from when you log, keeps working days and days off apart, waits for meetings to end and goes quiet when you ignore it. Turn it off under Settings, Areas.
 - **App lock (phones):** open Sirel with a 6-digit PIN, and with your fingerprint or face if you like. Turn it on under Settings, Your data and sync.
 - **Recovery key:** turning encryption on gives you a key to save. It opens your files if you forget the passphrase. If encryption is already on, you can make one now.
+- **Change the passphrase:** pick a new one without your files ever being unencrypted in between. A device that can't open its own encrypted file now waits for the passphrase instead of writing over it.
 - **Turn off encryption** any time. Your other devices tell you when one of them has stopped encrypting, and turning it on again lets you pick a new passphrase.
 - **Fixed:** a device joining encrypted sync stopped asking for the passphrase after about 15 seconds.
 - **Fixed:** on Android, the app kept asking for calendar access after you allowed it, so meetings were never read.

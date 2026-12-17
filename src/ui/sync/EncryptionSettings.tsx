@@ -52,18 +52,20 @@ function NewRecoveryKey({ value, onSaved }: { value: string; onSaved: () => void
 export function EncryptionSettings({
   encrypted,
   locked,
+  ownLocked,
   plain,
   recovery,
 }: {
   encrypted: boolean;
   locked: number;
+  ownLocked: boolean;
   plain: number;
   recovery: boolean;
 }) {
   const { t } = useTranslation();
   const colors = useColors();
   const f = useFormat();
-  const { setPassphrase, enterRecoveryKey, makeRecoveryKey, stopEncrypting } = useSync();
+  const { setPassphrase, changePassphrase, enterRecoveryKey, makeRecoveryKey, stopEncrypting, startOver } = useSync();
   const [open, setOpen] = useState(false);
   const [forgot, setForgot] = useState(false);
   const [first, setFirst] = useState('');
@@ -91,13 +93,23 @@ export function EncryptionSettings({
   async function submit() {
     setBusy(true);
     setError(undefined);
-    const answer = await (joining && forgot ? enterRecoveryKey(first) : setPassphrase(first));
+    const answer = await (joining && forgot ? enterRecoveryKey : encrypted && !joining ? changePassphrase : setPassphrase)(first);
     setBusy(false);
     if (answer.result === 'ok') {
       clear();
       setNewKey(answer.recoveryKey);
     } else {
-      setError(t(answer.result === 'error' ? 'encryption.failed' : forgot ? 'encryption.recoveryWrong' : 'encryption.wrong'));
+      setError(
+        t(
+          answer.result === 'error'
+            ? 'encryption.failed'
+            : answer.result === 'same'
+              ? 'encryption.same'
+              : forgot
+                ? 'encryption.recoveryWrong'
+                : 'encryption.wrong',
+        ),
+      );
     }
   }
 
@@ -113,6 +125,11 @@ export function EncryptionSettings({
   const stop = () =>
     void confirm(t('encryption.stopTitle'), t('encryption.stopBody'), t('encryption.stop'), t('common.cancel')).then((yes) => {
       if (yes) void stopEncrypting().catch(() => setError(t('encryption.stopFailed')));
+    });
+
+  const lost = () =>
+    void confirm(t('encryption.lostTitle'), t('encryption.lostBody'), t('encryption.lostYes'), t('common.cancel')).then((yes) => {
+      if (yes) startOver();
     });
 
   if (newKey) return <NewRecoveryKey value={newKey} onSaved={() => setNewKey(undefined)} />;
@@ -158,7 +175,7 @@ export function EncryptionSettings({
       ) : null}
       <Button
         kind="primary"
-        label={joining ? t('encryption.unlock') : t('encryption.turnOn')}
+        label={t(joining ? 'encryption.unlock' : encrypted ? 'encryption.change' : 'encryption.turnOn')}
         onPress={() => void submit()}
         disabled={busy || tooShort || mismatch}
       />
@@ -176,6 +193,7 @@ export function EncryptionSettings({
       ) : (
         <Button kind="quiet" label={t('common.cancel')} onPress={clear} disabled={busy} />
       )}
+      {ownLocked ? <Button kind="quiet" label={t('encryption.lost')} onPress={lost} disabled={busy} /> : null}
     </View>
   );
 
@@ -185,13 +203,18 @@ export function EncryptionSettings({
         <Text style={body}>{t('encryption.on')}</Text>
         {joining ? (
           <>
-            <Text style={warning}>{t('encryption.otherPassphrase', { count: locked, n: f.number(locked) })}</Text>
+            <Text style={warning}>
+              {ownLocked ? t('encryption.ownLocked') : t('encryption.otherPassphrase', { count: locked, n: f.number(locked) })}
+            </Text>
             {form}
           </>
+        ) : open ? (
+          form
         ) : (
           <>
             {plain > 0 ? <Text style={muted}>{t('encryption.othersPlain', { count: plain, n: f.number(plain) })}</Text> : null}
             <Text style={muted}>{t(recovery ? 'encryption.recoveryHave' : 'encryption.recoveryNone')}</Text>
+            <Button label={t('encryption.change')} onPress={() => setOpen(true)} disabled={busy} />
             <Button
               label={t(recovery ? 'encryption.recoveryNew' : 'encryption.recoveryMake')}
               onPress={() => void remake()}
@@ -212,7 +235,11 @@ export function EncryptionSettings({
   return (
     <Card>
       <Text style={joining ? warning : body}>
-        {joining ? t('encryption.locked', { count: locked, n: f.number(locked) }) : t('encryption.offBody')}
+        {ownLocked
+          ? t('encryption.ownLocked')
+          : joining
+            ? t('encryption.locked', { count: locked, n: f.number(locked) })
+            : t('encryption.offBody')}
       </Text>
       {open || joining ? form : <Button label={t('encryption.start')} onPress={() => setOpen(true)} />}
     </Card>

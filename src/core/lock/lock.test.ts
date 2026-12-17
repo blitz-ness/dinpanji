@@ -21,10 +21,13 @@ describe('app lock', () => {
   });
 
   it('asks again after a minute away, not for a quick switch', () => {
-    expect(shouldLock(null, 5)).toBe(false);
-    expect(shouldLock(1000, 1000 + GRACE_MS - 1)).toBe(false);
-    expect(shouldLock(1000, 1000 + GRACE_MS)).toBe(true);
-    expect(shouldLock(1000, 999)).toBe(true);
+    const at = (wall: number, steady = wall) => ({ wall, steady });
+    expect(shouldLock(null, at(5))).toBe(false);
+    expect(shouldLock(at(1000), at(1000 + GRACE_MS - 1))).toBe(false);
+    expect(shouldLock(at(1000), at(1000 + GRACE_MS))).toBe(true);
+    expect(shouldLock(at(1000), at(999))).toBe(true);
+    // The phone's clock set back to just after the app was left.
+    expect(shouldLock(at(1000), at(2000, 1000 + GRACE_MS))).toBe(true);
   });
 
   it('reads saved tries and ignores damaged ones', () => {

@@ -1,6 +1,7 @@
 package app.dinpanji.appcover
 
 import android.os.Build
+import android.os.SystemClock
 import android.view.WindowManager
 import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
@@ -27,5 +28,8 @@ class AppCoverModule : Module() {
         }
       }
     }.runOnQueue(Queues.MAIN)
+
+    // Milliseconds since the phone started, asleep or not. Unlike the clock, nobody can set it back.
+    Function("uptime") { SystemClock.elapsedRealtime().toDouble() }
   }
 }

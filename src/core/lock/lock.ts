@@ -46,7 +46,15 @@ export function waitLeft(tries: Tries, now: number): number {
   return Math.min(wait, Math.max(0, tries.last + wait - now));
 }
 
-/** Whether to ask again, for an app that went to the background at `leftAt`. */
-export function shouldLock(leftAt: number | null, now: number): boolean {
-  return leftAt !== null && (now - leftAt >= GRACE_MS || now < leftAt);
+/** The phone's clock, which anyone holding it can change, and one that only runs forward. Both in milliseconds. */
+export interface Moment {
+  wall: number;
+  steady: number;
+}
+
+/** Whether to ask again, for an app that went to the background at `leftAt`. Either clock is enough. */
+export function shouldLock(leftAt: Moment | null, now: Moment): boolean {
+  if (!leftAt) return false;
+  const away = now.wall - leftAt.wall;
+  return away >= GRACE_MS || away < 0 || now.steady - leftAt.steady >= GRACE_MS;
 }

@@ -20,14 +20,17 @@ People asked to protect the app with a PIN, a password or a fingerprint. These g
 
 **Turning encryption off** still works one device at a time. An encrypted device now says when another one writes plain files. It never follows on its own, because a plain file in Drive could be put there by anyone with access, and that must not switch encryption off.
 
-**A new passphrase.** Turning encryption on while the only sealed files are ones this device can already open starts a new salt. The other devices then ask for the new passphrase.
+**A new passphrase.** Change the passphrase goes straight from the old key to a new one with a new salt and a new recovery key, so nothing is written in the open in between. The other devices then ask for the new passphrase, and keep writing with the old key until they get it.
+
+**A sealed file of its own is never written over.** A device that can't open its own file (sync was stopped and connected again, or a new tab on the web, where the key lasts as long as the tab) waits for the passphrase. Writing would put everything in the open. Someone who lost both secrets can choose to start over. A failed read of the keys or of that file stops the round for the same reason.
 
 ## Trade-offs
 
-- The app lock doesn't encrypt the database on the phone. The system's own storage encryption does that. It also doesn't hide habit names in notifications or the widget.
+- The app lock doesn't encrypt the database on the phone. The system's own storage encryption does that. Reminders and the widget still show habits and the person's own words, and habits can be ticked off there without the PIN.
 - Anyone who knows the phone's screen lock can turn the app lock off.
 - If the screen lock is taken off after the app was last open, and someone else adds a new one before the app sees it missing, theirs still counts.
-- Moving the phone's clock forward skips a wait.
+- Moving the phone's clock forward skips a wait. Setting it back doesn't stretch the minute away on Android, where the time since the phone started is checked too. On an iPhone that slept it still can, for someone who knows to within a minute when the app was left.
+- The recovery part and the key settings in a sealed file are not authenticated. Someone who can write to the Drive can break recovery or make the passphrase fail for new files, as they could by deleting the files, but they can't read anything.
 - No lock on the web: the browser's own tools can read a page's storage, so a PIN there would only look safe.
-- Making a new recovery key doesn't cancel an older one that is still in another device's file. Turning encryption off and on with a new passphrase does, for files written from then on; Drive may keep older revisions for 30 days.
+- Making a new recovery key doesn't cancel an older one that is still in another device's file. Changing the passphrase does, for files each device writes after it got the new one; Drive may keep older revisions for 30 days.
 - Whoever has the recovery key and access to the Drive can read the data.

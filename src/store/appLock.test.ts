@@ -2,6 +2,9 @@ import { sha256 } from '@noble/hashes/sha2.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const secrets = new Map<string, string>();
+const movable = new Set<string>();
+const keystore = { broken: false };
+let uptime = 0;
 const local = new Map<string, string>();
 const listeners = new Set<(state: string) => void>();
 const appState = (state: string) => listeners.forEach((tell) => tell(state));
@@ -10,9 +13,18 @@ const phone = { level: 3, success: true, asked: [] as unknown[] };
 vi.mock('react-native', () => ({
   AppState: { addEventListener: (_kind: string, tell: (state: string) => void) => void listeners.add(tell) },
 }));
+vi.mock('expo', () => ({ requireOptionalNativeModule: () => ({ uptime: () => uptime }) }));
 vi.mock('./secure', () => ({
   getSecret: async (key: string) => secrets.get(key) ?? null,
-  setSecret: async (key: string, value: string | null) => void (value === null ? secrets.delete(key) : secrets.set(key, value)),
+  readSecret: async (key: string) => {
+    if (keystore.broken) throw new Error('keystore');
+    return secrets.get(key) ?? null;
+  },
+  setSecret: async (key: string, value: string | null, thisPhoneOnly = false) => {
+    if (value === null) secrets.delete(key);
+    else secrets.set(key, value);
+    if (value !== null && !thisPhoneOnly) movable.add(key);
+  },
 }));
 vi.mock('./local', () => ({
   getLocal: (key: string) => local.get(key) ?? null,
@@ -42,6 +54,9 @@ async function start() {
 
 beforeEach(() => {
   secrets.clear();
+  movable.clear();
+  keystore.broken = false;
+  uptime = 0;
   local.clear();
   Object.assign(phone, { level: 3, success: true, asked: [] });
   vi.useFakeTimers({ now: 1_000_000 });
@@ -161,5 +176,44 @@ describe('app lock', () => {
     vi.advanceTimersByTime(60_000);
     appState('active');
     expect(lock.lockState()).toMatchObject({ covered: false, locked: true });
+  });
+
+  it('forgets the fingerprint too once the phone lock was taken off', async () => {
+    const lock = await start();
+    await lock.setPin('123456');
+    lock.setBiometric(true);
+    phone.level = 0;
+    const next = await start();
+    expect(next.lockState().biometric).toBe(true);
+    next.unlockApp();
+    await vi.waitFor(() => expect(next.lockState().biometric).toBe(false));
+    // Someone else's lock and finger added now must not open it.
+    phone.level = 3;
+    expect((await start()).lockState()).toMatchObject({ locked: true, biometric: false });
+  });
+
+  it('locks after a minute even when the clock was set back', async () => {
+    const lock = await start();
+    await lock.setPin('123456');
+    appState('background');
+    uptime = 4 * 60 * 60_000;
+    vi.setSystemTime(Date.now() + 1000);
+    appState('active');
+    expect(lock.lockState().locked).toBe(true);
+  });
+
+  it("doesn't take a storage error for a lost PIN", async () => {
+    const lock = await start();
+    await lock.setPin('123456');
+    keystore.broken = true;
+    await expect(lock.checkPin('123456')).rejects.toThrow('keystore');
+  });
+
+  it('keeps its secrets out of backups that move to another phone', async () => {
+    const lock = await start();
+    await lock.setPin('123456');
+    await lock.checkPin('000000');
+    expect(secrets.size).toBe(3);
+    expect([...movable]).toEqual([]);
   });
 });

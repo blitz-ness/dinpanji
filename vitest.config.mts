@@ -17,7 +17,7 @@ export default defineConfig({
       'src/work/**/*.test.ts',
       'plugins/**/*.test.ts',
       'scripts/**/*.test.ts',
-      'src/ui/tokens.test.ts',
+      'src/ui/*.test.ts',
       'desktop/src/**/*.test.ts',
     ],
     environment: 'node',

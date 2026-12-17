@@ -12,7 +12,7 @@ ADR 2 promised optional encryption of the sync files in Drive. Anyone who can op
 
 **Key.** Argon2id with OWASP's setting (19 MiB, 2 passes, 1 lane) turns the passphrase (Unicode NFKC-normalised) and a 16-byte random salt into a 32-byte key. It takes a few seconds on a phone, once per device; the key is then kept in the system keystore (`syncKeyring` in expo-secure-store; sessionStorage on the web), never in Drive and never synced.
 
-**File.** A sealed file is JSON: `{"format":"dinpanji-encrypted","version":1,"kdf":{"salt","m","t","p"},"nonce","data"}`. `data` is the plain sync file (ADR 6) sealed with a fresh 24-byte random nonce; the associated data `dinpanji-encrypted:1:<salt>` binds the header to the ciphertext. The KDF settings travel in the file, so a later change of cost still opens old files.
+**File.** A sealed file is JSON: `{"format":"dinpanji-encrypted","version":1,"kdf":{"salt","m","t","p"},"nonce","data"}`. `data` is the plain sync file (ADR 6) sealed with a fresh 24-byte random nonce; the associated data `dinpanji-encrypted:1:<salt>` binds the salt to the ciphertext. The KDF settings travel in the file, so a later change of cost still opens old files.
 
 **Joining.** The first device to turn encryption on picks the salt. When another device enters the passphrase, it is checked against every sealed file already in the folder, so a typo is caught before anything is written, and the device adopts the existing salt. The keyring keeps a key per salt, so two devices that set up separately with the same passphrase still sync.
 
@@ -25,6 +25,6 @@ ADR 2 promised optional encryption of the sync files in Drive. Anyone who can op
 ## Trade-offs
 
 - A forgotten passphrase cannot be recovered. The data stays on each device; only the Drive copies are unreadable, and they can be replaced by turning encryption off and on with a new passphrase on every device.
-- Changing the passphrase is not offered yet; turning encryption off, then on with a new passphrase, does it.
-- A device that reinstalls without the passphrase writes a plain file of its own (small, and only its new data) until the passphrase is entered. Drive may keep older revisions of a file for 30 days.
+- Changing the passphrase was not offered at first. ADR 65 adds it.
+- Corrected by ADR 65: a device never writes a plain file over its own sealed one. A device that reinstalls without the passphrase writes a plain file of its own (small, and only its new data) until the passphrase is entered. Drive may keep older revisions of a file for 30 days.
 - File names, sizes and times stay visible; only the content is hidden.

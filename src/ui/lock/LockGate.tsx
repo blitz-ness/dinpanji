@@ -1,14 +1,10 @@
-import { requireOptionalNativeModule } from 'expo';
 import { useEffect, type ReactNode } from 'react';
 import { Keyboard, StyleSheet, View } from 'react-native';
 
-import { useAppLock } from '@/store/appLock';
+import { nativeCover, useAppLock } from '@/store/appLock';
 
 import { useColors } from '../theme';
 import { LockScreen } from './LockScreen';
-
-/** Android takes its app switcher picture before the cover below is drawn, so it is told not to. See modules/app-cover. */
-const nativeCover = requireOptionalNativeModule<{ cover(on: boolean): Promise<void> }>('SirelAppCover');
 
 /**
  * Keeps the app behind its lock. The pages stay mounted but hidden, so nothing half-typed is lost.
@@ -18,6 +14,7 @@ const nativeCover = requireOptionalNativeModule<{ cover(on: boolean): Promise<vo
 export function LockGate({ children }: { children: ReactNode }) {
   const colors = useColors();
   const { on, locked, covered } = useAppLock();
+  // Android takes its app switcher picture before the cover below is drawn, so it is told not to.
   useEffect(() => void nativeCover?.cover(on).catch(() => undefined), [on]);
   useEffect(() => {
     if (locked) Keyboard.dismiss();

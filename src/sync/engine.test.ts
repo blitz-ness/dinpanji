@@ -187,4 +187,46 @@ describe('what other devices do with their files', () => {
     expect((await a.engine.syncOnce()).plain).toBe(1);
     expect((await a.engine.syncOnce()).plain).toBe(1);
   });
+
+  it('never writes over its own file while that is locked, unless told to start over', async () => {
+    const folder = new MemoryFolder();
+    const id = folder.put(fileNameFor('locked'), '{"device":"locked","sealed":true}');
+    const back = device(folder, 'locked', locking);
+    back.store.setValue('petName', 'Moss');
+    for (let round = 0; round < 2; round += 1) {
+      expect(await back.engine.syncOnce()).toMatchObject({ wrote: false, locked: 1, ownLocked: true });
+    }
+    expect(await folder.transport().read(id)).toContain('sealed');
+    back.engine.startOver();
+    expect(await back.engine.syncOnce()).toMatchObject({ wrote: true, locked: 0, ownLocked: false });
+    expect(await folder.transport().read(id)).toContain('Moss');
+  });
+
+  it('reads a file again after the connection dropped, and leaves its own alone until then', async () => {
+    const folder = new MemoryFolder();
+    const before = device(folder, 'a');
+    before.store.setValue('petName', 'Moss');
+    await before.engine.syncOnce();
+    await device(folder, 'b').engine.syncOnce();
+    const transport = folder.transport();
+    const offline = { own: true, other: true };
+    const [own, other] = folder.list().map((file) => file.id);
+    const store = createMergeableStore('a');
+    const engine = createSyncEngine({
+      store,
+      device: 'a',
+      transport: {
+        ...transport,
+        read: (id) =>
+          (id === own && offline.own) || (id === other && offline.other) ? Promise.reject(new Error('offline')) : transport.read(id),
+      },
+    });
+    await expect(engine.syncOnce()).rejects.toThrow('offline');
+    expect(folder.list()[0]!.version).toBe('1');
+    offline.own = false;
+    expect((await engine.syncOnce()).skipped).toHaveLength(1);
+    expect(store.getValue('petName')).toBe('Moss');
+    offline.other = false;
+    expect((await engine.syncOnce()).merged).toBe(1);
+  });
 });
