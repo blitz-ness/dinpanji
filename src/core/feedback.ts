@@ -1,5 +1,10 @@
 /** Links from the app to the project's public pages on GitHub. */
 export const REPO_URL = 'https://github.com/blitz-ness/sirel';
+/** Who makes Sirel, as their public GitHub profile has it. */
+export const MAKER = { name: 'Md. Aynul Hasan Nahid', url: 'https://github.com/blitz-ness' } as const;
+/** Their profile picture as it is now. The day is there so a phone that kept an old copy asks again. */
+export const makerPhotoUrl = (day: string) => `${MAKER.url}.png?size=288&day=${day}`;
+export const LICENCE_URL = `${REPO_URL}/blob/main/LICENSE`;
 export const PRIVACY_URL = `${REPO_URL}/blob/main/PRIVACY.md`;
 export const BETA_GUIDE_URL = `${REPO_URL}/blob/main/docs/beta-testing.md`;
 

@@ -182,7 +182,8 @@
     "remindersOnlyPhone": "Reminders work in the phone app.",
     "profile": "Your persona",
     "intro": "Watch the intro",
-    "tour": "Take the tour"
+    "tour": "Take the tour",
+    "credits": "Credits"
   },
   "reminders": {
     "channel": "Habit reminders",

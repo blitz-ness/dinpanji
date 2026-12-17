@@ -2915,5 +2915,20 @@
     "allow": "Let Sirel tell me",
     "noticeTitle": "{{app}}: {{time}} today",
     "noticeBody": "That's the time you chose. What would you like to do now?"
+  },
+  "credits": {
+    "made": "Designed and built by",
+    "say": "Meet the person who planted me!",
+    "profile": "See their work on GitHub",
+    "code": "Look inside Sirel",
+    "codeHint": "The whole app is open. Read it, learn from it or help out.",
+    "licence": "Licence",
+    "thanks": "With thanks to",
+    "books": "Book titles and authors",
+    "voiceEn": "The pet's English voice",
+    "voiceBn": "The pet's Bangla voice",
+    "with": "Made with",
+    "also": "Also {{names}}",
+    "marks": "The logos belong to their owners, who have no part in Sirel."
   }
 }

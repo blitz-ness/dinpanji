@@ -56,7 +56,7 @@ your data.
 
 - No account with us, no ads, no analytics, no crash reporting and no
   tracking of any kind.
-- Without sync, the app talks to the internet for only the two things below.
+- Without sync, the app talks to the internet for only the three things below.
   With sync on, it also signs in to Google, copies your account's name and
   picture, and reads and writes its own sync files.
 - **Book names:** while you type a book's name on the Reading page, what you
@@ -69,6 +69,9 @@ your data.
   list of releases. The request holds nothing about you or your data, though
   GitHub sees your IP address, as any website does. Turn the daily check off
   in Settings.
+- **The Credits page:** opening it loads the maker's profile picture from
+  GitHub. The request holds nothing about you or your data, though GitHub sees
+  your IP address, as any website does.
 
 ## Permissions on Android
 

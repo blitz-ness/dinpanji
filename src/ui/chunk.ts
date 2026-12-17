@@ -8,6 +8,7 @@ export { forgetGooglePhoto, loadGooglePhoto } from './avatar/store';
 export { GardenBody as Garden, LifeSky } from './nav/Garden';
 export { PetBody, PetHome } from './nav/PetBody';
 export { SettingsMenu } from './nav/SettingsMenu';
+export { CreditsScreen } from './settings/CreditsScreen';
 export { NewHabit } from './NewHabit';
 export { default as ProfileScreen, dailyLearning, HealthScreen } from './persona/ProfileScreen';
 export { default as Welcome } from './persona/Welcome';
