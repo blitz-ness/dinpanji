@@ -138,7 +138,7 @@ export function useSpin({
   return { spots, plants: drawn.plants, turn, reduced, handlers };
 }
 
-export function Planet({ spin, radius: r }: { spin: ReturnType<typeof useSpin>; radius: number }) {
+export function Planet({ spin, radius: r }: { spin: Omit<ReturnType<typeof useSpin>, 'handlers'>; radius: number }) {
   const { spots, plants, turn, reduced } = spin;
   return (
     <View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden aria-hidden>

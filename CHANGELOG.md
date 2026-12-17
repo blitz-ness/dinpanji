@@ -15,7 +15,7 @@ change anything.
 - **Proud of it?** Rate the work after a focus session and see how often you were proud of it.
 - **Limits for apps (Android):** choose how long an app may have in a day, and your phone tells you once when the time is used up, also while Sirel is closed. Nothing is blocked. It's under Attention.
 - **A shorter Reflect:** five parts show at first, and the rest are one tap away.
-- **Meet your pet:** when you start, it shows you in about 20 seconds what the app is for. Skip it any time.
+- **Meet your pet:** when you start, a 16-second animated clip shows it waking up, running past its first habits and growing with them. Skip it any time.
 - **A tour of the app:** your pet takes you from page to page and points at the buttons. You can leave at any step, and watch or take both again under Settings, Help.
 - **Today in order:** habits are grouped into morning, afternoon, evening and any time, and follow the time of their first reminder.
 - **Turn the planet:** swipe left or right to spin it to another habit, or use the arrows beside it. This replaces Not now.

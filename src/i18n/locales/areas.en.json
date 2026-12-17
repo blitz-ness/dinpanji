@@ -2681,35 +2681,28 @@
     "skip": "Skip",
     "next": "Next",
     "done": "Got it",
-    "part": "Part {{n}} of {{total}}",
     "tourYes": "Show me around",
     "tourNo": "I'll find my own way",
     "firstHabit": "Pick my first habit",
     "intro": {
       "hello": {
         "noName": "Hi, I'm your companion!",
-        "title": "Hi, I'm {{name}}!",
-        "line": "I start as a seed. Let's grow together."
+        "title": "Hi, I'm {{name}}!"
       },
       "habit": {
-        "title": "One small habit",
-        "line": "Tap once when it's done. On a hard day, the tiny version counts too."
+        "title": "One small habit"
       },
       "grow": {
-        "title": "I grow with you",
-        "line": "Each day you do something, I get a little bigger. Miss a day and nothing is lost."
+        "title": "I grow with you"
       },
       "areas": {
-        "title": "Room for the rest of life",
-        "line": "Sleep, plans, focus, reading, money, people. Open only what you need."
+        "title": "Room for the rest of life"
       },
       "yours": {
-        "title": "Your notes stay yours",
-        "line": "On your device, and in your own Google Drive if you want them on your other devices."
+        "title": "Your notes stay yours"
       },
       "ready": {
-        "title": "Shall I show you around?",
-        "line": "It takes less than a minute."
+        "title": "Shall I show you around?"
       }
     },
     "tour": {

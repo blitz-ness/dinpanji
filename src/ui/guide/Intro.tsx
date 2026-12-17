@@ -1,225 +1,332 @@
 /**
- * The intro: the pet shows in six short scenes what the app is for. It moves on by itself like a
- * story and can be skipped at any moment. With reduced motion, or a screen reader on, it waits for
- * the button instead.
+ * The intro: a short clip the pet plays on its own planet, from a sleeping seed to a full life. It
+ * runs by itself on one clock and can be skipped at any moment. With reduced motion, or a screen
+ * reader on, it shows the same scenes as still pictures and waits for the button. See ADR 76.
  */
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, Animated, Easing, Modal, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { SCENE_MS, SCENES, type SceneKey } from '@/core/guide/guide';
-import type { PetStageId } from '@/core/pet';
-import type { PetAct } from '@/core/pet/acts';
+import { CLIP_MS, CUES, momentAt, STILLS, track, type Move } from '@/core/guide/clip';
 import { usePetSettings } from '@/store/hooks';
 
 import { Button } from '../components';
-import { useFormat } from '../format';
+import { Shower } from '../cheer/Shower';
 import { Emblem } from '../icons/Emblem';
 import { useReducedMotion } from '../motion';
 import { Pet } from '../pet/Pet';
-import { Path, Svg } from '../pet/svg';
-import { maxContentWidth, minTouchTarget, radius, space, type, type Sky } from '../tokens';
+import { Circle, Ellipse, G, Path, Svg } from '../pet/svg';
+import { maxContentWidth, minTouchTarget, radius, space, type, world } from '../tokens';
+import { Planet } from '../world/Planet';
 import { SkyBack } from '../world/SkyBack';
 
 const WHITE = '#FFFFFF';
-const LOOK: Record<SceneKey, { sky: Sky; stages: readonly PetStageId[]; act: PetAct }> = {
-  hello: { sky: 'dawn', stages: ['seed', 'hatchling'], act: 'wave' },
-  habit: { sky: 'day', stages: ['hatchling'], act: 'cheer' },
-  grow: { sky: 'day', stages: ['hatchling', 'sprout', 'young', 'adult'], act: 'bounce' },
-  areas: { sky: 'dusk', stages: ['young'], act: 'look' },
-  yours: { sky: 'night', stages: ['young'], act: 'hug' },
-  ready: { sky: 'night', stages: ['hatchling'], act: 'dance' },
-};
 const AREAS = ['😴', '📝', '🎯', '📚', '💰', '🤝'];
-const HABITS = ['💧', '🚶', '📚'];
+const BEAD = 52;
+const HABITS = ['💧', '🚶', '📚'].map((emoji, i) => ({ id: String(i), emoji, angle: i * 60 }));
+const SPOTS = HABITS.map(({ id, angle }) => ({ id, angle }));
 
-/** Grows into place after `delay`. With reduced motion it is simply there. */
-function Pop({ delay, still, children }: { delay: number; still: boolean; children: ReactNode }) {
-  const [scale] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    if (still) {
-      scale.setValue(1);
-      return;
-    }
-    const grow = Animated.spring(scale, { toValue: 1, delay, friction: 6, tension: 80, useNativeDriver: true });
-    grow.start();
-    return () => grow.stop();
-  }, [delay, scale, still]);
-  return <Animated.View style={{ transform: [{ scale }] }}>{children}</Animated.View>;
+/** Everything that moves, as values on the one clock. `w` and `h` are the screen, `size` the pet. */
+function makeMoves(clock: Animated.Value, w: number, h: number, size: number, r: number) {
+  const on = (start: number, ...moves: Move[]) => clock.interpolate({ ...track(start, moves), extrapolate: 'clamp' });
+  const turn = (start: number, ...moves: Move[]) => {
+    const { inputRange, outputRange } = track(start, moves);
+    return clock.interpolate({ inputRange, outputRange: outputRange.map((d) => `${d}deg`), extrapolate: 'clamp' });
+  };
+  // Far away, the planet and the pet on it fit inside the ring of areas.
+  const ring = Math.min(w * 0.37, 160, h * 0.19);
+  const far = (ring * 0.46) / r;
+  const farPet = (ring * 0.72) / (size * far);
+  const top = h * 0.64;
+  const middle = h * 0.56;
+  return {
+    ring,
+    top,
+    middle,
+    dawn: on(0, [1200, 2600, 1], [12_700, 13_500, 0], [15_200, 16_000, 1]),
+    day: on(0, [3500, 4700, 1], [9900, 10_900, 0]),
+    sun: on(h * 0.4, [2300, 4600, 0], [9500, 10_700, h * 0.4], [15_300, 16_400, 0, 'pop']),
+    sunSeen: on(0, [2000, 2800, 1], [9900, 10_700, 0], [15_200, 15_300, 1, 'linear']),
+    cloud: on(-w, [0, 1000, 0], [1600, 3200, w]),
+    drop: on(0, [1100, 1500, 1, 'fall']),
+    dropSeen: on(0, [1080, 1100, 1, 'linear'], [1490, 1500, 0, 'linear']),
+    drift: on(0, [3600, CLIP_MS, 1, 'linear']),
+    // Habit by habit under the running pet, then slowly round while it is far away.
+    roll: on(95, [3900, 5000, 17], [6100, 7100, -43], [8100, 9100, -103], [10_200, 16_200, -395]),
+    away: on(1, [10_200, 11_200, far], [15_300, 16_200, 1]),
+    down: on(0, [10_200, 11_200, middle + ring * 0.36 - r * far - top], [15_300, 16_200, 0]),
+    pet: on(
+      1,
+      [2100, 2110, 0.75, 'linear'],
+      [2110, 2500, 1, 'pop'],
+      [5300, 5310, 0.82, 'linear'],
+      [5310, 5700, 1, 'pop'],
+      [7300, 7310, 0.82, 'linear'],
+      [7310, 7700, 1, 'pop'],
+      [9300, 9310, 0.82, 'linear'],
+      [9310, 9700, 1, 'pop'],
+      [10_200, 11_200, farPet],
+      [15_300, 16_200, 1],
+    ),
+    orbit: turn(-30, [10_500, 15_600, 60, 'linear']),
+    upright: turn(30, [10_500, 15_600, -60, 'linear']),
+    beads: AREAS.map((_, i) => on(0, [10_900 + i * 180, 11_300 + i * 180, 1, 'pop'], [15_100, 15_400, 0])),
+    // The phone comes down around everything, and at the end the pet's world comes out of it again.
+    inside: on(1, [13_000, 13_800, 0.72], [15_300, 16_000, 1]),
+    phone: on(3, [13_000, 13_800, 1], [15_300, 16_000, 3]),
+    phoneSeen: on(0, [13_000, 13_300, 1], [15_300, 15_550, 0]),
+    lock: on(0, [13_900, 14_300, 1, 'pop'], [15_100, 15_300, 0]),
+  };
 }
 
-function Tick() {
+function Cloud({ size }: { size: number }) {
   return (
-    <View style={styles.tick}>
-      <Svg width={16} height={16} viewBox="0 0 24 24">
-        <Path d="M5 13l5 5 9-11" stroke={WHITE} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      </Svg>
-    </View>
+    <Svg width={size} height={size * 0.55} viewBox="0 0 120 66">
+      <G>
+        <Ellipse cx={60} cy={50} rx={56} ry={16} fill={WHITE} />
+        <Circle cx={44} cy={32} r={24} fill={WHITE} />
+        <Circle cx={76} cy={36} r={19} fill={WHITE} />
+      </G>
+    </Svg>
   );
 }
 
-/** The pet and what it shows in one scene. Mounted afresh for each, so its timers start over. */
-function Stage({ scene, still, size }: { scene: SceneKey; still: boolean; size: number }) {
+/** The pictures. Says nothing to a screen reader: the line above does. */
+function Film({ clock, at, still }: { clock: Animated.Value; at: number; still: boolean }) {
   const settings = usePetSettings();
-  const { stages, act } = LOOK[scene];
-  const [at, setAt] = useState(0);
-  const last = stages.length - 1;
-  const stage = stages[still ? last : at]!;
-  useEffect(() => {
-    if (still || at >= last) return;
-    const id = setTimeout(() => setAt(at + 1), 900);
-    return () => clearTimeout(id);
-  }, [at, last, still]);
-  // The act plays once the pet is there, and again each time it has grown.
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    const id = setTimeout(() => setN((v) => v + 1), 350);
-    return () => clearTimeout(id);
-  }, [at]);
-  const ring = size * 0.74;
+  const { width: w, height: h } = useWindowDimensions();
+  const size = Math.min(200, h * 0.25);
+  const r = Math.min(250, Math.max(190, w * 0.56));
+  const m = useMemo(() => makeMoves(clock, w, h, size, r), [clock, h, r, size, w]);
+  const now = momentAt(at);
+  // An act between two cues is over; the pet then does small things of its own.
+  const cue = now.act ? { act: now.act, n: now.n } : undefined;
+  const plants = useMemo(() => HABITS.map(({ id, emoji }, i) => ({ id, emoji, done: i < now.done })), [now.done]);
+  const wide = (m.ring * 2 + BEAD) * 0.72 + 40;
+  const phone = { width: wide, height: wide * 1.5 };
+  const home = { top: m.top, left: w / 2 - r };
   return (
     <View
-      style={[styles.stage, { height: size * 1.7 }]}
+      style={[StyleSheet.absoluteFill, styles.clip]}
+      pointerEvents="none"
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
       aria-hidden
     >
-      <View style={[styles.halo, { width: size * 1.2, height: size * 1.2 }]} />
-      {settings.hidden ? (
-        <Emblem emoji="🌱" size={size * 0.7} />
-      ) : (
-        <Pet stage={stage} mood="happy" color={settings.color} traits={[]} size={size} cue={{ act, n }} />
-      )}
-      {scene === 'areas'
-        ? AREAS.map((emoji, i) => {
-            const a = (i / AREAS.length) * 2 * Math.PI - Math.PI / 2;
+      <SkyBack sky="night" />
+      <Animated.View style={[StyleSheet.absoluteFill, { opacity: m.dawn }]}>
+        <SkyBack sky="dawn" orb={false} />
+      </Animated.View>
+      <Animated.View style={[StyleSheet.absoluteFill, { opacity: m.day }]}>
+        <SkyBack sky="day" orb={false} />
+      </Animated.View>
+      <Animated.View style={[styles.sun, { left: w * 0.8 - 45, top: h * 0.34, opacity: m.sunSeen, transform: [{ translateY: m.sun }] }]}>
+        <View style={styles.sunCore} />
+      </Animated.View>
+      <Animated.View style={[StyleSheet.absoluteFill, { opacity: m.day }]}>
+        {[0.36, 0.45].map((y, i) => (
+          <Animated.View
+            key={y}
+            style={[
+              styles.drifting,
+              {
+                top: h * y,
+                transform: [
+                  { translateX: m.drift.interpolate({ inputRange: [0, 1], outputRange: [w * (0.75 - i * 0.6), w * (-0.9 - i * 0.6)] }) },
+                ],
+              },
+            ]}
+          >
+            <Cloud size={92 - i * 24} />
+          </Animated.View>
+        ))}
+      </Animated.View>
+
+      <Animated.View
+        style={[StyleSheet.absoluteFill, { transformOrigin: `${w / 2}px ${m.middle}px 0px`, transform: [{ scale: m.inside }] }]}
+      >
+        <Animated.View
+          style={[
+            StyleSheet.absoluteFill,
+            { transformOrigin: `${w / 2}px ${m.top}px 0px`, transform: [{ translateY: m.down }, { scale: m.away }] },
+          ]}
+        >
+          <View style={[styles.planet, home]}>
+            <Planet radius={r} spin={{ spots: SPOTS, plants, turn: m.roll as unknown as Animated.Value, reduced: still }} />
+          </View>
+          <Animated.View
+            style={[
+              styles.pet,
+              { left: w / 2 - size / 2, top: m.top - size * 0.92, width: size, height: size, transform: [{ scale: m.pet }] },
+            ]}
+          >
+            {settings.hidden ? (
+              <Emblem emoji="🌱" size={size * 0.7} />
+            ) : (
+              <Pet stage={now.stage} mood={now.asleep ? 'sleeping' : 'happy'} color={settings.color} traits={[]} size={size} cue={cue} />
+            )}
+          </Animated.View>
+        </Animated.View>
+        <Animated.View style={[styles.hub, { left: w / 2, top: m.middle, transform: [{ rotate: m.orbit }] }]}>
+          {AREAS.map((emoji, i) => {
+            const a = (i / AREAS.length) * 2 * Math.PI;
             return (
-              <View
+              <Animated.View
                 key={emoji}
-                style={[styles.around, { transform: [{ translateX: ring * Math.cos(a) }, { translateY: ring * Math.sin(a) }] }]}
+                style={[
+                  styles.bead,
+                  {
+                    left: m.ring * Math.cos(a) - BEAD / 2,
+                    top: m.ring * Math.sin(a) - BEAD / 2,
+                    transform: [{ rotate: m.upright }, { scale: m.beads[i]! }],
+                  },
+                ]}
               >
-                <Pop delay={300 + i * 220} still={still}>
-                  <View style={styles.bead}>
-                    <Emblem emoji={emoji} size={36} />
-                  </View>
-                </Pop>
-              </View>
+                <Emblem emoji={emoji} size={32} />
+              </Animated.View>
             );
-          })
-        : null}
-      {scene === 'habit' ? (
-        <View style={styles.habits}>
-          {HABITS.map((emoji, i) => (
-            <Pop key={emoji} delay={200 + i * 150} still={still}>
-              <View style={styles.bead}>
-                <Emblem emoji={emoji} size={36} />
-                <View style={styles.corner}>
-                  <Pop delay={1100 + i * 650} still={still}>
-                    <Tick />
-                  </Pop>
-                </View>
-              </View>
-            </Pop>
-          ))}
-        </View>
-      ) : null}
-      {scene === 'yours' ? (
-        <View style={styles.habits}>
-          {['📱', '💻'].map((emoji, i) => (
-            <Pop key={emoji} delay={400 + i * 500} still={still}>
-              <View style={styles.bead}>
-                <Emblem emoji={emoji} size={36} />
-              </View>
-            </Pop>
-          ))}
-        </View>
-      ) : null}
+          })}
+        </Animated.View>
+      </Animated.View>
+
+      <Animated.View style={[styles.rain, { left: w / 2 - 60, top: m.top - size * 1.55, transform: [{ translateX: m.cloud }] }]}>
+        <Cloud size={120} />
+      </Animated.View>
+      <Animated.View
+        style={[
+          styles.rain,
+          {
+            left: w / 2 - 9,
+            top: m.top - size * 1.25,
+            opacity: m.dropSeen,
+            transform: [{ translateY: m.drop.interpolate({ inputRange: [0, 1], outputRange: [0, size * 0.62] }) }],
+          },
+        ]}
+      >
+        <Svg width={18} height={24} viewBox="0 0 18 24">
+          <Path d="M9 1c5 7 7 10 7 14a7 7 0 0 1-14 0c0-4 2-7 7-14z" fill={world.water} />
+        </Svg>
+      </Animated.View>
+
+      <Animated.View
+        style={[
+          styles.phone,
+          {
+            ...phone,
+            left: w / 2 - phone.width / 2,
+            top: m.middle - phone.height / 2,
+            opacity: m.phoneSeen,
+            transform: [{ scale: m.phone }],
+          },
+        ]}
+      >
+        <View style={styles.speaker} />
+        <Animated.View style={[styles.lock, { transform: [{ scale: m.lock }] }]}>
+          <Svg width={30} height={30} viewBox="0 0 24 24">
+            <Path d="M7.5 11V8a4.500 4.500 0 0 1 9 0v3" stroke={WHITE} strokeWidth={2.6} strokeLinecap="round" fill="none" />
+            <Path d="M7 10.500h10a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6.500a2 2 0 0 1 2-2z" fill={WHITE} />
+          </Svg>
+        </Animated.View>
+      </Animated.View>
+      {now.beat === 'ready' && !still ? <Shower kind="confetti" /> : null}
     </View>
+  );
+}
+
+/** One line, rising into place. Mounted afresh for each. */
+function Line({ text, still }: { text: string; still: boolean }) {
+  const [rise] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    const run = Animated.timing(rise, {
+      toValue: 1,
+      duration: still ? 0 : 320,
+      easing: Easing.out(Easing.back(1.6)),
+      useNativeDriver: true,
+    });
+    run.start();
+    return () => run.stop();
+  }, [rise, still]);
+  return (
+    <Animated.View
+      style={{
+        opacity: rise.interpolate({ inputRange: [0, 0.6], outputRange: [0, 1], extrapolate: 'clamp' }),
+        transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }],
+      }}
+    >
+      <Text accessibilityRole="header" style={[type.display, styles.line]}>
+        {text}
+      </Text>
+    </Animated.View>
   );
 }
 
 export function Intro({ onClose }: { onClose: (tour: boolean) => void }) {
   const { t } = useTranslation();
-  const f = useFormat();
-  const { width, height, fontScale } = useWindowDimensions();
   const reduced = useReducedMotion();
   const { name } = usePetSettings();
-  const [at, setAt] = useState(0);
   const [reader, setReader] = useState(false);
-  const [bar] = useState(() => new Animated.Value(0));
-  const scene = SCENES[at]!;
-  const end = at === SCENES.length - 1;
   const still = reduced || reader;
+  const [clock] = useState(() => new Animated.Value(0));
+  /** The last cue that has come. */
+  const [cue, setCue] = useState(0);
+  /** The picture shown when nothing moves by itself. */
+  const [page, setPage] = useState(0);
+  const at = still ? STILLS[page]! : cue;
+  const { beat } = momentAt(at);
+  const end = beat === 'ready';
 
   useEffect(() => {
     // The web can't tell, and always says yes.
     if (Platform.OS !== 'web') void AccessibilityInfo.isScreenReaderEnabled().then(setReader);
   }, []);
   useEffect(() => {
-    bar.setValue(still || end ? 1 : 0);
-    if (still || end) return;
-    const run = Animated.timing(bar, { toValue: 1, duration: SCENE_MS, easing: Easing.linear, useNativeDriver: true });
-    run.start(({ finished }) => finished && setAt(at + 1));
-    return () => run.stop();
-  }, [at, bar, end, still]);
+    if (still) return;
+    clock.setValue(0);
+    const run = Animated.timing(clock, { toValue: CLIP_MS, duration: CLIP_MS, easing: Easing.linear, useNativeDriver: true });
+    const cues = CUES.map((c) => setTimeout(() => setCue(c.at), c.at));
+    run.start();
+    return () => {
+      run.stop();
+      cues.forEach(clearTimeout);
+    };
+  }, [clock, still]);
+  useEffect(() => {
+    if (still) clock.setValue(STILLS[page]!);
+  }, [clock, page, still]);
 
-  // Small screens and large letters leave less room for the pet.
-  const size = Math.min(230, width * 0.52, (height * (height < 700 ? 0.22 : 0.27)) / Math.max(1, fontScale));
-  const go = (to: number) => setAt(Math.min(SCENES.length - 1, Math.max(0, to)));
   return (
     <Modal visible animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => onClose(false)}>
       <View style={styles.page}>
-        <SkyBack sky={LOOK[scene].sky} orb={false} />
-        {/* Like a story: a tap on the right goes on, on the left goes back. Plain views, so neither the
-            keyboard nor a screen reader stops on them: the button does the same for everyone else. */}
-        <View style={[StyleSheet.absoluteFill, styles.sides]}>
-          <View onStartShouldSetResponder={() => true} onResponderRelease={() => go(at - 1)} style={styles.back} />
-          <View onStartShouldSetResponder={() => true} onResponderRelease={() => go(at + 1)} style={styles.forward} />
-        </View>
-        <SafeAreaView style={styles.safe} pointerEvents="box-none">
-          <View
-            style={styles.bars}
-            accessible
-            accessibilityRole="progressbar"
-            accessibilityLabel={t('guide.part', { n: f.number(at + 1), total: f.number(SCENES.length) })}
-          >
-            {SCENES.map((s, i) => (
-              <View key={s} style={styles.track}>
-                {i < at ? <View style={[styles.fill, styles.full]} /> : null}
-                {i === at ? (
-                  <Animated.View style={[styles.fill, styles.full, { transformOrigin: 'left', transform: [{ scaleX: bar }] }]} />
-                ) : null}
-              </View>
-            ))}
-          </View>
-          <View style={styles.top} pointerEvents="box-none">
+        <Film clock={clock} at={at} still={still} />
+        <SafeAreaView style={styles.safe}>
+          <View style={styles.top}>
             {end ? null : (
               <Pressable accessibilityRole="button" onPress={() => onClose(false)} style={styles.skip}>
                 <Text style={[type.bodyStrong, styles.white]}>{t('guide.skip')}</Text>
               </Pressable>
             )}
           </View>
-          <View style={styles.middle} pointerEvents="none">
-            <Stage key={scene} scene={scene} still={still} size={size} />
-            <View accessibilityLiveRegion="polite" style={styles.words}>
-              <Text accessibilityRole="header" style={[type.display, styles.center, styles.white]}>
-                {scene === 'hello' && !name ? t('guide.intro.hello.noName') : t(`guide.intro.${scene}.title`, { name })}
-              </Text>
-              <Text style={[type.section, styles.center, styles.white]}>{t(`guide.intro.${scene}.line`)}</Text>
-            </View>
+          <View accessibilityLiveRegion="polite" style={styles.words}>
+            {beat ? (
+              <Line
+                key={beat}
+                still={still}
+                text={beat === 'hello' && !name ? t('guide.intro.hello.noName') : t(`guide.intro.${beat}.title`, { name })}
+              />
+            ) : null}
           </View>
           <View style={styles.keys}>
             {end ? (
               <>
                 <Button kind="primary" label={t('guide.tourYes')} onPress={() => onClose(true)} />
-                <Pressable accessibilityRole="button" onPress={() => onClose(false)} style={styles.skip}>
-                  <Text style={[type.bodyStrong, styles.white]}>{t('guide.tourNo')}</Text>
+                <Pressable accessibilityRole="button" onPress={() => onClose(false)} style={styles.no}>
+                  <Text style={[type.bodyStrong, styles.ink]}>{t('guide.tourNo')}</Text>
                 </Pressable>
               </>
-            ) : (
-              <Button kind="primary" label={t('guide.next')} onPress={() => go(at + 1)} />
-            )}
+            ) : still ? (
+              <Button kind="primary" label={t('guide.next')} onPress={() => setPage(page + 1)} />
+            ) : null}
           </View>
         </SafeAreaView>
       </View>
@@ -229,32 +336,71 @@ export function Intro({ onClose }: { onClose: (tour: boolean) => void }) {
 
 const styles = StyleSheet.create({
   page: { flex: 1 },
-  sides: { flexDirection: 'row' },
-  back: { flex: 1 },
-  forward: { flex: 2 },
+  clip: { overflow: 'hidden' },
+  sun: {
+    position: 'absolute',
+    width: 90,
+    height: 90,
+    borderRadius: 45,
+    backgroundColor: 'rgba(255,233,176,0.35)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sunCore: { width: 62, height: 62, borderRadius: 31, backgroundColor: world.moon },
+  drifting: { position: 'absolute', left: 0, opacity: 0.85 },
+  planet: { position: 'absolute' },
+  pet: { position: 'absolute', transformOrigin: '50% 92%', alignItems: 'center', justifyContent: 'flex-end' },
+  // No size of its own, so the ring turns around its middle.
+  hub: { position: 'absolute', width: 0, height: 0 },
+  bead: {
+    position: 'absolute',
+    width: BEAD,
+    height: BEAD,
+    borderRadius: BEAD / 2,
+    backgroundColor: WHITE,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rain: { position: 'absolute' },
+  phone: {
+    position: 'absolute',
+    borderWidth: 9,
+    borderColor: WHITE,
+    borderRadius: 40,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  speaker: { marginTop: 8, width: 54, height: 7, borderRadius: 4, backgroundColor: WHITE },
+  lock: {
+    marginBottom: -32,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: '#1F8A4C',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   safe: { flex: 1, width: '100%', maxWidth: maxContentWidth, alignSelf: 'center', padding: space.lg },
-  bars: { flexDirection: 'row', gap: space.xs },
-  track: { flex: 1, height: 4, borderRadius: 2, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.35)' },
-  fill: { height: 4, backgroundColor: WHITE },
-  full: { width: '100%' },
   top: { minHeight: minTouchTarget, alignItems: 'flex-end' },
   skip: {
+    borderRadius: radius.full,
+    backgroundColor: 'rgba(0,0,0,0.22)',
     minHeight: minTouchTarget,
     minWidth: minTouchTarget,
     paddingHorizontal: space.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  middle: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.lg },
-  stage: { alignItems: 'center', justifyContent: 'center', width: '100%' },
-  halo: { position: 'absolute', borderRadius: radius.full, backgroundColor: 'rgba(255,255,255,0.18)' },
-  around: { position: 'absolute' },
-  bead: { width: 60, height: 60, borderRadius: 30, backgroundColor: WHITE, alignItems: 'center', justifyContent: 'center' },
-  habits: { position: 'absolute', bottom: 0, flexDirection: 'row', gap: space.md },
-  corner: { position: 'absolute', right: -4, top: -4 },
-  tick: { width: 26, height: 26, borderRadius: 13, backgroundColor: '#1F8A4C', alignItems: 'center', justifyContent: 'center' },
-  words: { gap: space.sm, minHeight: 150 },
-  center: { textAlign: 'center' },
+  words: { flex: 1, paddingTop: space.sm },
+  line: { textAlign: 'center', color: WHITE },
   white: { color: WHITE },
-  keys: { gap: space.xs },
+  ink: { color: '#17114A' },
+  no: {
+    minHeight: minTouchTarget + 4,
+    borderRadius: radius.full,
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  keys: { gap: space.sm },
 });

@@ -1,12 +1,8 @@
 /**
- * Showing a new person around: a short intro played by the pet, and a tour that points at the real
- * buttons. What is in them and where a bubble goes is decided here; `src/ui/guide` draws it.
+ * Showing a new person around: a short clip played by the pet (see clip.ts), and a tour that points
+ * at the real buttons. What is in the tour and where a bubble goes is decided here; `src/ui/guide`
+ * draws it.
  */
-export const SCENES = ['hello', 'habit', 'grow', 'areas', 'yours', 'ready'] as const;
-export type SceneKey = (typeof SCENES)[number];
-/** How long a scene stays. The last one waits for an answer, so the whole intro takes about twenty seconds. */
-export const SCENE_MS = 4200;
-
 /** What the tour can point at: two buttons on Today, and the tabs. */
 export type SpotId = 'main' | 'focus' | 'today' | 'trends' | 'garden' | 'pet';
 
