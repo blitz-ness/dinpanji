@@ -69,16 +69,17 @@ function LifeInWeeks() {
 }
 
 // Loaded on demand with the other book notes; see ui/books.
+const Pages = lazy(() => import('@/ui/books').then((m) => ({ default: m.Pages })));
 const Wins = lazy(() => import('@/ui/books').then((m) => ({ default: m.Wins })));
 const Worries = lazy(() => import('@/ui/books').then((m) => ({ default: m.Worries })));
 const Energy = lazy(() => import('@/ui/books').then((m) => ({ default: m.Energy })));
 const Frictions = lazy(() => import('@/ui/books').then((m) => ({ default: m.Frictions })));
 const Seasons = lazy(() => import('@/ui/books').then((m) => ({ default: m.Seasons })));
 
-const SECTIONS = ['tonight', 'wins', 'worries', 'energy', 'frictions', 'seasons', 'life'] as const;
+const SECTIONS = ['tonight', 'pages', 'wins', 'worries', 'energy', 'frictions', 'seasons', 'life'] as const;
 type Section = (typeof SECTIONS)[number];
 /** The parts with an explanation of their own, shown by the page's ⓘ. */
-const HINTED: ReadonlySet<Section> = new Set(['wins', 'worries', 'energy', 'frictions', 'seasons']);
+const HINTED: ReadonlySet<Section> = new Set(['pages', 'wins', 'worries', 'energy', 'frictions', 'seasons']);
 const isSection = (v: unknown): v is Section => (SECTIONS as readonly unknown[]).includes(v);
 
 function Tonight() {
@@ -178,6 +179,7 @@ function ReflectScreenBody() {
       </Card>
       {section === 'tonight' ? <Tonight /> : null}
       <Suspense fallback={null}>
+        {section === 'pages' ? <Pages /> : null}
         {section === 'wins' ? <Wins /> : null}
         {section === 'worries' ? <Worries /> : null}
         {section === 'energy' ? <Energy /> : null}

@@ -120,6 +120,7 @@ export function LifeSky() {
         />
         <Orb big icon="stretch" tint="pink" label={t('life.quick.stretch')} onPress={() => router.push('/stretch')} />
 
+        <Orb icon="sprout" tint="blue" label={t('nav.quiet')} onPress={() => router.push('/quiet')} />
         {areas
           .filter((a) => a.on)
           .map((a) => (

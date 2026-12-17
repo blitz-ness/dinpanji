@@ -208,7 +208,8 @@
       "endurance": "Endurance",
       "strength": "Strength",
       "mobility": "Mobility",
-      "breath": "Breathing"
+      "breath": "Breathing",
+      "quiet": "Quiet time"
     },
     "kindHint": {
       "endurance": "Walking, running, cycling, swimming: anything that raises your breathing.",
@@ -776,7 +777,8 @@
       "energy": "Energy",
       "frictions": "Fix list",
       "seasons": "Seasons",
-      "life": "Life"
+      "life": "Life",
+      "pages": "Pages"
     },
     "wins": {
       "hint": "Keep the moments you're proud of, big or small. On a hard day the app shows you one, to remind you what you've already done.",
@@ -829,7 +831,10 @@
       "card": "{{name}} has ended. Take a minute to look back.",
       "open": "Look back"
     },
-    "winCard": "A hard day. Here's something you did on {{day}}:"
+    "winCard": "A hard day. Here's something you did on {{day}}:",
+    "pages": {
+      "hint": "Write whatever comes, without stopping or fixing. It isn't for anyone to read, not even you. About 750 words empties a busy head, but a few lines help too. Pages stay on this device: they don't sync and aren't in your backups or exports. Share a page to keep a copy."
+    }
   },
   "reset": {
     "title": "Dopamine reset",
@@ -1786,7 +1791,7 @@
       "talk": "Talk to a doctor or counsellor about how work is feeling. You don't have to wait until it's worse."
     },
     "tryOpen": {
-      "detach": "Breathe",
+      "detach": "Let it out",
       "walk": "Movement",
       "lighter": "Weekly review",
       "people": "People",
@@ -1813,7 +1818,8 @@
     "rest": "Rest",
     "profile": "Your persona",
     "health": "Health",
-    "waiting": "{{name}}, waiting for you"
+    "waiting": "{{name}}, waiting for you",
+    "quiet": "Quiet"
   },
   "trendsBody": {
     "habits": "Habits done",
@@ -2482,5 +2488,53 @@
     "hint": "What you need for a good life, and what you can stop chasing",
     "edit": "Change it",
     "line": "Enough for me: {{text}}"
+  },
+  "pages": {
+    "label": "Today's page",
+    "placeholder": "Whatever is on your mind…",
+    "words_one": "{{n}} word, kept on this device",
+    "words_other": "{{n}} words, kept on this device",
+    "failed": "This page can't be kept: the device has no room. Copy it somewhere before you leave.",
+    "past": "Earlier pages",
+    "share": "Share",
+    "removeTitle": "Remove this page?",
+    "removeBody": "It's only on this device, so it can't be brought back."
+  },
+  "quiet": {
+    "title": "Quiet time",
+    "say": "Nothing to do here. Lovely.",
+    "intro": "A few minutes away from doing. Put the phone down where you can feel it buzz: a buzz means there's a new line to read, or that the time is up.",
+    "which": "What do you need?",
+    "done": "{{time}} of quiet.",
+    "empty": "Nothing to do.\nJust be here.",
+    "nothing": {
+      "name": "Do nothing",
+      "about": "No breathing, no counting, no aim. Look out of a window and let your mind wander. Being bored for a while is good for it."
+    },
+    "meditate": {
+      "name": "Meditate",
+      "about": "A few calm lines, one at a time, with long gaps between. Read one, then close your eyes until the next buzz."
+    },
+    "unwind": {
+      "name": "Let stress out",
+      "about": "The hard thing may be over, but your body is still braced for it. Shaking, squeezing and long breaths tell it that it's safe now."
+    },
+    "line": {
+      "settle": "Sit so you're comfortable. Let your shoulders drop.",
+      "breath": "Feel one breath come in, and go out. Then the next. Nothing to change.",
+      "body": "Notice your feet, your hands, your face. Let each one get heavy.",
+      "sounds": "Listen. The closest sound, then the farthest one.",
+      "thoughts": "When a thought comes, let it pass like a car outside. Come back to your breath.",
+      "back": "Wiggle your fingers. Look around. Take this calm with you.",
+      "shake": "Stand up and shake your hands, your arms, your legs. Look silly.",
+      "squeeze": "Tighten every muscle while you count to five. Let go. Again.",
+      "sigh": "Breathe in deep, and sigh it out, long and loud. Again.",
+      "hug": "Hug someone, or wrap your arms around yourself and hold on.",
+      "around": "Look around slowly. That's over now. You're here, and you're safe."
+    },
+    "more": "Still feel it? These help it out too.",
+    "walk": "Move until you're out of breath",
+    "talk": "Talk to someone you like",
+    "write": "Write it all down"
   }
 }

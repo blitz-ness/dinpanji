@@ -6,5 +6,6 @@
  */
 export { Purpose } from './compass/Purpose';
 export { Energy, Frictions, Seasons, Wins, Worries } from './reflect/Notebook';
+export { Pages } from './reflect/Pages';
 export { NotebookCard } from './reflect/NotebookCard';
 export { ResetCard, ResetSection } from './reset/Reset';

@@ -7,7 +7,9 @@
  */
 import { addDays, daysBetween, isDayKey, type DayKey } from '../dates';
 
-export const MOVE_KINDS = ['endurance', 'strength', 'mobility', 'breath'] as const;
+export const MOVE_KINDS = ['endurance', 'strength', 'mobility', 'breath', 'quiet'] as const;
+/** Kinds that calm rather than move: no exercise, no strain. */
+const CALM_KINDS: ReadonlySet<MoveKind> = new Set<MoveKind>(['breath', 'quiet']);
 export type MoveKind = (typeof MOVE_KINDS)[number];
 
 export const MAX_MOVE_MINUTES = 600;
@@ -79,6 +81,7 @@ export function weekMix(moves: Move[], today: DayKey): WeekMix {
     if (m.day < from || m.day > today) continue;
     if (m.kind === 'endurance') mix.endurance += m.minutes;
     else if (m.kind === 'breath') mix.breath += m.minutes;
+    else if (CALM_KINDS.has(m.kind)) continue;
     else if (m.kind === 'strength') strengthDays.add(m.day);
     else mobilityDays.add(m.day);
   }
@@ -109,7 +112,7 @@ export function strainCheck(moves: Move[], today: DayKey, sleepAverage: number |
   let week = 0;
   let before = 0;
   for (const m of moves) {
-    if (m.kind === 'breath' || m.day > today) continue;
+    if (CALM_KINDS.has(m.kind) || m.day > today) continue;
     if (m.day >= weekFrom) week += m.minutes;
     else if (m.day >= usualFrom) before += m.minutes;
   }
@@ -217,14 +220,14 @@ export const FOOD_HABITS = [
 
 /**
  * Days the pet counts toward its traits: days with movement feed "mover",
- * days with breathing feed "calm".
+ * days with breathing or quiet time feed "calm".
  */
 export function bodyTraitDays(moves: Move[], upTo: DayKey): Map<'mover' | 'calm', number> {
   const mover = new Set<DayKey>();
   const calm = new Set<DayKey>();
   for (const m of moves) {
     if (m.day > upTo) continue;
-    (m.kind === 'breath' ? calm : mover).add(m.day);
+    (CALM_KINDS.has(m.kind) ? calm : mover).add(m.day);
   }
   const out = new Map<'mover' | 'calm', number>();
   if (mover.size) out.set('mover', mover.size);

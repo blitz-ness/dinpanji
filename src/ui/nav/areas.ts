@@ -62,7 +62,7 @@ const TINT: Record<AreaKey, Tint> = {
 
 /**
  * Every optional area in one fixed order, so each keeps the same spot in Life.
- * Breathing and stretching are always there as quick keys, so calm is not an area here.
+ * Breathing, stretching and quiet time are always there, so calm is not an area here.
  * `key` values are keys under `nav` in the areas strings.
  */
 export function useAreas(): Area[] {
