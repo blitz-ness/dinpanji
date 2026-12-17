@@ -52,6 +52,12 @@ function readDinpanji(data: Json): ImportRead {
     if (name && typeof id === 'string') names.set(id, name);
   }
 
+  // Habits get new ids here, so the link to a replacement travels by name.
+  for (const name of names.values()) {
+    const details = builder.info(name)?.details;
+    if (details?.insteadId) details.insteadId = names.get(text(details.insteadId));
+  }
+
   for (const raw of Array.isArray(data.checkIns) ? data.checkIns : []) {
     const name = isObject(raw) ? names.get(text(raw.habitId)) : undefined;
     if (!name || !isObject(raw) || !isDayKey(raw.day)) {

@@ -30,8 +30,15 @@ docs/importing.md lists the columns and values each reader understands.
 
 ## Trade-offs
 
-- Matching is by name only, so a habit renamed in one app becomes a second habit.
+- The match by name is only a first guess; see the update below.
 - Habit kinds that only Dinpanji has, such as habits to break, can't be inferred from other apps and arrive as plain checks.
 - Loop's thousandths are inferred, because its export doesn't say which it uses. The preview shows the totals before anything is saved.
 - A date written with a time in UTC is read as that UTC day.
 - Imported history counts toward the pet's growth, as the person's own past effort.
+
+## Update, 17 December 2026: choose and match
+
+- The preview lists every habit with its days. The person picks which to bring in, and whether each becomes a new habit or joins one of theirs. A matching name is the starting choice. Everything in a Sirel export that belongs to no habit has one switch.
+- Two habits can measure in different units. When they do, the share of the day's target is kept, because glasses can't be turned into minutes. An unknown unit on either side keeps the amount as it is.
+- Choices aren't remembered. Importing the same file again with other choices can add the same days to another habit.
+- A dialog says what came in, or that there was nothing new.

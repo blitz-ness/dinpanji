@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,8 +9,8 @@ import { Button } from './components';
 import { useColors } from './theme';
 import { maxContentWidth, radius, space, type } from './tokens';
 
-/** The sheet behind an ⓘ: a title, the explanation and one way out. A tap outside closes it too. */
-export default function InfoSheet({ title, text, onClose }: { title: string; text: string; onClose: () => void }) {
+/** The sheet behind an ⓘ: a title, the explanation and one way out. A tap outside closes it too. `art` is a picture above the title. */
+export default function InfoSheet({ title, text, onClose, art }: { title: string; text: string; onClose: () => void; art?: ReactNode }) {
   const { t } = useTranslation();
   const colors = useColors();
   const locked = useLocked();
@@ -27,6 +28,11 @@ export default function InfoSheet({ title, text, onClose }: { title: string; tex
         <View style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: space.xl + insets.bottom }]}>
           <View style={[styles.grabber, { backgroundColor: colors.border }]} />
           <ScrollView contentContainerStyle={styles.words}>
+            {art ? (
+              <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={styles.art}>
+                {art}
+              </View>
+            ) : null}
             <Text accessibilityRole="header" style={[type.title, { color: colors.text }]}>
               {title}
             </Text>
@@ -54,5 +60,6 @@ const styles = StyleSheet.create({
     gap: space.lg,
   },
   grabber: { width: 36, height: 5, borderRadius: 3, alignSelf: 'center' },
+  art: { alignItems: 'center' },
   words: { gap: space.md, paddingTop: space.md },
 });

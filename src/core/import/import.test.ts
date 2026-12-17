@@ -177,6 +177,16 @@ describe("Dinpanji's own files", () => {
     expect(p.urges).toEqual([{ habit: 'Water', day: '2026-12-11', at: 3000, device: 'a', slipped: true, trigger: 'stress' }]);
   });
 
+  it('carries the link to a replacement habit by name', () => {
+    const habits = [
+      { id: 'q', name: 'Scrolling', kind: 'avoid', insteadId: 'w' },
+      { id: 'w', name: 'Walk', kind: 'check' },
+      { id: 'z', name: 'Sweets', kind: 'avoid', insteadId: 'gone' },
+    ];
+    const p = one('x.json', JSON.stringify({ format: 'dinpanji-export', version: 1, habits }));
+    expect(p.habits.map((h) => h.details?.insteadId)).toEqual(['Walk', undefined, undefined]);
+  });
+
   it('refuses a JSON file from a newer version', () => {
     const newer = JSON.stringify({ format: 'dinpanji-export', version: 99, habits: [] });
     expect(readImportFiles([{ name: 'x.json', text: newer }])).toEqual({ ok: false, problem: 'newer' });

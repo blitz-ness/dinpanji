@@ -1,6 +1,6 @@
 /**
- * Saves an import plan into your data. It only ever adds: a habit with the
- * same name as one of yours takes the imported days, a day you already have
+ * Saves an import plan into your data. It only ever adds: a habit matched to
+ * one of yours, or with the same name, takes the imported days, a day you already have
  * keeps yours, and importing the same file twice changes nothing the second
  * time. Imported days are written as this device's check-ins, so they sync
  * like any other.
@@ -13,7 +13,8 @@ import { sortAreas } from '@/core/compass/compass';
 import { minDay, type DayKey } from '@/core/dates';
 import { normaliseHabit } from '@/core/habits/habit';
 import { normaliseUrge, urgeId } from '@/core/habits/urges';
-import type { ImportPlan } from '@/core/import';
+import type { Habit } from '@/core/habits/types';
+import { fitAmount, type ImportedHabit, type ImportPlan } from '@/core/import';
 import { overlaps } from '@/core/pause/pause';
 import { NO_BOOK } from '@/core/reading/reading';
 
@@ -77,21 +78,17 @@ export interface ImportResult {
   notesAdded: number;
 }
 
-/** What a plan would add, for the preview: counts and the span of days. */
-export function previewPlan(plan: ImportPlan, today: DayKey): { habits: number; days: number; first: DayKey | null; last: DayKey | null } {
-  let first: DayKey | null = null;
-  let last: DayKey | null = null;
-  let days = 0;
-  for (const { day } of plan.days) {
-    if (day > today) continue;
-    days += 1;
-    if (first === null || day < first) first = day;
-    if (last === null || day > last) last = day;
-  }
-  return { habits: plan.habits.length, days, first, last };
-}
+/** Imported habit names in lower case, and the id of your habit each joins. An empty id makes a new habit. */
+export type ImportTargets = ReadonlyMap<string, string>;
 
-export function importPlan(store: AnyStore, plan: ImportPlan, device: string, now: number, today: DayKey): ImportResult {
+export function importPlan(
+  store: AnyStore,
+  plan: ImportPlan,
+  device: string,
+  now: number,
+  today: DayKey,
+  targets: ImportTargets = new Map(),
+): ImportResult {
   const result: ImportResult = {
     habitsAdded: 0,
     habitsMatched: 0,
@@ -120,7 +117,13 @@ export function importPlan(store: AnyStore, plan: ImportPlan, device: string, no
   }
 
   store.transaction(() => {
-    const existing = new Map(tableToHabits(store.getTable(TABLES.habits), today).map((h) => [h.name.toLowerCase(), h]));
+    const mine = tableToHabits(store.getTable(TABLES.habits), today);
+    const existing = new Map(mine.map((h) => [h.name.toLowerCase(), h]));
+    const byId = new Map(mine.map((h) => [h.id, h]));
+    const starts = new Map(mine.map((h) => [h.id, h.startDay]));
+    /** How to read the amounts of a habit that joins one of yours. */
+    const joined = new Map<string, { from: ImportedHabit; to: Habit }>();
+    const added: { id: string; instead: string }[] = [];
     const orders = Object.values(store.getTable(TABLES.habits))
       .map((row) => row.order)
       .filter((o): o is number => typeof o === 'number');
@@ -130,11 +133,16 @@ export function importPlan(store: AnyStore, plan: ImportPlan, device: string, no
     for (const habit of plan.habits) {
       const key = habit.name.toLowerCase();
       const first = firstDay.get(key);
-      const found = existing.get(key);
+      const target = targets.get(key);
+      const found = target === undefined ? existing.get(key) : byId.get(target);
       if (found) {
         ids.set(key, found.id);
+        joined.set(key, { from: habit, to: found });
         result.habitsMatched += 1;
-        if (first && first < found.startDay) store.setCell(TABLES.habits, found.id, 'startDay', first);
+        if (first && first < (starts.get(found.id) ?? found.startDay)) {
+          store.setCell(TABLES.habits, found.id, 'startDay', first);
+          starts.set(found.id, first);
+        }
         continue;
       }
       const id = getUniqueId(12);
@@ -155,28 +163,38 @@ export function importPlan(store: AnyStore, plan: ImportPlan, device: string, no
         today,
       );
       store.setRow(TABLES.habits, id, habitToRow(fields));
-      existing.set(key, { ...fields, id });
+      if (fields.insteadId) added.push({ id, instead: fields.insteadId.toLowerCase() });
       ids.set(key, id);
       order += 1;
       result.habitsAdded += 1;
+    }
+
+    // The file names the replacement; here it becomes the id it got.
+    for (const { id, instead } of added) {
+      const insteadId = ids.get(instead);
+      if (insteadId && insteadId !== id) store.setCell(TABLES.habits, id, 'insteadId', insteadId);
+      else store.delCell(TABLES.habits, id, 'insteadId', true);
     }
 
     const had = new Set<string>();
     for (const row of Object.values(store.getTable(TABLES.checkIns))) had.add(`${String(row.habitId)}|${String(row.day)}`);
 
     for (const day of plan.days) {
-      const habitId = ids.get(day.habit.toLowerCase());
+      const key = day.habit.toLowerCase();
+      const habitId = ids.get(key);
       if (!habitId || day.day > today || had.has(`${habitId}|${day.day}`)) {
         result.daysSkipped += 1;
         continue;
       }
-      if (day.amount <= 0 && !day.tiny) continue;
+      const match = joined.get(key);
+      const { amount, tiny } = match ? fitAmount(day, match.from, match.to) : day;
+      if (amount <= 0 && !tiny) continue;
       store.setRow(TABLES.checkIns, checkInId(habitId, day.day, device), {
         habitId,
         day: day.day,
         device,
-        amount: day.amount,
-        tiny: day.tiny,
+        amount,
+        tiny,
         at: now,
       });
       had.add(`${habitId}|${day.day}`);
