@@ -2,13 +2,13 @@
  * The tour: the pet goes from page to page and points at the real buttons, one sentence each. It
  * lights up what it talks about; when that can't be seen, the bubble stands in the middle instead.
  */
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { bubbleSide, lightOn, TOUR, type Box } from '@/core/guide/guide';
+import { bubbleSide, lightOn, TOUR, tourPlace, type Box } from '@/core/guide/guide';
 import type { PetAct } from '@/core/pet/acts';
 import { usePet, usePetSettings } from '@/store/hooks';
 
@@ -47,6 +47,14 @@ export function Tour({ hasHabits, onClose }: { hasHabits: boolean; onClose: () =
   const [light, setLight] = useState<{ at: number; box: Box | null } | null>(null);
   const step = TOUR[at]!;
   const end = at === TOUR.length - 1;
+  const path = usePathname();
+  const from = useRef(path);
+
+  useEffect(() => {
+    const place = tourPlace(from.current, path, step.path);
+    if (place === 'there') from.current = path;
+    else if (place === 'left') onClose();
+  }, [onClose, path, step.path]);
 
   useEffect(() => {
     if (step.path === '/') router.dismissTo('/');

@@ -108,6 +108,7 @@ function sample(): ExportData {
     reflections: [{ day: '2026-12-12', prompt: 3, text: 'A good walk' }],
     undone: [{ id: 'u1', text: 'Learn the violin', at: 2 }],
     birthYear: 1990,
+    vo2Goal: 45,
     moneyMonths: [{ month: '2026-11', well: 'A course', regret: 'Takeaway', change: 'Cook more' }],
     books: [
       {
@@ -175,6 +176,16 @@ describe("Dinpanji's own files", () => {
       1990,
     ]);
     expect(p.urges).toEqual([{ habit: 'Water', day: '2026-12-11', at: 3000, device: 'a', slipped: true, trigger: 'stress' }]);
+  });
+
+  it('brings the VO2 max goal back, in range, and none from an older file', () => {
+    const read = (extra: object) =>
+      one(
+        'x.json',
+        JSON.stringify({ format: 'dinpanji-export', version: 1, habits: [{ id: 'w', name: 'Walk', kind: 'check' }], ...extra }),
+      );
+    expect(one('dinpanji.json', exportJson(sample(), { exportedAt: '', appVersion: '0.3.1' })).vo2Goal).toBe(45);
+    expect([read({}).vo2Goal, read({ vo2Goal: 'fast' }).vo2Goal, read({ vo2Goal: 900 }).vo2Goal]).toEqual([0, 0, 85]);
   });
 
   it('carries the link to a replacement habit by name', () => {

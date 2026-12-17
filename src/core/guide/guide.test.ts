@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { bubbleSide, introDue, lightOn } from './guide';
+import { bubbleSide, introDue, lightOn, tourPlace } from './guide';
 
 const PHONE = { width: 390, height: 844 };
 
@@ -14,6 +14,18 @@ describe('the intro', () => {
 });
 
 describe('the tour', () => {
+  it('ends when something else opens another page, and not while it turns to its own', () => {
+    expect(tourPlace('/settings', '/settings', '/')).toBe('going');
+    expect(tourPlace('/settings', '/', '/')).toBe('there');
+    expect(tourPlace('/', '/trends', '/trends')).toBe('there');
+    expect(tourPlace('/', '/', '/')).toBe('there');
+    // Arrived, or still on the way, and then a link or a notification opens a page.
+    expect(tourPlace('/trends', '/habit/h1', '/trends')).toBe('left');
+    expect(tourPlace('/', '/habit/h1', '/trends')).toBe('left');
+    // Back on the page before it, after arriving.
+    expect(tourPlace('/trends', '/', '/trends')).toBe('left');
+  });
+
   it('lights up a button with some room around it, inside the screen', () => {
     expect(lightOn({ x: 100, y: 200, width: 44, height: 44 }, PHONE)).toEqual({ x: 92, y: 192, width: 60, height: 60 });
     expect(lightOn({ x: 0, y: 800, width: 390, height: 40 }, PHONE)).toEqual({ x: 0, y: 792, width: 390, height: 52 });

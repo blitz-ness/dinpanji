@@ -51,6 +51,8 @@ export interface ExportData {
   undone: UndoneItem[];
   /** For the life-in-weeks picture, or 0. */
   birthYear: number;
+  /** The VO2 max aimed for, or 0. */
+  vo2Goal: number;
   /** The monthly look back at money: no amounts. */
   moneyMonths: MoneyMonth[];
   books: Book[];
@@ -106,6 +108,7 @@ export function exportJson(data: ExportData, meta: ExportMeta): string {
       reflections: [...data.reflections].sort((a, b) => a.day.localeCompare(b.day)),
       undone: [...data.undone].sort((a, b) => a.at - b.at || a.id.localeCompare(b.id)),
       birthYear: data.birthYear,
+      vo2Goal: data.vo2Goal,
       moneyMonths: [...data.moneyMonths].sort((a, b) => a.month.localeCompare(b.month)),
       books: [...data.books].sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id)),
       highlights: [...data.highlights].sort((a, b) => a.day.localeCompare(b.day) || a.id.localeCompare(b.id)),

@@ -8,6 +8,7 @@ import { createHabit } from './actions';
 import { importPlan } from './importData';
 import {
   TABLES,
+  VALUES,
   tableToAims,
   tableToAreas,
   tableToCheckIns,
@@ -71,6 +72,7 @@ function planOf(overrides: Partial<ImportPlan> = {}): ImportPlan {
     reflections: [{ day: '2026-12-11', prompt: 2, text: 'Calm' }],
     undone: [{ id: 'u1', text: 'Learn the violin', at: 2 }],
     birthYear: 1990,
+    vo2Goal: 45,
     moneyMonths: [{ month: '2026-11', well: 'A course', regret: '', change: 'Cook more' }],
     books: [
       { id: 'b1', title: 'Deep Work', author: 'Cal Newport', status: 'reading', startedOn: '2026-12-01', finishedOn: '', createdAt: 4 },
@@ -167,6 +169,16 @@ describe('saving an import', () => {
       'b1|2026-12-11': { bookId: 'b1', day: '2026-12-11', minutes: 25 },
       'none|2026-12-11': { bookId: 'none', day: '2026-12-11', minutes: 10 },
     });
+  });
+
+  it('fills in the VO2 max goal, but keeps the one you have', () => {
+    const empty = createMergeableStore('a');
+    importPlan(empty, planOf(), 'dev', 5, TODAY);
+    expect(empty.getValue(VALUES.vo2Goal)).toBe(45);
+    const mine = createMergeableStore('b');
+    mine.setValue(VALUES.vo2Goal, 50);
+    importPlan(mine, planOf(), 'dev', 5, TODAY);
+    expect(mine.getValue(VALUES.vo2Goal)).toBe(50);
   });
 
   it('changes nothing the second time the same file is imported', () => {

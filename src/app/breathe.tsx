@@ -1,3 +1,4 @@
+import { useKeepAwake } from 'expo-keep-awake';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -23,6 +24,12 @@ function scaleOf(phase: string, progress: number): number {
   if (phase === 'topUp') return 1 + 0.1 * progress;
   if (phase === 'out') return 1 - 0.4 * progress;
   return phase === 'hold' ? 1 : 0.6;
+}
+
+/** Keeps the screen on for as long as the breathing runs. */
+function StayOn() {
+  useKeepAwake();
+  return null;
 }
 
 function BreatheBody() {
@@ -104,6 +111,7 @@ function BreatheBody() {
     >
       {running ? (
         <View style={styles.stage}>
+          <StayOn />
           <View
             accessible
             accessibilityRole="image"

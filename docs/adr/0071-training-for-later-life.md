@@ -25,5 +25,5 @@ you want at 80; Spark asks for a short burst of movement before hard thinking.
 ## Consequences
 
 - Without an Android phone that reads Health Connect there is a goal but no reading.
-- The goal syncs but, like height and weight, is not in the export file.
+- The goal syncs and is in the export file. An import fills it in only when there is none.
 - Older versions of the app ignore the new note and keep it.

@@ -4,6 +4,12 @@ All notable changes to Sirel (called Dinpanji before December 2026) are listed h
 [semantic versioning](https://semver.org); before 1.0, a minor version can
 change anything.
 
+## Unreleased
+
+- **Breathe keeps the screen on** for as long as it runs.
+- **Your VO2 max goal** is in the export file, and comes back when you import it.
+- **Fixed:** a link or notification that opened another page during the tour left the pet's bubble on top of it. The tour now ends there.
+
 ## 0.3.0 (17 December 2026)
 
 - **A slower morning:** a short reading for each day, one line about who you're becoming, and a quiet few minutes to picture the day. It's under Reflect.

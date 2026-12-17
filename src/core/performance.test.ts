@@ -103,6 +103,7 @@ describe('five years of data for 20 habits', () => {
         reflections: [],
         undone: [],
         birthYear: 0,
+        vo2Goal: 0,
         moneyMonths: [],
         books: [],
         highlights: [],

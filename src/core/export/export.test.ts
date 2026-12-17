@@ -26,6 +26,7 @@ function data(overrides: Partial<ExportData> = {}): ExportData {
     reflections: [],
     undone: [],
     birthYear: 0,
+    vo2Goal: 0,
     moneyMonths: [],
     books: [],
     highlights: [],

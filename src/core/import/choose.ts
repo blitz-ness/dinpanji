@@ -73,6 +73,7 @@ export function choosePlan(plan: ImportPlan, chosen: ReadonlySet<string>, others
     reflections: [],
     undone: [],
     birthYear: 0,
+    vo2Goal: 0,
     moneyMonths: [],
     books: [],
     highlights: [],
