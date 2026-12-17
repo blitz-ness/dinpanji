@@ -1,9 +1,8 @@
 import { requireOptionalNativeModule } from 'expo';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { AppState, Keyboard, StyleSheet, View } from 'react-native';
+import { useEffect, type ReactNode } from 'react';
+import { Keyboard, StyleSheet, View } from 'react-native';
 
-import { shouldLock } from '@/core/lock/lock';
-import { lockNow, lockState, useAppLock } from '@/store/appLock';
+import { useAppLock } from '@/store/appLock';
 
 import { useColors } from '../theme';
 import { LockScreen } from './LockScreen';
@@ -18,24 +17,7 @@ const nativeCover = requireOptionalNativeModule<{ cover(on: boolean): Promise<vo
  */
 export function LockGate({ children }: { children: ReactNode }) {
   const colors = useColors();
-  const { on, locked } = useAppLock();
-  const [covered, setCovered] = useState(false);
-  const leftAt = useRef<number | null>(null);
-
-  useEffect(() => {
-    const sub = AppState.addEventListener('change', (next) => {
-      if (next === 'active') {
-        if (shouldLock(leftAt.current, Date.now())) lockNow();
-        leftAt.current = null;
-        setCovered(false);
-        return;
-      }
-      if (next === 'background') leftAt.current ??= Date.now();
-      // Also when iOS is only about to leave: that is when it takes the app switcher's picture.
-      setCovered(lockState().on);
-    });
-    return () => sub.remove();
-  }, []);
+  const { on, locked, covered } = useAppLock();
   useEffect(() => void nativeCover?.cover(on).catch(() => undefined), [on]);
   useEffect(() => {
     if (locked) Keyboard.dismiss();

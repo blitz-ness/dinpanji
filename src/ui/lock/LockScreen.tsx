@@ -52,7 +52,7 @@ export function LockScreen() {
 
   /** The phone's own lock turns this one off. `pinGone`: there is no PIN to fall back on, so a phone without a lock just opens. */
   const reset = async (pinGone: boolean) => {
-    const answer = await askPhoneLock(t('lock.phoneLock'));
+    const answer = await askPhoneLock(t('lock.phoneLock'), pinGone);
     if (answer === 'ok' || (answer === 'none' && pinGone)) {
       await turnOffLock();
       Alert.alert(t('lock.offTitle'), t('lock.offBody'));

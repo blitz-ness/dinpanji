@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppState } from 'react-native';
+import { Alert, AppState } from 'react-native';
 
-import { askBiometric, canUseBiometric, setBiometric, setPin, turnOffLock, useAppLock } from '@/store/appLock';
+import { askBiometric, canUseBiometric, phoneHasLock, setBiometric, setPin, turnOffLock, useAppLock } from '@/store/appLock';
 
 import { Button, Card, SectionTitle, Toggle } from '../components';
 import { PinPad } from './PinPad';
@@ -31,6 +31,11 @@ export function LockSettings() {
     setProblem(why);
     setStep(next);
   };
+  /** Without the phone's own lock there would be no way back in after forgetting the PIN. */
+  const turnOn = async () => {
+    if ((await phoneHasLock()) === false) Alert.alert(t('lock.needPhoneTitle'), t('lock.needPhone'));
+    else go({ kind: 'new' });
+  };
   const leave = () => void turnOffLock().then(() => go(null));
   const known = usePinCheck(
     () => (step?.kind === 'off' ? leave() : go({ kind: 'new' })),
@@ -55,7 +60,7 @@ export function LockSettings() {
     <>
       <SectionTitle info={t('lock.info')}>{t('lock.title')}</SectionTitle>
       <Card>
-        <Toggle label={t('lock.on')} value={lock.on} onChange={(on) => go({ kind: on ? 'new' : 'off' })} />
+        <Toggle label={t('lock.on')} value={lock.on} onChange={(on) => (on ? void turnOn() : go({ kind: 'off' }))} />
         {step ? (
           <>
             <PinPad

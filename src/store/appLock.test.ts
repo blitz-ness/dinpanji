@@ -3,8 +3,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const secrets = new Map<string, string>();
 const local = new Map<string, string>();
+const listeners = new Set<(state: string) => void>();
+const appState = (state: string) => listeners.forEach((tell) => tell(state));
 const phone = { level: 3, success: true, asked: [] as unknown[] };
 
+vi.mock('react-native', () => ({
+  AppState: { addEventListener: (_kind: string, tell: (state: string) => void) => void listeners.add(tell) },
+}));
 vi.mock('./secure', () => ({
   getSecret: async (key: string) => secrets.get(key) ?? null,
   setSecret: async (key: string, value: string | null) => void (value === null ? secrets.delete(key) : secrets.set(key, value)),
@@ -31,6 +36,7 @@ vi.mock('expo-local-authentication', () => ({
 /** A fresh start of the app, with whatever the phone has kept. */
 async function start() {
   vi.resetModules();
+  listeners.clear();
   return import('./appLock');
 }
 
@@ -45,7 +51,7 @@ beforeEach(() => {
 describe('app lock', () => {
   it('is open until a PIN is set, then locked from the next start', async () => {
     const first = await start();
-    expect(first.lockState()).toEqual({ on: false, locked: false, biometric: false });
+    expect(first.lockState()).toEqual({ on: false, locked: false, biometric: false, covered: false });
     await first.setPin('123456');
     expect(first.lockState()).toMatchObject({ on: true, locked: false });
     const next = await start();
@@ -88,7 +94,7 @@ describe('app lock', () => {
     await lock.setPin('123456');
     lock.setBiometric(true);
     await lock.turnOffLock();
-    expect(lock.lockState()).toEqual({ on: false, locked: false, biometric: false });
+    expect(lock.lockState()).toEqual({ on: false, locked: false, biometric: false, covered: false });
     expect([secrets.size, local.size]).toEqual([0, 0]);
     lock.lockNow();
     expect(lock.lockState().locked).toBe(false);
@@ -105,11 +111,55 @@ describe('app lock', () => {
 
   it('asks the phone lock only where there is one', async () => {
     const lock = await start();
-    expect(await lock.askPhoneLock('Check')).toBe('ok');
+    await lock.setPin('123456');
+    expect(await lock.askPhoneLock('Check', false)).toBe('ok');
     phone.success = false;
-    expect(await lock.askPhoneLock('Check')).toBe('no');
+    expect(await lock.askPhoneLock('Check', false)).toBe('no');
     phone.level = 0;
-    expect(await lock.askPhoneLock('Check')).toBe('none');
+    expect(await lock.askPhoneLock('Check', false)).toBe('none');
     expect(phone.asked).toHaveLength(2);
+  });
+
+  it("doesn't trust a phone lock added while Sirel was locked", async () => {
+    phone.level = 0;
+    await (await start()).setPin('123456');
+    const lock = await start();
+    phone.level = 1;
+    expect(await lock.askPhoneLock('Check', false)).toBe('none');
+    expect(phone.asked).toHaveLength(0);
+    // Whoever knows the PIN added it, so from now on it counts.
+    lock.unlockApp();
+    await vi.waitFor(async () => expect(await lock.askPhoneLock('Check', false)).toBe('ok'));
+  });
+
+  it('stops trusting the phone lock once it was taken off', async () => {
+    const lock = await start();
+    await lock.setPin('123456');
+    phone.level = 0;
+    expect(await lock.askPhoneLock('Check', false)).toBe('none');
+    phone.level = 1;
+    expect(await lock.askPhoneLock('Check', false)).toBe('none');
+  });
+
+  it('lets the phone lock stand in when the PIN was lost with everything else', async () => {
+    await (await start()).setPin('123456');
+    secrets.clear();
+    expect(await (await start()).askPhoneLock('Check', true)).toBe('ok');
+  });
+
+  it('locks after a minute away even when the screen was closed and made again meanwhile', async () => {
+    const lock = await start();
+    await lock.setPin('123456');
+    // Nothing on screen subscribes here: the time away may not depend on a mounted page.
+    appState('background');
+    expect(lock.lockState()).toMatchObject({ covered: true, locked: false });
+    vi.advanceTimersByTime(59_000);
+    appState('active');
+    expect(lock.lockState()).toMatchObject({ covered: false, locked: false });
+    appState('inactive');
+    appState('background');
+    vi.advanceTimersByTime(60_000);
+    appState('active');
+    expect(lock.lockState()).toMatchObject({ covered: false, locked: true });
   });
 });

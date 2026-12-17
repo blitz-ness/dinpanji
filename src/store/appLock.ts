@@ -5,8 +5,9 @@
 import { CryptoDigestAlgorithm, digestStringAsync } from 'expo-crypto';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { useSyncExternalStore } from 'react';
+import { AppState } from 'react-native';
 
-import { isPin, NO_TRIES, parseTries, waitLeft } from '@/core/lock/lock';
+import { isPin, NO_TRIES, parseTries, shouldLock, waitLeft } from '@/core/lock/lock';
 import { toBase64 } from '@/sync/base64';
 
 import { getLocal, removeLocal, setLocal } from './local';
@@ -17,16 +18,20 @@ const ON_KEY = 'appLock';
 const BIOMETRIC_KEY = 'appLockBiometric';
 const PIN_KEY = 'appLockPin';
 const TRIES_KEY = 'appLockTries';
+/** Kept while the phone had a screen lock the last time Sirel was opened by someone allowed to. */
+const PHONE_KEY = 'appLockPhone';
 
 interface LockState {
   on: boolean;
   locked: boolean;
   /** Fingerprint or face may open it too. */
   biometric: boolean;
+  /** Hidden while the app isn't in front, so the app switcher has nothing to show. */
+  covered: boolean;
 }
 
 const read = () => ({ on: getLocal(ON_KEY) === '1', biometric: getLocal(BIOMETRIC_KEY) === '1' });
-let state: LockState = { ...read(), locked: read().on };
+let state: LockState = { ...read(), locked: read().on, covered: false };
 const watchers = new Set<() => void>();
 
 function change(next: Partial<LockState>): void {
@@ -55,12 +60,43 @@ export function lockNow(): void {
 // The keystore is what protects this: six digits are quick to guess for anyone who could read the hash.
 const hash = (pin: string, salt: string) => digestStringAsync(CryptoDigestAlgorithm.SHA256, `sirel-lock:${salt}:${pin}`);
 
+// Watched here and not on a page: Android can close the screen and keep the app running, and a page
+// made anew wouldn't know how long the app was away.
+let leftAt: number | null = null;
+AppState.addEventListener('change', (next) => {
+  if (next === 'active') {
+    if (shouldLock(leftAt, Date.now())) lockNow();
+    leftAt = null;
+    change({ covered: false });
+    return;
+  }
+  if (next === 'background') leftAt ??= Date.now();
+  // Also when iOS is only about to leave: that is when it takes the app switcher's picture.
+  change({ covered: state.on });
+});
+
+/** Whether the phone has a screen lock; null when it can't say. */
+export async function phoneHasLock(): Promise<boolean | null> {
+  const level = await LocalAuthentication.getEnrolledLevelAsync().catch(() => null);
+  return level === null ? null : level !== LocalAuthentication.SecurityLevel.NONE;
+}
+
+/**
+ * Remembers whether the phone's screen lock can be trusted to reset the PIN. Only called once the
+ * app is open: anyone can add a screen lock to a phone without one, and must not get in that way.
+ */
+async function notePhoneLock(): Promise<void> {
+  const has = await phoneHasLock();
+  if (has !== null) await setSecret(PHONE_KEY, has ? '1' : null).catch(() => undefined);
+}
+
 /** Turns the lock on, or changes its PIN. Throws when the phone can't keep the PIN. */
 export async function setPin(pin: string): Promise<void> {
   if (!isPin(pin)) throw new Error('Not a PIN');
   const salt = toBase64(randomBytes(16));
   await setSecret(PIN_KEY, JSON.stringify({ salt, hash: await hash(pin, salt) }));
   await setSecret(TRIES_KEY, null);
+  await notePhoneLock();
   if (!setLocal(ON_KEY, '1')) throw new Error('Could not save the setting');
   change({ on: true });
 }
@@ -72,6 +108,7 @@ export async function turnOffLock(): Promise<void> {
   change({ on: false, locked: false, biometric: false });
   await setSecret(PIN_KEY, null).catch(() => undefined);
   await setSecret(TRIES_KEY, null).catch(() => undefined);
+  await setSecret(PHONE_KEY, null).catch(() => undefined);
 }
 
 /** `missing`: the lock is on but its PIN is gone, as after restoring a backup on a new phone. */
@@ -101,6 +138,7 @@ export async function checkPin(pin: string): Promise<PinCheck> {
 
 export function unlockApp(): void {
   change({ locked: false });
+  void notePhoneLock();
 }
 
 /** Only strong sensors count: a fingerprint or a 3D face scan, not a face a photo can fool. */
@@ -128,13 +166,17 @@ export function setBiometric(on: boolean): void {
 }
 
 /**
- * The way back in after forgetting the PIN: the phone's own screen lock. `none` means the phone has
- * no screen lock to ask for. Android 9 and 10 refuse "strong" together with the phone's PIN, so
+ * The way back in after forgetting the PIN: the phone's own screen lock. `none` means there is no
+ * screen lock to trust: the phone has none, or it was added while Sirel was locked. `pinGone` skips
+ * that second check, as what was remembered is gone with the PIN. Android 9 and 10 refuse "strong" together with the phone's PIN, so
  * this one takes the default level.
  */
-export async function askPhoneLock(promptMessage: string): Promise<'ok' | 'no' | 'none'> {
-  const level = await LocalAuthentication.getEnrolledLevelAsync().catch(() => null);
-  if (level === LocalAuthentication.SecurityLevel.NONE) return 'none';
+export async function askPhoneLock(promptMessage: string, pinGone: boolean): Promise<'ok' | 'no' | 'none'> {
+  if ((await phoneHasLock()) === false) {
+    await setSecret(PHONE_KEY, null).catch(() => undefined);
+    return 'none';
+  }
+  if (!pinGone && !(await getSecret(PHONE_KEY))) return 'none';
   const result = await LocalAuthentication.authenticateAsync({ promptMessage }).catch(() => ({ success: false }));
   return result.success ? 'ok' : 'no';
 }
