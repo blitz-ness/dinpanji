@@ -84,7 +84,7 @@ jobs:
         run: |
           apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           "$apksigner" verify --print-certs "sirel-${{ github.run_number }}.apk" | grep -E 'certificate (DN|SHA-256|SHA-1) digest|certificate DN'
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: sirel-android-${{ github.run_number }}
           path: sirel-${{ github.run_number }}.apk
