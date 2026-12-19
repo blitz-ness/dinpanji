@@ -34,7 +34,7 @@
     "expo-web-browser": "~58.1.0",
     "expo-widgets": "~58.0.33",
     "fflate": "^0.8.4",
-    "i18next": "^27.2.12",
+    "i18next": "^27.2.13",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-i18next": "^18.0.3",
